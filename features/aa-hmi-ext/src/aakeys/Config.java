@@ -1,7 +1,7 @@
 package aakeys;
 
 /**
- * mods/aakeys.cfg. Lines "name=value", '#' starts a comment.
+ * mods/config/aakeys.cfg. Lines "name=value", '#' starts a comment.
  *   log=0|1          key logger (mods/log/aakeys.log)
  *   remap=0|1        0 = only log, 1 = apply the rules
  *   voice_delay=ms   wait between taking the screen and starting the assistant

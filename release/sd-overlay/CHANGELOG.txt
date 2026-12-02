@@ -3,12 +3,31 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 02.12.2026, 19:50 – aktuelle Pakete
+Stand 03.12.2026, 00:05 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-03 00:05  gesamttest: NEUE KARTENSTRUKTUR (bin / config / log) + RC46-AA6Q
+  * mods/config/: alle Einstellungen (aa.cfg, aacar, aanav, aakeys, aaapp, cp.cfg,
+    radio.txt), mods/config/schalter/: alle Schalterdateien, mods/bin/: alle
+    Programme (aa, starter, cp, hmi-ext, menu, ssh, Werkzeuge), mods/log/: Logs.
+    /ssh aus der Kartenwurzel liegt jetzt in mods/bin/ssh. Pfadtabelle im Repo:
+    docs/sd-karte-struktur.md.
+  * RC46-AA6Q (sha 491f45a5, xrcoa7 26bd191) STANDARD (AA_RC46), RC45 Rueckfall.
+    Gleich wie RC45, liest aa.cfg und radio.txt aus mods/config (alt als Rueckfall).
+    RC44 entfernt.
+  * HMI-Jar 764a2f14 (n7xiz0 672cc71): liest mods/config und config/schalter
+    (alt als Rueckfall), BT-PAN-Teil aus aaapp entfernt. INSTALL_HMI_EXT an.
+  * AA-Starter v9 und CarPlay-Starter v2: erkennen neue und alte Struktur, werden
+    beim Start ueber INSTALL_STARTER / INSTALL_CP_STARTER aktualisiert. Beim ersten
+    Start laedt boot.sh die RC-Variante selbst, danach der neue Starter.
+  * Entfernt: mods/aaapp (aaappd, BT-PAN/WLAN-Bruecke, pspatch). Die HMI-Komponente
+    aaapp fuer die App bleibt (config/aaapp.cfg, schalter/ENABLE_AAAPP).
+  * Per PC bespielen: mods/ komplett ersetzen, /ssh in der Wurzel loeschen,
+    mods/log behalten. Per App: delphi.sh tauscht mods/ selbst, Logs bleiben.
+
 2026-12-02 19:50  gesamttest: cpupin-Startfehler behoben, gps_lead=800
   * boot.sh: cpupin.sh wurde nur im Zweig 'AA ohne Starter' gestartet. Mit
     installiertem Starter (Daniels Radio) lief die HMI/Touch-Seite der Kern-

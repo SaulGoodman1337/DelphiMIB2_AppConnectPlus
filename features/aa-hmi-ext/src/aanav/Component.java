@@ -11,7 +11,7 @@ import java.io.RandomAccessFile;
  * Source: the nav trace that RC10+ AndroidAuto already writes to <card>/mods/log/nav.log
  * (navtrace=1), so no extra native interface is needed. Polls every 250 ms, keeps
  * the parsed guidance, and hands cluster writes to the BAP thread.
- * Switch off: <card>/mods/HMI_OFF_aanav.Component (Activator) or delete aanav.cfg test lines.
+ * Switch off: <card>/mods/config/schalter/HMI_OFF_aanav.Component (Activator) or delete aanav.cfg test lines.
  */
 public final class Component implements Runnable {
     static final long POLL_MS = 250, TAIL_START = 65536;
@@ -198,9 +198,8 @@ public final class Component implements Runnable {
         cfgCheck = now;
         String r = card();
         if (r == null) return;
-        StringBuffer s = new StringBuffer(r);
-        s.append("/mods/aanav.cfg");
-        Config c = Config.parse(read(s.toString()));
+        String cp = Log.configPath("aanav.cfg");
+        Config c = Config.parse(cp == null ? null : read(cp));
         if (c.test != cfg.test || c.dirCw != cfg.dirCw || c.dirOffset != cfg.dirOffset) {
             StringBuffer m = new StringBuffer("aanav cfg test=");
             m.append(c.test).append(" dir_cw=").append(c.dirCw ? 1 : 0).append(" dir_offset=").append(c.dirOffset);

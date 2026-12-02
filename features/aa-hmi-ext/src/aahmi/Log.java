@@ -7,7 +7,7 @@ import java.io.FileOutputStream;
 /**
  * Tiny logger: appends to <card>/mods/log/hmi-ext.log (card root from
  * /ramdisk/sdmods/card, written by the SD overlay). No card, no log.
- * Switch files: <card>/mods/HMI_OFF_<component> disables a component.
+ * Switch files: <card>/mods/config/schalter/HMI_OFF_<component> (old place mods/ still read) disables a component.
  */
 public final class Log {
     private static String root;
@@ -37,13 +37,40 @@ public final class Log {
         return card();
     }
 
+    /**
+     * SD layout 03.12. (docs/sd-karte-struktur.md): switches live in mods/config/schalter,
+     * the old place mods/ is still honoured (fallback for older cards).
+     */
     public static boolean disabled(String component) {
         String r = card();
         if (r == null) return false;
         StringBuffer p = new StringBuffer(r);
+        p.append("/mods/config/schalter/HMI_OFF_");
+        p.append(component);
+        if (new File(p.toString()).exists()) return true;
+        p = new StringBuffer(r);
         p.append("/mods/HMI_OFF_");
         p.append(component);
         return new File(p.toString()).exists();
+    }
+
+    /**
+     * Settings file of a component: <card>/mods/config/<name> (new layout), else the
+     * old place <card>/mods/<name>. Returns the new path when neither exists; null without card.
+     */
+    public static String configPath(String name) {
+        String r = card();
+        if (r == null) return null;
+        StringBuffer p = new StringBuffer(r);
+        p.append("/mods/config/");
+        p.append(name);
+        String neu = p.toString();
+        if (new File(neu).exists()) return neu;
+        p = new StringBuffer(r);
+        p.append("/mods/");
+        p.append(name);
+        String alt = p.toString();
+        return new File(alt).exists() ? alt : neu;
     }
 
     /*

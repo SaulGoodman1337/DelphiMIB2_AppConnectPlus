@@ -11,8 +11,7 @@ import org.osgi.framework.BundleContext;
  * Components are optional classes with a public no-arg constructor that
  * implement Runnable: aamedia.Component (title/cover), aanav.Component (nav),
  * aacar.Component (vehicle values logger and MFA page), aakeys.Component
- * (key logger and remapping), aareboot.Component (reboot on request file),
- * aaapp.Component (radio side of the AA vehicle app, files for aaappd),
+ * (key logger and remapping), aareboot.Component (reboot on request file), aaapp.Component (vehicle app files),
  * aaradio.Component (VW tuner bridge for the AA radio channel).
  */
 public final class Activator implements BundleActivator, Runnable {

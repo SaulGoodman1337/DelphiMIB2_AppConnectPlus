@@ -19,7 +19,7 @@ import java.util.Hashtable;
  * itself asked for. mods/log/aacar.log gets each value when it changes
  * (at most every log_ms) and a rate summary every 60 s.
  *
- * Step 2, display (show=1/2 in mods/aacar.cfg): the configured page text
+ * Step 2, display (show=1/2 in mods/config/aacar.cfg): the configured page text
  * replaces the audio text in the cluster through aamedia.ClusterHook
  * (BAP AudioSD CurrentStationInfo, 4 strings, BAPString keeps max. 70 bytes).
  */
@@ -88,7 +88,7 @@ public final class Component implements Runnable {
                 PhoneList.dirty = false;
                 long now = System.currentTimeMillis();
                 if (now - lastCfg >= 10000) {
-                    cfg = Config.parse(aamedia.Component.read(path("/mods/aacar.cfg")));
+                    cfg = Config.parse(aamedia.Component.read(aahmi.Log.configPath("aacar.cfg")));
                     lastCfg = now;
                 }
                 collect(now);

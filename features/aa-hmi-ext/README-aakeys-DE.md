@@ -4,7 +4,7 @@ Teil der HMI-Erweiterung (Bundle 77 „AAHmiExt“). Stand 30.11.2026, v2 nach D
 
 ## Was es macht
 - **Logger** (`log=1`): jede Taste, die das Radio bekommt, landet mit Tastatur, Tasten-ID und Zustand in `mods/log/aakeys.log`, z. B. `KEY kbd=4 key=50 st=1 … aa=1`. Zustand 1 = gedrückt, 0 = losgelassen, 3–5 = lang.
-- **Umbelegung** (`remap=1`): Regeln aus `mods/aakeys.cfg`, nur solange Android Auto verbunden ist oder CarPlay läuft. Voreingestellt (Wunsch Daniel):
+- **Umbelegung** (`remap=1`): Regeln aus `mods/config/aakeys.cfg`, nur solange Android Auto verbunden ist oder CarPlay läuft. Voreingestellt (Wunsch Daniel):
   - MEDIA am Radio holt AA nach vorne, bzw. CarPlay, wenn CarPlay läuft.
   - PHONE am Radio holt AA nach vorne und öffnet die Telefon-App (CarPlay: Telefon-Ansicht).
   - Sprachtaste am Lenkrad holt AA nach vorne und startet danach (400 ms, `voice_delay`) Gemini über den VW-Sprachweg. Funktioniert auch, wenn AA im Hintergrund ist. Mit CarPlay bleibt die Taste bei VW (Siri).
@@ -22,7 +22,7 @@ Keine OEM-Klasse ersetzt, keine AP-geschützte Datei angefasst. Befund: `docs/an
 4. Anruf: Telefontaste muss weiter annehmen/auflegen.
 
 ## Abschalten
-GEM „AA Tasten“ → „Umbelegung aus“ (nur Logger) oder „aakeys komplett aus“ (`mods/HMI_OFF_aakeys.Component`, wirkt nach Neustart).
+GEM „AA Tasten“ → „Umbelegung aus“ (nur Logger) oder „aakeys komplett aus“ (`mods/config/schalter/HMI_OFF_aakeys.Component`, wirkt nach Neustart).
 
 ## Befund aus Daniels Log (v1, 30.11.2026)
 - Radiotasten kommen als Tastatur 13 (nicht 1): MEDIA 13:1, PHONE 13:3, RADIO 13:15, MENU 13:78; Drehknopf = Encoder 13:16. Lenkrad: Sprache 4:50, Telefon 4:53, hoch/runter 4:38/4:39.

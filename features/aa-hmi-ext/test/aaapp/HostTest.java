@@ -18,10 +18,10 @@ public final class HostTest {
         eq(Boolean.valueOf(Component.flag(cfg, "log", false)), Boolean.TRUE, "log");
         eq(Boolean.valueOf(Component.flag(cfg, "missing", true)), Boolean.TRUE, "default");
         eq(Boolean.valueOf(Component.flag(null, "on", false)), Boolean.FALSE, "null cfg");
-        String c2 = "pan=1\npan_addr = AA:BB:CC:DD:EE:FF # Handy\npan_role=2\npan_every=x\n";
-        eq(Component.str(c2, "pan_addr", ""), "AA:BB:CC:DD:EE:FF", "str");
-        eq(Integer.valueOf(Component.num(c2, "pan_role", 0)), Integer.valueOf(2), "num");
-        eq(Integer.valueOf(Component.num(c2, "pan_every", 60)), Integer.valueOf(60), "num bad");
+        String c2 = "x=1\naddr = AA:BB:CC:DD:EE:FF # Handy\nrole=2\nevery=x\n";
+        eq(Component.str(c2, "addr", ""), "AA:BB:CC:DD:EE:FF", "str");
+        eq(Integer.valueOf(Component.num(c2, "role", 0)), Integer.valueOf(2), "num");
+        eq(Integer.valueOf(Component.num(c2, "every", 60)), Integer.valueOf(60), "num bad");
         eq(Component.str(c2, "nope", "d"), "d", "str default");
         eq(Component.describe(Integer.valueOf(5), Integer.valueOf(1)), "5 1", "ints");
         eq(Component.describe(Boolean.TRUE, null), "true", "bool");

@@ -1,0 +1,102 @@
+#!/bin/sh
+# Bluetooth-Telefonie in Breitband (HFP Wideband Speech / mSBC 16 kHz statt CVSD 8 kHz).
+# Nur fluechtig: Programm in /ramdisk, nur Register/Heap des laufenden PhoneServer,
+# keine Datei im Flash wird geaendert, AP-Schutz unberuehrt. Radio-Neustart = Original.
+#
+#   ksh <Karte>/mods/bin/btaudio/btaudio.sh status   Firmware-Check, WBS-Status, laeuft hook?
+#   ksh <Karte>/mods/bin/btaudio/btaudio.sh on       Breitband-Hook jetzt starten (wirkt beim
+#                                                naechsten Bluetooth-Start: BT aus/an)
+#   ksh <Karte>/mods/bin/btaudio/btaudio.sh off      Hook beenden (Breakpoints raus), Monitor bleibt
+#   ksh <Karte>/mods/bin/btaudio/btaudio.sh --boot   aus boot.sh: wartet auf PhoneServer, startet
+#                                                Hook (Schalter mods/config/schalter/BT_WIDEBAND) oder nur Monitor
+#
+# Log (immer, direkt auf die Karte): mods/log/btaudio.log
+#   "WBS aktiv=1 -> Gespraech in BREITBAND" = das Telefonat laeuft in mSBC 16 kHz.
+#   "WBS_enable=1 eingereiht fuer 2/2"      = Hook hat beim BT-Start gegriffen.
+# Gleiche Anzeige ab Werk: GEM -> Telephone -> "WBS activity" (waehrend eines Gespraechs).
+
+case "$0" in */*) D=${0%/*} ;; *) D=. ;; esac
+case "$D" in /*) ;; *) D=$(pwd)/$D ;; esac
+M=${D%/bin/*}; XCFG=$M/config; XSW=$M/config/schalter; XBIN=$M/bin
+RUN=${BTAUDIO_RUN:-/ramdisk/sdmods/btaudio}
+BIN=$RUN/btaudio
+LOGF=$M/log/btaudio.log
+
+log() { echo "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null) [btaudio.sh] $*" >>$LOGF; }
+
+prep() {
+    mkdir -p $RUN $M/log 2>/dev/null
+    cp -f $D/btaudio $BIN 2>/dev/null && chmod 755 $BIN 2>/dev/null
+    [ -x $BIN ] || BIN=$D/btaudio
+}
+
+ps_running() {
+    pidin ar 2>/dev/null | awk '{p=$2; sub(".*/","",p); if (p=="PhoneServer") f=1} END{exit f?0:1}'
+}
+# zweiter Debugger am PhoneServer? (PAN-Patch pspatch hook) -> dann kein btaudio hook
+other_dbg() {
+    pidin ar 2>/dev/null | awk '/pspatch hook/ {f=1} END{exit f?0:1}'
+}
+pid_ok() { [ -f $RUN/$1.pid ] && kill -0 $(cat $RUN/$1.pid) 2>/dev/null; }
+
+start_mon() {
+    pid_ok mon && return 0
+    pid_ok hook && return 0          # hook hat den Monitor als Kind-Prozess
+    $BIN mon </dev/null >>$LOGF 2>&1 &
+    echo $! >$RUN/mon.pid
+}
+stop_mon() { pid_ok mon && kill $(cat $RUN/mon.pid) 2>/dev/null; rm -f $RUN/mon.pid; }
+
+start_hook() {
+    pid_ok hook && { echo "hook laeuft schon"; return 0; }
+    if other_dbg; then
+        log "pspatch hook (PAN-Patch) haengt schon am PhoneServer - Breitband-Hook NICHT gestartet"
+        echo "FEHLER: pspatch hook laeuft (pan_patch=1) - beides geht nicht gleichzeitig"
+        start_mon
+        return 1
+    fi
+    out=$($BIN status 2>&1)
+    case "$out" in *firmware=ok*) ;; *) log "Firmware-Check: $out"; echo "$out"; start_mon; return 3 ;; esac
+    stop_mon
+    $BIN hook </dev/null >>$LOGF 2>&1 &
+    echo $! >$RUN/hook.pid
+    log "Breitband-Hook gestartet (pid $!), wirkt beim naechsten Bluetooth-Start"
+    echo "hook gestartet"
+}
+stop_hook() {
+    if pid_ok hook; then
+        kill $(cat $RUN/hook.pid) 2>/dev/null
+        i=0; while [ $i -lt 5 ] && pid_ok hook; do sleep 1; i=$((i+1)); done
+        log "Breitband-Hook beendet"
+    fi
+    rm -f $RUN/hook.pid
+}
+
+prep
+case "$1" in
+    status)
+        $BIN status
+        pid_ok hook && echo "hook=laeuft" || echo "hook=aus"
+        pid_ok mon && echo "monitor=laeuft (eigen)" || { pid_ok hook && echo "monitor=laeuft (im hook)" || echo "monitor=aus"; }
+        [ -f $XSW/BT_WIDEBAND ] && echo "schalter=BT_WIDEBAND an" || echo "schalter=BT_WIDEBAND aus"
+        ;;
+    on)  start_hook ;;
+    off) stop_hook; start_mon; echo "hook aus, Monitor laeuft (Wirkung bis zum naechsten BT-Start)" ;;
+    --boot)
+        i=0
+        while [ $i -lt 300 ] && ! ps_running; do sleep 1; i=$((i+1)); done
+        if ! ps_running; then log "PhoneServer nach 300 s nicht gefunden"; exit 2; fi
+        sleep 1
+        if [ -f $XSW/BT_WIDEBAND ]; then
+            log "Start nach ${i}s, Schalter BT_WIDEBAND an"
+            start_hook >/dev/null
+        else
+            log "Start nach ${i}s, Schalter BT_WIDEBAND aus: nur Monitor"
+            start_mon
+        fi
+        ;;
+    *)
+        echo "Aufruf: ksh $0 status|on|off|--boot"
+        exit 2
+        ;;
+esac

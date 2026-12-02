@@ -1,0 +1,35 @@
+MIB2 Delphi SD-Karte (gesamttest) - Aufbau
+==========================================
+Firmware MST2_EU_VW_P0879D. Alles laeuft im RAM oder in Nicht-AP-Dateien,
+die 11 AP-geprueften Dateien werden nie angefasst.
+
+Ordner
+------
+  delphi.sh            Autostart des Radios (muss in der Wurzel liegen, v2 mit App-Flash
+                       und automatischem Rueckfall). Nicht umbenennen.
+  VERSION.txt          Stand der Karte (zeigt die App an)
+  CHANGELOG.txt        alle Aenderungen
+  aaflash/             legt nur die App beim Einspielen an (alte Staende, Rueckfall)
+
+  mods/boot.sh         Startskript, ruft delphi.sh auf. Fester Pfad.
+  mods/config/         EINSTELLUNGEN - hier wird eingestellt
+      aa.cfg             Android Auto (Bild, Ton, 6.x-Funktionen, GPS, Kerne ...)
+      aacar.cfg          Fahrzeugwerte und Seiten im Kombi (MFA)
+      aanav.cfg          Abbiegepfeile im Kombi
+      aakeys.cfg         Tasten-Umbelegung
+      aaapp.cfg          HMI-Komponente fuer die Handy-App
+      cp.cfg             CarPlay
+      radio.txt          Senderliste fuer den AA-Radiodienst
+      schalter/          SCHALTER: leere Datei = an, Datei loeschen = aus
+                         (AA_RCn waehlt die AA-Variante, hoechste Nummer gewinnt)
+  mods/bin/            PROGRAMME - nichts aendern
+      aa/                Android-Auto-Varianten (RC45 Rueckfall, RC46 Standard, OEM) und lib/
+      starter/ cp/ hmi-ext/ menu/ ssh/   Starter, CarPlay, HMI-Erweiterung, GEM-Menue, SSH
+      backup/ btaudio/ btpers/ chipid/ cpupin/ dcan2/ diaglog/ hmilat/ reboot/   Werkzeuge
+  mods/log/            LOGS - alles, was die Programme schreiben (App-Export nimmt den Ordner mit)
+
+Bedienung
+---------
+  GEM-Menue: MENU ca. 10 s halten -> AA-Mods. Dort lassen sich Variante, Werte, Schalter
+  und Logs aendern, ohne die Karte anzufassen.
+  Rueckfall auf die vorige AA-Variante: mods/config/schalter/AA_RC46 loeschen -> RC45.

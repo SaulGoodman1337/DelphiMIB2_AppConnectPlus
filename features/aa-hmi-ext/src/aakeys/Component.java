@@ -16,7 +16,7 @@ import org.dsi.ifc.androidauto2.DSIAndroidAuto2;
 import org.dsi.ifc.carplay.DSICarplay;
 
 /**
- * aakeys: remaps radio and steering-wheel keys (mods/aakeys.cfg).
+ * aakeys: remaps radio and steering-wheel keys (mods/config/aakeys.cfg).
  * Step 1 (always unless log=0): logs every key the HMI gets with keyboard,
  * key and state ids to mods/log/aakeys.log. Step 2 (remap=1): rules.
  * Rules only apply while Android Auto is connected. Uses only public OEM
@@ -70,7 +70,7 @@ public final class Component implements Runnable {
 
     private static Config load() {
         String r = Log.cardRoot();
-        return Config.parse(r == null ? null : aamedia.Component.read(cat(r, "/mods/aakeys.cfg", "")));
+        return Config.parse(r == null ? null : aamedia.Component.read(aahmi.Log.configPath("aakeys.cfg")));
     }
 
     private void install() {
