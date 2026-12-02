@@ -22,8 +22,9 @@ Für jeden Dateipfad wurde die Version aus allen Branches genommen, deren letzte
 jüngsten** ist. 117 Pfade hatten in verschiedenen Branches verschiedene Inhalte; die Gewinner sind plausibel
 (z. B. `release/sd-overlay/*` aus `w0nksa`, `features/aa-hmi-ext/*` aus `n7xiz0`, `docs/BACKLOG.md` aus `u5ghud`,
 `release/rc4x` aus `xrcoa7`). Für jede Datei steht Herkunft, Blob-SHA und Branch in
-[`HERKUNFT.tsv`](HERKUNFT.tsv). Nichts ist verloren: die vollständige Historie beider Repos mit allen Branches
-liegt als `git bundle` im Release `archive-git-history-20261202` (wiederherstellen: `git clone <datei>.bundle`).
+[`HERKUNFT.tsv`](HERKUNFT.tsv). Nichts ist verloren: die vollständige Historie mit allen Branches bleibt in den beiden alten, **privaten** Repos
+erhalten (nur noch Archiv). Sie wird hier bewusst nicht als Bundle veröffentlicht, weil sie die ungeschwärzten
+GPS-Logs und in mib2patch den Gerätedump fs0.bin enthält.
 
 ## Bewusst nicht übernommen
 
@@ -34,6 +35,13 @@ liegt als `git bundle` im Release `archive-git-history-20261202` (wiederherstell
 | `mib2patch:firmware/*.bin`, `artifacts/*.zip` | waren nur Git-LFS-Zeiger (130 Byte). Firmware-Index: [`firmware/README.md`](../../firmware/README.md) |
 | Projektordner: `pers-*.sql*`, `bootcount`, lose `*.log` | Personendaten (Telefonbuch, BT-Kopplungen, GPS-Spuren) bzw. Duplikate der schon ausgewerteten Logs unter `logs/` |
 | aa-proxy-Config-Export | Secret, nie ins Repo |
+
+## Öffentlich (Entscheidung Daniel 03.12.2026, 00:10 MEZ)
+
+Das Repo ist öffentlich, Daniel hat „Alles öffentlich“ gewählt: Dekompilate, OEM-Analysen, Firmware/ODX als
+Release-Assets sind drin, Gerätedumps und Secrets nicht. Zusätzlich sind in `logs/**` alle Koordinaten (`lat=`, `lon=`)
+um einen festen, nicht veröffentlichten Versatz verschoben, damit Wohnort und Fahrstrecken nicht ablesbar sind.
+Relative Bewegung, Geschwindigkeit, Zeitstempel und Fix-Alter bleiben exakt, `tools/gps_latency.py` funktioniert weiter.
 
 ## Was nach dem Umzug gilt
 
