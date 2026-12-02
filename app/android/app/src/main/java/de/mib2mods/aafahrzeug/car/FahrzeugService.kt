@@ -42,7 +42,7 @@ import kotlinx.coroutines.withContext
 /**
  * Haupt-App in Android Auto ("AppConnect+", Kategorie IOT, Vorlagen). Seiten:
  * Werte, Tempolimit, Reifen, Paket, Verbindung. Sichtbar dank der Kennung
- * "Desktop Head Unit" (private Apps), siehe docs/analysis/aa-private-apps-dhu.md.
+ * "Desktop Head Unit" (private Apps), siehe privat/docs/analysis/aa-private-apps-dhu.md.
  */
 class FahrzeugService : CarAppService() {
     override fun createHostValidator(): HostValidator = HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
