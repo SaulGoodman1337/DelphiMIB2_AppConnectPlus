@@ -1,7 +1,0 @@
-{
-  "status": "BENCH CANDIDATE; EMULATOR-TESTED; NOT DEVICE-TESTED",
-  "AndroidAuto.RC30-Nav": {"bytes": 514864, "sha256": "b8e7432616d6d69cba3da85b56d7330a363769504be7c70a2f76a64692e389aa"},
-  "base": "RC29-BT (all loggers: crash, gps, bt, media, nav, focus)",
-  "aa_bin_sha256": "2e74f42e3149daae4dbc871270989eb16a19579a104ebe7cdf3f05820de48497",
-  "config": "mods/aa/aa.cfg unchanged from RC29 (navtrace=1 gps=1 bt=1 media=1); mods/aanav.cfg test=0 (was test=1 on the device -> only test arrows)"
-}

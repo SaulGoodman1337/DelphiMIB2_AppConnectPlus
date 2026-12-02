@@ -1,4 +1,0 @@
-54650e57dbcc84b8cb1e0ddeccdbb3d5d1f029972120ceb3b9bbb06aa31cbd81  hmi-ext-aacar-addon.zip
-c09170369991ccdbfe20f61c1e31b975ea21dd042942799bff6421ec12560878  menu-aacar.patch
-a64f2d1804666ed698ef837d2d114e0f17c79db3709a56bea80d4d1af6f37ace  mods/hmi-ext/TestInterface-H29.319.115.jar
-5375019f1779f6077a47f296c28a3e2b0434bfdd6de2c35bd8e2fd2149e9f6c4  mods/hmi-ext/bundles.properties
