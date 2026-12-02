@@ -1,0 +1,3 @@
+dea43ca777204d2dbbdf6adfb6dcddb647197e8667c09c47365e1fc51d86ebba  aakeys-hmi-ext-addon.zip
+ea624260c1f5fff36b132b1ceb32296a3db185841fea5be4cd3e46f588dbc734  menu-aakeys.patch
+32dd604aa232201aa82cdebda0990525d4a50d6885a48605d2b1fe431dc9a21d  menu-aakeys-v2.patch

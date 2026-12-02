@@ -1,0 +1,9 @@
+# Senderliste fuer den AA-Radio-Dienst (aa.cfg radio=2, ab RC34).
+# Eine Zeile je Sender: <Frequenz in MHz oder kHz> <Name>, hoechstens 24 Sender.
+# Die Eintraege unten sind nur Platzhalter zum Testen. Eigene Sender einfach eintragen.
+87.5 Test 87.5
+92.0 Test 92.0
+98.5 Test 98.5
+101.3 Test 101.3
+104.6 Test 104.6
+107.7 Test 107.7

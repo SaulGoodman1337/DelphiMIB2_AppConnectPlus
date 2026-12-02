@@ -1,0 +1,78 @@
+--- a/release/sd-overlay/menu/menu.sh
++++ b/release/sd-overlay/menu/menu.sh
+@@ -25,6 +25,8 @@
+ #   menu.sh keys remap 0|1         Tasten-Umbelegung (mods/aakeys.cfg), 0 = nur Logger
+ #   menu.sh keys log 0|1           Tasten-Logger (mods/log/aakeys.log)
+ #   menu.sh keys comp on|off       Komponente aakeys ganz an/aus (mods/HMI_OFF_aakeys.Component, ab Neustart)
++#   menu.sh app on|off             AA-Fahrzeug-App (Schalter ENABLE_AAAPP, WLAN-Bruecke sofort an/aus)
++#   menu.sh app status|rdk 0|1     Status der Bruecke / Reifendruck-SET aus der App erlauben (mods/aaapp.cfg)
+ #   menu.sh keys rule <T:K> on|off einzelne Regel in mods/aakeys.cfg an/aus (z. B. 4:50, *:1)
+ #   menu.sh hmilat start [sek] [notiz] | result | dauer   Touch-/HMI-Latenz messen (mods/hmilat, nur lesend)
+ #   menu.sh cp set|unset <k> [v]   CarPlay-Einstellung in mods/cp/cp.cfg (fps video vsync buffers copy prio rxprio profile)
+@@ -434,7 +436,9 @@
+     keys)  F=$M/log/aakeys.log ;;
+     cp)    F=$M/log/cp-profile.log ;;
+     cpstart) F=$M/log/cp-starter.log ;;
+-    *) echo "FEHLER: log crash|boot|menu|car|keys|cp|cpstart"; return 1 ;;
++    app)   F=$RUN/aaapp/aaappd.log ;;
++    hmi)   F=$M/log/hmi-ext.log ;;
++    *) echo "FEHLER: log crash|boot|menu|car|keys|cp|cpstart|app|hmi"; return 1 ;;
+     esac
+     [ -f "$F" ] || { echo "$F gibt es (noch) nicht."; return 0; }
+     echo "== $F ($(fsize $F) Bytes), letzte 60 Zeilen:"
+@@ -605,6 +609,27 @@
+     return 0
+ }
+ 
++# ---------- AA-Fahrzeug-App (mods/aaapp, hmi-ext aaapp) ----------
++do_app() {
++    need_card
++    A=$M/aaapp/aaapp.sh
++    [ -f $A ] || { say "FEHLER: mods/aaapp/aaapp.sh fehlt auf der Karte"; return 1; }
++    case "$1" in
++    on)  sw_set ENABLE_AAAPP on; ksh $A start >> $M/log/aaapp.log 2>&1
++         say "AA-Fahrzeug-App an: WLAN-Bruecke laeuft ($(ksh $A status | awk 'NR==1')). Werte kommen, sobald die HMI-Erweiterung mit aaapp aktiv ist (bis 10 s)." ;;
++    off) sw_set ENABLE_AAAPP off; ksh $A stop >> $M/log/aaapp.log 2>&1
++         say "AA-Fahrzeug-App aus (Bruecke beendet, Firewall-Regel entfernt)." ;;
++    status) ksh $A status; return 0 ;;
++    rdk) case "$2" in 0|1) ;; *) say "FEHLER: app rdk 0|1"; return 1 ;; esac
++         F=$M/aaapp.cfg
++         [ -f $F ] || { say "FEHLER: mods/aaapp.cfg fehlt"; return 1; }
++         awk -v v="$2" '/^rdk=/ { print "rdk=" v; n=1; next } { print } END { if (!n) print "rdk=" v }' $F > $F.part && mv -f $F.part $F && sync 2>/dev/null
++         say "Reifendruck-SET aus der App: $( [ "$2" = 1 ] && echo erlaubt || echo gesperrt) (wirkt nach hoechstens 10 s)." ;;
++    *) say "FEHLER: app on|off|status|rdk 0|1"; return 1 ;;
++    esac
++    return 0
++}
++
+ # ---------- WLAN ohne Zuendung (mods/wlanign) ----------
+ # wlanign.sh status: Ausgabe "on (pid N)" / "off (pid N)" / Fehlertext, Exit 0 an, 1 aus, 2 Fehler
+ wlanign_state() {
+@@ -962,6 +987,19 @@
+             item "aakeys.log anzeigen (letzte 60 Zeilen)" "log keys"
+         fi
+ 
++        if [ -f $M/aaapp/aaapp.sh ]; then
++            AR=$(awk -F= '/^rdk=/ { print $2; exit }' $M/aaapp.cfg 2>/dev/null); AR=${AR:-1}
++            scr "AA-Fahrzeug-App (Handy-App in AA)" "AA-Mods"
++            if sw_on ENABLE_AAAPP; then item "Fahrzeug-App (ENABLE_AAAPP): AN   (waehlen = aus)" "app off"
++            else item "Fahrzeug-App (ENABLE_AAAPP): aus   (waehlen = an)" "app on"; fi
++            item "Status anzeigen (Bruecke, letzte Werte)" "app status"
++            item "Reifendruck-SET aus der App erlaubt (rdk=1)$(mark "$AR" 1)" "app rdk 1"
++            item "Reifendruck-SET aus der App gesperrt (rdk=0)$(mark "$AR" 0)" "app rdk 0"
++            item "WLAN-Adresse anzeigen" "net"
++            item "aaappd.log anzeigen" "log app"
++            item "hmi-ext.log anzeigen (aaapp-Meldungen)" "log hmi"
++        fi
++
+         if [ -f $M/$CPCFG_REL ]; then
+             cpc() {  # cpc <schluessel> <titel> <standard> <werte...>
+                 k=$1; t=$2; d=$3; shift 3; cur=$(cp_get $k)
+@@ -1020,6 +1058,7 @@
+ car)      do_car "$1" "$2"; rc=$? ;;
+ keys)     do_keys "$1" "$2" "$3"; rc=$? ;;
+ cp)       do_cp "$1" "$2" "$3"; rc=$? ;;
++app)      do_app "$1" "$2"; rc=$? ;;
+ hmilat)   need_card
+           [ -f $M/hmilat/hmilat.sh ] || { echo "FEHLER: mods/hmilat fehlt auf der Karte"; exit 1; }
+           case "$1" in

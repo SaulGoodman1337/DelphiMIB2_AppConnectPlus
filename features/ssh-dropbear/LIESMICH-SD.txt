@@ -1,0 +1,81 @@
+Dropbear SSH fuer MIB2 Delphi (MST2_EU_VW_P0876D) - WLAN + USB-Ethernet, fluechtig
+================================================================================
+
+Inhalt des Ordners ssh/ auf der SD-Karte:
+  dropbear, dropbearkey, scp   QNX 6.5.0 ARMv7, gebaut mit ntoarmv7-gcc 4.4.2
+  start-ssh.sh / stop-ssh.sh   Start und Stopp
+  netinfo.sh                   schreibt IP/MAC nach <Karte>/mods/log/net.txt
+  ssh-fw.sh                    oeffnet den SSH-Port in der WLAN-Firewall (nur RAM)
+  password                     gesalzener SHA-256-Hash des Passworts (kein Klartext)
+  mkpass.py                    neues Passwort auf dem PC erzeugen: python mkpass.py password
+  SHA256SUMS                   Pruefsummen
+
+Was passiert:
+  - Nichts im Flash, in /etc oder an /etc/shadow wird geaendert. Nach einem
+    Neustart des Radios ist SSH wieder aus.
+  - Die Programme werden nach /ramdisk/mib2ssh kopiert (RAM-Disk aus /etc/rc;
+    /tmp ist /dev/shmem und erlaubt keine Ordner), die SD kann danach raus.
+  - Das Radio hat getrennte Netzwerk-Stacks, deshalb laufen zwei Instanzen:
+      wlan: Wildcard auf dem WLAN/BT-Stack (/dev/d_ugzzf): wlan0, wlan1, pan0
+      eth:  Standard-Stack (USB-Ethernet), auf allen IPv4-Adressen ausser
+            lo0 und ppp* (Mobilfunk bleibt aussen vor)
+    Hat USB-Ethernet beim Start keine IP, wird eth uebersprungen. Nach dem
+    Einstecken des Adapters das Skript einfach erneut starten.
+  - Login: Benutzer root, Passwort laut Datei password. Der Host-Key wird beim
+    ersten Start erzeugt und als ssh/hostkey_ed25519 auf der SD gespeichert.
+
+Start (im Stand, stabile Versorgung):
+  1. SD in Slot 1 stecken. Hotspot einschalten bzw. USB-Ethernet-Adapter
+     anschliessen und Handy/Laptop verbinden.
+  2. In der bestehenden Telnet-Shell:
+        ksh /sdc1/ssh/start-ssh.sh
+     (Slot 2: /sdc2/ssh/start-ssh.sh)
+  3. Vom verbundenen Geraet:  ssh root@<IP des Radios>
+
+Welche IP? (net.txt)
+  start-ssh.sh schreibt 15 Minuten lang alle 30 s die Netzwerkdaten auf die
+  Karte: <Karte>/mods/log/net.txt (ohne mods/log: ssh/net.txt). Oben steht
+  eine Kurzfassung mit "ssh root@<IP>", der MAC von wlan0 und den Hotspot-
+  Clients. Karte danach am PC lesen. Einmalig per Hand: ksh <Karte>/ssh/netinfo.sh
+
+So verbindest du dich
+  Hotspot (Radio ist der Access Point, empfohlen):
+    1. Im Radio den WLAN-Hotspot einschalten. Name und Passwort zeigt das
+       Hotspot-Menue des Radios.
+    2. Laptop/Handy mit diesem WLAN verbinden. Das Radio vergibt per DHCP
+       eine Adresse.
+    3. Die Radio-IP ist das "Gateway"/"Router" in den WLAN-Details des
+       Laptops (Windows: ipconfig -> Standardgateway). Oder aus net.txt.
+    4. ssh root@<Radio-IP>, Passwort laut ssh/password.
+  Radio im Heim-WLAN (Client-Modus): Die IP steht in net.txt bzw. in der
+  Geraeteliste des Routers. Die MAC von wlan0 steht ebenfalls in net.txt.
+  USB-Ethernet: die Adresse von en0/asix0 o. ae. in net.txt.
+
+Varianten:
+  SSH_PORT=2222 ksh /sdc1/ssh/start-ssh.sh    anderer Port
+  SSH_BIND=wlan0 ksh /sdc1/ssh/start-ssh.sh   nur die aktuelle IP von wlan0
+  SSH_STACKS=wlan ksh /sdc1/ssh/start-ssh.sh  nur WLAN (bzw. SSH_STACKS=eth)
+  SSH_ETH_BIND=any ksh /sdc1/ssh/start-ssh.sh Wildcard auch auf dem Standard-Stack
+
+Stoppen:
+  ksh /sdc1/ssh/stop-ssh.sh
+
+Fehlersuche:
+  cat /ramdisk/mib2ssh/dropbear-wlan.log /ramdisk/mib2ssh/dropbear-eth.log
+  ifconfig -a
+  SOCK=/dev/d_ugzzf ifconfig -a
+  SOCK=/dev/d_ugzzf netstat -an
+  Timeout beim Verbinden ueber WLAN: Die OEM-Firewall (pf_wlan.conf) verwirft
+  neue TCP-Verbindungen, die nicht aus 192.168.1.0/24 kommen. Im Heim-WLAN
+  (z. B. 192.168.151.x) kommt deshalb ohne Zusatzregel nichts an.
+  start-ssh.sh ruft ssh-fw.sh auf: Es setzt im RAM genau eine Regel
+  "pass in quick on wlan0 proto tcp ... port 22", prueft alle 30 s, ob
+  PhoneServer die Regeln neu geladen hat, und setzt sie dann erneut.
+  stop-ssh.sh nimmt die Regel wieder heraus, ein Neustart sowieso.
+  /etc wird nicht veraendert. Abschalten: SSH_FW=0 ksh .../start-ssh.sh
+  Anzeigen: ksh <Karte>/ssh/ssh-fw.sh --show
+
+Sicherheit:
+  Jeder, der im Hotspot ist und das Passwort kennt, hat Root. Ein kurzes
+  Passwort wie "secret" ist leicht zu erraten. Bei Bedarf mit mkpass.py ein
+  laengeres setzen oder SSH nach der Sitzung stoppen.

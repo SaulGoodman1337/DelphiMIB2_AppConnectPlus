@@ -1,0 +1,95 @@
+--- a/release/sd-overlay/menu/menu.sh
++++ b/release/sd-overlay/menu/menu.sh
+@@ -10,11 +10,14 @@
+ #   menu.sh proto off|7|6          AA-Protokoll (gepatchte libautoreceiver im RAM, Starter v7)
+ #   menu.sh defaults               stabile Werte (am Radio bestaetigt, RC17 copy=3)
+ #   menu.sh switch <NAME> on|off   Schalter in mods/ (DUMPER, ENABLE_SSH, HIDE_STATUS, ...)
+-#   menu.sh log crash|boot|menu    Ende eines Logs anzeigen
++#   menu.sh log crash|boot|menu|car  Ende eines Logs anzeigen
+ #   menu.sh net                    WLAN-/USB-Adressen und SSH-Zustand
+ #   menu.sh ssh start|stop         Dropbear jetzt starten/stoppen (nur bis zum Neustart)
+ #   menu.sh nav test 0|1|2         Kombi-Pfeiltest der HMI-Erweiterung (mods/aanav.cfg)
+ #   menu.sh nav dir_cw 0|1         Pfeilrichtung im Kombi spiegeln
++#   menu.sh car show 0|1|2         Fahrzeugwerte in der MFA (mods/aacar.cfg): aus|immer|abwechselnd
++#   menu.sh car test 0|1|2         MFA-Testbild: aus|Lineal|Zeichentest
++#   menu.sh car log 0|1            Fahrzeugwerte-Logger (mods/log/aacar.log)
+ #   menu.sh hmilat start [sek] [notiz] | result | dauer   Touch-/HMI-Latenz messen (mods/hmilat, nur lesend)
+ #   menu.sh restart [force]        Android Auto neu starten (force: auch mit Telefon)
+ #   menu.sh gen                    GEM-Seite neu erzeugen (macht boot.sh beim Start)
+@@ -406,7 +409,8 @@
+     crash) F=$M/log/crash.log ;;
+     boot)  F=$M/log/boot.log ;;
+     menu)  F=$M/log/menu.log ;;
+-    *) echo "FEHLER: log crash|boot|menu"; return 1 ;;
++    car)   F=$M/log/aacar.log ;;
++    *) echo "FEHLER: log crash|boot|menu|car"; return 1 ;;
+     esac
+     [ -f "$F" ] || { echo "$F gibt es (noch) nicht."; return 0; }
+     echo "== $F ($(fsize $F) Bytes), letzte 60 Zeilen:"
+@@ -485,6 +489,32 @@
+     return 0
+ }
+ 
++# ---------- Fahrzeugwerte in der MFA (HMI-Erweiterung, mods/aacar.cfg) ----------
++CARCFG_REL=aacar.cfg
++car_get() { O=$CFG; CFG=$M/$CARCFG_REL; cfg_get "$1"; CFG=$O; }
++do_car() {
++    need_card
++    case "$1=$2" in show=[012]|test=[012]|log=[01]) ;; *) say "FEHLER: car show 0|1|2, car test 0|1|2 oder car log 0|1"; return 1 ;; esac
++    [ -f $M/$CARCFG_REL ] || { say "FEHLER: mods/aacar.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
++    O=$CFG; CFG=$M/$CARCFG_REL; NORAM=1
++    cfg_edit "$1" "$2" set; r=$?
++    CFG=$O; NORAM=""
++    [ $r = 0 ] || return 1
++    case "$1=$2" in
++    show=0) say "Fahrzeugwerte: MFA zeigt wieder den normalen Audiotext (Logger laeuft weiter, wenn an)." ;;
++    show=1) say "Fahrzeugwerte: MFA-Audioseite zeigt jetzt immer die Werte (Seiten in mods/aacar.cfg)." ;;
++    show=2) say "Fahrzeugwerte: MFA wechselt zwischen Werten und normalem Audiotext." ;;
++    test=0) say "MFA-Testbild aus." ;;
++    test=1) say "MFA-Testbild Lineal: zaehle die sichtbaren Zeichen und Zeilen auf der Audioseite." ;;
++    test=2) say "MFA-Testbild Zeichentest: Umlaute und Gradzeichen." ;;
++    log=0) say "Fahrzeugwerte-Logger aus." ;;
++    log=1) say "Fahrzeugwerte-Logger an: mods/log/aacar.log (Seite AA Logs)." ;;
++    esac
++    say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
++    hmi_on || say "HINWEIS: die HMI-Erweiterung ist noch nicht installiert (Seite AA Schalter)."
++    return 0
++}
++
+ # ---------- Neustart ----------
+ restart_now() {
+     OLD=$1
+@@ -681,10 +711,25 @@
+             item "Pfeilrichtung gespiegelt (dir_cw=0)$(mark "$ND" 0)" "nav dir_cw 0"
+         fi
+ 
++        if [ -f $M/$CARCFG_REL ]; then
++            CS=$(car_get show); CS=${CS:-0}; CT=$(car_get test); CT=${CT:-0}; CL=$(car_get log); CL=${CL:-1}
++            scr "AA Kombi-Werte (MFA)" "AA-Mods"
++            item "Werte aus, normaler Audiotext (show=0)$(mark "$CS" 0)" "car show 0"
++            item "Werte immer auf der Audioseite (show=1)$(mark "$CS" 1)" "car show 1"
++            item "Werte abwechselnd mit Audiotext (show=2)$(mark "$CS" 2)" "car show 2"
++            item "Testbild aus (test=0)$(mark "$CT" 0)" "car test 0"
++            item "Testbild Lineal: Zeichen/Zeilen zaehlen (test=1)$(mark "$CT" 1)" "car test 1"
++            item "Testbild Umlaute/Gradzeichen (test=2)$(mark "$CT" 2)" "car test 2"
++            item "Logger an (log=1)$(mark "$CL" 1)" "car log 1"
++            item "Logger aus (log=0)$(mark "$CL" 0)" "car log 0"
++            item "aacar.log anzeigen (letzte 60 Zeilen)" "log car"
++        fi
++
+         scr "AA Logs" "AA-Mods"
+         item "crash.log + Core-Dumps (ab RC22)" "log crash"
+         item "boot.log (SD-Overlay)" "log boot"
+         item "menu.log (Aenderungen im Menue)" "log menu"
++        [ -f $M/log/aacar.log ] && item "aacar.log (Fahrzeugwerte)" "log car"
+     fi
+     mv -f $E $ESD
+ }
+@@ -705,6 +750,7 @@
+ net)      do_net; exit $? ;;
+ ssh)      do_ssh "$1"; rc=$? ;;
+ nav)      do_nav "$1" "$2"; rc=$? ;;
++car)      do_car "$1" "$2"; rc=$? ;;
+ hmilat)   need_card
+           [ -f $M/hmilat/hmilat.sh ] || { echo "FEHLER: mods/hmilat fehlt auf der Karte"; exit 1; }
+           case "$1" in

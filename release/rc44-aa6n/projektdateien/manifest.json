@@ -1,0 +1,12 @@
+{
+  "status": "BENCH CANDIDATE; EMULATOR-TESTED; NOT DEVICE-TESTED",
+  "AndroidAuto.RC44-AA6N": {
+    "bytes": 552124,
+    "sha256": "acc62c556c193ae170c4ea756f8cc5b9c9d01e9746dde8f4fec5e95549446c6f"
+  },
+  "base": {
+    "AndroidAuto.RC19-ZeroCopy": "379acb024747b7ceba9893b36bf9bc682e02ac4e17354e9a33fa2541ed907a89"
+  },
+  "aa_bin_sha256": "ad06eabffa742ab96e81d05c824b026d25c5a1b98faa2f92fdf80d7909930efe",
+  "config": "mods/aa/aa.cfg: RC44 no new keys (car/gps teardown fix); RC43 link= also binary requests and nav=/ram= keys; RC42 link= (aalink.log); RC41 car= (carsens.log); RC39 compass= call_avail= sdu= ui_upd=; RC38 nav_back= gps_rate= gps_lead= phone_gps=; RC37 vr_media= car_name= ping_to= fuel=; RC36 trace= (aatrace.log); RC35 huui= (aa6.log H lines); RC34 radio=2 answers the phone (mods/aa/radio.txt); RC33 adds cmedia= (cmedia.log); RC32 radio= (radio.log); RC31 keys touch touch_to ui ui_l ui_t ui_r ui_b ui_theme ui_hide myou guid48 bye (aa6.log)"
+}

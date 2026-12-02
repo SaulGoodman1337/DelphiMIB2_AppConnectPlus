@@ -1,0 +1,28 @@
+vbench - Software-Decoder-Benchmark fuer H.264, H.265, VP9 und AV1
+==================================================================
+
+Zweck: messen, wie viele Bilder pro Sekunde die beiden A15-Kerne des Radios
+in Software decodieren (FFmpeg 4.4.2 und dav1d 0.9.2, NEON). Davon haengt ab,
+ob H.265, VP9 oder AV1 fuer Android Auto ueberhaupt in Frage kommen.
+
+Ablauf
+  1. Schalterdatei mods/RUN_VBENCH liegt auf der Karte (Inhalt egal).
+  2. Radio starten, Karte steckt. 90 s nach dem Start laeuft der Test
+     einmal, Dauer etwa 5 Minuten. Android Auto in der Zeit NICHT nutzen,
+     sonst stimmen die Zahlen nicht.
+  3. Ergebnis steht in mods/log/vbench.log. Der Schalter loescht sich selbst.
+
+Testclips: 800x480, 60 fps, 3 Mbit/s, ohne B-Frames, 10 s (600 Bilder),
+kuenstliches Testbild. Jeder Clip laeuft mit 1 Thread, 2 Frame-Threads und
+2 Slice-Threads.
+
+Logzeile lesen
+  hevc 800x480 thr=2/frame frames=600 err=0 fps=71.3 cpu=188% ms/frame med=.. p99=.. max=.. chk=..
+  fps   so schnell wie moeglich decodiert. Fuer 60 fps im Betrieb sollte hier
+        deutlich mehr als 60 stehen (Reserve fuer HMI, Navi, Audio).
+  cpu   100 % = ein Kern voll.
+  chk   Pruefsumme der Bilder. Muss zur "soll"-Zeile am Ende passen, sonst
+        rechnet der Decoder falsch.
+
+Der Test schreibt nur in mods/log und nach /ramdisk/vbench (wird wieder
+geloescht). Keine Datei des Radios wird veraendert.

@@ -1,0 +1,28 @@
+AAHmiExt - gemeinsame HMI-Erweiterung (Android-Auto-Titel im Kombi, spaeter AA-Navi)
+==================================================================================
+Status: Pruefstand (Host-Test gegen die echten OEM-Klassen), NICHT am Radio getestet.
+
+Was es macht
+- Zeigt im Kombi (Audio-Anzeige im MFA) statt "Android Auto" den Titel, Interpret und Album
+  des Liedes, das gerade ueber Android Auto laeuft.
+- Daten kommen von AndroidAuto RC20-Media (aa.cfg: media=1) ueber /ramdisk/sdmods/media/now.txt.
+- Ohne Daten, bei Radio/USB/BT/CarPlay bleibt alles wie im Original.
+- aacar (Fahrzeugwerte): protokolliert, welche Fahrzeugwerte das Radio bekommt
+  (mods/log/aacar.log) und zeigt sie auf Wunsch statt des Audiotexts in der MFA
+  (mods/aacar.cfg: show=1/2, Testbilder test=1/2). Details: README-aacar-DE.md.
+
+Was geaendert wird (beides NICHT auf der AP-Pruefliste)
+- /extbin/apps/hmi/HMI/jar/TestInterface-H29.319.115.jar  (OEM-Inhalt + eigene Klassen aahmi/aamedia/aanav/aacar)
+- /extbin/apps/hmi/HMI/config/bundles.properties          (+ Bundle 77, in Lateload)
+Originale: .../jar/oem/, .../config/oem/ und mods/hmi-ext/backup/ auf der Karte.
+
+Installieren:   ksh <karte>/mods/hmi-ext/install-hmi-ext.sh   (danach Radio neu starten)
+Pruefen:        ksh <karte>/mods/hmi-ext/install-hmi-ext.sh check
+Entfernen:      ksh <karte>/mods/hmi-ext/uninstall-hmi-ext.sh (danach Radio neu starten)
+Abschalten ohne Deinstallation: leere Datei mods/HMI_OFF_aamedia.Component (bzw. _aanav/_aacar) auf der Karte.
+Log:            mods/log/hmi-ext.log  ("component started", "cluster hook installed", "now: <Titel>")
+
+Sicherheit
+- Das Bundle startet erst nach dem fertigen HMI-Start (Lateload) in einem eigenen Thread und
+  faengt alle Fehler ab. Es schreibt nichts, was das OEM-HMI nicht selbst schreiben wuerde:
+  es ersetzt nur in der fertigen Kombi-Meldung den Text "Android Auto" durch den Titel.

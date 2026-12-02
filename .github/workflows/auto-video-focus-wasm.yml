@@ -1,0 +1,158 @@
+name: Experimental Auto Video Focus WASM build
+on:
+  push:
+    branches: ['experimental/auto-video-focus-wasm-build']
+    paths: ['.github/workflows/auto-video-focus-wasm.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Fetch upstream WIT
+        run: |
+          mkdir -p hook/src hook/wit
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/aa-proxy/aa-proxy-rs/v1.3.0/wit/world.wit -o hook/wit/world.wit
+      - name: Generate hook
+        run: |
+          cat > hook/Cargo.toml <<'EOF'
+          [package]
+          name = "auto-video-focus"
+          version = "0.1.0"
+          edition = "2021"
+          [lib]
+          crate-type = ["cdylib"]
+          [package.metadata.component]
+          package = "aa:packet"
+          [package.metadata.component.target]
+          path = "wit"
+          world = "packet-hook"
+          [dependencies]
+          wit-bindgen-rt = { version = "0.41.0", features = ["bitflags"] }
+          EOF
+          cat > hook/src/lib.rs <<'EOF'
+          #[allow(warnings)]
+          mod bindings;
+          use bindings::aa::packet::{host, types::{ConfigView, CustomConfigEntry, CustomConfigSection, Decision, ModifyContext, Packet, ProxyType}};
+          use bindings::Guest;
+          use std::cell::Cell;
+          const VIDEO: u8 = 1;
+          const REQUEST: u16 = 0x8007;
+          const NOTIFICATION: u16 = 0x8008;
+          const CONFIG: u16 = 0x8003;
+          #[derive(Clone, Copy, PartialEq, Eq)]
+          enum Phase { Idle, Discovery, ReadyToAsk, Finished }
+          thread_local! {
+              static ENABLED: Cell<bool> = const { Cell::new(false) };
+              static PHASE: Cell<Phase> = const { Cell::new(Phase::Idle) };
+          }
+          fn enabled_value(s: &str) -> bool { matches!(s.trim(), "true" | "1" | "on") }
+          fn varint(b: &[u8], p: &mut usize) -> Option<u64> {
+              let mut v = 0u64;
+              for i in 0..10 {
+                  let x = *b.get(*p)?; *p += 1;
+                  if i == 9 && x > 1 { return None; }
+                  v |= ((x & 127) as u64) << (7*i);
+                  if x & 128 == 0 { return Some(v); }
+              }
+              None
+          }
+          fn status(b: &[u8]) -> Option<u64> {
+              let mut p = 0;
+              let mut result = None;
+              while p < b.len() {
+                  let tag = varint(b, &mut p)?;
+                  let field = tag >> 3;
+                  if field == 0 { return None; }
+                  if field == 1 {
+                      if tag & 7 != 0 { return None; }
+                      result = Some(varint(b, &mut p)?);
+                  } else {
+                      let n = match tag & 7 {
+                          0 => { varint(b, &mut p)?; 0 },
+                          1 => 8,
+                          2 => usize::try_from(varint(b, &mut p)?).ok()?,
+                          5 => 4,
+                          _ => return None,
+                      };
+                      p = p.checked_add(n)?;
+                      if p > b.len() { return None; }
+                  }
+              }
+              result
+          }
+          struct Component;
+          impl Guest for Component {
+              fn on_create() {
+                  ENABLED.set(host::get_config("enabled").as_deref().map(enabled_value).unwrap_or(false));
+                  PHASE.set(Phase::Idle);
+                  host::info("[auto-focus] loaded; parked testing only; enable then reconnect");
+              }
+              fn on_destroy() { PHASE.set(Phase::Idle); }
+              fn custom_configs() -> Vec<CustomConfigSection> {
+                  vec![CustomConfigSection { title: "Auto Video Focus (experimental)".into(), values: vec![CustomConfigEntry {
+                      name: "enabled".into(), typ: "boolean".into(), default_value: "false".into(), values: None,
+                      description: "One normal projected-focus request after initial video CONFIG READY; test while parked, reconnect after changing.".into(),
+                  }] }]
+              }
+              fn on_config_changed(name: String, value: String) {
+                  if name.rsplit('.').next() == Some("enabled") {
+                      ENABLED.set(enabled_value(&value));
+                      PHASE.set(Phase::Idle);
+                  }
+              }
+              fn modify_packet(_ctx: ModifyContext, pkt: Packet, _cfg: ConfigView) -> Decision {
+                  if !ENABLED.get() || !matches!(pkt.proxy_type, ProxyType::MobileDevice)
+                      || (pkt.packet_flags & 0x0b) != 0x0b || pkt.payload.len() < 2 {
+                      return Decision::Forward;
+                  }
+                  let id = u16::from_be_bytes([pkt.payload[0], pkt.payload[1]]);
+                  if id != pkt.message_id { return Decision::Forward; }
+                  if pkt.channel == 0 {
+                      match id {
+                          0x0005 => PHASE.set(Phase::Discovery),
+                          0x0006 if PHASE.get() == Phase::Discovery => {
+                              PHASE.set(Phase::ReadyToAsk);
+                              host::info("[auto-focus] discovery complete; waiting for video CONFIG READY");
+                          }
+                          _ => {}
+                      }
+                      return Decision::Forward;
+                  }
+                  if pkt.channel != VIDEO || (pkt.packet_flags & 4) != 0 { return Decision::Forward; }
+                  if matches!(id, REQUEST | NOTIFICATION) {
+                      if matches!(PHASE.get(), Phase::Discovery | Phase::ReadyToAsk) {
+                          PHASE.set(Phase::Finished);
+                          host::info("[auto-focus] existing focus exchange observed; no extra request");
+                      }
+                      return Decision::Forward;
+                  }
+                  if id == CONFIG && PHASE.get() == Phase::ReadyToAsk && status(&pkt.payload[2..]) == Some(2) {
+                      PHASE.set(Phase::Finished);
+                      let request = Packet { proxy_type: ProxyType::MobileDevice, channel: VIDEO,
+                          packet_flags: 0x0b, final_length: None, message_id: REQUEST,
+                          payload: vec![0x80, 0x07, 0x10, 0x01] };
+                      host::send(&request);
+                      host::info("[auto-focus] queued one projected-focus request to HU; grant is up to HU");
+                  }
+                  Decision::Forward
+              }
+              fn ws_script_handler(_topic: String, _payload: String) -> String { String::new() }
+          }
+          bindings::export!(Component with_types_in bindings);
+          EOF
+      - name: Build WASM component
+        working-directory: hook
+        run: |
+          rustup target add wasm32-wasip1
+          cargo install cargo-component --locked
+          cargo component build --release
+          test -s target/wasm32-wasip1/release/auto_video_focus.wasm
+          sha256sum target/wasm32-wasip1/release/auto_video_focus.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auto-video-focus-wasm-experimental
+          path: hook/target/wasm32-wasip1/release/auto_video_focus.wasm
+          if-no-files-found: error

@@ -1,0 +1,90 @@
+package aakeys;
+
+import org.dsi.ifc.androidauto2.CallState;
+
+/** Routing logic of KeyTap without radio: AA state from the AaState interceptor. */
+public final class HostTest {
+    static int fails, checks;
+
+    static void check(boolean ok, String what) {
+        checks++;
+        if (!ok) {
+            fails++;
+            System.out.println("FAIL " + what);
+        }
+    }
+
+    static Object[] k(int kbd, int key, int st) {
+        return new Object[] { new Integer(kbd), new Integer(key), new Integer(st), new Integer(0), new Integer(0) };
+    }
+
+    static boolean key(int kbd, int key, int st) {
+        return Component.KEYS.before("DSIKeyPanelListener", 0, 7, k(kbd, key, st));
+    }
+
+    public static void main(String[] a) throws Exception {
+        String cfg = "log=1\nremap=1\nkey_method=7\n"
+            + "1:1 = screen      # MEDIA\n"
+            + "4:50 = voice\n"
+            + "4:53 = phone nocall\n"
+            + "4:46 = vw:1:4\n"
+            + "1:78 = aus\n"
+            + "x:y = kaputt\n9:9 = unbekannt\n";
+        Config c = Config.parse(cfg);
+        check(c.n == 5, "5 rules parsed, got " + c.n);
+        Config m = Config.parse("*:3 = screen+aa:5\n1:3 = aa_screen + aa_voice nocall\n2:2 = screen+bogus\n3:3 = vw:1:1+aa:5\nvoice_delay=9999\n");
+        check(m.n == 2 && m.kbd[0] == Config.ANY && m.na[0] == 2 && m.act[0][1] == Config.A_AA && m.p1[0][1] == 5, "multi action + wildcard");
+        check(m.na[1] == 2 && m.act[1][1] == Config.A_VOICE && m.noCall[1], "old names, nocall");
+        check(m.voiceDelay == 3000, "voice_delay clamped");
+        check(m.find(1, 3) == 1 && m.find(4, 3) == 0 && m.find(4, 4) < 0, "exact keyboard before wildcard");
+        check(c.remap && c.keyMethod == 7, "remap/key_method");
+        check(c.act[0][0] == Config.A_SCREEN && c.act[1][0] == Config.A_VOICE && c.act[2][0] == Config.A_PHONE && c.noCall[2], "actions");
+        check(c.act[3][0] == Config.A_VW && c.vwKbd[3] == 1 && c.vwKey[3] == 4, "vw rule");
+        check(Config.parse(null).n == 0 && !Config.parse(null).remap, "no file = nothing");
+        Component.KEYS.cfg = c;
+
+        // AA not connected: everything goes to the OEM
+        check(key(1, 1, 1) && key(1, 1, 0), "MEDIA passes without AA");
+        // AA connected (videoAvailable true)
+        Component.AA.before("DSIAndroidAuto2Listener", 0, 1, new Object[] { Boolean.TRUE, new Integer(1) });
+        check(!key(1, 1, 1), "MEDIA press swallowed with AA");
+        check(!key(1, 1, 3), "MEDIA long-press state swallowed");
+        check(!key(1, 1, 0), "MEDIA release swallowed");
+        check(key(1, 4, 1) && key(1, 4, 0), "NAV without rule passes");
+        check(!key(4, 50, 1) && !key(4, 50, 0), "PTT -> voice");
+        // phone key, no call -> AA phone; with call -> OEM
+        check(!key(4, 53, 1) && !key(4, 53, 0), "phone key -> phone without call");
+        CallState cs = new CallState();
+        cs.status = 2;
+        Component.AA.before("DSIAndroidAuto2Listener", 0, 9, new Object[] { new CallState[] { cs }, new Integer(1) });
+        check(Component.AA.calls == 1, "call counted");
+        check(key(4, 53, 1) && key(4, 53, 0), "phone key to OEM during call");
+        // press taken, then call starts: release still ours
+        Component.AA.before("DSIAndroidAuto2Listener", 0, 9, new Object[] { new CallState[0], new Integer(1) });
+        check(!key(4, 53, 1), "phone press taken");
+        Component.AA.before("DSIAndroidAuto2Listener", 0, 9, new Object[] { new CallState[] { cs }, new Integer(1) });
+        check(!key(4, 53, 0), "release stays ours");
+        // vw remap edits args
+        Object[] x = k(4, 46, 1);
+        check(Component.KEYS.before("t", 0, 7, x), "vw remap delivered");
+        check(((Integer) x[0]).intValue() == 1 && ((Integer) x[1]).intValue() == 4, "vw remap args");
+        Object[] y = k(4, 46, 0);
+        Component.KEYS.before("t", 0, 7, y);
+        check(((Integer) y[1]).intValue() == 4, "vw remap release");
+        // other methods untouched
+        check(Component.KEYS.before("t", 0, 8, k(1, 1, 1)), "encoder/other method passes");
+        // AA disconnects while MEDIA held: release still swallowed, then OEM again
+        check(!key(1, 1, 1), "MEDIA held");
+        Component.AA.before("DSIAndroidAuto2Listener", 0, 1, new Object[] { Boolean.FALSE, new Integer(1) });
+        check(!key(1, 1, 0), "release after disconnect swallowed");
+        check(key(1, 1, 1) && key(1, 1, 0), "MEDIA back to OEM");
+        // remap=0: log only
+        Component.AA.before("DSIAndroidAuto2Listener", 0, 1, new Object[] { Boolean.TRUE, new Integer(1) });
+        Component.KEYS.cfg = Config.parse("remap=0\nkey_method=7\n1:1 = screen\n");
+        check(key(1, 1, 1) && key(1, 1, 0), "remap=0 passes");
+        // bad args never throw
+        check(Component.KEYS.before("t", 0, 7, new Object[] { "a", null, null, null, null }), "garbage passes");
+        System.out.println("aakeys host test: " + (checks - fails) + "/" + checks + " ok");
+        if (fails > 0) System.exit(1);
+    }
+}

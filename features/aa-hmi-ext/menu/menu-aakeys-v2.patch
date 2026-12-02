@@ -1,0 +1,80 @@
+--- a/release/sd-overlay/menu/menu.sh
++++ b/release/sd-overlay/menu/menu.sh
+@@ -23,6 +23,7 @@
+ #   menu.sh keys remap 0|1         Tasten-Umbelegung (mods/aakeys.cfg), 0 = nur Logger
+ #   menu.sh keys log 0|1           Tasten-Logger (mods/log/aakeys.log)
+ #   menu.sh keys comp on|off       Komponente aakeys ganz an/aus (mods/HMI_OFF_aakeys.Component, ab Neustart)
++#   menu.sh keys rule <T:K> on|off einzelne Regel in mods/aakeys.cfg an/aus (z. B. 4:50, *:1)
+ #   menu.sh hmilat start [sek] [notiz] | result | dauer   Touch-/HMI-Latenz messen (mods/hmilat, nur lesend)
+ #   menu.sh restart [force]        Android Auto neu starten (force: auch mit Telefon)
+ #   menu.sh reboot                 Radio jetzt neu starten (mods/reboot/reboot.sh, VIPCmd tdev r 4)
+@@ -542,7 +543,8 @@
+     comp=off) : > $M/HMI_OFF_aakeys.Component; sync 2>/dev/null; log "aakeys aus"
+               say "aakeys komplett aus (wirkt nach dem naechsten Radiostart). Alle Tasten wie von VW."; return 0 ;;
+     remap=[01]|log=[01]) ;;
+-    *) say "FEHLER: keys remap 0|1, keys log 0|1 oder keys comp on|off"; return 1 ;;
++    rule=*) keys_rule "$2" "$3"; return $? ;;
++    *) say "FEHLER: keys remap 0|1, keys log 0|1, keys rule <T:K> on|off oder keys comp on|off"; return 1 ;;
+     esac
+     [ -f $M/$KEYCFG_REL ] || { say "FEHLER: mods/aakeys.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
+     O=$CFG; CFG=$M/$KEYCFG_REL; NORAM=1
+@@ -560,6 +562,34 @@
+     return 0
+ }
+ 
++# Regeln in aakeys.cfg: aktiv "<T:K> = ...", abgeschaltet "#OFF <T:K> = ..."
++keys_rules() {  # Ausgabe je Regel: <T:K>|on/off|<Kommentar oder Aktion>
++    awk '{ l=$0; sub(/\r$/, "", l); st="on"
++           if (substr(l, 1, 5) == "#OFF ") { st="off"; l=substr(l, 6) }
++           if (l !~ /^[*x0-9]+:[0-9]+[ \t]*=/) next
++           k=l; sub(/[ \t]*=.*/, "", k); d=l; c=index(d, "#")
++           if (c > 0) d=substr(d, c+1); else { sub(/^[^=]*=[ \t]*/, "", d) }
++           gsub(/["]/, "", d); sub(/^[ \t]+/, "", d); print k "|" st "|" substr(d, 1, 40) }' "$M/$KEYCFG_REL" 2>/dev/null
++}
++keys_rule() {  # keys_rule <T:K> on|off
++    case "$2" in on|off) ;; *) say "FEHLER: keys rule <T:K> on|off"; return 1 ;; esac
++    F=$M/$KEYCFG_REL
++    [ -f $F ] || { say "FEHLER: mods/aakeys.cfg fehlt"; return 1; }
++    awk -v k="$1" -v w="$2" '
++    function hit(t) { return substr(t, 1, length(k)) == k && substr(t, length(k)+1, 1) ~ /[ \t=]/ }
++    { l=$0; o=l; off=0; if (substr(l, 1, 5) == "#OFF ") { off=1; l=substr(l, 6) }
++      if (hit(l)) { n++; if (w == "off") print "#OFF " l; else print l; next }
++      print o }
++    END { if (!n) exit 3 }' $F > $F.part
++    r=$?
++    [ $r = 3 ] && { rm -f $F.part; say "FEHLER: keine Regel $1 in mods/aakeys.cfg"; return 1; }
++    [ $r = 0 ] || { rm -f $F.part; say "FEHLER: aakeys.cfg nicht schreibbar"; return 1; }
++    mv -f $F.part $F && sync 2>/dev/null
++    log "aakeys Regel $1 $2"
++    say "Regel $1: $2 (wirkt nach hoechstens 10 s)."
++    return 0
++}
++
+ # ---------- WLAN ohne Zuendung (mods/wlanign) ----------
+ # wlanign.sh status: Ausgabe "on (pid N)" / "off (pid N)" / Fehlertext, Exit 0 an, 1 aus, 2 Fehler
+ wlanign_state() {
+@@ -826,8 +856,14 @@
+         if [ -f $M/$KEYCFG_REL ]; then
+             KR=$(keys_get remap); KR=${KR:-0}; KL=$(keys_get log); KL=${KL:-1}
+             scr "AA Tasten (Lenkrad/Radio)" "AA-Mods"
+-            item "Umbelegung an: MEDIA=AA, Sprache=Gemini, Telefon=AA (remap=1)$(mark "$KR" 1)" "keys remap 1"
++            item "Umbelegung an (remap=1)$(mark "$KR" 1)" "keys remap 1"
+             item "Umbelegung aus, alle Tasten wie VW (remap=0)$(mark "$KR" 0)" "keys remap 0"
++            keys_rules > $MD/keys.rules 2>/dev/null
++            while IFS='|' read RK RS RD; do
++                [ -n "$RK" ] || continue
++                if [ "$RS" = on ]; then item "$RK $RD: AN   (waehlen = aus)" "keys rule $RK off"
++                else item "$RK $RD: aus   (waehlen = an)" "keys rule $RK on"; fi
++            done < $MD/keys.rules
+             item "Tasten-Logger an (log=1)$(mark "$KL" 1)" "keys log 1"
+             item "Tasten-Logger aus (log=0)$(mark "$KL" 0)" "keys log 0"
+             if [ -f $M/HMI_OFF_aakeys.Component ]; then
+@@ -866,7 +902,7 @@
+ nav)      do_nav "$1" "$2"; rc=$? ;;
+ wlanign)  do_wlanign "$1"; rc=$? ;;
+ car)      do_car "$1" "$2"; rc=$? ;;
+-keys)     do_keys "$1" "$2"; rc=$? ;;
++keys)     do_keys "$1" "$2" "$3"; rc=$? ;;
+ hmilat)   need_card
+           [ -f $M/hmilat/hmilat.sh ] || { echo "FEHLER: mods/hmilat fehlt auf der Karte"; exit 1; }
+           case "$1" in

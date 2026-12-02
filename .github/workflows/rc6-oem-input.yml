@@ -1,0 +1,41 @@
+name: RC6 OEM input verification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/rc6-oem-input.yml'
+      - 'release/rc6/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Extract and verify existing OEM binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rc6-oem"
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, os, zipfile
+          archive = Path("research/androidauto-oem/input/analysis-input.zip")
+          with zipfile.ZipFile(archive) as z:
+              entries = [n for n in z.namelist() if n == "AndroidAuto"]
+              assert len(entries) == 1, entries
+              data = z.read(entries[0])
+          expected = "797264def1eb4bc96d3b8adcb63d54c3344d50889f760a23e69b2bc574cb81e0"
+          assert len(data) == 482967
+          assert hashlib.sha256(data).hexdigest() == expected
+          target = Path(os.environ["RUNNER_TEMP"]) / "rc6-oem" / "AndroidAuto"
+          target.write_bytes(data)
+          print("Verified OEM AndroidAuto", expected)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rc6-oem-verified
+          path: ${{ runner.temp }}/rc6-oem/AndroidAuto
+          if-no-files-found: error
+          retention-days: 1

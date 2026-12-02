@@ -1,0 +1,83 @@
+--- a/cfg.c	2026-12-01 13:13:15.803259155 +0000
++++ b/cfg.c	2026-12-01 13:13:15.817754481 +0000
+@@ -32,11 +32,11 @@
+ #define STRIDE 0x1c         /* sizeof(std::string) in this binary */
+ #define CAR_BASE 0x14       /* make, model, year, vehicle id */
+ #define HU_BASE 0x84        /* hu make, hu model, hu sw build, hu sw version */
+-#define BUF_SIZE 1696   /* RC26: -4 for afocus */ /* RC25: -4 for rxprio */ /* was 1704 */   /* RC20: -8 for media/media_log */ /* was 1712 */   /* RC17: -12 for vsync/buffers/prio, -64 so prof can grow (0x74c -> 0x70c) */
++#define BUF_SIZE 1684   /* GPS: -12 for gps, gps_log, gps state */ /* RC26: -4 for afocus */ /* RC25: -4 for rxprio */ /* was 1704 */   /* RC20: -8 for media/media_log */ /* was 1712 */   /* RC17: -12 for vsync/buffers/prio, -64 so prof can grow (0x74c -> 0x70c) */
+ #define MAX_STR 63
+ 
+-enum { K_DPI, K_CREDITS, K_FPS, K_RES, K_PROF, K_NAV, K_PHONE, K_COPY, K_VSYNC, K_BUFFERS, K_PRIO, K_MEDIA, K_RXPRIO, K_AFOCUS, K_STR0 };
+-enum { N_STR = 12, S_PROF_LOG = 8, S_NAV_LOG = 9, S_PHONE_LOG = 10, S_MEDIA_LOG = 11, N_KEYS = K_STR0 + N_STR };
++enum { K_DPI, K_CREDITS, K_FPS, K_RES, K_PROF, K_NAV, K_PHONE, K_COPY, K_VSYNC, K_BUFFERS, K_PRIO, K_MEDIA, K_RXPRIO, K_AFOCUS, K_GPS, K_STR0 };
++enum { N_STR = 13, S_PROF_LOG = 8, S_NAV_LOG = 9, S_PHONE_LOG = 10, S_MEDIA_LOG = 11, S_GPS_LOG = 12, N_KEYS = K_STR0 + N_STR };
+ 
+ /* RC11b: thread entry points are compiled as ARM code. QNX starts a new
+  * thread at the raw entry address in ARM state (the Thumb bit is not
+@@ -56,6 +56,7 @@
+     int num[K_STR0];        /* 0 = keep default */
+     const char *str[N_STR]; /* 0 = keep runtime value */
+     char buf[BUF_SIZE];
++    void *gps;              /* GPS logger state (gps.c), set once */
+ };
+ 
+ #ifndef CFG_HOST_TEST
+@@ -73,9 +74,9 @@
+ 
+ /* Order must match enum and the identity field order. */
+ static const char keys[] =
+-    "dpi\0credits\0fps\0resolution\0profile\0navtrace\0phonetrace\0copy\0vsync\0buffers\0prio\0media\0rxprio\0afocus\0"
++    "dpi\0credits\0fps\0resolution\0profile\0navtrace\0phonetrace\0copy\0vsync\0buffers\0prio\0media\0rxprio\0afocus\0gps\0"
+     "make\0model\0year\0vehicle_id\0"
+-    "hu_make\0hu_model\0hu_sw_build\0hu_sw_version\0profile_log\0navtrace_log\0phonetrace_log\0media_log\0";
++    "hu_make\0hu_model\0hu_sw_build\0hu_sw_version\0profile_log\0navtrace_log\0phonetrace_log\0media_log\0gps_log\0";
+ 
+ static const char res800[] = "800x480";
+ 
+@@ -125,6 +126,7 @@
+     case K_PRIO: return number(v, 10, 30);
+     case K_MEDIA: return number(v, 0, 1);   /* RC20 */
+     case K_RXPRIO: return number(v, 10, 40); /* RC25 */
++    case K_GPS: return number(v, 0, 1);      /* GPS logger (gps.c) */
+     case K_AFOCUS: return number(v, 0, 3);   /* RC26: 1 transient loss, RC27: 2 answer requests, 3 both */
+     default: return 0;
+     }
+--- a/nav.c	2026-12-01 13:13:15.803470242 +0000
++++ b/nav.c	2026-12-01 13:13:15.817985373 +0000
+@@ -384,6 +384,7 @@
+ static void phone_gal(const struct cfg *c, void *gal);
+ static void crash_init(void);   /* RC22 (crash.c) */
+ static void media_gal(const struct cfg *c, void *gal);   /* RC20 (media.c) */
++static void gps_gal(const struct cfg *c);                /* GPS logger (gps.c) */
+ 
+ /* Replaces bl GalReceiver::start at 0x11eb94 (r0 = GalReceiver*). */
+ __attribute__((used)) int nav_gal_start(void *gal)
+@@ -397,5 +398,6 @@
+     }
+     phone_gal(c, gal);
+     media_gal(c, gal);            /* RC20 */
++    gps_gal(c);                   /* GPS logger */
+     return OEM_GAL_START(gal);
+ }
+--- a/aa.c	2026-12-01 13:13:15.803145848 +0000
++++ b/aa.c	2026-12-01 13:13:15.818106301 +0000
+@@ -8,3 +8,4 @@
+ #include "media.c"   /* RC20 */
+ #include "crash.c"   /* RC22: fault handler + event ring */
+ #include "focus.c"   /* RC26: audio focus */
++#include "gps.c"     /* GPS logger */
+--- a/aa.cfg	2026-12-01 13:13:15.803157535 +0000
++++ b/aa.cfg	2026-12-01 13:15:27.186872613 +0000
+@@ -49,6 +49,11 @@
+ # nach /ramdisk/sdmods/media/ schreiben (fuer die HMI-Anzeige) und loggen.
+ media=1
+ #media_log=media.log
++# GPS-Logger (RC28): 1 = jede Auto-Position, die AA ans Handy weitergibt,
++# max. 1x/s als "L lat= lon= ..." und Satelliten als "G use= view=" in gps.log.
++# Keine L-Zeilen waehrend AA laeuft = Radio hat keinen Fix bzw. gibt nichts weiter.
++gps=1
++#gps_log=gps.log
+ 
+ # Kennung (max. 63 Zeichen), auskommentiert = Radiowert.
+ #make=Volkswagen

@@ -1,0 +1,18 @@
+[package]
+name = "mib2link"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+description = "aa-proxy-rs WASM hook: tunnels small text messages from a phone app (WebSocket) to the MIB2 head unit inside the Android Auto stream"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wit-bindgen = "0.51.0"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"

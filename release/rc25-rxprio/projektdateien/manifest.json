@@ -1,0 +1,12 @@
+{
+  "status": "BENCH CANDIDATE; NOT DEVICE-TESTED; NO RELEASE",
+  "AndroidAuto.RC25-RxPrio": {
+    "bytes": 508112,
+    "sha256": "2274ed998eb88a4a677aa1749c63de838900f7f1e673f019dc53f2c42b587dcf"
+  },
+  "base": {
+    "AndroidAuto.RC19-ZeroCopy": "379acb024747b7ceba9893b36bf9bc682e02ac4e17354e9a33fa2541ed907a89"
+  },
+  "aa_bin_sha256": "5af35ff8bce13ac71eb8deda6ec57b5fa10edb1867eb51d1be00629593621831",
+  "config": "mods/aa/aa.cfg unchanged; crash.log in <card>/mods/log is always on"
+}

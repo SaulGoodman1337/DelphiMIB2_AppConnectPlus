@@ -1,0 +1,5 @@
+drain 00126d98
+pipeline_decode 00126b88
+pipeline_flush 00126dd4
+pipeline_uninit 00126df0
+render_main 00126e0c

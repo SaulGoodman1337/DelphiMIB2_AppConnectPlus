@@ -1,0 +1,202 @@
+/* RC10 (= RC9 + nav trace switch): Android Auto settings from an SD card config file.
+ * Copied from release/rc9-profiler/cfg.c; only the navtrace keys are new.
+ *
+ * Freestanding Thumb-2 code placed at fixed addresses in AndroidAuto (OEM
+ * SHA-256 797264de...1e0) on top of RC7-Pipeline. It calls only functions
+ * that already exist in the binary (PLT entries and local std::string
+ * helpers), so no new imports. Every value that is missing or invalid in the
+ * config keeps the built-in RC7 default (60 FPS, 110 DPI, 4 credits,
+ * 800x480) or the identity the OEM code computes at runtime.
+ *
+ * Hooks (each replaces one existing bl in ARM code with blx to Thumb):
+ *   cfg_credits  at 0x124d98  setMaxUnackedFrames(sink, 4)
+ *   cfg_video    at 0x125010  VideoSink::addSupportedConfiguration(...)
+ *   cfg_car      at 0x120cc4  car identity: make, model, year, vehicle id
+ *   cfg_hu       at 0x120d08  head unit identity: make, model, sw build, sw version
+ */
+
+typedef unsigned int u32;
+
+/* Existing OEM code, called through pointers so that blx switches to ARM. */
+#ifndef CFG_HOST_TEST
+#define OEM_OPEN        ((int (*)(const char *, int, ...))0x1048c0)
+#define OEM_READ        ((int (*)(int, void *, u32))0x104b30)
+#define OEM_CLOSE       ((int (*)(int))0x104d64)
+#define OEM_SET_CREDITS ((void (*)(void *, int))0x125b88)
+#define OEM_ADD_CONFIG  ((int (*)(void *, int, int, int, int, int, int, int))0x104e78)
+#define OEM_SET_CAR     ((void (*)(void *, void *, void *, void *, void *))0x120aa4)
+#define OEM_SET_HU      ((void (*)(void *, void *, void *, void *, void *))0x120b14)
+#define OEM_ASSIGN      ((void *(*)(void *, const char *))0x106bcc) /* std::string::assign(const char*) */
+#endif
+
+#define STRIDE 0x1c         /* sizeof(std::string) in this binary */
+#define CAR_BASE 0x14       /* make, model, year, vehicle id */
+#define HU_BASE 0x84        /* hu make, hu model, hu sw build, hu sw version */
+#define BUF_SIZE 1792
+#define MAX_STR 63
+
+enum { K_DPI, K_CREDITS, K_FPS, K_RES, K_PROF, K_NAV, K_STR0 };
+enum { N_STR = 10, S_PROF_LOG = 8, S_NAV_LOG = 9, N_KEYS = K_STR0 + N_STR };
+
+struct cfg {
+    volatile int state;     /* 0 = not loaded, 1 = loading, 2 = ready */
+    int num[K_STR0];        /* 0 = keep default */
+    const char *str[N_STR]; /* 0 = keep runtime value */
+    char buf[BUF_SIZE];
+};
+
+#ifndef CFG_HOST_TEST
+_Static_assert(sizeof(struct cfg) == 0x744, "aa.ld cfg_state size");
+#endif
+extern struct cfg cfg_state; /* defined in aa.ld: zero-filled RW tail */
+struct cfg *cfg_get(void);
+
+/* Packed string lists, placed in the free tail of the RC7 decode region
+ * (see aa.ld). Each entry ends with NUL, the list with an empty entry.
+ * The SD overlay copies the card file to /ramdisk/sdmods (/tmp = /dev/shmem has no mkdir), so the card may be
+ * removed at runtime; /sdc1 is for installs without the overlay. */
+static const char paths[] = "/ramdisk/sdmods/aa.cfg\0/sdc1/mods/aa/aa.cfg\0";
+
+/* Order must match enum and the identity field order. */
+static const char keys[] =
+    "dpi\0credits\0fps\0resolution\0profile\0navtrace\0"
+    "make\0model\0year\0vehicle_id\0"
+    "hu_make\0hu_model\0hu_sw_build\0hu_sw_version\0profile_log\0navtrace_log\0";
+
+static const char res800[] = "800x480";
+
+static const char *next(const char *s)
+{
+    while (*s++) { }
+    return s;
+}
+
+static int same(const char *a, const char *b)
+{
+    while (*a && *a == *b) { ++a; ++b; }
+    return *a == *b;
+}
+
+static int blank(char ch)
+{
+    return ch == ' ' || ch == '\t';
+}
+
+static int number(const char *s, int lo, int hi)
+{
+    int v = 0;
+    if (!*s) return 0;
+    for (; *s; ++s) {
+        if (*s < '0' || *s > '9' || v > 10000) return 0;
+        v = v * 10 + (*s - '0');
+    }
+    return v >= lo && v <= hi ? v : 0;
+}
+
+static int value(int k, const char *v)
+{
+    switch (k) {
+    case K_DPI: return number(v, 60, 480);
+    case K_CREDITS: return number(v, 1, 8);
+    case K_FPS: { int f = number(v, 30, 60); return f == 30 || f == 60 ? f : 0; }
+    /* 720p/1080p exceed the MCP decoder limit of 1024x480 set in the boot image. */
+    case K_RES: return same(v, res800) ? 1 : 0;
+    case K_PROF: return number(v, 0, 1);
+    case K_NAV: return number(v, 0, 2);
+    default: return 0;
+    }
+}
+
+static void parse(struct cfg *c, int len)
+{
+    char *p = c->buf, *end = c->buf + len;
+    while (p < end) {
+        char *line = p, *eq = 0, *e, *val;
+        const char *key;
+        int k;
+        while (p < end && *p != '\n') { if (*p == '=' && !eq) eq = p; ++p; }
+        e = p;
+        if (p < end) ++p;
+        *e = 0;
+        if (line == c->buf && (unsigned char)line[0] == 0xef &&
+            (unsigned char)line[1] == 0xbb && (unsigned char)line[2] == 0xbf)
+            line += 3; /* UTF-8 BOM from Windows editors */
+        while (blank(*line)) ++line;
+        if (*line == '#' || !eq || eq < line) continue;
+        while (e > eq + 1 && (e[-1] == '\r' || blank(e[-1]))) *--e = 0;
+        val = eq + 1;
+        while (blank(*val)) ++val;
+        *eq = 0;
+        while (eq > line && blank(eq[-1])) *--eq = 0;
+        for (k = 0, key = keys; k < N_KEYS; ++k, key = next(key)) {
+            if (!same(line, key)) continue;
+            if (k >= K_STR0) {
+                if (*val && e - val <= MAX_STR) c->str[k - K_STR0] = val;
+            } else {
+                c->num[k] = value(k, val);
+            }
+            break;
+        }
+    }
+}
+
+struct cfg *cfg_get(void)
+{
+    struct cfg *c = &cfg_state;
+    int expected = 0;
+    if (__atomic_load_n(&c->state, __ATOMIC_ACQUIRE) == 2) return c;
+    if (__atomic_compare_exchange_n(&c->state, &expected, 1, 0,
+                                    __ATOMIC_ACQUIRE, __ATOMIC_ACQUIRE)) {
+        const char *path;
+        for (path = paths; *path; path = next(path)) {
+            int fd = OEM_OPEN(path, 0 /* O_RDONLY */);
+            int n, len = 0;
+            if (fd < 0) continue;
+            while (len < BUF_SIZE - 1 && (n = OEM_READ(fd, c->buf + len, BUF_SIZE - 1 - len)) > 0)
+                len += n;
+            OEM_CLOSE(fd);
+            c->buf[len] = 0;
+            parse(c, len);
+            break;
+        }
+        __atomic_store_n(&c->state, 2, __ATOMIC_RELEASE);
+    } else {
+        while (__atomic_load_n(&c->state, __ATOMIC_ACQUIRE) != 2) { }
+    }
+    return c;
+}
+
+void cfg_credits(void *sink, int def)
+{
+    struct cfg *c = cfg_get();
+    OEM_SET_CREDITS(sink, c->num[K_CREDITS] ? c->num[K_CREDITS] : def);
+}
+
+int cfg_video(void *sink, int res, int fps, int wmargin, int hmargin,
+              int density, int depth, int aspect)
+{
+    struct cfg *c = cfg_get();
+    if (c->num[K_RES]) res = c->num[K_RES];
+    if (c->num[K_FPS]) fps = c->num[K_FPS];
+    if (c->num[K_DPI]) density = c->num[K_DPI];
+    return OEM_ADD_CONFIG(sink, res, fps, wmargin, hmargin, density, depth, aspect);
+}
+
+static void identity(char *obj, u32 base, const char *const *s)
+{
+    int i;
+    for (i = 0; i < 4; ++i)
+        if (s[i]) OEM_ASSIGN(obj + base + i * STRIDE, s[i]);
+}
+
+void cfg_car(void *obj, void *make, void *model, void *year, void *id)
+{
+    OEM_SET_CAR(obj, make, model, year, id);
+    identity(obj, CAR_BASE, cfg_get()->str);
+}
+
+void cfg_hu(void *obj, void *make, void *model, void *build, void *version)
+{
+    OEM_SET_HU(obj, make, model, build, version);
+    identity(obj, HU_BASE, cfg_get()->str + 4);
+}

@@ -1,0 +1,17 @@
+name: AA metadata host tests
+on:
+  push:
+    paths: ['features/aa-metadata/**','.github/workflows/aa-metadata-host.yml']
+  pull_request:
+    paths: ['features/aa-metadata/**','.github/workflows/aa-metadata-host.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: |
+          cd features/aa-metadata
+          c++ -std=c++98 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer metadata.cpp test_metadata.cpp -o /tmp/metadata_test
+          /tmp/metadata_test

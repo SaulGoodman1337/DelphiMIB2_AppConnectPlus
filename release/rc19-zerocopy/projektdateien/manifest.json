@@ -1,0 +1,12 @@
+{
+  "status": "BENCH CANDIDATE; NOT DEVICE-TESTED; NO RELEASE",
+  "AndroidAuto.RC19-ZeroCopy": {
+    "bytes": 498509,
+    "sha256": "379acb024747b7ceba9893b36bf9bc682e02ac4e17354e9a33fa2541ed907a89"
+  },
+  "base": {
+    "AndroidAuto.RC13-PhoneTrace": "c6dfca2ffebfd39c9bce7703b3e1f58f609ef35bb15d33a89e5ba363b166f52e"
+  },
+  "aa_bin_sha256": "650cbbc34dc26545c4480c58362193f74d18a7ec7b119ed1182d7d6ee83b6ddf",
+  "config": "mods/aa/aa.cfg (read from /ramdisk/sdmods/aa.cfg, then <card>/mods/aa/aa.cfg)"
+}

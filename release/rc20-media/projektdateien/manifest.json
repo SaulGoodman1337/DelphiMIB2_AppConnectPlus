@@ -1,0 +1,12 @@
+{
+  "status": "BENCH CANDIDATE; NOT DEVICE-TESTED; NO RELEASE",
+  "AndroidAuto.RC20-Media": {
+    "bytes": 502699,
+    "sha256": "9c9ff0cd80183e7030b8ed73fbe115fea49cdfc0c2c9aa5841fe5b04770f3e00"
+  },
+  "base": {
+    "AndroidAuto.RC19-ZeroCopy": "379acb024747b7ceba9893b36bf9bc682e02ac4e17354e9a33fa2541ed907a89"
+  },
+  "aa_bin_sha256": "011ce3cc3c06772d398a1894ccf1e55db88c0a2713d1ce6205006534725b027d",
+  "config": "mods/aa/aa.cfg, new key media=0/1 (+ media_log)"
+}

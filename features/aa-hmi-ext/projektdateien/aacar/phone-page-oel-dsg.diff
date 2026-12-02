@@ -1,0 +1,15 @@
+diff --git a/features/aa-hmi-ext/aacar.cfg b/features/aa-hmi-ext/aacar.cfg
+index 8f19450..96aa8a0 100644
+--- a/features/aa-hmi-ext/aacar.cfg
++++ b/features/aa-hmi-ext/aacar.cfg
+@@ -63,8 +63,8 @@ phone_home=120
+ # Telefon-Startseite im Kombi (bleibt dauerhaft stehen): statt Netzbetreiber bzw.
+ # Handyname eine Zeile mit Werten. Leer = normal. Nur Anzeige, am Telefonieren aendert
+ # sich nichts.
+-phone_net=Oel {oil} Wa {cool}
+-phone_dev=
++phone_net=DSG {gbx} C
++phone_dev=ÖL {oil} C
+ # Mindestabstand zwischen zwei Listen-Updates ans Kombi in ms (0 = sobald sich ein Wert aendert,
+ # hoechstens 1x pro Sekunde). Zum Testen, ob Updates die Liste im Kombi schliessen: phone_ms=600000
+ phone_ms=0
