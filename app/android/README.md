@@ -1,0 +1,255 @@
+# AppConnect+ (Android-App, früher „AA-Fahrzeug“)
+
+Handy-App und zwei Android-Auto-Apps für das Delphi MIB2 (MST2_EU_VW_P0879D). Erst Kurzüberblick (Bauen, Aufbau), danach die ausführliche Beschreibung mit Begründungen und Prüfplan. Befunde, Backlog und Forschung liegen im privaten Begleit-Repo (`privat/docs/`).
+
+## Bauen
+
+Nur auf GitHub Actions (die Cloud-Sitzungen erreichen das Android SDK nicht):
+`.github/workflows/app-apk.yml` baut bei jedem Push auf `app/android/**`, lässt die
+JVM-Tests laufen und legt APK, Log und Status auf den Branch `ci/app-build`.
+Auf `main` hängt der Workflow die APK an das Release `app-v<VERSION>`
+(Datei `VERSION`), von anderen Branches an das Vorab-Release `app-dev`.
+
+Lokal, mit Android SDK: `gradle -p app/android assembleRelease testReleaseUnitTest`.
+
+Tests ohne Android:
+- `sh hosttest/run.sh`: WebSocket-Client, Datei-Protokoll RadioFiles gegen simulierten Hook + Radio, OSM-Tempolimit (Java).
+- `app/src/test/.../PureLogicTest.kt`: Formeln, ELM-Antworten, OBD-Befehlsformat, Wertedateien, cfg-Editor (Kotlin, JUnit).
+
+## Aufbau (Paket `de.mib2mods.aafahrzeug`)
+
+| Ordner | Inhalt |
+|---|---|
+| `link/` | `DongleLink` (Dongle-Suche, WebSocket zum Hook mib2link), `LinkManager` (nur bei aktivem AA, Statusfrage, Werte-Abruf, aaapp-Befehle), `RadioPaths` (alle Kartenpfade, altes/neues Layout) |
+| `RadioFiles.java`, `WsLink.java` | Datei-Protokoll RC43 link_bin und WebSocket-Client (unverändert aus 0.9.4, Host-getestet) |
+| `flash/` | `FlashService` (Vordergrund-Dienst dataSync, Fortschritt in %), `FlashState` |
+| `update/` | GitHub-Releases (SD-Pakete `sd-*`, App `app-v*`), App-Selbstupdate per PackageInstaller |
+| `data/` | `DataHub` (alle Live-Werte), `Signals` (Katalog), `RadioValues` (Wertedateien), `PhoneSensors` (GPS) |
+| `obd/` | OBDLink MX+ über Bluetooth SPP: `ObdSource`, `ObdCommand` (eigene Befehle), `Formula`, `ElmParser` |
+| `dash/` | `DashRenderer` (animierte Instrumente, gleicher Code im Auto und in der Vorschau), `DashConfig` |
+| `car/` | AA-App „AppConnect+“ (Vorlagen) und AA-App „AC+ Dashboard“ (Navigations-Kategorie, eigene Surface) |
+| `ui/` | Handy-Oberfläche (Jetpack Compose, Material 3) |
+| `tools/` | cfg-Editor (`CfgFile`), Wartung auf der Karte (`RadioTools`) |
+| `LimitService.java`, `OsmLimit.java`, `GpsLog.java` | Tempolimit aus GPS + OpenStreetMap (aus 0.9.4, angepasst) |
+
+Signaturschlüssel `app/sideload.keystore` (Passwort `android`, kein Geheimnis): gleiche
+Signatur wie AA-Fahrzeug 0.x, daher installiert sich 1.0 als Update über die alte App.
+
+---
+
+## AppConnect+ 1.0: modernisierte Android-App mit AA-Dashboard
+
+Stand 2026-12-03. Auftrag Daniel (2026-12-02 23:42): moderne, aufgeräumte Oberfläche;
+Flash läuft beim App-Wechsel weiter und zeigt sich oben als Benachrichtigung mit Prozent;
+Pakete aus Releases dieses Repos; Bluetooth-/WLAN-Verbindung raus, Verbindung nur bei
+verbundenem Android Auto, Dongle findet sich selbst; AA-Oberfläche modernisieren; zweite
+AA-App als animiertes Dashboard mit konfigurierbaren Anzeigen; Werte später auch vom
+OBDLink MX+, mit eigenen Befehlen.
+
+Code: `app/android` (Vorgänger AA-Fahrzeug 0.9.4, Branch `claude/project-thread-9u1xjz`
+im alten Repo Mib2DelphiAppconnect60fpsmod, `features/aa-carapp/android`).
+
+### 1. Was sich gegenüber 0.9.4 ändert
+
+| Bereich | 0.9.4 | 1.0 |
+|---|---|---|
+| Sprache/UI | Java, Views per Code, eine lange Seite | Kotlin + Jetpack Compose, Material 3, vier Bereiche (Start, Pakete, Dashboard, Werkzeuge) |
+| Weg zum Radio | Tunnel über Dongle **und** aaappd direkt (BT-PAN / gemeinsames WLAN, UDP-Beacon, /24-Scan) | nur Tunnel über Dongle; aaappd-Weg (`RadioLink`) gelöscht |
+| Verbindungsaufbau | jederzeit, sobald WLAN da | nur wenn Android Auto verbunden ist (`CarConnection` = PROJECTION) |
+| Dongle-Adresse | Gateway oder Handeingabe | automatische Suche über mehrere Kandidaten, Handeingabe nur noch als Notnagel |
+| Flash | im Activity-Thread, bricht beim App-Wechsel ab | Vordergrund-Dienst `dataSync` mit WakeLock, Benachrichtigung mit Prozent und Abbrechen |
+| Paketquelle | ZIP-Datei am Handy | GitHub-Releases (`sd-*`) oder ZIP-Datei |
+| App-Update | APK von Hand | Release `app-v*`, in der App „Herunterladen und installieren“ |
+| Fahrzeugwerte | über aaappd HTTP `/v` (seit dem Dongle-Umstieg tot) | über den Tunnel aus `ram/aaapp/values.txt`, `ram/aa_car`, `ram/aa_battery` |
+| Einstellungen | Texteditor | Editor mit Schaltern/Feldern je Schlüssel und Kommentar als Erklärung, Textmodus bleibt |
+| AA | eine App (Kacheln, Listen) | „AppConnect+“ (Vorlagen, überarbeitet) + „AC+ Dashboard“ (eigene Zeichenfläche, animiert) |
+| Datenquellen | nur Radio | Radio, Handy-GPS, OBDLink MX+ mit eigenen OBD-/UDS-Befehlen |
+
+`applicationId` bleibt `de.mib2mods.aafahrzeug`, Signatur bleibt `sideload.keystore`:
+1.0 installiert sich als Update über 0.9.x, Einstellungen der alten App werden nicht
+übernommen (neue Datei `app`), das Tempolimit ist standardmäßig an wie vorher.
+
+### 2. Verbindung zum Radio
+
+#### 2.1 Warum nur noch der Tunnel
+Das Handy-WLAN hängt während Wireless AA am Access Point des Dongles (aa-proxy-rs), das
+Radio ist per IP nicht erreichbar; PAN/RFCOMM sind tot (PR #71), siehe
+`privat/docs/analysis/aa-link-app-radio.md`. Der einzige funktionierende Weg ist der Tunnel im
+AA-Datenstrom: App → WebSocket `ws://<dongle>/ws` → WASM-Hook `mib2link` → Steuerkanal
+0x4D32/0x4D34 → AndroidAuto RC43+ `link=1` → Dateien auf der Karte bzw. in
+`/ramdisk/sdmods`. Die Kartenseite (aaappd, aaapp.sh, PAN-Patch) ist laut
+`privat/docs/sd-karte-struktur.md` ebenfalls entfernt.
+
+#### 2.2 Nur bei verbundenem Android Auto
+`LinkManager` beobachtet `androidx.car.app.connection.CarConnection.getType()`. Der Wert
+kommt vom Android-Auto-Dienst des Handys und ist `CONNECTION_TYPE_PROJECTION`, solange
+eine AA-Sitzung läuft, auch drahtlos über den Dongle. Nur dann laufen Statusfrage,
+Werte-Abruf und Tempolimit-Versand; `DongleLink` verweigert ohne AA jede Verbindung
+(„Android Auto ist nicht verbunden“). Begründung: ohne AA-Sitzung trägt der Tunnel keine
+Daten (Hook meldet `aa=0`), jeder Versuch kostet nur Akku. Falls CarConnection auf einem
+Handy nicht zuverlässig meldet, gibt es in Werkzeuge > Verbindung „Auch ohne erkannte
+AA-Verbindung versuchen“.
+
+#### 2.3 Dongle-Suche
+Kandidaten der Reihe nach, je 1,5 s Zeit für WebSocket-Aufbau und Antwort auf `?`:
+1. feste Adresse (nur wenn eingetragen),
+2. zuletzt gefundene Adresse (Prefs `last_dongle`),
+3. Default-Gateway des WLANs (aa-proxy-rs: 10.0.0.1),
+4. DHCP-Server des WLANs (Android 11+, für Access Points ohne Default-Route),
+5. `.1` des eigenen /24-Netzes, dann 10.0.0.1 und 192.168.4.1.
+Der erste Kandidat, dessen Hook mit `ok …`/`err …` antwortet, gewinnt. Antwortet nur
+der WebSocket (Hook stumm), meldet die App „Hook mib2link antwortet nicht (nicht
+installiert oder mitm aus?)“. Die Sockets werden an das WLAN-Netz gebunden
+(`Network.bindSocket`), weil Android sonst Mobilfunk nimmt (WLAN ohne Internet).
+
+#### 2.4 Ablauf im Betrieb
+- alle 5 s Statusfrage `?` an den Hook (geht nicht ans Radio, kostet keine Tunnel-Bandbreite);
+- beim ersten aktiven Tunnel einmal `INFO`, `VERSION.txt` und Layout-Erkennung
+  (`mods/config/aa.cfg` vorhanden = neues Kartenlayout);
+- solange jemand Werte braucht (Startseite, Dashboard am Handy, Dashboard/Werte im Auto)
+  alle 2 s die drei Wertedateien lesen (je Datei ein `READ`, typisch < 4 KB);
+- während eines Flashs ruhen Statusfrage und Werte, damit der Upload die volle
+  Tunnel-Bandbreite bekommt (gemessen ~100 KB/s, `aa-link-app-radio.md`).
+
+### 3. Pakete und Flash
+
+#### 3.1 Releases (abgestimmt mit dem Repo-Umzug)
+Die App liest `https://api.github.com/repos/SaulGoodman1337/DelphiMIB2_AppConnectPlus/releases`
+(öffentlich, kein Token; GitHub erlaubt 60 Abrufe pro Stunde und IP, die App fragt nur
+beim Öffnen der Paketseite und auf Knopfdruck):
+- Tag `sd-<name>-<datum>` mit einem `.zip` im Kartenformat = SD-Paket; Release-Text mit
+  Zeile `Kanal: stabil` oder `Kanal: test` (ohne Zeile: Vorab-Release = test). Test-Pakete
+  lassen sich ausblenden.
+- Tag `app-v<version>` mit `.apk` = App-Update.
+- `fw-*`, `archive-*` (Firmware, Dumps) und `app-dev` ignoriert die App.
+Downloads laufen über ein Netz mit bestätigtem Internet, das kein WLAN ist (Mobilfunk),
+weil das WLAN während AA der Dongle ohne Internet ist (`core/Net.kt`, wie Overpass in 0.9.4).
+
+#### 3.2 Flash als Vordergrund-Dienst
+`FlashService` ist ein Vordergrund-Dienst vom Typ `dataSync` (Android 14 verlangt einen
+Typ; `dataSync` ist der für Datenübertragungen vorgesehene) mit `PARTIAL_WAKE_LOCK`
+(höchstens 3 h). Er läuft unabhängig von der Activity weiter: App wechseln, Display aus,
+Android-Auto-Ansicht wechseln ändern nichts. Die Benachrichtigung zeigt Phase, Prozent,
+MB, KB/s und Restzeit, aktualisiert höchstens einmal pro Sekunde (Android drosselt
+häufigere Updates), und hat „Abbrechen“.
+
+Ablauf:
+1. ZIP holen: Release-Asset herunterladen bzw. die gewählte Datei in den App-Cache
+   kopieren (die Leseberechtigung einer gewählten Datei hängt an der Activity; als Kopie
+   übersteht sie den App-Wechsel).
+2. `RadioFiles.flash` (unverändert aus 0.9.4, Host-Test 38 Prüfungen): ZIP prüfen
+   (`mods/boot.sh` Pflicht, Pfade, die das Radio annimmt), nach `aaflash/up_<zeit>/`
+   hochladen, jede Datei über Größe + letztes Byte nachprüfen, fehlerhafte bis zu zweimal
+   neu senden, dann `READY` setzen. Leere Karte ohne `delphi.sh`: direkt in die Wurzel,
+   `delphi.sh` zuletzt.
+3. Optional (Schalter auf der Paketseite) Neustart über aareboot.
+Aktiviert wird beim nächsten Radiostart durch `delphi.sh` v2 (alte Version nach
+`aaflash/old`, automatischer Rückfall nach 3 Starts ohne 150 s Laufzeit). Abbrechen ist
+jederzeit sicher: ohne `READY` aktiviert das Radio nichts.
+
+### 4. Fahrzeugwerte
+
+| Datei (Tunnel-Pfad) | geschrieben von | Schlüssel in der App |
+|---|---|---|
+| `ram/aaapp/values.txt` | HMI-Komponente aaapp, jede Sekunde | `v.oil v.cool v.gbx v.out v.volt v.brake v.cons v.range …`, `rdk.cmd` |
+| `ram/aa_car` | aacar `feed=1` (RC40+) | `car.range_km car.temp car.rpm car.odo_km car.pbrake car.light …` |
+| `ram/aa_battery` | AndroidAuto RC31+ | `phone.batt` |
+| Handy-GPS | `PhoneSensors`, `LimitService` | `gps.speed gps.alt` |
+| OpenStreetMap | `LimitService` | `limit` |
+| OBDLink MX+ | `ObdSource` | `obd.<schlüssel>` |
+
+**Abhängigkeit:** `values.txt` und der Reifendruck-Befehl (`cmd.txt` → `res.txt`,
+`rdk_set`) kommen von der Java-Komponente aaapp im HMI-Jar, nicht vom gelöschten nativen
+aaappd. Die Komponente muss im HMI-Jar bleiben (nur ihr PAN-Teil kann raus); an den
+HMI-Thread weitergegeben 2026-12-03. Fehlt sie, zeigt die App nur die aacar-feed-Werte.
+
+Werte älter als 10 s gelten als veraltet (Anzeige „--“, Instrument abgedunkelt).
+
+### 5. Android Auto
+
+#### 5.1 „AppConnect+“ (Kategorie IOT, Vorlagen)
+Startkacheln mit Live-Text: Werte (Öltemperatur), Tempolimit, Reifen, SD-Paket
+(Fortschritt), Verbindung (grün/rot). Seiten aktualisieren sich alle 2 s nur bei
+geändertem Inhalt (gleiche Vorlage = Refresh, zählt nicht gegen das AA-Schrittlimit).
+Tempolimit mit Schalter, Reifen-SET mit Rückfrage, Paketseite mit Status/Abbrechen.
+
+#### 5.2 „AC+ Dashboard“ (Kategorie NAVIGATION, eigene Zeichenfläche)
+Android Auto gibt eine eigene Surface nur Navigations-Apps (Car App Library:
+`NavigationTemplate` + `SurfaceCallback`, Berechtigungen `NAVIGATION_TEMPLATES` und
+`ACCESS_SURFACE`); IOT-Apps dürfen nur Listen/Kacheln. Deshalb meldet sich das Dashboard
+als zweite App (zweiter `CarAppService` im selben APK, eigener Name und eigenes Symbol)
+in der Navigations-Kategorie an. Es ruft nie `navigationStarted()`: Google Maps behält die
+Zielführung, man wechselt nur die Anzeige.
+
+Zeichnen: eigener Render-Thread, 30 Bilder/s, Hardware-Canvas der Surface (Rückfall auf
+Software-Canvas). Gezeichnet wird nur im sichtbaren Bereich (`onVisibleAreaChanged`), die
+Aktionsleiste (Pfeile) bleibt frei. Tippen auf die Fläche = nächste Seite.
+
+Instrumente (`DashRenderer`, gleicher Code für Handy-Vorschau und Auto):
+- **Ring:** 270°-Bogen mit Farbverlauf Cyan→Violett, Schein darunter, Spitzenmarke.
+- **Zeiger:** Skala 240° mit 41 Strichen und Zahlen, leuchtender Zeiger, Strichmarken bis
+  zum Wert eingefärbt.
+- **Balken:** 24 LED-Segmente, Farbe Cyan→Violett→Orange→Rot.
+- **Digital + Verlauf:** große Zahl und Linie der letzten 60 s mit Fläche.
+Animation: Zeiger folgen dem Messwert gedämpft (Zeitkonstante 0,22 s, ohne Überschwingen),
+beim Seitenwechsel einmal Vollausschlag und zurück, Spitzenmarke sinkt langsam. Warnfarbe
+ab Grenzwert (z. B. Öl ≥ 120 °C). Bis zu 6 Instrumente je Seite, beliebig viele Seiten;
+eingestellt in der Handy-App (Tab Dashboard, Live-Vorschau im Format 800×480).
+
+Risiken: (a) Die Car App Library erlaubt Navigations-Apps offiziell nur mit Navigation;
+bei privaten Apps mit „Desktop Head Unit“-Kennung prüft AA das nicht (bei uns sind
+private Apps sichtbar, `aa-private-apps-dhu.md`), am Gerät noch nicht geprüft.
+(b) Wechselt man im Auto auf das Dashboard, steht Maps im Hintergrund; Abbiegehinweise
+kommen weiter (Benachrichtigung, Kombi über aanav).
+
+### 6. OBDLink MX+ (zweite Datenquelle)
+
+OBDLink MX+ = STN2255-Chip, Bluetooth Classic SPP (UUID 00001101-…), ELM327-kompatibel
+plus ST-Befehle. Die App verbindet sich direkt (Handy↔Adapter, unabhängig vom Radio und
+vom Dongle) und fragt die Befehle reihum ab, solange ein Dashboard oder die Startseite
+sichtbar ist und „OBD an“ gesetzt ist.
+
+Init: `ATZ, ATE0, ATL0, ATS1, ATH0, ATCAF1, ATAT1, ATSP6` (ISO 15765-4, CAN 11 Bit,
+500 kbit/s). Je Befehl `ATSH <CAN-ID>` nur bei Wechsel; 29-Bit-IDs schalten auf `ATSP7`.
+
+Eigene Befehle (Werkzeuge > OBD-Adapter): Name, Schlüssel, CAN-ID der Anfrage, Anfrage in
+Hex (z. B. `010C` OBD Mode 01, `22xxxx` UDS ReadDataByIdentifier, oder Adapterbefehl wie
+`ATRV`), Formel, Einheit, Skala, Abstand. Formeln: Bytes `A..Z` nach Service-Echo und
+PID/DID, `V` für Textantworten, `+ - * / % ( )`, Vergleiche, `& | << >>`, `s8 u16 s16
+u32 bit min max abs round`. Negative Antworten (`7F xx NRC`) und `NO DATA` schalten den
+Befehl auf ≥ 10 s Abstand. Vorbelegt sind nur genormte OBD-II-PIDs (SAE J1979: Drehzahl,
+Tempo, Kühlmittel, Ansaugluft, Saugrohrdruck, Last, Gaspedal) und `ATRV`.
+
+Sicherheit: nur Lesedienste (Mode 01, UDS 0x22). Keine Diagnosesitzung, kein Schreiben,
+kein Codieren. Passives Mitschneiden (`STP 31`/`STMA`, rohes CAN) und VW-spezifische
+UDS-Kennungen folgen aus dem Thread „Original-Tempolimitschild in der MFA erzwingen“
+(Forschung ab 2026-12-03 16 Uhr), die App nimmt sie dann als eigene Befehle auf.
+
+### 7. Berechtigungen
+
+| Berechtigung | wofür |
+|---|---|
+| `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` | Dongle, GitHub, Overpass |
+| `ACCESS_FINE_LOCATION`, `FOREGROUND_SERVICE_LOCATION` | Tempolimit, GPS-Tempo |
+| `FOREGROUND_SERVICE_DATA_SYNC`, `WAKE_LOCK` | Flash im Hintergrund |
+| `POST_NOTIFICATIONS` | Fortschritt oben |
+| `REQUEST_INSTALL_PACKAGES` | App-Update aus Releases |
+| `BLUETOOTH_CONNECT` | OBDLink MX+ |
+| `androidx.car.app.NAVIGATION_TEMPLATES`, `ACCESS_SURFACE` | AA-Dashboard |
+
+### 8. Prüfplan (nicht am Gerät getestet)
+
+Getestet ohne Gerät: Host-Tests (WebSocket 14, RadioFiles 38, OSM), JVM-Tests der neuen
+Logik (Formeln, ELM-Antworten, Befehlsformat, Wertedateien, cfg-Editor), CI-Build.
+
+Am Auto, in dieser Reihenfolge:
+1. APK installieren (über 0.9.4). Start: „Android Auto nicht verbunden“.
+2. AA über den Dongle starten: Startseite zeigt Handy → AA → Dongle → Radio grün, Karte
+   mit Version. Werkzeuge > Verbindung: Dongle 10.0.0.1, Hook-Antwort mit `aa=1`.
+3. In AA beide Apps sichtbar: „AppConnect+“ und „AC+ Dashboard“.
+4. Dashboard öffnen: Startanimation, Werte von Öl/Kühlmittel/DSG (falls aaapp im Jar),
+   Seiten blättern. Debug: `debug.log` „Dashboard: Surface WxH dpi“.
+5. Pakete: Liste aus Releases; kleines Test-Paket flashen, während des Uploads App
+   wechseln und Display ausschalten: Benachrichtigung zählt weiter, am Ende „fertig“.
+6. Einstellungen laden/ändern/speichern (neues Layout: mods/config/…), `.bak` entsteht.
+7. OBD: MX+ koppeln, auswählen, „OBD an“: Status „verbunden: STN…“, Drehzahl im Dashboard.

@@ -1,0 +1,46 @@
+# Legt GitHub-Releases aus Ordnern unter releases/ an (von Daniel freigegeben 03.12.2026).
+# Warum so: Cloud-Sitzungen dürfen weder Releases über die API anlegen noch Tags pushen,
+# nur Commits auf main. Deshalb trägt ein Commit die Nutzlast:
+#   releases/<tag>/TITLE      Release-Titel (eine Zeile)
+#   releases/<tag>/BODY.md    Release-Text (bei sd-*: Zeile "Kanal: stabil" oder "Kanal: test")
+#   releases/<tag>/files/     Assets (je Datei < 100 MB, sonst split -b 95M -> <name>.part-aa ...)
+#   releases/<tag>/SHA256SUMS optional, wird nach dem Zusammensetzen geprüft
+# Existiert das Release schon, passiert nichts (Assets ersetzen: Datei ändern -> --clobber).
+# Tag-Präfixe: sd- (App zeigt sie an), app-v, fw-, archive- (App ignoriert sie).
+name: publish-release
+on:
+  push:
+    branches: [main]
+    paths: ['releases/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Releases anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          for d in releases/*/; do
+            tag=$(basename "$d")
+            [ -f "$d/TITLE" ] && [ -d "$d/files" ] || continue
+            out=$(mktemp -d)
+            for f in "$d"/files/*; do
+              b=$(basename "$f")
+              case "$b" in
+                *.part-aa) cat "${f%.part-aa}".part-* > "$out/${b%.part-aa}" ;;
+                *.part-*) ;;
+                *) cp "$f" "$out/$b" ;;
+              esac
+            done
+            if [ -f "$d/SHA256SUMS" ]; then (cd "$out" && sha256sum -c "$GITHUB_WORKSPACE/$d/SHA256SUMS"); fi
+            if gh release view "$tag" >/dev/null 2>&1; then
+              gh release upload "$tag" "$out"/* --clobber
+            else
+              gh release create "$tag" --target "$GITHUB_SHA" --title "$(cat "$d/TITLE")" --notes-file "$d/BODY.md" "$out"/*
+            fi
+          done

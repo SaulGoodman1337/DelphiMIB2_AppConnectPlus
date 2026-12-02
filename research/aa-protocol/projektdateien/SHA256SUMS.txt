@@ -1,8 +1,0 @@
-752a3d6d9c7fd0016e7ff0e7494773dabfaf095fb5049d4631edd91961a99c5a  mods/aa/lib/libautoreceiver.so.1.v6
-22d63db6d788453cf1ec29ed933f62f8e3d1518b5ce65f1b10685503ccc09dcd  mods/aa/lib/libautoreceiver.so.1.v7
-630647dee63a04d82846f9466ed3ce78e92108ec3a110138c0672eac1107d88a  mods/starter/AndroidAuto.starter
-beaa96ebfcae56e0da1851b83674414da5f947f4027f1da5cfb380f2eca2edcb  mods/starter/install-starter.sh
-e2a2a9ece4bf9afeef60568b0b3cb66465848325ee5e5e6d68b2fb2fe8a60b54  navroute/nav-route-wrapper.c
-d81c9e631e071275fd9d85a177025c2a0b722ee6433c9a44c5643d91d0e3f0bf  README-DE.md
-523b0c9adf6ab9b3635e709257256690b23580812d4b1adbec39acfc8975a2ec  mods/aa/lib/libautoreceiver.so.1.v61
-43d9e47989ad1c9fc684a0ee9e5a60d65a6529a0d0370dbbcdefcb81f9255016  mods/aa/lib/libautoreceiver.so.1.v62

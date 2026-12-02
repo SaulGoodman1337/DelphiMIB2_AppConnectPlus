@@ -5,7 +5,7 @@ package de.mib2mods.aafahrzeug.link
  * zur Kartenwurzel, "ram/<rel>" steht fuer /ramdisk/sdmods/<rel> (RC43
  * link_bin).
  *
- * Kartenlayout (docs/sd-karte-struktur.md, 2026-12-03): Einstellungen unter
+ * Kartenlayout (privat/docs/sd-karte-struktur.md, 2026-12-03): Einstellungen unter
  * mods/config/, Schalter unter mods/config/schalter/, Programme unter
  * mods/bin/, Logs bleiben mods/log/. Aeltere Karten haben die cfg-Dateien
  * verstreut unter mods/ und die Schalter direkt in mods/. Die App erkennt

@@ -1,15 +1,16 @@
 # Projektregeln – DelphiMIB2 AppConnect+
 
-**Seit 02.12.2026 ist dieses Repo das einzige Projekt-Repo** (ersetzt Mib2DelphiAppconnect60fpsmod und mib2patch,
-siehe docs/umzug/UMZUG.md). Feste Regeln von Daniel:
+Seit 03.12.2026 gilt (Daniel): **Dieses öffentliche Repo enthält nur, was zum Bauen des kompletten SD-Karten-Images
+und der Android-App nötig ist.** Logs, Analysen, Dekompilate, Doku, Backlog und alle privaten Daten liegen im privaten
+Begleit-Repo (Submodul `privat/`). Feste Regeln von Daniel:
 
-- Alles wird hier dokumentiert und committet: jede Dekompilierung, jeder Patch, jeder Befund, jede Entscheidung, jedes
-  zurückgestellte Thema. Nichts darf nur in Threads oder Projektordnern liegen. docs/BACKLOG.md bei jedem Statuswechsel pflegen.
+- Alles wird dokumentiert und committet (Befunde und Doku im privaten Repo, Bau-relevantes hier): jede Dekompilierung, jeder Patch, jeder Befund, jede Entscheidung, jedes
+  zurückgestellte Thema. Nichts darf nur in Threads oder Projektordnern liegen. Das Backlog (privat/docs/BACKLOG.md) bei jedem Statuswechsel pflegen.
 - Patches als installierbare SD-Karten-Pakete; als Release `sd-<name>-<datum>` mit `Kanal: stabil|test` im Text anhängen.
   Neue Funktionen im gesamttest standardmäßig an und im GEM-Menü schaltbar. Logs direkt auf die SD-Karte.
 - Große/proprietäre Dateien (Firmware, ODX, VW-Jars, QNX-SDK) nur als Release-Assets (`fw-…`), nie ins Git.
 - Nie ins Repo: aa-proxy-Config-Export, Schlüssel, Tokens, Gerätedumps (fs0.bin), Persistenz-Datenbanken, Full-Backups.
-- Regeln für hmi-java/ (ehemals mib2patch): hmi-java/AGENTS.md.
+- Logs, Gerätedumps, Persistenz-DBs und Firmware nie in dieses Repo, nur ins private.
 
 Die folgenden Abschnitte stammen aus dem alten Repo und gelten weiter, insbesondere die **AP-Protection-Regel**.
 
