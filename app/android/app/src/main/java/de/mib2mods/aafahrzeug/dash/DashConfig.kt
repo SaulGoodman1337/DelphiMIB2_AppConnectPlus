@@ -20,9 +20,9 @@ data class DashPage(val name: String, val gauges: List<GaugeCfg>)
  */
 object DashConfig {
     const val MAX_GAUGES = 6
-    private val _pages = MutableStateFlow(load())
-    val pages: StateFlow<List<DashPage>> = _pages
 
+    // DEFAULT muss vor _pages stehen: Kotlin initialisiert Objekt-Eigenschaften
+    // in Textreihenfolge, load() braucht DEFAULT (sonst null -> Absturz 1.0.0).
     val DEFAULT = listOf(
         DashPage("Temperaturen", listOf(GaugeCfg("v.oil", GaugeStyle.RING), GaugeCfg("v.cool", GaugeStyle.RING), GaugeCfg("v.gbx", GaugeStyle.RING))),
         DashPage("Fahrt", listOf(GaugeCfg("gps.speed", GaugeStyle.NEEDLE), GaugeCfg("obd.rpm", GaugeStyle.NEEDLE),
@@ -30,6 +30,9 @@ object DashConfig {
         DashPage("Motor (OBD)", listOf(GaugeCfg("obd.map", GaugeStyle.RING), GaugeCfg("obd.load", GaugeStyle.BAR),
             GaugeCfg("obd.coolant", GaugeStyle.DIGITAL), GaugeCfg("obd.iat", GaugeStyle.DIGITAL))),
     )
+
+    private val _pages = MutableStateFlow(load())
+    val pages: StateFlow<List<DashPage>> = _pages
 
     private fun load(): List<DashPage> = try {
         val t = Prefs.dashConfig
