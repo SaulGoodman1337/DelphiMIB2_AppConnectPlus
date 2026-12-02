@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rundinstrument mit Zeiger, im 108-dp-Raster (sichere Zone 66 dp). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#3300E5FF" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M36.7,71.3 A24.5,24.5 0 1,1 71.3,71.3" />
+    <path android:strokeColor="#FF00E5FF" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M36.7,71.3 A24.5,24.5 0 0,1 54,29.5" />
+    <path android:fillColor="#FFFF7A3C" android:pathData="M52,56 L66,40 L56,58 Z" />
+    <path android:fillColor="#FFECF1F7" android:pathData="M54,54m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+</vector>
