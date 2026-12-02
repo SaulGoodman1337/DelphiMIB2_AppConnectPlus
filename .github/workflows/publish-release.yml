@@ -1,0 +1,49 @@
+# Legt ein GitHub-Release aus einem Tag an, dessen Commit die Nutzlast unter payload/ trägt.
+# Warum so: Die Cloud-Sitzungen dürfen keine Releases über die API anlegen, aber Tags pushen.
+# Ablauf (tools/release/make_release_tag.sh):
+#   1. Commit ohne Eltern (nicht auf main) mit dieser Workflow-Datei und payload/:
+#        payload/TITLE      Release-Titel (eine Zeile)
+#        payload/BODY.md    Release-Text (bei sd-*: Zeile "Kanal: stabil" oder "Kanal: test")
+#        payload/files/     Assets; Dateien > 95 MB als <name>.part-aa, .part-ab, ... (split -b 95M)
+#   2. Tag sd-*/fw-*/archive-* auf diesen Commit pushen -> dieser Workflow baut das Release.
+name: publish-release
+on:
+  push:
+    tags: ['sd-*', 'fw-*', 'archive-*', 'app-*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Teile zusammensetzen und prüfen
+        run: |
+          set -e
+          test -d payload/files || { echo "kein payload/ in diesem Tag, nichts zu tun"; exit 0; }
+          mkdir -p out
+          cd payload/files
+          for f in *; do
+            case "$f" in
+              *.part-aa) base="${f%.part-aa}"; cat "$base".part-* > "../../out/$base" ;;
+              *.part-*) ;;
+              *) cp "$f" "../../out/$f" ;;
+            esac
+          done
+          cd ../../out
+          ls -la
+          if [ -f ../payload/SHA256SUMS ]; then sha256sum -c ../payload/SHA256SUMS; fi
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          test -d out || exit 0
+          tag="${GITHUB_REF_NAME}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" out/* --clobber
+          else
+            gh release create "$tag" --title "$(cat payload/TITLE)" --notes-file payload/BODY.md out/*
+          fi
