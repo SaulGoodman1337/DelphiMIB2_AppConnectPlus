@@ -1,0 +1,12 @@
+{
+  "status": "BENCH CANDIDATE; EMULATOR-TESTED; NOT DEVICE-TESTED",
+  "AndroidAuto.RC31-AA6": {
+    "bytes": 523036,
+    "sha256": "ad7c6cae46f6752739ac3143ffdb07d7d97641fc875d4f023fa7871a7344002b"
+  },
+  "base": {
+    "AndroidAuto.RC19-ZeroCopy": "379acb024747b7ceba9893b36bf9bc682e02ac4e17354e9a33fa2541ed907a89"
+  },
+  "aa_bin_sha256": "99a0dd2c6089993fe10d844e7bec252b857183cb86d2437d2669e7e5ec65fe23",
+  "config": "mods/aa/aa.cfg: RC31 keys touch touch_to ui ui_l ui_t ui_r ui_b ui_theme ui_hide myou guid48 bye (aa6.log)"
+}

@@ -1,0 +1,7 @@
+# ConnectMCP discovery
+Local SHA256 and raw little-endian marker scan (DEADBEEF, CAFEBABE, 85e40114 respectively):
+- EMB.bin 849e786e1106f37a421037035fea5ef51869c259e73dd42501b06ef4183e2b63: 6/0/0
+- STDF.bin ca4f7ac7264d6fd604f8339ecbedc5793f901fe39ab61986bd89d59367512caf: 5/0/0
+- STDB.bin 98f5d8aa355866a5d5bdcf6f22de9a0432806a41a631ef50859c4638e376afad: 5/0/0
+- EXTBIN_APPS.bin 4241058e0d69dfdfaf1b0d7569b5cd42cf8db9c57037d3d6da6e3fbf91d6346c.
+Python tarfile streaming scan of all regular archive members: only mcp.bin matched both markers or pointer (1/2/1). ConnectMCP 71664 bytes extracted using tar -xOzf; SHA256 fec0e8129b29615ed7fab9366ed371d708b3a04c7f95ce4ba2fcf0bf3d8da27c. file: stripped statically linked ARM ELF32 EABI5. strings -a -t x: source path at f210 AP_ConnectMCP/source/main.c; usage f311 exposes -a buffer address, -s buffer size, -dw/-dh max decode width/height, -ew/-eh max encode width/height. Help offsets f4e8/f518/f548/f578 confirm dimensions. Strings f678/f794 identify IPU2 and IVAHD initialization. This is strong loader identification, not proof of config field writes or actual defaults. Scan of non-ELF archive members <=2MB for literal ConnectMCP found only hashes.txt; larger files and nested containers not covered by this second scan. Raw marker absence does not exclude compressed or instruction-encoded constants. No loader execution, no device access, no firmware modifications. Next disassemble option parser and config construction, locate boot invocation. C1 deferred.

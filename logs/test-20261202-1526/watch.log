@@ -1,0 +1,15 @@
+2026-12-02 15:14:05 WATCH: gestartet, AA-PID []
+2015-02-01 07:00:31 WATCH: gestartet, AA-PID [757835 ]
+2015-02-01 07:01:32 MEM: AA 5716K (data 5592K + stack 124K, 5716K), FreeMem 1372Mb/1904Mb (1404928K, 1404928K)
+2015-02-01 07:00:24 WATCH: gestartet, AA-PID [757834 ]
+2015-02-01 07:01:26 MEM: AA 5716K (data 5592K + stack 124K, 5716K), FreeMem 1373Mb/1904Mb (1405952K, 1405952K)
+2015-02-01 07:02:26 MEM: AA 5716K (data 5592K + stack 124K, 0K), FreeMem 1372Mb/1904Mb (1404928K, -1024K)
+2015-02-01 07:03:26 MEM: AA 5716K (data 5592K + stack 124K, 0K), FreeMem 1373Mb/1904Mb (1405952K, 1024K)
+2015-02-01 07:04:57 WATCH: AA-PID [757834 ] -> [25673802 ]
+  749637 AndroidAutoServices -t
+ 1957975 /extbin/apps/usr/bin/dumper -m -d /sdc1/mods/log
+25673802 /ramdisk/sdmods/AndroidAuto -t -X134
+27103342 grep -iE androidauto|dumper
+2015-02-01 07:05:27 WATCH: AA-PID [25673802 ] -> [25673802 ]
+Feb 01 07:05:12    5 10000     1 Starting link, car major=6 minor=2
+2015-02-01 07:06:28 MEM: AA 5524K (data 5400K + stack 124K, -192K), FreeMem 1372Mb/1904Mb (1404928K, -1024K)

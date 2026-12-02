@@ -1,0 +1,53 @@
+--- a/release/sd-overlay/menu/menu.sh
++++ b/release/sd-overlay/menu/menu.sh
+@@ -15,6 +15,8 @@
+ #   menu.sh ssh start|stop         Dropbear jetzt starten/stoppen (nur bis zum Neustart)
+ #   menu.sh nav test 0|1|2         Kombi-Pfeiltest der HMI-Erweiterung (mods/aanav.cfg)
+ #   menu.sh nav dir_cw 0|1         Pfeilrichtung im Kombi spiegeln
++#   menu.sh nav dest 0|1           Entfernung/Restzeit zum Ziel im Kombi (AA 1.7)
++#   menu.sh nav force_rg 0|1       Kombi-Zielfuehrung "aktiv" melden ohne Navi-Kartendaten (sonst Kompass)
+ #   menu.sh wlanign on|off|status  WLAN ohne Zuendung (mods/wlanign, Schalter WLAN_NO_IGNITION)
+ #   menu.sh car show 0|1|2         Fahrzeugwerte in der MFA (mods/aacar.cfg): aus|immer|abwechselnd
+ #   menu.sh car test 0|1|2         MFA-Testbild: aus|Lineal|Zeichentest
+@@ -475,7 +477,7 @@
+ nav_get() { O=$CFG; CFG=$M/$NAVCFG_REL; cfg_get "$1"; CFG=$O; }
+ do_nav() {
+     need_card
+-    case "$1=$2" in test=[012]|dir_cw=[01]) ;; *) say "FEHLER: nav test 0|1|2 oder nav dir_cw 0|1"; return 1 ;; esac
++    case "$1=$2" in test=[012]|dir_cw=[01]|dest=[01]|force_rg=[01]|bargraph=[01]) ;; *) say "FEHLER: nav test 0|1|2, nav dir_cw|dest|force_rg|bargraph 0|1"; return 1 ;; esac
+     [ -f $M/$NAVCFG_REL ] || { say "FEHLER: mods/aanav.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
+     O=$CFG; CFG=$M/$NAVCFG_REL; NORAM=1
+     cfg_edit "$1" "$2" set; r=$?
+@@ -487,6 +489,12 @@
+     test=2) say "Kombi-Symboltest: alle Symbole nacheinander (Text 'Test main=...')." ;;
+     dir_cw=0) say "Pfeilrichtung: gespiegelt (gegen den Uhrzeigersinn)." ;;
+     dir_cw=1) say "Pfeilrichtung: normal (im Uhrzeigersinn)." ;;
++    dest=1) say "Kombi: Entfernung und Restzeit zum Ziel an (nur mit AA-Protokoll 1.7)." ;;
++    dest=0) say "Kombi: Entfernung und Restzeit zum Ziel aus." ;;
++    force_rg=1) say "Kombi: Zielfuehrung wird als aktiv gemeldet (Pfeile statt Kompass ohne Navi-Kartendaten)." ;;
++    force_rg=0) say "Kombi: VW-Zustand unveraendert (ohne Navi-Kartendaten nur Kompass)." ;;
++    bargraph=1) say "Kombi: Annaeherungsbalken an." ;;
++    bargraph=0) say "Kombi: Annaeherungsbalken aus." ;;
+     esac
+     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
+     [ "$1" = test ] && [ "$2" != 0 ] && say "Der Test laeuft nur, wenn die VW-Navigation keine Route fuehrt."
+@@ -758,12 +766,19 @@
+ 
+         if [ -f $M/$NAVCFG_REL ]; then
+             NT=$(nav_get test); NT=${NT:-0}; ND=$(nav_get dir_cw); ND=${ND:-1}
++            NE=$(nav_get dest); NE=${NE:-1}; NF=$(nav_get force_rg); NF=${NF:-1}; NB=$(nav_get bargraph); NB=${NB:-1}
+             scr "AA Kombi-Pfeile (HMI-Erweiterung)" "AA-Mods"
+             item "Normalbetrieb (test=0)$(mark "$NT" 0)" "nav test 0"
+             item "Pfeiltest: dreht alle 4 s um 45 Grad (test=1)$(mark "$NT" 1)" "nav test 1"
+             item "Symboltest: alle Symbole nacheinander (test=2)$(mark "$NT" 2)" "nav test 2"
+             item "Pfeilrichtung normal (dir_cw=1)$(mark "$ND" 1)" "nav dir_cw 1"
+             item "Pfeilrichtung gespiegelt (dir_cw=0)$(mark "$ND" 0)" "nav dir_cw 0"
++            item "Pfeile statt Kompass (force_rg=1)$(mark "$NF" 1)" "nav force_rg 1"
++            item "VW-Zustand lassen, Kompass (force_rg=0)$(mark "$NF" 0)" "nav force_rg 0"
++            item "Ziel-Entfernung + Restzeit an (dest=1)$(mark "$NE" 1)" "nav dest 1"
++            item "Ziel-Entfernung + Restzeit aus (dest=0)$(mark "$NE" 0)" "nav dest 0"
++            item "Annaeherungsbalken an (bargraph=1)$(mark "$NB" 1)" "nav bargraph 1"
++            item "Annaeherungsbalken aus (bargraph=0)$(mark "$NB" 0)" "nav bargraph 0"
+         fi
+ 
+         if [ -f $M/$CARCFG_REL ]; then

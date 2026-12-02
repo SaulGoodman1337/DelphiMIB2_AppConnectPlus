@@ -1,0 +1,46 @@
+name: Preserve AppConnect OEM guidance arbitration analysis
+on:
+  pull_request:
+    paths: ['.github/workflows/appconnect-guidance-preserve.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    if: github.event.pull_request.head.ref == 'appconnect-guidance-archive' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: appconnect-guidance-archive
+          lfs: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: appconnect-guidance-bytecode
+          path: ${{ runner.temp }}/guidance-bytecode
+          github-token: ${{ github.token }}
+          run-id: 46320064451
+      - name: Preserve verified analysis text
+        run: |
+          set -euo pipefail
+          mkdir -p research/appconnect-analysis
+          python3 - <<'PY'
+          import json, pathlib, os, zipfile
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"guidance-bytecode"
+          rows=json.loads((root/"coverage.json").read_text())
+          assert len(rows)==4 and sum(len(r["classes"]) for r in rows)==119
+          assert all(r["exit"]==0 for r in rows)
+          dest=pathlib.Path("research/appconnect-analysis/Delphi08xx_Guidance_Bytecode.zip")
+          with zipfile.ZipFile(dest,"w",zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+              for p in sorted(root.rglob("*")):
+                  if p.is_file():
+                      assert p.suffix in {".txt",".err",".json",".log"}, p
+                      z.write(p,p.relative_to(root))
+          with zipfile.ZipFile(dest) as z: assert z.testzip() is None
+          PY
+          (cd research/appconnect-analysis && sha256sum Delphi08xx_Guidance_Bytecode.zip > Guidance-SHA256SUMS.txt)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f research/appconnect-analysis/Delphi08xx_Guidance_Bytecode.zip research/appconnect-analysis/Guidance-SHA256SUMS.txt
+          git diff --cached --quiet || git commit -m "Archive 119 OEM guidance and NAVSD Java bytecode exports"
+          git push origin HEAD:appconnect-guidance-archive

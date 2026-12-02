@@ -1,0 +1,14 @@
+{
+  "status": "BENCH CANDIDATE; NOT DEVICE-TESTED; NO RELEASE",
+  "AndroidAuto.RC28-GPS": {
+    "bytes": 511620,
+    "sha256": "bdb27c042687bbe91b5e06f89d363965bbe9a3902e064c2cbd8d6dc38f296d75"
+  },
+  "base": {
+    "AndroidAuto.RC19-ZeroCopy": "379acb024747b7ceba9893b36bf9bc682e02ac4e17354e9a33fa2541ed907a89"
+  },
+  "aa_bin_sha256": "4683abbd3d3fe7f4d1d178a93bd49544eafa03dae92742b5fd766a097f194ddf",
+  "config": "mods/aa/aa.cfg: new keys gps= (default 1 in this package) and gps_log=; crash.log always on",
+  "layout": "mods/aa/AndroidAuto.RC28-GPS, mods/aa/aa.cfg",
+  "revision": "v2 2026-12-01: logs phone sensor subscriptions (P lines), tx= on L lines, speed hook"
+}

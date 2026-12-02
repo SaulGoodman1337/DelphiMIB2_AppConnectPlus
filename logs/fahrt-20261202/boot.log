@@ -1,0 +1,1581 @@
+2026-12-02 07:50:05 ===== boot.sh start (SD=/sdc1) =====
+2026-12-02 07:50:05 developer=ja production=ja runmode=normal
+2026-12-02 07:50:07 Prozesse vorher: AndroidAuto=[778315 ] AndroidAutoServices=[778314 ] CarPlay=[913475 ]
+2026-12-02 07:50:07 /extbin/apps/bin/AndroidAuto: 3489 Bytes
+2026-12-02 07:50:07 Netz (WLAN/BT-Stack /dev/d_ugzzf):
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 33192
+	inet 127.0.0.1 netmask 0xff000000
+	inet6 ::1 prefixlen 128
+	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1
+pflog0: flags=0 mtu 33192
+pan0: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: 00:c0:0f:de:03:ee
+wlan0: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: 00:00:00:00:00:00
+2026-12-02 07:50:07 AA: Starter aktiv, laufende Variante: RC37-AA6S
+2026-12-02 07:50:07 AA: geladenes Programm:   778315   1 sdmods/AndroidAuto  12r RECEIVE          468K 3880K   28K(516K)*
+2026-12-02 07:50:07 Starter: INSTALL_STARTER gefunden, starte Installer (Starter + iv-Filter, Modus auto)
+[starter] Pruefe Voraussetzungen (Wed Dec 02 07:50:07 UTC 2026), Modus auto
+[starter] OK    Starter schon installiert, aktuelle Version (/extbin/apps/bin/AndroidAuto.oem existiert)
+[starter] OK    iv-Filter schon installiert (/extbin/apps/bin/oem/iv existiert)
+[starter] Alles schon installiert, nichts zu tun
+2026-12-02 07:50:07 Starter: war schon installiert, nichts geaendert (Schalter umbenannt in INSTALL_STARTER.done)
+2026-12-02 07:50:08 DIAG: Diagnose-Logger laeuft (mods/log/b<Startnummer>-*, mods/log/sysinfo.log)
+2026-12-02 07:50:08 DUMPER: dumper laeuft schon:   311313 dumper -m -d /tmp
+2026-12-02 07:50:10 DUMPER: auf die Karte umgebogen:  2125912 /extbin/apps/usr/bin/dumper -m -d /sdc1/mods/log (Cores direkt in mods/log)
+2026-12-02 07:50:10 DUMPER: zusaetzlich werden Cores aus /tmp nach mods/log kopiert (mit WATCH alle 5 s)
+2026-12-02 07:50:10 HMI-Ext: INSTALL_HMI_EXT gefunden, starte install-hmi-ext.sh (Ausgabe auch in mods/log/hmi-ext.log)
+[hmi-ext] Pruefe Voraussetzungen (Wed Dec 02 07:50:10 UTC 2026), Modus auto
+[hmi-ext] OK    kein SWDL-Modus
+[hmi-ext] OK    neues Jar auf der Karte
+[hmi-ext] OK    neue bundles.properties auf der Karte
+[hmi-ext] Bereits diese Version installiert, nichts zu tun
+2026-12-02 07:50:10 HMI-Ext: schon aktuell, nichts geaendert (INSTALL_HMI_EXT.done)
+2026-12-02 07:50:10 CarPlay: INSTALL_CP_STARTER gefunden, starte Installer (Modus auto)
+[cp] Pruefe (Wed Dec 02 07:50:10 UTC 2026), Modus auto
+[cp] Starter schon installiert (aktuell)
+2026-12-02 07:50:10 CarPlay: Starter installiert/aktuell (INSTALL_CP_STARTER.done)
+2026-12-02 07:50:10 CarPlay: Starter aktiv, ENABLE_CP an, geladen: CP1 video rxprio fps60
+2026-12-02 07:50:16 MENU: GEM-Seite erzeugt (/ramdisk/sdmods/menu/zz_AA-Mods.esd)
+[menu] Pruefe (Wed Dec 02 07:50:16 UTC 2026), developer=ja production=ja
+[menu] schon da: lrwxrwxrwx  1 root      root             35 Feb 01  2015 /extbin/apps/GEM/zz_AA-Mods.esd -> /ramdisk/sdmods/menu/zz_AA-Mods.esd
+[menu] schon da: lrwxrwxrwx  1 root      root             35 Feb 01  2015 /extbin/apps/GEM_PROD/zz_AA-Mods.esd -> /ramdisk/sdmods/menu/zz_AA-Mods.esd
+2026-12-02 07:50:16 MENU: im GEM eingerichtet (INSTALL_MENU.done)
+MENU: lrwxrwxrwx  1 root      root             35 Feb 01  2015 /extbin/apps/GEM/zz_AA-Mods.esd -> /ramdisk/sdmods/menu/zz_AA-Mods.esd
+MENU: lrwxrwxrwx  1 root      root             35 Feb 01  2015 /extbin/apps/GEM_PROD/zz_AA-Mods.esd -> /ramdisk/sdmods/menu/zz_AA-Mods.esd
+2026-12-02 07:50:16 HMI_LAT: Messung startet in 45s, Dauer 90s (Log mods/log/hmilat.log)
+2026-12-02 07:50:16 SSH: Start im Hintergrund, Log mods/log/ssh.log und /ramdisk/mib2ssh/
+2026-12-02 07:50:16 WLAN ohne Zuendung: wird gesetzt, sobald PhoneServer laeuft (mods/log/wlanign.log)
+2026-12-02 07:50:16 BT_PERSIST: Kopplung wird regelmaessig gesichert (mods/log/btpers.log)
+2026-12-02 07:50:16 AA-Fahrzeug-App: WLAN-Bruecke startet, sobald der WLAN-Stack da ist (mods/log/aaapp.log)
+2026-12-02 07:50:16 WATCH: Waechter im Hintergrund (alle 30 s, mods/log/watch.log)
+2026-12-02 07:50:16 boot.sh Ende, rc=0
+2015-02-01 07:00:13 ===== boot.sh start (SD=/sdc1) =====
+2015-02-01 07:00:13 developer=ja production=ja runmode=normal
+2015-02-01 07:00:13 Prozesse vorher: AndroidAuto=[778315 ] AndroidAutoServices=[778314 ] CarPlay=[901197 ]
+2015-02-01 07:00:13 /extbin/apps/bin/AndroidAuto: 3489 Bytes
+2015-02-01 07:00:13 Netz (WLAN/BT-Stack /dev/d_ugzzf):
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 33192
+	inet 127.0.0.1 netmask 0xff000000
+	inet6 ::1 prefixlen 128
+	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1
+pflog0: flags=0 mtu 33192
+pan0: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: 00:c0:0f:35:03:b7
+wlan0: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: 00:00:00:00:00:00
+2015-02-01 07:00:14 AA: Starter aktiv, laufende Variante: RC37-AA6S
+2015-02-01 07:00:14 AA: geladenes Programm:   778315   1 sdmods/AndroidAuto  12r RECEIVE          468K 3880K   28K(516K)*
+2015-02-01 07:00:14 DIAG: Diagnose-Logger laeuft (mods/log/b<Startnummer>-*, mods/log/sysinfo.log)
+2015-02-01 07:00:14 DUMPER: dumper laeuft schon:   311313 dumper -m -d /tmp
+2015-02-01 07:00:16 DUMPER: auf die Karte umgebogen:  1957978 /extbin/apps/usr/bin/dumper -m -d /sdc1/mods/log (Cores direkt in mods/log)
+2015-02-01 07:00:16 DUMPER: zusaetzlich werden Cores aus /tmp nach mods/log kopiert (mit WATCH alle 5 s)
+2015-02-01 07:00:16 CarPlay: Starter aktiv, ENABLE_CP an, geladen: CP1 video rxprio fps60
+2015-02-01 07:00:22 MENU: GEM-Seite erzeugt (/ramdisk/sdmods/menu/zz_AA-Mods.esd)
+MENU: lrwxrwxrwx  1 root      root             35 Feb 01 07:00 /extbin/apps/GEM/zz_AA-Mods.esd -> /ramdisk/sdmods/menu/zz_AA-Mods.esd
+MENU: lrwxrwxrwx  1 root      root             35 Feb 01 07:00 /extbin/apps/GEM_PROD/zz_AA-Mods.esd -> /ramdisk/sdmods/menu/zz_AA-Mods.esd
+2015-02-01 07:00:23 HMI_LAT: Messung startet in 45s, Dauer 90s (Log mods/log/hmilat.log)
+2015-02-01 07:00:23 SSH: Start im Hintergrund, Log mods/log/ssh.log und /ramdisk/mib2ssh/
+2015-02-01 07:00:23 WLAN ohne Zuendung: wird gesetzt, sobald PhoneServer laeuft (mods/log/wlanign.log)
+2015-02-01 07:00:23 BT_PERSIST: Kopplung wird regelmaessig gesichert (mods/log/btpers.log)
+2015-02-01 07:00:23 AA-Fahrzeug-App: WLAN-Bruecke startet, sobald der WLAN-Stack da ist (mods/log/aaapp.log)
+2015-02-01 07:00:23 WATCH: Waechter im Hintergrund (alle 30 s, mods/log/watch.log)
+2015-02-01 07:00:23 boot.sh Ende, rc=0
+2015-02-01 07:01:23 Nachkontrolle (60 s): AndroidAuto=[778315 ] CarPlay=[901197 ] Variante=RC37-AA6S
+  405532 io-pkt-v6-hc -i5 -ptcpip stacksize=16384,prefix=/dev/d_carplay
+  778314 AndroidAutoServices -t
+  778315 /ramdisk/sdmods/AndroidAuto -t
+  901196 CarPlayServices
+  901197 /ramdisk/sdmods/cp/CarPlay
+ 6705258 /ramdisk/mib2ssh/dropbear -F -e -p 22 -r /ramdisk/mib2ssh/hostkey_ed25519 -Y /ramdisk/mib2ssh/password -P /ramdisk/mib2ssh/dropbear-wlan.pid -T 5
+12152947 grep -iE androidauto|carplay|dropbear
+2015-02-01 07:01:23 pidin -p AndroidAuto arg:
+     pid Arguments
+  778315 /ramdisk/sdmods/AndroidAuto -t
+2015-02-01 07:01:24 pidin -p AndroidAuto mem:
+     pid tid name               prio STATE            code  data        stack
+  778315   1 sdmods/AndroidAuto  10r RECEIVE          468K 5400K   28K(516K)*
+  778315   2 sdmods/AndroidAuto  10r SEM              468K 5400K  8192(132K) 
+  778315   3 sdmods/AndroidAuto  16r JOIN             468K 5400K  8192(132K) 
+  778315   4 sdmods/AndroidAuto  16r REPLY            468K 5400K   4096(20K) 
+  778315   5 sdmods/AndroidAuto  16r RECEIVE          468K 5400K  8192(132K) 
+  778315   6 sdmods/AndroidAuto  16r RECEIVE          468K 5400K  8192(132K) 
+  778315   7 sdmods/AndroidAuto  16r RECEIVE          468K 5400K  8192(132K) 
+  778315   8 sdmods/AndroidAuto  16r REPLY            468K 5400K  4096(132K) 
+  778315   9 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  778315  10 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  778315  11 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  778315  12 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  778315  13 sdmods/AndroidAuto  16r RUNNING          468K 5400K  8192(132K) 
+  778315  14 sdmods/AndroidAuto  16r SEM              468K 5400K  4096(132K) 
+  778315  15 sdmods/AndroidAuto  11r RECEIVE          468K 5400K  8192(132K) 
+  778315  16 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+            AndroidAuto        @  200000              56K      
+            libc.so.3          @ 1000000             468K   12K
+            libXSAL.so         @78000000             124K  4096
+2015-02-01 07:01:24 sloginfo (AndroidAuto/SIG*/crash, letzte 60):
+Feb 01 07:00:00    5     8   200 wfd: 1 wfdCreatePort - Port 2 uses VIDEO1_PLL as clock source - default value
+2015-02-01 07:01:24 AA-Protokoll (AA_PROTO): 6.2
+            bautoreceiver.so.1 @78100000            1112K   28K
+2015-02-01 07:01:24 sloginfo Protokoll (Starting link/reported version/unexpected message, alle):
+Feb 01 07:00:39    5 10000     1 Starting link, car major=6 minor=2
+Feb 01 07:00:40    5 10000     1 Phone reported version major=6 minor=1
+2015-02-01 07:01:24 AA-PID 778315, LD_LIBRARY_PATH im Prozess:
+LD_LIBRARY_PATH=/ramdisk/sdmods/lib:/proc/boot:/extbin/apps/lib:/ifs2:/extbin/apps/usr/lib/graphics:/extbin/apps/usr/lib/graphics/jacinto6
+2015-02-01 07:01:24 ls -l /ramdisk/sdmods/lib:
+total 3167
+-rwxrwxrwx  1 root      root        1621327 Dec 01  2026 libautoreceiver.so.1
+2015-02-01 07:01:24 aa.cfg im RAM (/ramdisk/sdmods/aa.cfg), Karte /sdc1:
+make=Google
+model=Desktop Head Unit
+hu_make=Google
+hu_model=Desktop Head Unit
+dpi=110
+credits=4
+fps=60
+resolution=800x480
+copy=4
+vsync=0
+buffers=3
+prio=21
+rxprio=22
+afocus=0
+profile=1
+navtrace=1
+phonetrace=1
+gps=1
+bt=1
+media=1
+profile_log=/sdc1/mods/log/profile.log
+navtrace_log=/sdc1/mods/log/nav.log
+phonetrace_log=/sdc1/mods/log/phone.log
+media_log=/sdc1/mods/log/media.log
+touch=1
+touch_to=4000
+ui=1
+ui_theme=0
+myou=3
+guid48=1
+bye=1
+aa6_log=/sdc1/mods/log/aa6.log
+radio=2
+cmedia=1
+huui=2
+trace=1
+vr_media=1
+car_name=Golf
+ping_to=8000
+fuel=3
+gps_log=/sdc1/mods/log/gps.log
+2015-02-01 07:01:24 Logs in mods/log (Ende):
+2015-02-01 07:01:24 Medien (RC20) /ramdisk/sdmods/media:
+total 1
+-rw-r--r--  1 root      root            146 Feb 01 07:00 now.txt
+seq=2
+conn=1
+state=0
+pos=0
+dur=0
+shuffle=0
+repeat=0
+repeat_one=0
+rating=0
+title=
+artist=
+album=
+playlist=
+app=
+cover=
+coverlen=0
+covergen=0
+end=2
+-rwxrwxrwx  1 root      root           5878 Feb 01 07:01 /sdc1/mods/log/profile.log
+22 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+23 n=29 np=0 kB=183 dec=202000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=203000/7000 gap=1584998 c=4 I=1 P=28 B=0 idr=1 kBI=25 fmax=26462 nos=0
+24 n=14 np=0 kB=63 dec=91000/7000 wait=0/0 ren=3000/1000 cpy=0/0 lat=95000/8000 gap=587000 c=4 I=0 P=15 B=0 idr=0 kBI=0 fmax=12233 nos=0
+25 n=27 np=0 kB=245 dec=184000/8000 wait=0/0 ren=1000/1000 cpy=0/0 lat=190000/8000 gap=190000 c=4 I=0 P=26 B=0 idr=0 kBI=0 fmax=44782 nos=0
+26 n=39 np=0 kB=394 dec=254000/8000 wait=0/0 ren=11000/1000 cpy=0/0 lat=269000/8000 gap=414000 c=4 I=0 P=39 B=0 idr=0 kBI=0 fmax=22437 nos=0
+27 n=50 np=0 kB=457 dec=342000/8000 wait=0/0 ren=1000/1000 cpy=0/0 lat=347000/8000 gap=109000 c=4 I=1 P=49 B=0 idr=1 kBI=59 fmax=60934 nos=0
+28 n=42 np=0 kB=402 dec=280999/7000 wait=0/0 ren=12000/1000 cpy=0/0 lat=296999/8000 gap=301000 c=4 I=0 P=42 B=0 idr=0 kBI=0 fmax=17157 nos=0
+29 n=59 np=0 kB=626 dec=391000/7000 wait=0/0 ren=1000/1000 cpy=0/0 lat=393000/8000 gap=40000 c=4 I=0 P=59 B=0 idr=0 kBI=0 fmax=20896 nos=0
+30 n=62 np=0 kB=479 dec=419000/7000 wait=0/0 ren=11000/1000 cpy=0/0 lat=431000/8000 gap=67000 c=4 I=1 P=61 B=0 idr=1 kBI=44 fmax=45112 nos=0
+31 n=59 np=0 kB=635 dec=381000/8000 wait=0/0 ren=12000/1000 cpy=0/0 lat=401000/8000 gap=44000 c=4 I=0 P=59 B=0 idr=0 kBI=0 fmax=25746 nos=0
+32 n=60 np=0 kB=646 dec=409999/7000 wait=0/0 ren=0/0 cpy=0/0 lat=412999/8000 gap=58000 c=4 I=1 P=60 B=0 idr=1 kBI=47 fmax=48704 nos=0
+33 n=60 np=0 kB=446 dec=394000/8000 wait=0/0 ren=12000/1000 cpy=0/0 lat=409000/8000 gap=57999 c=4 I=0 P=64 B=0 idr=0 kBI=0 fmax=25581 nos=0
+34 n=66 np=0 kB=729 dec=441999/7000 wait=0/0 ren=1000/1000 cpy=0/0 lat=446999/8000 gap=71000 c=4 I=1 P=60 B=0 idr=1 kBI=46 fmax=47594 nos=0
+35 n=59 np=0 kB=470 dec=393999/8000 wait=0/0 ren=13000/1000 cpy=0/0 lat=411999/8000 gap=55000 c=4 I=0 P=59 B=0 idr=0 kBI=0 fmax=23567 nos=0
+36 n=60 np=0 kB=578 dec=392000/7000 wait=0/0 ren=8000/1000 cpy=0/0 lat=400000/8000 gap=74000 c=4 I=1 P=60 B=0 idr=1 kBI=44 fmax=45132 nos=0
+37 n=50 np=0 kB=509 dec=342000/7000 wait=0/0 ren=3000/1000 cpy=0/0 lat=349000/8000 gap=71999 c=4 I=0 P=49 B=0 idr=0 kBI=0 fmax=17717 nos=0
+38 n=31 np=0 kB=241 dec=210000/8000 wait=0/0 ren=12000/1000 cpy=0/0 lat=224000/8000 gap=533999 c=4 I=1 P=30 B=0 idr=1 kBI=26 fmax=27361 nos=0
+39 n=58 np=0 kB=622 dec=396000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=398000/7000 gap=60000 c=4 I=0 P=58 B=0 idr=0 kBI=0 fmax=14102 nos=0
+40 n=53 np=0 kB=650 dec=350000/7000 wait=0/0 ren=9000/1000 cpy=0/0 lat=366000/8000 gap=121000 c=4 I=1 P=52 B=0 idr=1 kBI=51 fmax=52377 nos=0
+41 n=51 np=0 kB=541 dec=338999/7000 wait=0/0 ren=1000/1000 cpy=0/0 lat=341999/8000 gap=49000 c=4 I=0 P=51 B=0 idr=0 kBI=0 fmax=25040 nos=0
+-rwxrwxrwx  1 root      root            179 Feb 01 07:00 /sdc1/mods/log/nav.log
+# aa-nav v1: s.ms kind fields (RC10 nav trace)
+0.337 B mode=1 lib=78100000 gal=1ce150
+0.337 R id=9 ok=1
+2.774 O ch=9
+2.873 N start sent
+7.151 L type=8003 len=2 hex=0802
+7.151 S 2
+-rwxrwxrwx  1 root      root            182 Feb 01 07:00 /sdc1/mods/log/phone.log
+# aa-phone v1: s.ms kind fields (RC11 phone trace; lengths only, sig_raw unvalidated)
+0.341 B lib=78100000 gal=1ce150
+0.341 R id=10 ok=1
+2.776 O ch=10
+4.743 P n=0 sig_raw=0x00000000
+-rwxrwxrwx  1 root      root            260 Feb 01 07:00 /sdc1/mods/log/media.log
+# aa-media v1: s.ms kind fields (RC20 media metadata)
+0.345 B lib=78100000 gal=1ce150
+0.345 R id=11 ok=1
+0.352 S state=0 pos=0 shuffle=0 repeat=0 one=0
+2.737 A req=4 vw=0 ready=1 drop=0
+2.778 O ch=11
+2.946 A vw=3 unsol=0 ready=1
+2.946 A focus=3 unsol=0 sent=3
+-rwxrwxrwx  1 root      root           5705 Feb 01 07:01 /sdc1/mods/log/hmi-ext.log
+11 aaapp Bluetooth updateTrustedDevices null null
+12 aaapp Bluetooth updateTrustedDevices {hours:7,minutes:51,seconds:11,timeZone:1.0,summerTime:false} 1
+13 aaapp Bluetooth updateTrustedDevices {longitudinalAcceleration:0.0,engineSpeed:825,powermeter:0,lateralAcceleration:-0.01,relChargingAirPressure:0,absChargingAirPressure:0.98,currentOutputPower:0.0,yawRate:0.54,brakePressure:43.5,wheelAngle:-26,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:3,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRight:
+15 aaapp Bluetooth updateTrustedDevices {longitudinalAcceleration:0.0,engineSpeed:822,powermeter:0,lateralAcceleration:-0.01,relChargingAirPressure:0,absChargingAirPressure:0.98,currentOutputPower:0.0,yawRate:0.61,brakePressure:43.5,wheelAngle:-26,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:5,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRight:
+15 aaapp Bluetooth updateTrustedDevices {state:1,consumptionValue:0.90000004,consumptionUnit:2} 1
+17 aaapp Bluetooth updateTrustedDevices {longitudinalAcceleration:0.0,engineSpeed:816,powermeter:0,lateralAcceleration:-0.01,relChargingAirPressure:0,absChargingAirPressure:0.98,currentOutputPower:0.0,yawRate:0.54,brakePressure:43.5,wheelAngle:-26,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:5,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRight:
+18 aaapp Bluetooth updateTrustedDevices {count:30,numberOfItems:84} 1
+19 aaapp Bluetooth updateTrustedDevices {hours:7,minutes:51,seconds:19,timeZone:1.0,summerTime:false} 1
+20 aaapp Bluetooth updateTrustedDevices null null
+21 aaapp Bluetooth updateTrustedDevices {distance:CarBCDistance(distanceValueState:1,distanceValue:231.7,distanceUnit:0),speed:CarBCSpeed(speedValueState:1,speedValue:21.0,speedUnit:0),timeValue:CarBCTime(state:1,timeValue:664)} 1
+26 no title 
+27 aaapp Sound updateInputGainOffset 160 1
+27 aaapp Sound updateVolume 160 1
+27 aaapp Sound updateEqualizer {} {}
+27 aaapp Sound updateNoiseCompensation 160 0
+28 aaapp Bluetooth updateTrustedDevices [8] 1
+28 no title 
+55 aaradio: station list 17
+60 aaapp PAN connect 94:45:60:7e:29:d7 role 0
+60 aaapp Bluetooth responseConnectService null null null null null
+-rwxrwxrwx  1 root      root             48 Feb 01 07:00 /sdc1/mods/log/crash.log
+# aa-crash v1 armed=1 libc=1000000 fd=12 (RC22)
+-rwxrwxrwx  1 root      root          76002 Feb 01 07:01 /sdc1/mods/log/aacar.log
+1422774072 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.0,engineSpeed=768,powermeter=0,lateralAcceleration=-0.01,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.52,brakePressure=42.3,wheelAngle=-26,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=5,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774073 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.0,engineSpeed=768,powermeter=0,lateralAcceleration=-0.01,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.53,brakePressure=42.3,wheelAngle=-26,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774073 rate/min updateDynamicVehicleInfoHighFrequent=539 updateBCCurrentConsumption1=3 updateBCLongTermGeneral=1 updateBCCycleGeneral=1 updateBCOutsideTemperature=1
+1422774073 phone asked: fav=9 calls=11 missed=9 dialed=9 received=9
+1422774073 mfa: Oel --  Wasser -- | Getriebe --  -- V | Aussen 7 | Handy --
+1422774074 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.0,engineSpeed=768,powermeter=0,lateralAcceleration=-0.01,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.56,brakePressure=42.3,wheelAngle=-26,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=7,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774075 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.0,engineSpeed=768,powermeter=0,lateralAcceleration=-0.01,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.53,brakePressure=42.3,wheelAngle=-26,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774076 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.0,engineSpeed=768,powermeter=0,lateralAcceleration=-0.01,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.51,brakePressure=42.3,wheelAngle=-26,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774077 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.0,engineSpeed=768,powermeter=0,lateralAcceleration=-0.01,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.5,brakePressure=42.3,wheelAngle=-26,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=7,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774078 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.0,engineSpeed=768,powermeter=0,lateralAcceleration=-0.01,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.5,brakePressure=42.3,wheelAngle=-26,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=5,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774079 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.0,engineSpeed=768,powermeter=0,lateralAcceleration=-0.01,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.56,brakePressure=42.3,wheelAngle=-26,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774080 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.0,engineSpeed=768,powermeter=0,lateralAcceleration=-0.01,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.54,brakePressure=42.3,wheelAngle=-26,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=4,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774080 VehicleStates updateDynamicVehicleInfoMidFrequent v=1 DynamicVehicleInfoMidFrequent(coastingIsActive=false,gearboxOilTemperature=12,blinkingState=0,currentGear=0,recommendedGear=0,clutch=0,acceleratorKickDown=false,driverIsBraking=true,aCCIsActive=false,automaticGearShiftTransMode=1,recuperationLevel=0,hdcColor=0,hdcSpeed=0.0,edsDisplay=0,valetParkingState=false,highwayBlinkingState=false,batteryVoltage=14.8,lowBeamHeadlightIsActive=true,highBeamHeadlightIsActive=false,fogLightFrontIsActive=false,fogLightRearIsActive=false,daytimeRunningLightIsActive=false,espLight=false,espPassiveSensing=false,tirePressureFrontLeft=0.0,tirePressureFrontRight=0.0,tirePressureRearLeft=0.0,tirePressureRearRight=0.0)
+1422774080 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=0.8,consumptionUnit=2)
+1422774080 mfa: Oel --  Wasser -- | Getriebe 12  14.8 V | Aussen 7 | Handy --
+1422774081 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.0,engineSpeed=768,powermeter=0,lateralAcceleration=-0.01,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.46,brakePressure=42.3,wheelAngle=-26,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774081 mfa: normal
+1422774082 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.0,engineSpeed=768,powermeter=0,lateralAcceleration=-0.01,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.48,brakePressure=42.0,wheelAngle=-26,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774082 VehicleStates updateDynamicVehicleInfoMidFrequent v=1 DynamicVehicleInfoMidFrequent(coastingIsActive=false,gearboxOilTemperature=12,blinkingState=0,currentGear=0,recommendedGear=0,clutch=0,acceleratorKickDown=false,driverIsBraking=true,aCCIsActive=false,automaticGearShiftTransMode=1,recuperationLevel=0,hdcColor=0,hdcSpeed=0.0,edsDisplay=0,valetParkingState=false,highwayBlinkingState=false,batteryVoltage=14.85,lowBeamHeadlightIsActive=true,highBeamHeadlightIsActive=false,fogLightFrontIsActive=false,fogLightRearIsActive=false,daytimeRunningLightIsActive=false,espLight=false,espPassiveSensing=false,tirePressureFrontLeft=0.0,tirePressureFrontRight=0.0,tirePressureRearLeft=0.0,tirePressureRearRight=0.0)
+1422774083 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.0,engineSpeed=768,powermeter=0,lateralAcceleration=-0.01,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.56,brakePressure=42.0,wheelAngle=-26,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+2015-02-01 07:01:24 Netz nach 60 s (WLAN/BT-Stack):
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 33192
+	inet 127.0.0.1 netmask 0xff000000
+	inet6 ::1 prefixlen 128
+	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1
+pflog0: flags=0 mtu 33192
+pan0: flags=8843<UP,BROADCAST,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	address: 00:c0:0f:35:03:b7
+	inet 0.0.0.0 netmask 0xff000000 broadcast 255.255.255.255
+	inet6 fe80::2c0:fff:fe35:3b7%pan0 prefixlen 64 scopeid 0x3
+wlan0: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: ac:7a:4d:9c:62:6c
+2015-02-01 07:03:24 Nachkontrolle (180 s): AndroidAuto=[778315 ] CarPlay=[901197 ] Variante=RC37-AA6S
+  405532 io-pkt-v6-hc -i5 -ptcpip stacksize=16384,prefix=/dev/d_carplay
+  778314 AndroidAutoServices -t
+  778315 /ramdisk/sdmods/AndroidAuto -t
+  901196 CarPlayServices
+  901197 /ramdisk/sdmods/cp/CarPlay
+ 6705258 /ramdisk/mib2ssh/dropbear -F -e -p 22 -r /ramdisk/mib2ssh/hostkey_ed25519 -Y /ramdisk/mib2ssh/password -P /ramdisk/mib2ssh/dropbear-wlan.pid -T 5
+19603569 grep -iE androidauto|carplay|dropbear
+2015-02-01 07:03:24 pidin -p AndroidAuto arg:
+     pid Arguments
+  778315 /ramdisk/sdmods/AndroidAuto -t
+2015-02-01 07:03:24 pidin -p AndroidAuto mem:
+     pid tid name               prio STATE            code  data        stack
+  778315   1 sdmods/AndroidAuto  12r RECEIVE          468K 5400K   28K(516K)*
+  778315   2 sdmods/AndroidAuto  10r SEM              468K 5400K  8192(132K) 
+  778315   3 sdmods/AndroidAuto  16r JOIN             468K 5400K  8192(132K) 
+  778315   4 sdmods/AndroidAuto  16r REPLY            468K 5400K   4096(20K) 
+  778315   5 sdmods/AndroidAuto  16r RECEIVE          468K 5400K  8192(132K) 
+  778315   6 sdmods/AndroidAuto  16r RECEIVE          468K 5400K  8192(132K) 
+  778315   7 sdmods/AndroidAuto  16r RECEIVE          468K 5400K  8192(132K) 
+  778315   8 sdmods/AndroidAuto  16r CONDVAR          468K 5400K  4096(132K) 
+  778315   9 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  778315  10 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  778315  11 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  778315  12 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  778315  13 sdmods/AndroidAuto  16r REPLY            468K 5400K  8192(132K) 
+  778315  14 sdmods/AndroidAuto  16r SEM              468K 5400K  4096(132K) 
+  778315  15 sdmods/AndroidAuto  11r RECEIVE          468K 5400K  8192(132K) 
+  778315  16 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+            AndroidAuto        @  200000              56K      
+            libc.so.3          @ 1000000             468K   12K
+            libXSAL.so         @78000000             124K  4096
+2015-02-01 07:03:24 sloginfo (AndroidAuto/SIG*/crash, letzte 60):
+Feb 01 07:00:00    5     8   200 wfd: 1 wfdCreatePort - Port 2 uses VIDEO1_PLL as clock source - default value
+2015-02-01 07:03:25 AA-Protokoll (AA_PROTO): 6.2
+            bautoreceiver.so.1 @78100000            1112K   28K
+2015-02-01 07:03:25 sloginfo Protokoll (Starting link/reported version/unexpected message, alle):
+Feb 01 07:00:39    5 10000     1 Starting link, car major=6 minor=2
+Feb 01 07:00:40    5 10000     1 Phone reported version major=6 minor=1
+2015-02-01 07:03:25 AA-PID 778315, LD_LIBRARY_PATH im Prozess:
+LD_LIBRARY_PATH=/ramdisk/sdmods/lib:/proc/boot:/extbin/apps/lib:/ifs2:/extbin/apps/usr/lib/graphics:/extbin/apps/usr/lib/graphics/jacinto6
+2015-02-01 07:03:25 ls -l /ramdisk/sdmods/lib:
+total 3167
+-rwxrwxrwx  1 root      root        1621327 Dec 01  2026 libautoreceiver.so.1
+2015-02-01 07:03:25 aa.cfg im RAM (/ramdisk/sdmods/aa.cfg), Karte /sdc1:
+make=Google
+model=Desktop Head Unit
+hu_make=Google
+hu_model=Desktop Head Unit
+dpi=110
+credits=4
+fps=60
+resolution=800x480
+copy=4
+vsync=0
+buffers=3
+prio=21
+rxprio=22
+afocus=0
+profile=1
+navtrace=1
+phonetrace=1
+gps=1
+bt=1
+media=1
+profile_log=/sdc1/mods/log/profile.log
+navtrace_log=/sdc1/mods/log/nav.log
+phonetrace_log=/sdc1/mods/log/phone.log
+media_log=/sdc1/mods/log/media.log
+touch=1
+touch_to=4000
+ui=1
+ui_theme=0
+myou=3
+guid48=1
+bye=1
+aa6_log=/sdc1/mods/log/aa6.log
+radio=2
+cmedia=1
+huui=2
+trace=1
+vr_media=1
+car_name=Golf
+ping_to=8000
+fuel=3
+gps_log=/sdc1/mods/log/gps.log
+2015-02-01 07:03:25 Logs in mods/log (Ende):
+2015-02-01 07:03:25 Medien (RC20) /ramdisk/sdmods/media:
+total 1
+-rw-r--r--  1 root      root            146 Feb 01 07:00 now.txt
+seq=2
+conn=1
+state=0
+pos=0
+dur=0
+shuffle=0
+repeat=0
+repeat_one=0
+rating=0
+title=
+artist=
+album=
+playlist=
+app=
+cover=
+coverlen=0
+covergen=0
+end=2
+-rwxrwxrwx  1 root      root          20902 Feb 01 07:03 /sdc1/mods/log/profile.log
+142 n=9 np=0 kB=2 dec=58000/7000 wait=0/0 ren=5000/1000 cpy=0/0 lat=63000/8000 gap=1412999 c=4 I=0 P=9 B=0 idr=0 kBI=0 fmax=334 nos=0
+143 n=1 np=0 kB=0 dec=6000/6000 wait=0/0 ren=1000/1000 cpy=0/0 lat=7000/7000 gap=1562998 c=4 I=0 P=1 B=0 idr=0 kBI=0 fmax=345 nos=0
+144 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+145 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+146 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+147 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+148 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+149 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+150 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+151 n=1 np=0 kB=0 dec=7000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=7000/7000 gap=7232993 c=4 I=0 P=1 B=0 idr=0 kBI=0 fmax=486 nos=0
+152 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+153 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+154 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+155 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+156 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+157 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+158 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+159 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+160 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+161 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+-rwxrwxrwx  1 root      root            179 Feb 01 07:00 /sdc1/mods/log/nav.log
+# aa-nav v1: s.ms kind fields (RC10 nav trace)
+0.337 B mode=1 lib=78100000 gal=1ce150
+0.337 R id=9 ok=1
+2.774 O ch=9
+2.873 N start sent
+7.151 L type=8003 len=2 hex=0802
+7.151 S 2
+-rwxrwxrwx  1 root      root            533 Feb 01 07:03 /sdc1/mods/log/phone.log
+# aa-phone v1: s.ms kind fields (RC11 phone trace; lengths only, sig_raw unvalidated)
+0.341 B lib=78100000 gal=1ce150
+0.341 R id=10 ok=1
+2.776 O ch=10
+4.743 P n=0 sig_raw=0x00000000
+133.679 P n=1 sig_raw=0x00000000 [st=1 dur=0 num=4 id=7 typ=0 img=0]
+134.482 P n=1 sig_raw=0x00000000 [st=1 dur=0 num=4 id=7 typ=0 img=3533]
+135.038 P n=1 sig_raw=0x00000000 [st=1 dur=0 num=4 id=7 typ=0 img=3533]
+143.328 P n=1 sig_raw=0x00000000 [st=3 dur=8 num=4 id=7 typ=0 img=3533]
+143.460 P n=0 sig_raw=0x00000000
+143.946 P n=0 sig_raw=0x00000000
+-rwxrwxrwx  1 root      root            260 Feb 01 07:00 /sdc1/mods/log/media.log
+# aa-media v1: s.ms kind fields (RC20 media metadata)
+0.345 B lib=78100000 gal=1ce150
+0.345 R id=11 ok=1
+0.352 S state=0 pos=0 shuffle=0 repeat=0 one=0
+2.737 A req=4 vw=0 ready=1 drop=0
+2.778 O ch=11
+2.946 A vw=3 unsol=0 ready=1
+2.946 A focus=3 unsol=0 sent=3
+-rwxrwxrwx  1 root      root           6556 Feb 01 07:03 /sdc1/mods/log/hmi-ext.log
+154 aaapp Sound updateSurroundOnOff 156 1
+160 aaapp Sound updateInputGainOffset 104 1
+160 aaapp Sound updateVolume 104 1
+160 aaapp Sound updateNoiseCompensation 104 0
+173 aaradio: station list 18
+174 aaapp Sound updateBalance 156 1
+174 aaapp Sound updateBass 156 1
+174 aaapp Sound updateFader 156 1
+174 aaapp Sound updateInputGainOffset 122 0
+174 aaapp Sound updateSubwoofer 156 1
+174 aaapp Sound updateSurroundLevel 156 1
+174 aaapp Sound updateTreble 156 1
+174 aaapp Sound updateVolume 156 1
+174 aaapp Sound updateMiddle 156 1
+174 aaapp Sound updateNoiseCompensation 122 0
+174 aaapp Sound updatePresetPosition 156 1
+174 aaapp Sound updatePresetEQ 156 1
+174 aaapp Sound updateSubwooferActivity 156 1
+180 aaapp PAN connect 94:45:60:7e:29:d7 role 0
+189 aaradio: station list 21
+-rwxrwxrwx  1 root      root             48 Feb 01 07:00 /sdc1/mods/log/crash.log
+# aa-crash v1 armed=1 libc=1000000 fd=12 (RC22)
+-rwxrwxrwx  1 root      root         202473 Feb 01 07:03 /sdc1/mods/log/aacar.log
+1422774192 CarKombi responseVehicleStateListWarningIDdynValue v=-1 BCVehicleStateUpdateInfoAH(arrayContent=1,recordContent=1,startElement=0,numOfElements=1,transactionID=4,asgID=1)
+1422774192 CarKombi responseVehicleStateListPos v=-1 BCVehicleStateUpdateInfoAH(arrayContent=6,recordContent=15,startElement=0,numOfElements=2,transactionID=0,asgID=0)
+1422774193 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.84375,engineSpeed=768,powermeter=0,lateralAcceleration=-0.04,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.54,brakePressure=-0.3,wheelAngle=13,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=4,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774193 mfa: Oel --  Wasser -- | Getriebe 16  14.9 V | Aussen 6 | Handy --
+1422774194 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.875,engineSpeed=768,powermeter=0,lateralAcceleration=-0.04,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.51,brakePressure=0.0,wheelAngle=13,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=4,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774194 rate/min updateDynamicVehicleInfoMidFrequentViewOptions=2 updateDynamicVehicleInfoHighFrequent=594 updateDynamicVehicleInfoMidFrequent=40 updateBCCurrentConsumption1=33 updateBCShortTermAverageConsumption1=1 updateBCShortTermGeneral=2 updateBCLongTermGeneral=1 updateBCCycleGeneral=1 updateBCOutsideTemperature=1 updateBCVehicleStateListTotalNumberOfElements=2 responseVehicleStateListWarningIDdynValue=2 responseVehicleStateListPos=3 overflow=13 updateAcousticParkingSystem=2 updateReverseGear=2 updateVehicleStandstill=2 updateCarVelocityThreshold=2 updateTVVelocityThreshold=2 updateBrowserSlideShowVelocityThreshold=2 updateBTBondingVelocityThreshold=2 updateMessagingVelocityThreshold=2 updateParkingBrake=2
+1422774194 phone asked: fav=55 calls=58 missed=55 dialed=56 received=55
+1422774195 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.875,engineSpeed=768,powermeter=0,lateralAcceleration=-0.04,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.52,brakePressure=-0.3,wheelAngle=13,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=4,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774196 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.875,engineSpeed=768,powermeter=0,lateralAcceleration=-0.04,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.51,brakePressure=0.0,wheelAngle=13,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=4,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774197 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.875,engineSpeed=768,powermeter=0,lateralAcceleration=-0.04,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.47,brakePressure=0.0,wheelAngle=13,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=3,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774198 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.875,engineSpeed=768,powermeter=0,lateralAcceleration=-0.04,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.51,brakePressure=0.0,wheelAngle=13,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=4,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774199 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.875,engineSpeed=768,powermeter=0,lateralAcceleration=-0.04,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.6,brakePressure=0.0,wheelAngle=13,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=3,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774200 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.84375,engineSpeed=768,powermeter=0,lateralAcceleration=-0.04,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.55,brakePressure=-0.3,wheelAngle=13,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=3,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774201 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.875,engineSpeed=768,powermeter=0,lateralAcceleration=-0.04,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.55,brakePressure=0.0,wheelAngle=13,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=5,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774201 mfa: normal
+1422774202 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.875,engineSpeed=768,powermeter=0,lateralAcceleration=-0.04,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.5,brakePressure=0.0,wheelAngle=13,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=4,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774203 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.875,engineSpeed=768,powermeter=0,lateralAcceleration=-0.04,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.56,brakePressure=0.0,wheelAngle=13,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=3,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774204 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.875,engineSpeed=768,powermeter=0,lateralAcceleration=-0.04,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.47,brakePressure=0.0,wheelAngle=13,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=4,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774205 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.875,engineSpeed=768,powermeter=0,lateralAcceleration=-0.03,relChargingAirPressure=0,absChargingAirPressure=0.98,currentOutputPower=0.0,yawRate=0.49,brakePressure=-0.3,wheelAngle=13,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=3,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1422774205 mfa: Oel --  Wasser -- | Getriebe 16  14.9 V | Aussen 6 | Handy --
+2026-12-02 08:02:10 ===== boot.sh start (SD=/sdc1) =====
+2026-12-02 08:02:10 developer=ja production=ja runmode=normal
+2026-12-02 08:02:10 Prozesse vorher: AndroidAuto=[757835 ] AndroidAutoServices=[757834 ] CarPlay=[880717 ]
+2026-12-02 08:02:10 /extbin/apps/bin/AndroidAuto: 3489 Bytes
+2026-12-02 08:02:10 Netz (WLAN/BT-Stack /dev/d_ugzzf):
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 33192
+	inet 127.0.0.1 netmask 0xff000000
+	inet6 ::1 prefixlen 128
+	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1
+pflog0: flags=0 mtu 33192
+pan0: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: 00:c0:0f:32:04:d6
+wlan0: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: 00:00:00:00:00:00
+wlan1: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: 00:00:00:00:00:00
+2026-12-02 08:02:10 AA: Starter aktiv, laufende Variante: RC37-AA6S
+2026-12-02 08:02:11 AA: geladenes Programm:   757835   1 sdmods/AndroidAuto  10r RECEIVE          468K 3880K   28K(516K)*
+2026-12-02 08:02:11 DIAG: Diagnose-Logger laeuft (mods/log/b<Startnummer>-*, mods/log/sysinfo.log)
+2026-12-02 08:02:11 DUMPER: dumper laeuft schon:   311313 dumper -m -d /tmp
+2026-12-02 08:02:13 DUMPER: auf die Karte umgebogen:  1900561 /extbin/apps/usr/bin/dumper -m -d /sdc1/mods/log (Cores direkt in mods/log)
+2026-12-02 08:02:13 DUMPER: zusaetzlich werden Cores aus /tmp nach mods/log kopiert (mit WATCH alle 5 s)
+2026-12-02 08:02:13 CarPlay: Starter aktiv, ENABLE_CP an, geladen: CP1 video rxprio fps60
+2026-12-02 08:02:18 MENU: GEM-Seite erzeugt (/ramdisk/sdmods/menu/zz_AA-Mods.esd)
+MENU: lrwxrwxrwx  1 root      root             35 Feb 01  2015 /extbin/apps/GEM/zz_AA-Mods.esd -> /ramdisk/sdmods/menu/zz_AA-Mods.esd
+MENU: lrwxrwxrwx  1 root      root             35 Feb 01  2015 /extbin/apps/GEM_PROD/zz_AA-Mods.esd -> /ramdisk/sdmods/menu/zz_AA-Mods.esd
+2026-12-02 08:02:18 HMI_LAT: Messung startet in 45s, Dauer 90s (Log mods/log/hmilat.log)
+2026-12-02 08:02:18 SSH: Start im Hintergrund, Log mods/log/ssh.log und /ramdisk/mib2ssh/
+2026-12-02 08:02:18 WLAN ohne Zuendung: wird gesetzt, sobald PhoneServer laeuft (mods/log/wlanign.log)
+2026-12-02 08:02:18 BT_PERSIST: Kopplung wird regelmaessig gesichert (mods/log/btpers.log)
+2026-12-02 08:02:18 AA-Fahrzeug-App: WLAN-Bruecke startet, sobald der WLAN-Stack da ist (mods/log/aaapp.log)
+2026-12-02 08:02:18 WATCH: Waechter im Hintergrund (alle 30 s, mods/log/watch.log)
+2026-12-02 08:02:18 boot.sh Ende, rc=0
+2026-12-02 08:07:54 ===== boot.sh start (SD=/sdc1) =====
+2026-12-02 08:07:54 developer=ja production=ja runmode=normal
+2026-12-02 08:07:55 Prozesse vorher: AndroidAuto=[757835 ] AndroidAutoServices=[757834 ] CarPlay=[888909 ]
+2026-12-02 08:07:55 /extbin/apps/bin/AndroidAuto: 3489 Bytes
+2026-12-02 08:07:55 Netz (WLAN/BT-Stack /dev/d_ugzzf):
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 33192
+	inet 127.0.0.1 netmask 0xff000000
+	inet6 ::1 prefixlen 128
+	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1
+pflog0: flags=0 mtu 33192
+pan0: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: 00:c0:0f:0d:04:4a
+wlan0: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: 00:00:00:00:00:00
+wlan1: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: 00:00:00:00:00:00
+2026-12-02 08:07:55 AA: Starter aktiv, laufende Variante: RC37-AA6S
+2026-12-02 08:07:55 AA: geladenes Programm:   757835   1 sdmods/AndroidAuto  12r RECEIVE          468K 3880K   28K(516K)*
+2026-12-02 08:07:55 DIAG: Diagnose-Logger laeuft (mods/log/b<Startnummer>-*, mods/log/sysinfo.log)
+2026-12-02 08:07:56 DUMPER: dumper laeuft schon:   311313 dumper -m -d /tmp
+2026-12-02 08:07:58 DUMPER: auf die Karte umgebogen:  1929307 /extbin/apps/usr/bin/dumper -m -d /sdc1/mods/log (Cores direkt in mods/log)
+2026-12-02 08:07:58 DUMPER: zusaetzlich werden Cores aus /tmp nach mods/log kopiert (mit WATCH alle 5 s)
+2026-12-02 08:07:58 CarPlay: Starter aktiv, ENABLE_CP an, geladen: CP1 video rxprio fps60
+2026-12-02 08:08:06 MENU: GEM-Seite erzeugt (/ramdisk/sdmods/menu/zz_AA-Mods.esd)
+MENU: lrwxrwxrwx  1 root      root             35 Feb 01  2015 /extbin/apps/GEM/zz_AA-Mods.esd -> /ramdisk/sdmods/menu/zz_AA-Mods.esd
+MENU: lrwxrwxrwx  1 root      root             35 Feb 01  2015 /extbin/apps/GEM_PROD/zz_AA-Mods.esd -> /ramdisk/sdmods/menu/zz_AA-Mods.esd
+2026-12-02 08:08:07 HMI_LAT: Messung startet in 45s, Dauer 90s (Log mods/log/hmilat.log)
+2026-12-02 08:08:07 SSH: Start im Hintergrund, Log mods/log/ssh.log und /ramdisk/mib2ssh/
+2026-12-02 08:08:07 WLAN ohne Zuendung: wird gesetzt, sobald PhoneServer laeuft (mods/log/wlanign.log)
+2026-12-02 08:08:07 BT_PERSIST: Kopplung wird regelmaessig gesichert (mods/log/btpers.log)
+2026-12-02 08:08:07 AA-Fahrzeug-App: WLAN-Bruecke startet, sobald der WLAN-Stack da ist (mods/log/aaapp.log)
+2026-12-02 08:08:07 WATCH: Waechter im Hintergrund (alle 30 s, mods/log/watch.log)
+2026-12-02 08:08:07 boot.sh Ende, rc=0
+2026-12-02 08:09:07 Nachkontrolle (60 s): AndroidAuto=[757835 ] CarPlay=[888909 ] Variante=RC37-AA6S
+  405532 io-pkt-v6-hc -i5 -ptcpip stacksize=16384,prefix=/dev/d_carplay
+  757834 AndroidAutoServices -t
+  757835 /ramdisk/sdmods/AndroidAuto -t
+  888908 CarPlayServices
+  888909 /ramdisk/sdmods/cp/CarPlay
+ 6701161 /ramdisk/mib2ssh/dropbear -F -e -p 22 -r /ramdisk/mib2ssh/hostkey_ed25519 -Y /ramdisk/mib2ssh/password -P /ramdisk/mib2ssh/dropbear-wlan.pid -T 5
+12103795 awk -v n=CarPlay { p=$2; sub(".*/", "", p); if (p == n) printf "%s ", $1 }
+12103799 grep -iE androidauto|carplay|dropbear
+2026-12-02 08:09:08 pidin -p AndroidAuto arg:
+     pid Arguments
+  757835 /ramdisk/sdmods/AndroidAuto -t
+2026-12-02 08:09:08 pidin -p AndroidAuto mem:
+     pid tid name               prio STATE            code  data        stack
+  757835   1 sdmods/AndroidAuto  12r RECEIVE          468K 5400K   28K(516K)*
+  757835   2 sdmods/AndroidAuto  10r SEM              468K 5400K  8192(132K) 
+  757835   3 sdmods/AndroidAuto  16r JOIN             468K 5400K  8192(132K) 
+  757835   4 sdmods/AndroidAuto  16r REPLY            468K 5400K   4096(20K) 
+  757835   5 sdmods/AndroidAuto  16r RECEIVE          468K 5400K  8192(132K) 
+  757835   6 sdmods/AndroidAuto  16r RECEIVE          468K 5400K  8192(132K) 
+  757835   7 sdmods/AndroidAuto  16r RECEIVE          468K 5400K  8192(132K) 
+  757835   8 sdmods/AndroidAuto  16r CONDVAR          468K 5400K  4096(132K) 
+  757835   9 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  757835  10 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  757835  11 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  757835  12 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  757835  13 sdmods/AndroidAuto  22r RECEIVE          468K 5400K  8192(132K) 
+  757835  14 sdmods/AndroidAuto  16r SEM              468K 5400K  4096(132K) 
+  757835  15 sdmods/AndroidAuto  11r RECEIVE          468K 5400K  8192(132K) 
+  757835  16 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+            AndroidAuto        @  200000              56K      
+            libc.so.3          @ 1000000             468K   12K
+            libXSAL.so         @78000000             124K  4096
+2026-12-02 08:09:08 sloginfo (AndroidAuto/SIG*/crash, letzte 60):
+Dec 02 08:07:41    5     8   200 wfd: 1 wfdCreatePort - Port 2 uses VIDEO1_PLL as clock source - default value
+2026-12-02 08:09:08 AA-Protokoll (AA_PROTO): 6.2
+            bautoreceiver.so.1 @78100000            1112K   28K
+2026-12-02 08:09:08 sloginfo Protokoll (Starting link/reported version/unexpected message, alle):
+Dec 02 08:07:59    5 10000     1 Starting link, car major=6 minor=2
+Dec 02 08:08:01    5 10000     1 Phone reported version major=6 minor=1
+2026-12-02 08:09:08 AA-PID 757835, LD_LIBRARY_PATH im Prozess:
+LD_LIBRARY_PATH=/ramdisk/sdmods/lib:/proc/boot:/extbin/apps/lib:/ifs2:/extbin/apps/usr/lib/graphics:/extbin/apps/usr/lib/graphics/jacinto6
+2026-12-02 08:09:08 ls -l /ramdisk/sdmods/lib:
+total 3167
+-rwxrwxrwx  1 root      root        1621327 Dec 01 16:49 libautoreceiver.so.1
+2026-12-02 08:09:08 aa.cfg im RAM (/ramdisk/sdmods/aa.cfg), Karte /sdc1:
+make=Google
+model=Desktop Head Unit
+hu_make=Google
+hu_model=Desktop Head Unit
+dpi=110
+credits=4
+fps=60
+resolution=800x480
+copy=4
+vsync=0
+buffers=3
+prio=21
+rxprio=22
+afocus=0
+profile=1
+navtrace=1
+phonetrace=1
+gps=1
+bt=1
+media=1
+profile_log=/sdc1/mods/log/profile.log
+navtrace_log=/sdc1/mods/log/nav.log
+phonetrace_log=/sdc1/mods/log/phone.log
+media_log=/sdc1/mods/log/media.log
+touch=1
+touch_to=4000
+ui=1
+ui_theme=0
+myou=3
+guid48=1
+bye=1
+aa6_log=/sdc1/mods/log/aa6.log
+radio=2
+cmedia=1
+huui=2
+trace=1
+vr_media=1
+car_name=Golf
+ping_to=8000
+fuel=3
+gps_log=/sdc1/mods/log/gps.log
+2026-12-02 08:09:08 Logs in mods/log (Ende):
+2026-12-02 08:09:08 Medien (RC20) /ramdisk/sdmods/media:
+total 543
+-rw-r--r--  1 root      root         138448 Dec 02 08:08 cover0
+-rw-r--r--  1 root      root         138448 Dec 02 08:08 cover1
+-rw-r--r--  1 root      root            234 Dec 02 08:07 now.txt
+seq=69
+conn=1
+state=2
+pos=53
+dur=287
+shuffle=0
+repeat=0
+repeat_one=0
+rating=0
+title=Wolf Like Me
+artist=TV On The Radio • Lossless
+album=Return To Cookie Mountain
+playlist=
+app=Spotify
+cover=cover0
+coverlen=138448
+covergen=2
+end=69
+-rwxrwxrwx  1 root      root          85176 Dec 02 08:09 /sdc1/mods/log/profile.log
+44 n=28 np=0 kB=206 dec=182000/7000 wait=0/0 ren=6000/1000 cpy=0/0 lat=189000/8000 gap=108000 c=4 I=0 P=28 B=0 idr=0 kBI=0 fmax=8415 nos=0
+45 n=30 np=0 kB=253 dec=203000/7000 wait=0/0 ren=1000/1000 cpy=0/0 lat=206000/8000 gap=57000 c=4 I=1 P=29 B=0 idr=1 kBI=51 fmax=52414 nos=0
+46 n=30 np=0 kB=211 dec=194000/8000 wait=0/0 ren=6000/1000 cpy=0/0 lat=203000/8000 gap=49000 c=4 I=0 P=30 B=0 idr=0 kBI=0 fmax=7819 nos=0
+47 n=30 np=0 kB=208 dec=201000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=203000/7000 gap=45000 c=4 I=0 P=30 B=0 idr=0 kBI=0 fmax=7908 nos=0
+48 n=30 np=0 kB=198 dec=201000/8000 wait=0/0 ren=9000/1000 cpy=0/0 lat=212000/8000 gap=56000 c=4 I=0 P=30 B=0 idr=0 kBI=0 fmax=7875 nos=0
+49 n=30 np=0 kB=241 dec=196000/7000 wait=0/0 ren=1000/1000 cpy=0/0 lat=200000/8000 gap=62000 c=4 I=1 P=29 B=0 idr=1 kBI=41 fmax=42607 nos=0
+50 n=30 np=0 kB=194 dec=203999/7000 wait=0/0 ren=6000/1000 cpy=0/0 lat=213999/8000 gap=42000 c=4 I=0 P=30 B=0 idr=0 kBI=0 fmax=8223 nos=0
+51 n=30 np=0 kB=210 dec=194000/7000 wait=0/0 ren=6999/1000 cpy=0/0 lat=202999/8000 gap=67000 c=4 I=0 P=30 B=0 idr=0 kBI=0 fmax=8007 nos=0
+52 n=29 np=0 kB=208 dec=199000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=201000/8000 gap=55000 c=4 I=0 P=30 B=0 idr=0 kBI=0 fmax=8389 nos=0
+53 n=23 np=0 kB=161 dec=151000/8000 wait=0/0 ren=5000/1000 cpy=0/0 lat=156000/8000 gap=102000 c=4 I=0 P=22 B=0 idr=0 kBI=0 fmax=9297 nos=0
+54 n=26 np=0 kB=235 dec=172000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=173000/7000 gap=121000 c=4 I=1 P=25 B=0 idr=1 kBI=54 fmax=55351 nos=0
+55 n=28 np=0 kB=228 dec=189000/8000 wait=0/0 ren=6000/1000 cpy=0/0 lat=196000/8000 gap=102999 c=4 I=0 P=29 B=0 idr=0 kBI=0 fmax=8970 nos=0
+56 n=29 np=0 kB=218 dec=187000/7000 wait=0/0 ren=3000/1000 cpy=0/0 lat=192000/8000 gap=62000 c=4 I=0 P=28 B=0 idr=0 kBI=0 fmax=9159 nos=0
+57 n=29 np=0 kB=223 dec=197999/7000 wait=0/0 ren=4000/1000 cpy=0/0 lat=203999/8000 gap=69000 c=4 I=0 P=29 B=0 idr=0 kBI=0 fmax=10140 nos=0
+58 n=30 np=0 kB=274 dec=199000/8000 wait=0/0 ren=9000/1000 cpy=0/0 lat=208000/8000 gap=85000 c=4 I=1 P=32 B=0 idr=1 kBI=60 fmax=62121 nos=0
+59 n=15 np=0 kB=95 dec=104000/8000 wait=0/0 ren=0/0 cpy=0/0 lat=104000/8000 gap=120000 c=4 I=0 P=12 B=0 idr=0 kBI=0 fmax=8346 nos=0
+60 n=29 np=0 kB=196 dec=194000/7000 wait=0/0 ren=6000/1000 cpy=0/0 lat=200000/8000 gap=113000 c=4 I=0 P=29 B=0 idr=0 kBI=0 fmax=7944 nos=0
+61 n=30 np=0 kB=238 dec=195999/7000 wait=0/0 ren=0/0 cpy=0/0 lat=198999/7000 gap=77000 c=4 I=0 P=30 B=0 idr=0 kBI=0 fmax=9365 nos=0
+62 n=30 np=0 kB=261 dec=202000/7000 wait=0/0 ren=7000/1000 cpy=0/0 lat=212000/8000 gap=52000 c=4 I=0 P=30 B=0 idr=0 kBI=0 fmax=11619 nos=0
+63 n=30 np=0 kB=281 dec=190999/8000 wait=0/0 ren=9000/1000 cpy=0/0 lat=201999/8000 gap=49000 c=4 I=1 P=29 B=0 idr=1 kBI=52 fmax=54137 nos=0
+-rwxrwxrwx  1 root      root            412 Dec 02 08:08 /sdc1/mods/log/nav.log
+# aa-nav v1: s.ms kind fields (RC10 nav trace)
+0.337 B mode=1 lib=78100000 gal=1ce150
+0.337 R id=9 ok=1
+2.774 O ch=9
+2.873 N start sent
+7.151 L type=8003 len=2 hex=0802
+7.151 S 2
+584.996 B mode=1 lib=78100000 gal=1cf1c0
+584.996 R id=9 ok=1
+587.354 O ch=9
+587.462 N start sent
+# aa-nav v1: s.ms kind fields (RC10 nav trace)
+0.774 B mode=1 lib=78100000 gal=1ce048
+0.775 R id=9 ok=1
+2.889 O ch=9
+3.000 N start sent
+-rwxrwxrwx  1 root      root            819 Dec 02 08:08 /sdc1/mods/log/phone.log
+# aa-phone v1: s.ms kind fields (RC11 phone trace; lengths only, sig_raw unvalidated)
+0.341 B lib=78100000 gal=1ce150
+0.341 R id=10 ok=1
+2.776 O ch=10
+4.743 P n=0 sig_raw=0x00000000
+133.679 P n=1 sig_raw=0x00000000 [st=1 dur=0 num=4 id=7 typ=0 img=0]
+134.482 P n=1 sig_raw=0x00000000 [st=1 dur=0 num=4 id=7 typ=0 img=3533]
+135.038 P n=1 sig_raw=0x00000000 [st=1 dur=0 num=4 id=7 typ=0 img=3533]
+143.328 P n=1 sig_raw=0x00000000 [st=3 dur=8 num=4 id=7 typ=0 img=3533]
+143.460 P n=0 sig_raw=0x00000000
+143.946 P n=0 sig_raw=0x00000000
+584.996 B lib=78100000 gal=1cf1c0
+584.996 R id=10 ok=1
+587.355 O ch=10
+588.547 P n=0 sig_raw=0x00000000
+# aa-phone v1: s.ms kind fields (RC11 phone trace; lengths only, sig_raw unvalidated)
+0.775 B lib=78100000 gal=1ce048
+0.775 R id=10 ok=1
+2.891 O ch=10
+3.844 P n=0 sig_raw=0x00000000
+-rwxrwxrwx  1 root      root           3211 Dec 02 08:08 /sdc1/mods/log/media.log
+5.368 S state=3 pos=269 shuffle=0 repeat=0 one=0
+7.626 A req=1 vw=3 ready=1 drop=0
+7.792 S state=2 pos=271 shuffle=0 repeat=0 one=0
+7.831 A vw=1 unsol=0 ready=1
+7.831 A focus=1 unsol=0 sent=1
+7.947 P type=8003 len=138528
+7.994 M dur=287 rating=0 art=138448 title=Wolf Like Me
+8.015 A req=1 vw=1 ready=1 drop=0
+8.218 A vw=1 unsol=0 ready=1
+8.218 A focus=1 unsol=0 sent=1
+8.576 A req=1 vw=1 ready=1 drop=0
+8.784 A req=1 vw=1 ready=1 drop=0
+8.848 A req=1 vw=1 ready=1 drop=0
+8.896 A req=1 vw=1 ready=1 drop=0
+8.975 A vw=1 unsol=0 ready=1
+8.975 A focus=1 unsol=0 sent=1
+9.183 A vw=1 unsol=0 ready=1
+9.183 A focus=1 unsol=0 sent=1
+18.074 S state=1 pos=0 shuffle=0 repeat=0 one=0
+18.276 S state=2 pos=1 shuffle=0 repeat=0 one=0
+-rwxrwxrwx  1 root      root          25388 Dec 02 08:08 /sdc1/mods/log/hmi-ext.log
+10 aaapp Sound updateVolume 160 1
+10 aaapp Sound updateEqualizer {} {}
+10 aaapp Sound updateNoiseCompensation 160 0
+10 aaapp Bluetooth updateAccessibleMode 156 1 1
+11 no title 
+14 now: Wolf Like Me
+16 now: Wolf Like Me
+16 aaapp Bluetooth updateBTState null null
+16 aaapp Bluetooth updateTrustedDevices true 1
+16 aaapp Bluetooth updateA2DPUserSetting false 1
+18 aaapp Bluetooth updateBTState {coastingIsActive:false,gearboxOilTemperature:33,blinkingState:1,currentGear:1,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:true,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+19 aaapp Bluetooth updateBTState {coastingIsActive:false,gearboxOilTemperature:33,blinkingState:0,currentGear:1,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:true,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+20 aaapp Bluetooth updateBTState {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89920041,latitude:611307436,directionSymbolic:255,directionAngle:321,speed:0,reliability:1536,height:224,visibleSatellites:8,usedSatellites:8,roadClass:0} 1
+22 aaapp Sound updateVolume 156 1
+33 aaapp Bluetooth updateBTState {coastingIsActive:false,gearboxOilTemperature:35,blinkingState:0,currentGear:1,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:false,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+34 aaapp Bluetooth updateA2DPUserSetting null null
+34 aaapp Bluetooth updateBTState {comingHome:ViewOption(state: 2,reason: 0),leavingHome:ViewOption(state: 2,reason: 0),switchOnSensitivity:ViewOption(state: 2,reason: 0),dayLight:ViewOption(state: 0,reason: 0),touristLight:ViewOption(state: 1,reason: 0),motorwayBlinking:ViewOption(state: 2,reason: 0),adaptiveLightSystem:ViewOption(state: 0,reason: 0),headlightSystem:ViewOption(state: 0,reason: 0),glidingLightSystem:ViewOption(sta
+34 aaapp Bluetooth updateA2DPUserSetting {state:1,consumptionValue:40.4,consumptionUnit:0} 1
+35 aaapp Bluetooth updateA2DPUserSetting {count:0,numberOfItems:0} 1
+57 aaradio: station list 9
+-rwxrwxrwx  1 root      root            207 Dec 02 08:08 /sdc1/mods/log/crash.log
+# aa-crash v1 armed=1 libc=1000000 fd=12 (RC22)
+# rxprio tid=13 old=2/16 new=22 rc=0
+# rxprio tid=14 old=2/16 new=22 rc=0
+# aa-crash v1 armed=1 libc=1000000 fd=13 (RC22)
+# rxprio tid=13 old=2/16 new=22 rc=0
+-rwxrwxrwx  1 root      root         822869 Dec 02 08:09 /sdc1/mods/log/aacar.log
+1796198944 mfa: Oel --  Wasser 51 | Getriebe 37  14.8 V | Aussen 3 | Handy --
+1796198945 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.40625,engineSpeed=1566,powermeter=0,lateralAcceleration=-0.36,relChargingAirPressure=36,absChargingAirPressure=1.6,currentOutputPower=22.8,yawRate=-12.91,brakePressure=-0.3,wheelAngle=-56,acceleratorPosition=46,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=57.0,speedUnit=0),currentTorque=126,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=54.71,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796198945 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=11.5,consumptionUnit=0)
+1796198946 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.65625,engineSpeed=1566,powermeter=0,lateralAcceleration=-0.35,relChargingAirPressure=36,absChargingAirPressure=1.61,currentOutputPower=30.6,yawRate=-13.37,brakePressure=-0.3,wheelAngle=-55,acceleratorPosition=53,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=57.0,speedUnit=0),currentTorque=169,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=54.99,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796198946 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=14.1,consumptionUnit=0)
+1796198946 CarKombi updateBCCoolantTemperature v=1 CarBCTemperature(state: 1,temperatureValue: 53.0,temperatureUnit: 0)
+1796198946 mfa: Oel --  Wasser 53 | Getriebe 37  14.8 V | Aussen 3 | Handy --
+1796198947 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=1.21875,engineSpeed=1575,powermeter=0,lateralAcceleration=-0.12,relChargingAirPressure=36,absChargingAirPressure=1.62,currentOutputPower=42.6,yawRate=-5.46,brakePressure=-0.3,wheelAngle=-22,acceleratorPosition=60,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=58.0,speedUnit=0),currentTorque=232,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=56.78,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796198947 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=17.1,consumptionUnit=0)
+1796198947 CarKombi updateBCLongTermGeneral v=1 BCLongTermGeneralData(distance=CarBCDistance(distanceValueState=1,distanceValue=236.8,distanceUnit=0),speed=CarBCSpeed(speedValueState=1,speedValue=21.0,speedUnit=0),timeValue=CarBCTime(state=1,timeValue=674))
+1796198947 CarKombi updateBCCycleGeneral v=1 BCCycleGeneralData(distance=CarBCDistance(distanceValueState=1,distanceValue=236.8,distanceUnit=0),speed=CarBCSpeed(speedValueState=1,speedValue=21.0,speedUnit=0),timeValue=CarBCTime(state=1,timeValue=674))
+1796198948 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=1.375,engineSpeed=1677,powermeter=0,lateralAcceleration=-0.02,relChargingAirPressure=39,absChargingAirPressure=1.66,currentOutputPower=46.2,yawRate=-0.49,brakePressure=-0.3,wheelAngle=-5,acceleratorPosition=64,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=62.0,speedUnit=0),currentTorque=236,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=60.23,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796198948 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=19.5,consumptionUnit=0)
+1796198948 CarKombi updateBCShortTermAverageConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=7.6,consumptionUnit=0)
+1796198948 CarKombi updateBCShortTermGeneral v=1 BCShortTermGeneralData(distance=CarBCDistance(distanceValueState=1,distanceValue=5.1,distanceUnit=0),speed=CarBCSpeed(speedValueState=1,speedValue=25.0,speedUnit=0),timeValue=CarBCTime(state=1,timeValue=12))
+1796198948 CarKombi updateBCOilTemperatureValue v=1 CarBCTemperature(state: 1,temperatureValue: 50.0,temperatureUnit: 0)
+1796198948 mfa: Oel 50  Wasser 53 | Getriebe 37  14.8 V | Aussen 3 | Handy --
+1796198949 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=1.15625,engineSpeed=1761,powermeter=0,lateralAcceleration=0.02,relChargingAirPressure=29,absChargingAirPressure=1.5,currentOutputPower=38.4,yawRate=1.64,brakePressure=-0.3,wheelAngle=1,acceleratorPosition=55,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=65.0,speedUnit=0),currentTorque=185,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=63.65,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796198949 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=18.300001,consumptionUnit=0)
+1796198949 CarKombi updateBCShortTermAverageConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=7.7000003,consumptionUnit=0)
+2026-12-02 08:09:09 Netz nach 60 s (WLAN/BT-Stack):
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 33192
+	inet 127.0.0.1 netmask 0xff000000
+	inet6 ::1 prefixlen 128
+	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1
+pflog0: flags=0 mtu 33192
+pan0: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: 00:c0:0f:0d:04:4a
+wlan0: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: ac:7a:4d:9c:62:6c
+2026-12-02 08:11:10 Nachkontrolle (180 s): AndroidAuto=[757835 ] CarPlay=[888909 ] Variante=RC37-AA6S
+  405532 io-pkt-v6-hc -i5 -ptcpip stacksize=16384,prefix=/dev/d_carplay
+  757834 AndroidAutoServices -t
+  757835 /ramdisk/sdmods/AndroidAuto -t
+  888908 CarPlayServices
+  888909 /ramdisk/sdmods/cp/CarPlay
+ 6701161 /ramdisk/mib2ssh/dropbear -F -e -p 22 -r /ramdisk/mib2ssh/hostkey_ed25519 -Y /ramdisk/mib2ssh/password -P /ramdisk/mib2ssh/dropbear-wlan.pid -T 5
+19419246 grep -iE androidauto|carplay|dropbear
+2026-12-02 08:11:10 pidin -p AndroidAuto arg:
+     pid Arguments
+  757835 /ramdisk/sdmods/AndroidAuto -t
+2026-12-02 08:11:10 pidin -p AndroidAuto mem:
+     pid tid name               prio STATE            code  data        stack
+  757835   1 sdmods/AndroidAuto  12r RECEIVE          468K 5400K   28K(516K)*
+  757835   2 sdmods/AndroidAuto  10r SEM              468K 5400K  8192(132K) 
+  757835   3 sdmods/AndroidAuto  16r JOIN             468K 5400K  8192(132K) 
+  757835   4 sdmods/AndroidAuto  16r REPLY            468K 5400K   4096(20K) 
+  757835   5 sdmods/AndroidAuto  16r RECEIVE          468K 5400K  8192(132K) 
+  757835   6 sdmods/AndroidAuto  16r RECEIVE          468K 5400K  8192(132K) 
+  757835   7 sdmods/AndroidAuto  16r RECEIVE          468K 5400K  8192(132K) 
+  757835   8 sdmods/AndroidAuto  16r CONDVAR          468K 5400K  4096(132K) 
+  757835   9 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  757835  10 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  757835  11 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  757835  12 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  757835  13 sdmods/AndroidAuto  22r REPLY            468K 5400K  8192(132K) 
+  757835  14 sdmods/AndroidAuto  16r SEM              468K 5400K  4096(132K) 
+  757835  15 sdmods/AndroidAuto  11r RECEIVE          468K 5400K  8192(132K) 
+  757835  16 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+            AndroidAuto        @  200000              56K      
+            libc.so.3          @ 1000000             468K   12K
+            libXSAL.so         @78000000             124K  4096
+2026-12-02 08:11:10 sloginfo (AndroidAuto/SIG*/crash, letzte 60):
+Dec 02 08:07:41    5     8   200 wfd: 1 wfdCreatePort - Port 2 uses VIDEO1_PLL as clock source - default value
+2026-12-02 08:11:10 AA-Protokoll (AA_PROTO): 6.2
+            bautoreceiver.so.1 @78100000            1112K   28K
+2026-12-02 08:11:10 sloginfo Protokoll (Starting link/reported version/unexpected message, alle):
+Dec 02 08:07:59    5 10000     1 Starting link, car major=6 minor=2
+Dec 02 08:08:01    5 10000     1 Phone reported version major=6 minor=1
+2026-12-02 08:11:10 AA-PID 757835, LD_LIBRARY_PATH im Prozess:
+LD_LIBRARY_PATH=/ramdisk/sdmods/lib:/proc/boot:/extbin/apps/lib:/ifs2:/extbin/apps/usr/lib/graphics:/extbin/apps/usr/lib/graphics/jacinto6
+2026-12-02 08:11:10 ls -l /ramdisk/sdmods/lib:
+total 3167
+-rwxrwxrwx  1 root      root        1621327 Dec 01 16:49 libautoreceiver.so.1
+2026-12-02 08:11:10 aa.cfg im RAM (/ramdisk/sdmods/aa.cfg), Karte /sdc1:
+make=Google
+model=Desktop Head Unit
+hu_make=Google
+hu_model=Desktop Head Unit
+dpi=110
+credits=4
+fps=60
+resolution=800x480
+copy=4
+vsync=0
+buffers=3
+prio=21
+rxprio=22
+afocus=0
+profile=1
+navtrace=1
+phonetrace=1
+gps=1
+bt=1
+media=1
+profile_log=/sdc1/mods/log/profile.log
+navtrace_log=/sdc1/mods/log/nav.log
+phonetrace_log=/sdc1/mods/log/phone.log
+media_log=/sdc1/mods/log/media.log
+touch=1
+touch_to=4000
+ui=1
+ui_theme=0
+myou=3
+guid48=1
+bye=1
+aa6_log=/sdc1/mods/log/aa6.log
+radio=2
+cmedia=1
+huui=2
+trace=1
+vr_media=1
+car_name=Golf
+ping_to=8000
+fuel=3
+gps_log=/sdc1/mods/log/gps.log
+2026-12-02 08:11:10 Logs in mods/log (Ende):
+2026-12-02 08:11:10 Medien (RC20) /ramdisk/sdmods/media:
+total 543
+-rw-r--r--  1 root      root         138448 Dec 02 08:08 cover0
+-rw-r--r--  1 root      root         138448 Dec 02 08:08 cover1
+-rw-r--r--  1 root      root            237 Dec 02 08:07 now.txt
+seq=191
+conn=1
+state=2
+pos=175
+dur=287
+shuffle=0
+repeat=0
+repeat_one=0
+rating=0
+title=Wolf Like Me
+artist=TV On The Radio • Lossless
+album=Return To Cookie Mountain
+playlist=
+app=Spotify
+cover=cover0
+coverlen=138448
+covergen=2
+end=191
+-rwxrwxrwx  1 root      root         100766 Dec 02 08:11 /sdc1/mods/log/profile.log
+162 n=2 np=0 kB=0 dec=13000/7000 wait=0/0 ren=1000/1000 cpy=0/0 lat=14000/7000 gap=504999 c=4 I=0 P=2 B=0 idr=0 kBI=0 fmax=162 nos=0
+163 n=2 np=0 kB=28 dec=13000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=13000/7000 gap=503000 c=4 I=1 P=1 B=0 idr=1 kBI=27 fmax=28443 nos=0
+164 n=3 np=0 kB=1 dec=21000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=21000/7000 gap=495000 c=4 I=0 P=3 B=0 idr=0 kBI=0 fmax=506 nos=0
+165 n=2 np=0 kB=0 dec=13000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=13000/7000 gap=509000 c=4 I=0 P=2 B=0 idr=0 kBI=0 fmax=257 nos=0
+166 n=2 np=0 kB=0 dec=13000/7000 wait=0/0 ren=1000/1000 cpy=0/0 lat=14000/7000 gap=512000 c=4 I=0 P=2 B=0 idr=0 kBI=0 fmax=257 nos=0
+167 n=2 np=0 kB=0 dec=13000/7000 wait=0/0 ren=1000/1000 cpy=0/0 lat=14000/7000 gap=508000 c=4 I=0 P=2 B=0 idr=0 kBI=0 fmax=257 nos=0
+168 n=2 np=0 kB=0 dec=14000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=14000/7000 gap=500999 c=4 I=0 P=2 B=0 idr=0 kBI=0 fmax=257 nos=0
+169 n=2 np=0 kB=0 dec=13000/7000 wait=0/0 ren=1000/1000 cpy=0/0 lat=14000/7000 gap=510000 c=4 I=0 P=2 B=0 idr=0 kBI=0 fmax=257 nos=0
+170 n=2 np=0 kB=0 dec=13000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=13000/7000 gap=504999 c=4 I=0 P=2 B=0 idr=0 kBI=0 fmax=257 nos=0
+171 n=2 np=0 kB=0 dec=14000/8000 wait=0/0 ren=0/0 cpy=0/0 lat=14000/8000 gap=498999 c=4 I=0 P=2 B=0 idr=0 kBI=0 fmax=257 nos=0
+172 n=2 np=0 kB=0 dec=13000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=13000/7000 gap=507000 c=4 I=0 P=3 B=0 idr=0 kBI=0 fmax=257 nos=0
+173 n=3 np=0 kB=0 dec=20000/7000 wait=0/0 ren=1000/1000 cpy=0/0 lat=21000/7000 gap=509000 c=4 I=0 P=2 B=0 idr=0 kBI=0 fmax=257 nos=0
+174 n=2 np=0 kB=0 dec=13000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=13000/7000 gap=494000 c=4 I=0 P=2 B=0 idr=0 kBI=0 fmax=257 nos=0
+175 n=6 np=0 kB=1 dec=40000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=40000/7000 gap=509999 c=4 I=0 P=6 B=0 idr=0 kBI=0 fmax=257 nos=0
+176 n=2 np=0 kB=0 dec=13000/7000 wait=0/0 ren=1000/1000 cpy=0/0 lat=14000/7000 gap=503999 c=4 I=0 P=2 B=0 idr=0 kBI=0 fmax=257 nos=0
+177 n=2 np=0 kB=0 dec=14000/7000 wait=0/0 ren=1000/1000 cpy=0/0 lat=15000/8000 gap=502000 c=4 I=0 P=2 B=0 idr=0 kBI=0 fmax=257 nos=0
+178 n=2 np=0 kB=0 dec=14000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=14000/7000 gap=506000 c=4 I=0 P=2 B=0 idr=0 kBI=0 fmax=257 nos=0
+179 n=2 np=0 kB=0 dec=12000/6000 wait=0/0 ren=1000/1000 cpy=0/0 lat=13000/7000 gap=506000 c=4 I=0 P=2 B=0 idr=0 kBI=0 fmax=257 nos=0
+180 n=2 np=0 kB=0 dec=14000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=14000/7000 gap=527000 c=4 I=0 P=2 B=0 idr=0 kBI=0 fmax=257 nos=0
+181 n=2 np=0 kB=0 dec=14000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=14000/7000 gap=506000 c=4 I=0 P=3 B=0 idr=0 kBI=0 fmax=257 nos=0
+-rwxrwxrwx  1 root      root            412 Dec 02 08:08 /sdc1/mods/log/nav.log
+# aa-nav v1: s.ms kind fields (RC10 nav trace)
+0.337 B mode=1 lib=78100000 gal=1ce150
+0.337 R id=9 ok=1
+2.774 O ch=9
+2.873 N start sent
+7.151 L type=8003 len=2 hex=0802
+7.151 S 2
+584.996 B mode=1 lib=78100000 gal=1cf1c0
+584.996 R id=9 ok=1
+587.354 O ch=9
+587.462 N start sent
+# aa-nav v1: s.ms kind fields (RC10 nav trace)
+0.774 B mode=1 lib=78100000 gal=1ce048
+0.775 R id=9 ok=1
+2.889 O ch=9
+3.000 N start sent
+-rwxrwxrwx  1 root      root            819 Dec 02 08:08 /sdc1/mods/log/phone.log
+# aa-phone v1: s.ms kind fields (RC11 phone trace; lengths only, sig_raw unvalidated)
+0.341 B lib=78100000 gal=1ce150
+0.341 R id=10 ok=1
+2.776 O ch=10
+4.743 P n=0 sig_raw=0x00000000
+133.679 P n=1 sig_raw=0x00000000 [st=1 dur=0 num=4 id=7 typ=0 img=0]
+134.482 P n=1 sig_raw=0x00000000 [st=1 dur=0 num=4 id=7 typ=0 img=3533]
+135.038 P n=1 sig_raw=0x00000000 [st=1 dur=0 num=4 id=7 typ=0 img=3533]
+143.328 P n=1 sig_raw=0x00000000 [st=3 dur=8 num=4 id=7 typ=0 img=3533]
+143.460 P n=0 sig_raw=0x00000000
+143.946 P n=0 sig_raw=0x00000000
+584.996 B lib=78100000 gal=1cf1c0
+584.996 R id=10 ok=1
+587.355 O ch=10
+588.547 P n=0 sig_raw=0x00000000
+# aa-phone v1: s.ms kind fields (RC11 phone trace; lengths only, sig_raw unvalidated)
+0.775 B lib=78100000 gal=1ce048
+0.775 R id=10 ok=1
+2.891 O ch=10
+3.844 P n=0 sig_raw=0x00000000
+-rwxrwxrwx  1 root      root           3211 Dec 02 08:08 /sdc1/mods/log/media.log
+5.368 S state=3 pos=269 shuffle=0 repeat=0 one=0
+7.626 A req=1 vw=3 ready=1 drop=0
+7.792 S state=2 pos=271 shuffle=0 repeat=0 one=0
+7.831 A vw=1 unsol=0 ready=1
+7.831 A focus=1 unsol=0 sent=1
+7.947 P type=8003 len=138528
+7.994 M dur=287 rating=0 art=138448 title=Wolf Like Me
+8.015 A req=1 vw=1 ready=1 drop=0
+8.218 A vw=1 unsol=0 ready=1
+8.218 A focus=1 unsol=0 sent=1
+8.576 A req=1 vw=1 ready=1 drop=0
+8.784 A req=1 vw=1 ready=1 drop=0
+8.848 A req=1 vw=1 ready=1 drop=0
+8.896 A req=1 vw=1 ready=1 drop=0
+8.975 A vw=1 unsol=0 ready=1
+8.975 A focus=1 unsol=0 sent=1
+9.183 A vw=1 unsol=0 ready=1
+9.183 A focus=1 unsol=0 sent=1
+18.074 S state=1 pos=0 shuffle=0 repeat=0 one=0
+18.276 S state=2 pos=1 shuffle=0 repeat=0 one=0
+-rwxrwxrwx  1 root      root          25532 Dec 02 08:10 /sdc1/mods/log/hmi-ext.log
+14 now: Wolf Like Me
+16 now: Wolf Like Me
+16 aaapp Bluetooth updateBTState null null
+16 aaapp Bluetooth updateTrustedDevices true 1
+16 aaapp Bluetooth updateA2DPUserSetting false 1
+18 aaapp Bluetooth updateBTState {coastingIsActive:false,gearboxOilTemperature:33,blinkingState:1,currentGear:1,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:true,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+19 aaapp Bluetooth updateBTState {coastingIsActive:false,gearboxOilTemperature:33,blinkingState:0,currentGear:1,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:true,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+20 aaapp Bluetooth updateBTState {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89920041,latitude:611307436,directionSymbolic:255,directionAngle:321,speed:0,reliability:1536,height:224,visibleSatellites:8,usedSatellites:8,roadClass:0} 1
+22 aaapp Sound updateVolume 156 1
+33 aaapp Bluetooth updateBTState {coastingIsActive:false,gearboxOilTemperature:35,blinkingState:0,currentGear:1,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:false,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+34 aaapp Bluetooth updateA2DPUserSetting null null
+34 aaapp Bluetooth updateBTState {comingHome:ViewOption(state: 2,reason: 0),leavingHome:ViewOption(state: 2,reason: 0),switchOnSensitivity:ViewOption(state: 2,reason: 0),dayLight:ViewOption(state: 0,reason: 0),touristLight:ViewOption(state: 1,reason: 0),motorwayBlinking:ViewOption(state: 2,reason: 0),adaptiveLightSystem:ViewOption(state: 0,reason: 0),headlightSystem:ViewOption(state: 0,reason: 0),glidingLightSystem:ViewOption(sta
+34 aaapp Bluetooth updateA2DPUserSetting {state:1,consumptionValue:40.4,consumptionUnit:0} 1
+35 aaapp Bluetooth updateA2DPUserSetting {count:0,numberOfItems:0} 1
+57 aaradio: station list 9
+117 aaradio: station list 9
+131 aaradio: station list 11
+147 aaradio: station list 12
+164 aaradio: station list 13
+178 aaradio: station list 13
+-rwxrwxrwx  1 root      root            207 Dec 02 08:08 /sdc1/mods/log/crash.log
+# aa-crash v1 armed=1 libc=1000000 fd=12 (RC22)
+# rxprio tid=13 old=2/16 new=22 rc=0
+# rxprio tid=14 old=2/16 new=22 rc=0
+# aa-crash v1 armed=1 libc=1000000 fd=13 (RC22)
+# rxprio tid=13 old=2/16 new=22 rc=0
+-rwxrwxrwx  1 root      root         963161 Dec 02 08:11 /sdc1/mods/log/aacar.log
+1796199067 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=20.9,consumptionUnit=0)
+1796199067 CarKombi updateBCOilTemperatureValue v=1 CarBCTemperature(state: 1,temperatureValue: 69.0,temperatureUnit: 0)
+1796199067 mfa: Oel 69  Wasser 86 | Getriebe 45  14.8 V | Aussen 3 | Handy --
+1796199068 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=1.3125,engineSpeed=1923,powermeter=0,lateralAcceleration=0.03,relChargingAirPressure=68,absChargingAirPressure=2.15,currentOutputPower=52.2,yawRate=2.94,brakePressure=0.0,wheelAngle=4,acceleratorPosition=63,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=71.0,speedUnit=0),currentTorque=233,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=68.9,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199069 VehicleStates updateDynamicVehicleInfoMidFrequent v=1 DynamicVehicleInfoMidFrequent(coastingIsActive=false,gearboxOilTemperature=45,blinkingState=0,currentGear=4,recommendedGear=0,clutch=0,acceleratorKickDown=false,driverIsBraking=false,aCCIsActive=false,automaticGearShiftTransMode=4,recuperationLevel=0,hdcColor=0,hdcSpeed=0.0,edsDisplay=0,valetParkingState=false,highwayBlinkingState=false,batteryVoltage=14.85,lowBeamHeadlightIsActive=true,highBeamHeadlightIsActive=false,fogLightFrontIsActive=false,fogLightRearIsActive=false,daytimeRunningLightIsActive=false,espLight=false,espPassiveSensing=false,tirePressureFrontLeft=0.0,tirePressureFrontRight=0.0,tirePressureRearLeft=0.0,tirePressureRearRight=0.0)
+1796199069 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=19.5,consumptionUnit=0)
+1796199069 CarKombi updateBCLongTermGeneral v=1 BCLongTermGeneralData(distance=CarBCDistance(distanceValueState=1,distanceValue=239.0,distanceUnit=0),speed=CarBCSpeed(speedValueState=1,speedValue=21.0,speedUnit=0),timeValue=CarBCTime(state=1,timeValue=676))
+1796199069 CarKombi updateBCCycleGeneral v=1 BCCycleGeneralData(distance=CarBCDistance(distanceValueState=1,distanceValue=239.0,distanceUnit=0),speed=CarBCSpeed(speedValueState=1,speedValue=21.0,speedUnit=0),timeValue=CarBCTime(state=1,timeValue=676))
+1796199069 CarKombi updateBCOilTemperatureValue v=1 CarBCTemperature(state: 1,temperatureValue: 70.0,temperatureUnit: 0)
+1796199069 mfa: Oel 70  Wasser 86 | Getriebe 45  14.9 V | Aussen 3 | Handy --
+1796199070 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=1.3125,engineSpeed=1986,powermeter=0,lateralAcceleration=0.02,relChargingAirPressure=68,absChargingAirPressure=2.14,currentOutputPower=52.8,yawRate=1.6,brakePressure=0.0,wheelAngle=0,acceleratorPosition=63,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=73.0,speedUnit=0),currentTorque=229,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=71.13,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199070 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=19.2,consumptionUnit=0)
+1796199070 CarKombi updateBCShortTermAverageConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=8.6,consumptionUnit=0)
+1796199070 CarKombi updateBCShortTermGeneral v=1 BCShortTermGeneralData(distance=CarBCDistance(distanceValueState=1,distanceValue=7.3,distanceUnit=0),speed=CarBCSpeed(speedValueState=1,speedValue=31.0,speedUnit=0),timeValue=CarBCTime(state=1,timeValue=14))
+1796199071 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=1.1875,engineSpeed=2028,powermeter=0,lateralAcceleration=-0.22,relChargingAirPressure=68,absChargingAirPressure=2.14,currentOutputPower=55.2,yawRate=-5.6,brakePressure=0.0,wheelAngle=-27,acceleratorPosition=64,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=75.0,speedUnit=0),currentTorque=235,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=72.67,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199071 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=19.300001,consumptionUnit=0)
+1796199071 mfa: normal
+1796199073 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=1.15625,engineSpeed=2058,powermeter=0,lateralAcceleration=-0.26,relChargingAirPressure=65,absChargingAirPressure=2.1,currentOutputPower=52.8,yawRate=-6.72,brakePressure=-0.3,wheelAngle=-28,acceleratorPosition=62,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=76.0,speedUnit=0),currentTorque=220,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=73.9,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199073 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=18.7,consumptionUnit=0)
+1796199073 CarKombi updateBCShortTermAverageConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=8.7,consumptionUnit=0)
+2026-12-02 08:22:15 ===== boot.sh start (SD=/sdc1) =====
+2026-12-02 08:22:16 developer=ja production=ja runmode=normal
+2026-12-02 08:22:16 Prozesse vorher: AndroidAuto=[757835 ] AndroidAutoServices=[757833 ] CarPlay=[880717 ]
+2026-12-02 08:22:16 /extbin/apps/bin/AndroidAuto: 3489 Bytes
+2026-12-02 08:22:16 Netz (WLAN/BT-Stack /dev/d_ugzzf):
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 33192
+	inet 127.0.0.1 netmask 0xff000000
+	inet6 ::1 prefixlen 128
+	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1
+pflog0: flags=0 mtu 33192
+pan0: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: 00:c0:0f:53:04:34
+wlan0: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: 00:00:00:00:00:00
+wlan1: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: 00:00:00:00:00:00
+2026-12-02 08:22:16 AA: Starter aktiv, laufende Variante: RC37-AA6S
+2026-12-02 08:22:16 AA: geladenes Programm:   757835   1 sdmods/AndroidAuto  12r RECEIVE          468K 3880K   28K(516K)*
+2026-12-02 08:22:16 DIAG: Diagnose-Logger laeuft (mods/log/b<Startnummer>-*, mods/log/sysinfo.log)
+2026-12-02 08:22:16 DUMPER: dumper laeuft schon:   311313 dumper -m -d /tmp
+2026-12-02 08:22:18 DUMPER: auf die Karte umgebogen:  1904729 /extbin/apps/usr/bin/dumper -m -d /sdc1/mods/log (Cores direkt in mods/log)
+2026-12-02 08:22:18 DUMPER: zusaetzlich werden Cores aus /tmp nach mods/log kopiert (mit WATCH alle 5 s)
+2026-12-02 08:22:19 CarPlay: Starter aktiv, ENABLE_CP an, geladen: CP1 video rxprio fps60
+2026-12-02 08:22:27 MENU: GEM-Seite erzeugt (/ramdisk/sdmods/menu/zz_AA-Mods.esd)
+MENU: lrwxrwxrwx  1 root      root             35 Feb 01  2015 /extbin/apps/GEM/zz_AA-Mods.esd -> /ramdisk/sdmods/menu/zz_AA-Mods.esd
+MENU: lrwxrwxrwx  1 root      root             35 Feb 01  2015 /extbin/apps/GEM_PROD/zz_AA-Mods.esd -> /ramdisk/sdmods/menu/zz_AA-Mods.esd
+2026-12-02 08:22:28 HMI_LAT: Messung startet in 45s, Dauer 90s (Log mods/log/hmilat.log)
+2026-12-02 08:22:28 SSH: Start im Hintergrund, Log mods/log/ssh.log und /ramdisk/mib2ssh/
+2026-12-02 08:22:28 WLAN ohne Zuendung: wird gesetzt, sobald PhoneServer laeuft (mods/log/wlanign.log)
+2026-12-02 08:22:28 BT_PERSIST: Kopplung wird regelmaessig gesichert (mods/log/btpers.log)
+2026-12-02 08:22:28 AA-Fahrzeug-App: WLAN-Bruecke startet, sobald der WLAN-Stack da ist (mods/log/aaapp.log)
+2026-12-02 08:22:28 WATCH: Waechter im Hintergrund (alle 30 s, mods/log/watch.log)
+2026-12-02 08:22:28 boot.sh Ende, rc=0
+2026-12-02 08:23:28 Nachkontrolle (60 s): AndroidAuto=[757835 ] CarPlay=[880717 ] Variante=RC37-AA6S
+  405532 io-pkt-v6-hc -i5 -ptcpip stacksize=16384,prefix=/dev/d_carplay
+  757833 AndroidAutoServices -t
+  757835 /ramdisk/sdmods/AndroidAuto -t
+  880716 CarPlayServices
+  880717 /ramdisk/sdmods/cp/CarPlay
+ 6742023 /ramdisk/mib2ssh/dropbear -F -e -p 22 -r /ramdisk/mib2ssh/hostkey_ed25519 -Y /ramdisk/mib2ssh/password -P /ramdisk/mib2ssh/dropbear-wlan.pid -T 5
+12120176 grep -iE androidauto|carplay|dropbear
+2026-12-02 08:23:28 pidin -p AndroidAuto arg:
+     pid Arguments
+  757835 /ramdisk/sdmods/AndroidAuto -t
+2026-12-02 08:23:28 pidin -p AndroidAuto mem:
+     pid tid name               prio STATE            code  data        stack
+  757835   1 sdmods/AndroidAuto  12r RECEIVE          468K 5400K   28K(516K)*
+  757835   2 sdmods/AndroidAuto  10r SEM              468K 5400K  8192(132K) 
+  757835   3 sdmods/AndroidAuto  16r JOIN             468K 5400K  8192(132K) 
+  757835   4 sdmods/AndroidAuto  16r REPLY            468K 5400K   4096(20K) 
+  757835   5 sdmods/AndroidAuto  16r RECEIVE          468K 5400K  8192(132K) 
+  757835   6 sdmods/AndroidAuto  16r RECEIVE          468K 5400K  8192(132K) 
+  757835   7 sdmods/AndroidAuto  16r RECEIVE          468K 5400K  8192(132K) 
+  757835   8 sdmods/AndroidAuto  16r CONDVAR          468K 5400K  4096(132K) 
+  757835   9 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  757835  10 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  757835  11 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  757835  12 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+  757835  13 sdmods/AndroidAuto  22r REPLY            468K 5400K  8192(132K) 
+  757835  14 sdmods/AndroidAuto  16r SEM              468K 5400K  4096(132K) 
+  757835  16 sdmods/AndroidAuto  16r NANOSLEEP        468K 5400K  4096(132K) 
+            AndroidAuto        @  200000              56K      
+            libc.so.3          @ 1000000             468K   12K
+            libXSAL.so         @78000000             124K  4096
+            libTSD.so          @78020000              16K  4096
+2026-12-02 08:23:28 sloginfo (AndroidAuto/SIG*/crash, letzte 60):
+Dec 02 08:22:02    5     8   200 wfd: 1 wfdCreatePort - Port 2 uses VIDEO1_PLL as clock source - default value
+2026-12-02 08:23:28 AA-Protokoll (AA_PROTO): 6.2
+            bautoreceiver.so.1 @78100000            1112K   28K
+2026-12-02 08:23:29 sloginfo Protokoll (Starting link/reported version/unexpected message, alle):
+Dec 02 08:22:21    5 10000     1 Starting link, car major=6 minor=2
+Dec 02 08:22:51    5 10000     1 Starting link, car major=6 minor=2
+Dec 02 08:22:52    5 10000     1 Phone reported version major=6 minor=1
+2026-12-02 08:23:29 AA-PID 757835, LD_LIBRARY_PATH im Prozess:
+LD_LIBRARY_PATH=/ramdisk/sdmods/lib:/proc/boot:/extbin/apps/lib:/ifs2:/extbin/apps/usr/lib/graphics:/extbin/apps/usr/lib/graphics/jacinto6
+2026-12-02 08:23:29 ls -l /ramdisk/sdmods/lib:
+total 3167
+-rwxrwxrwx  1 root      root        1621327 Dec 01 16:49 libautoreceiver.so.1
+2026-12-02 08:23:29 aa.cfg im RAM (/ramdisk/sdmods/aa.cfg), Karte /sdc1:
+make=Google
+model=Desktop Head Unit
+hu_make=Google
+hu_model=Desktop Head Unit
+dpi=110
+credits=4
+fps=60
+resolution=800x480
+copy=4
+vsync=0
+buffers=3
+prio=21
+rxprio=22
+afocus=0
+profile=1
+navtrace=1
+phonetrace=1
+gps=1
+bt=1
+media=1
+profile_log=/sdc1/mods/log/profile.log
+navtrace_log=/sdc1/mods/log/nav.log
+phonetrace_log=/sdc1/mods/log/phone.log
+media_log=/sdc1/mods/log/media.log
+touch=1
+touch_to=4000
+ui=1
+ui_theme=0
+myou=3
+guid48=1
+bye=1
+aa6_log=/sdc1/mods/log/aa6.log
+radio=2
+cmedia=1
+huui=2
+trace=1
+vr_media=1
+car_name=Golf
+ping_to=8000
+fuel=3
+gps_log=/sdc1/mods/log/gps.log
+2026-12-02 08:23:29 Logs in mods/log (Ende):
+2026-12-02 08:23:29 Medien (RC20) /ramdisk/sdmods/media:
+total 401
+-rw-r--r--  1 root      root         102221 Dec 02 08:23 cover0
+-rw-r--r--  1 root      root         102221 Dec 02 08:22 cover1
+-rw-r--r--  1 root      root            220 Dec 02 08:22 now.txt
+seq=34
+conn=1
+state=2
+pos=72
+dur=156
+shuffle=0
+repeat=0
+repeat_one=0
+rating=0
+title=DIREKT EIN BAUEN
+artist=Nauaar • Lossless
+album=DIREKT EIN BAUEN
+playlist=
+app=Spotify
+cover=cover0
+coverlen=102221
+covergen=2
+end=34
+-rwxrwxrwx  1 root      root         181168 Dec 02 08:23 /sdc1/mods/log/profile.log
+12 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+13 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+14 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+15 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+16 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+17 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+18 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+19 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+20 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+21 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+22 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+23 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+24 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+25 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+26 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+27 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+28 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+29 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+30 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+31 n=0 np=0 kB=0 dec=0/0 wait=0/0 ren=0/0 cpy=0/0 lat=0/0 gap=0 c=4 I=0 P=0 B=0 idr=0 kBI=0 fmax=0 nos=0
+-rwxrwxrwx  1 root      root          20199 Dec 02 08:22 /sdc1/mods/log/nav.log
+741.740 U type=8006 len=30 hex=0a1c0a02080712160a1448c3bc6c73636865696465722053747261c39f65
+741.741 U type=8007 len=36 hex=0a0a0a08080a12023130180112160a0a0888a102120233371802120530393a303818bb16
+743.658 U type=8006 len=30 hex=0a1c0a02080712160a1448c3bc6c73636865696465722053747261c39f65
+743.658 U type=8007 len=38 hex=0a0c0a08080a120231301801100512160a0a0888a102120233371802120530393a303818be16
+745.660 U type=8006 len=30 hex=0a1c0a02080712160a1448c3bc6c73636865696465722053747261c39f65
+745.660 U type=8007 len=38 hex=0a0c0a08080a120231301801100412160a0a0888a102120233371802120530393a303818bc16
+768.044 B mode=1 lib=78100000 gal=1cf1c0
+768.044 R id=9 ok=1
+# aa-nav v1: s.ms kind fields (RC10 nav trace)
+0.679 B mode=1 lib=78100000 gal=1cddf8
+0.679 R id=9 ok=1
+8.322 O ch=9
+8.355 N start sent
+# aa-nav v1: s.ms kind fields (RC10 nav trace)
+0.625 B mode=1 lib=78100000 gal=1ce048
+0.625 R id=9 ok=1
+32.287 B mode=1 lib=78100000 gal=1cf1c0
+32.287 R id=9 ok=1
+36.788 O ch=9
+37.139 N start sent
+-rwxrwxrwx  1 root      root           1262 Dec 02 08:22 /sdc1/mods/log/phone.log
+587.355 O ch=10
+588.547 P n=0 sig_raw=0x00000000
+# aa-phone v1: s.ms kind fields (RC11 phone trace; lengths only, sig_raw unvalidated)
+0.775 B lib=78100000 gal=1ce048
+0.775 R id=10 ok=1
+2.891 O ch=10
+3.844 P n=0 sig_raw=0x00000000
+768.044 B lib=78100000 gal=1cf1c0
+768.044 R id=10 ok=1
+# aa-phone v1: s.ms kind fields (RC11 phone trace; lengths only, sig_raw unvalidated)
+0.680 B lib=78100000 gal=1cddf8
+0.680 R id=10 ok=1
+8.323 O ch=10
+# aa-phone v1: s.ms kind fields (RC11 phone trace; lengths only, sig_raw unvalidated)
+0.905 B lib=78100000 gal=1ce048
+0.905 R id=10 ok=1
+32.287 B lib=78100000 gal=1cf1c0
+32.287 R id=10 ok=1
+36.789 O ch=10
+37.763 P n=0 sig_raw=0x00000000
+-rwxrwxrwx  1 root      root           4960 Dec 02 08:23 /sdc1/mods/log/media.log
+8.508 A focus=3 unsol=0 sent=3
+# aa-media v1: s.ms kind fields (RC20 media metadata)
+1.079 B lib=78100000 gal=1ce048
+1.079 R id=11 ok=1
+1.092 S state=0 pos=0 shuffle=0 repeat=0 one=0
+32.287 B lib=78100000 gal=1cf1c0
+32.287 R id=11 ok=1
+35.217 A req=4 vw=0 ready=1 drop=0
+35.419 A vw=3 unsol=0 ready=1
+35.419 A focus=3 unsol=0 sent=3
+36.789 O ch=11
+36.931 A req=1 vw=3 ready=1 drop=0
+37.133 A vw=1 unsol=0 ready=1
+37.133 A focus=1 unsol=0 sent=1
+39.475 S state=3 pos=42 shuffle=0 repeat=0 one=0
+40.697 P type=8003 len=102274
+40.889 M dur=156 rating=0 art=102221 title=DIREKT EIN BAUEN
+41.593 P type=8003 len=102287
+41.699 M dur=156 rating=0 art=102221 title=DIREKT EIN BAUEN
+41.701 S state=2 pos=43 shuffle=0 repeat=0 one=0
+-rwxrwxrwx  1 root      root          75206 Dec 02 08:23 /sdc1/mods/log/hmi-ext.log
+59 aaapp Bluetooth updateSupportedBTProfiles 80 1
+59 aaapp Bluetooth updateUserFriendlyName 80 1
+59 aaapp Bluetooth updateA2DPUserSetting 80 1
+63 aaapp Bluetooth updateAccessibleMode null null null
+63 aaapp Bluetooth updateSupportedBTProfiles {longitudinalAcceleration:-0.09375,engineSpeed:1020,powermeter:0,lateralAcceleration:-0.06,relChargingAirPressure:6,absChargingAirPressure:1.07,currentOutputPower:0.0,yawRate:0.55,brakePressure:42.3,wheelAngle:-8,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:-6,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFront
+63 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:-0.09375,engineSpeed:1020,powermeter:0,lateralAcceleration:-0.06,relChargingAirPressure:6,absChargingAirPressure:1.07,currentOutputPower:0.0,yawRate:0.55,brakePressure:42.3,wheelAngle:-8,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:-6,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFront
+63 aaapp Bluetooth updateA2DPUserSetting {longitudinalAcceleration:-0.0625,engineSpeed:1020,powermeter:0,lateralAcceleration:-0.06,relChargingAirPressure:6,absChargingAirPressure:1.07,currentOutputPower:0.0,yawRate:0.5,brakePressure:42.3,wheelAngle:-8,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:-6,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRi
+64 aaapp Bluetooth updateSupportedBTProfiles {hours:8,minutes:23,seconds:23,timeZone:1.0,summerTime:false} 1
+64 aaapp Bluetooth updateUserFriendlyName {hours:8,minutes:23,seconds:23,timeZone:1.0,summerTime:false} 1
+64 aaapp Bluetooth updateA2DPUserSetting {hours:8,minutes:23,seconds:23,timeZone:1.0,summerTime:false} 1
+65 aaapp Bluetooth updateSupportedBTProfiles null null
+65 aaapp Bluetooth updateUserFriendlyName null null
+65 aaapp Bluetooth updateA2DPUserSetting null null
+66 aaapp Bluetooth updateSupportedBTProfiles {hours:8,minutes:23,seconds:25,timeZone:1.0,summerTime:false} 1
+66 aaapp Bluetooth updateUserFriendlyName {hours:8,minutes:23,seconds:25,timeZone:1.0,summerTime:false} 1
+66 aaapp Bluetooth updateA2DPUserSetting {hours:8,minutes:23,seconds:25,timeZone:1.0,summerTime:false} 1
+67 aaapp Bluetooth updateSupportedBTProfiles 0 1
+67 aaapp Bluetooth updateUserFriendlyName 0 1
+67 aaapp Bluetooth updateA2DPUserSetting 0 1
+74 aaradio: station list 32
+-rwxrwxrwx  1 root      root            340 Dec 02 08:23 /sdc1/mods/log/crash.log
+# aa-crash v1 armed=1 libc=1000000 fd=12 (RC22)
+# rxprio tid=13 old=2/16 new=22 rc=0
+# rxprio tid=14 old=2/16 new=22 rc=0
+# aa-crash v1 armed=1 libc=1000000 fd=13 (RC22)
+# rxprio tid=13 old=2/16 new=22 rc=0
+# aa-crash v1 armed=1 libc=1000000 fd=11 (RC22)
+# aa-crash v1 armed=1 libc=1000000 fd=13 (RC22)
+# rxprio tid=13 old=2/16 new=22 rc=0
+-rwxrwxrwx  1 root      root        1712505 Dec 02 08:23 /sdc1/mods/log/aacar.log
+1796199792 phone asked: fav=31 calls=33 missed=31 dialed=31 received=31
+1796199792 mfa: Oel 84  Wasser 90 | Getriebe 72  14.8 V | Aussen 2 | Handy --
+1796199793 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.0625,engineSpeed=1020,powermeter=0,lateralAcceleration=-0.06,relChargingAirPressure=6,absChargingAirPressure=1.07,currentOutputPower=0.0,yawRate=0.54,brakePressure=42.3,wheelAngle=-8,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=-6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199795 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.09375,engineSpeed=1020,powermeter=0,lateralAcceleration=-0.06,relChargingAirPressure=6,absChargingAirPressure=1.07,currentOutputPower=0.0,yawRate=0.49,brakePressure=42.3,wheelAngle=-8,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=-6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199796 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.0625,engineSpeed=1020,powermeter=0,lateralAcceleration=-0.06,relChargingAirPressure=6,absChargingAirPressure=1.07,currentOutputPower=0.0,yawRate=0.47,brakePressure=42.3,wheelAngle=-8,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=-6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199797 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.0625,engineSpeed=1020,powermeter=0,lateralAcceleration=-0.06,relChargingAirPressure=6,absChargingAirPressure=1.07,currentOutputPower=0.0,yawRate=0.53,brakePressure=42.3,wheelAngle=-8,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=-7,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199798 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.0625,engineSpeed=1020,powermeter=0,lateralAcceleration=-0.06,relChargingAirPressure=6,absChargingAirPressure=1.07,currentOutputPower=0.0,yawRate=0.53,brakePressure=42.3,wheelAngle=-8,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=-6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199799 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.0625,engineSpeed=1020,powermeter=0,lateralAcceleration=-0.06,relChargingAirPressure=6,absChargingAirPressure=1.07,currentOutputPower=0.0,yawRate=0.49,brakePressure=42.3,wheelAngle=-8,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=-6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199800 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.0625,engineSpeed=1020,powermeter=0,lateralAcceleration=-0.06,relChargingAirPressure=6,absChargingAirPressure=1.07,currentOutputPower=0.0,yawRate=0.57,brakePressure=42.3,wheelAngle=-8,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=-5,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199800 mfa: normal
+1796199801 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.0625,engineSpeed=1020,powermeter=0,lateralAcceleration=-0.06,relChargingAirPressure=6,absChargingAirPressure=1.07,currentOutputPower=0.0,yawRate=0.53,brakePressure=42.3,wheelAngle=-8,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=-6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199802 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.0625,engineSpeed=1020,powermeter=0,lateralAcceleration=-0.06,relChargingAirPressure=6,absChargingAirPressure=1.07,currentOutputPower=0.0,yawRate=0.51,brakePressure=42.3,wheelAngle=-8,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=-7,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199802 CarKombi updateBCShortTermAverageConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=9.8,consumptionUnit=0)
+1796199803 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.0625,engineSpeed=1020,powermeter=0,lateralAcceleration=-0.06,relChargingAirPressure=6,absChargingAirPressure=1.07,currentOutputPower=0.0,yawRate=0.54,brakePressure=42.3,wheelAngle=-8,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=-5,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199805 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.0625,engineSpeed=1020,powermeter=0,lateralAcceleration=-0.06,relChargingAirPressure=6,absChargingAirPressure=1.07,currentOutputPower=0.0,yawRate=0.56,brakePressure=42.3,wheelAngle=-8,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=-6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199805 mfa: Oel 84  Wasser 90 | Getriebe 72  14.8 V | Aussen 2 | Handy --
+1796199806 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.0625,engineSpeed=1020,powermeter=0,lateralAcceleration=-0.06,relChargingAirPressure=6,absChargingAirPressure=1.07,currentOutputPower=0.0,yawRate=0.49,brakePressure=42.3,wheelAngle=-8,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=-6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199807 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.09375,engineSpeed=1020,powermeter=0,lateralAcceleration=-0.06,relChargingAirPressure=6,absChargingAirPressure=1.07,currentOutputPower=0.0,yawRate=0.49,brakePressure=42.3,wheelAngle=-8,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=-6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199808 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.0625,engineSpeed=1020,powermeter=0,lateralAcceleration=-0.06,relChargingAirPressure=6,absChargingAirPressure=1.07,currentOutputPower=0.0,yawRate=0.5,brakePressure=42.3,wheelAngle=-8,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=-6,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199809 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.09375,engineSpeed=1020,powermeter=0,lateralAcceleration=-0.06,relChargingAirPressure=6,absChargingAirPressure=1.07,currentOutputPower=0.0,yawRate=0.56,brakePressure=42.3,wheelAngle=-8,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),currentTorque=-7,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=0.0,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+2026-12-02 08:23:30 Netz nach 60 s (WLAN/BT-Stack):
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 33192
+	inet 127.0.0.1 netmask 0xff000000
+	inet6 ::1 prefixlen 128
+	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1
+pflog0: flags=0 mtu 33192
+pan0: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: 00:c0:0f:53:04:34
+wlan0: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	address: ac:7a:4d:9c:62:6c
+2026-12-02 08:25:30 Nachkontrolle (180 s): AndroidAuto=[757835 ] CarPlay=[880717 ] Variante=RC37-AA6S
+  405532 io-pkt-v6-hc -i5 -ptcpip stacksize=16384,prefix=/dev/d_carplay
+  757833 AndroidAutoServices -t
+  757835 /ramdisk/sdmods/AndroidAuto -t
+  880716 CarPlayServices
+  880717 /ramdisk/sdmods/cp/CarPlay
+ 6742023 /ramdisk/mib2ssh/dropbear -F -e -p 22 -r /ramdisk/mib2ssh/hostkey_ed25519 -Y /ramdisk/mib2ssh/password -P /ramdisk/mib2ssh/dropbear-wlan.pid -T 5
+23076976 grep -iE androidauto|carplay|dropbear
+2026-12-02 08:25:30 pidin -p AndroidAuto arg:
+     pid Arguments
+  757835 /ramdisk/sdmods/AndroidAuto -t
+2026-12-02 08:25:30 pidin -p AndroidAuto mem:
+     pid tid name               prio STATE            code  data        stack
+  757835   1 sdmods/AndroidAuto  12r RECEIVE          468K 5656K   28K(516K)*
+  757835   2 sdmods/AndroidAuto  10r SEM              468K 5656K  8192(132K) 
+  757835   3 sdmods/AndroidAuto  16r JOIN             468K 5656K  8192(132K) 
+  757835   4 sdmods/AndroidAuto  16r REPLY            468K 5656K   4096(20K) 
+  757835   5 sdmods/AndroidAuto  16r RECEIVE          468K 5656K  8192(132K) 
+  757835   6 sdmods/AndroidAuto  16r RECEIVE          468K 5656K  8192(132K) 
+  757835   7 sdmods/AndroidAuto  16r RECEIVE          468K 5656K  8192(132K) 
+  757835   8 sdmods/AndroidAuto  16r CONDVAR          468K 5656K  4096(132K) 
+  757835   9 sdmods/AndroidAuto  16r NANOSLEEP        468K 5656K  4096(132K) 
+  757835  10 sdmods/AndroidAuto  16r NANOSLEEP        468K 5656K  4096(132K) 
+  757835  11 sdmods/AndroidAuto  16r NANOSLEEP        468K 5656K  4096(132K) 
+  757835  12 sdmods/AndroidAuto  16r NANOSLEEP        468K 5656K  4096(132K) 
+  757835  13 sdmods/AndroidAuto  22r REPLY            468K 5656K  8192(132K) 
+  757835  14 sdmods/AndroidAuto  16r SEM              468K 5656K  4096(132K) 
+  757835  15 sdmods/AndroidAuto  11r RECEIVE          468K 5656K  8192(132K) 
+  757835  16 sdmods/AndroidAuto  16r NANOSLEEP        468K 5656K  4096(132K) 
+            AndroidAuto        @  200000              56K      
+            libc.so.3          @ 1000000             468K   12K
+            libXSAL.so         @78000000             124K  4096
+2026-12-02 08:25:30 sloginfo (AndroidAuto/SIG*/crash, letzte 60):
+Dec 02 08:22:02    5     8   200 wfd: 1 wfdCreatePort - Port 2 uses VIDEO1_PLL as clock source - default value
+2026-12-02 08:25:30 AA-Protokoll (AA_PROTO): 6.2
+            bautoreceiver.so.1 @78100000            1112K   28K
+2026-12-02 08:25:30 sloginfo Protokoll (Starting link/reported version/unexpected message, alle):
+Dec 02 08:22:21    5 10000     1 Starting link, car major=6 minor=2
+Dec 02 08:22:51    5 10000     1 Starting link, car major=6 minor=2
+Dec 02 08:22:52    5 10000     1 Phone reported version major=6 minor=1
+2026-12-02 08:25:30 AA-PID 757835, LD_LIBRARY_PATH im Prozess:
+LD_LIBRARY_PATH=/ramdisk/sdmods/lib:/proc/boot:/extbin/apps/lib:/ifs2:/extbin/apps/usr/lib/graphics:/extbin/apps/usr/lib/graphics/jacinto6
+2026-12-02 08:25:30 ls -l /ramdisk/sdmods/lib:
+total 3167
+-rwxrwxrwx  1 root      root        1621327 Dec 01 16:49 libautoreceiver.so.1
+2026-12-02 08:25:30 aa.cfg im RAM (/ramdisk/sdmods/aa.cfg), Karte /sdc1:
+make=Google
+model=Desktop Head Unit
+hu_make=Google
+hu_model=Desktop Head Unit
+dpi=110
+credits=4
+fps=60
+resolution=800x480
+copy=4
+vsync=0
+buffers=3
+prio=21
+rxprio=22
+afocus=0
+profile=1
+navtrace=1
+phonetrace=1
+gps=1
+bt=1
+media=1
+profile_log=/sdc1/mods/log/profile.log
+navtrace_log=/sdc1/mods/log/nav.log
+phonetrace_log=/sdc1/mods/log/phone.log
+media_log=/sdc1/mods/log/media.log
+touch=1
+touch_to=4000
+ui=1
+ui_theme=0
+myou=3
+guid48=1
+bye=1
+aa6_log=/sdc1/mods/log/aa6.log
+radio=2
+cmedia=1
+huui=2
+trace=1
+vr_media=1
+car_name=Golf
+ping_to=8000
+fuel=3
+gps_log=/sdc1/mods/log/gps.log
+2026-12-02 08:25:31 Logs in mods/log (Ende):
+2026-12-02 08:25:31 Medien (RC20) /ramdisk/sdmods/media:
+total 332
+-rw-r--r--  1 root      root         102221 Dec 02 08:23 cover0
+-rw-r--r--  1 root      root          66698 Dec 02 08:22 cover1
+-rw-r--r--  1 root      root            268 Dec 02 08:22 now.txt
+seq=160
+conn=1
+state=2
+pos=36
+dur=246
+shuffle=0
+repeat=0
+repeat_one=0
+rating=0
+title=Punkrocker (feat. Iggy Pop) - As featured in Superman
+artist=Teddybears, Iggy Pop • Lossless
+album=Soft Machine
+playlist=
+app=Spotify
+cover=cover1
+coverlen=66698
+covergen=5
+end=160
+-rwxrwxrwx  1 root      root         195299 Dec 02 08:25 /sdc1/mods/log/profile.log
+131 n=36 np=0 kB=59 dec=237999/8000 wait=0/0 ren=6000/1000 cpy=0/0 lat=243999/8000 gap=41000 c=4 I=0 P=36 B=0 idr=0 kBI=0 fmax=2040 nos=0
+132 n=30 np=0 kB=48 dec=195999/7000 wait=0/0 ren=3000/1000 cpy=0/0 lat=198999/8000 gap=42000 c=4 I=0 P=30 B=0 idr=0 kBI=0 fmax=1856 nos=0
+133 n=29 np=0 kB=81 dec=198000/8000 wait=0/0 ren=6000/1000 cpy=0/0 lat=204000/8000 gap=50000 c=4 I=1 P=29 B=0 idr=1 kBI=40 fmax=41317 nos=0
+134 n=31 np=0 kB=52 dec=203000/7000 wait=0/0 ren=7000/1000 cpy=0/0 lat=210000/8000 gap=53000 c=4 I=0 P=30 B=0 idr=0 kBI=0 fmax=2016 nos=0
+135 n=30 np=0 kB=47 dec=207000/8000 wait=0/0 ren=0/0 cpy=0/0 lat=207000/8000 gap=42999 c=4 I=0 P=30 B=0 idr=0 kBI=0 fmax=1926 nos=0
+136 n=29 np=0 kB=46 dec=193000/8000 wait=0/0 ren=7000/1000 cpy=0/0 lat=200000/8000 gap=48000 c=4 I=0 P=29 B=0 idr=0 kBI=0 fmax=1866 nos=0
+137 n=30 np=0 kB=88 dec=200999/7000 wait=0/0 ren=0/0 cpy=0/0 lat=201999/7000 gap=51000 c=4 I=1 P=29 B=0 idr=1 kBI=40 fmax=41217 nos=0
+138 n=30 np=0 kB=57 dec=203000/8000 wait=0/0 ren=6000/1000 cpy=0/0 lat=209000/8000 gap=43000 c=4 I=0 P=30 B=0 idr=0 kBI=0 fmax=5673 nos=0
+139 n=30 np=0 kB=48 dec=198999/7000 wait=0/0 ren=1000/1000 cpy=0/0 lat=199999/8000 gap=119000 c=4 I=0 P=30 B=0 idr=0 kBI=0 fmax=1953 nos=0
+140 n=29 np=0 kB=48 dec=198999/8000 wait=0/0 ren=4000/1000 cpy=0/0 lat=203999/8000 gap=91000 c=4 I=0 P=30 B=0 idr=0 kBI=0 fmax=1994 nos=0
+141 n=30 np=0 kB=87 dec=192000/7000 wait=0/0 ren=6000/1000 cpy=0/0 lat=199000/8000 gap=55000 c=4 I=1 P=28 B=0 idr=1 kBI=41 fmax=42998 nos=0
+142 n=30 np=0 kB=48 dec=206000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=206000/7000 gap=50000 c=4 I=0 P=30 B=0 idr=0 kBI=0 fmax=1817 nos=0
+143 n=27 np=0 kB=43 dec=182000/8000 wait=0/0 ren=6000/1000 cpy=0/0 lat=188000/8000 gap=50000 c=4 I=0 P=27 B=0 idr=0 kBI=0 fmax=1901 nos=0
+144 n=32 np=0 kB=50 dec=216000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=216000/7000 gap=157000 c=4 I=0 P=32 B=0 idr=0 kBI=0 fmax=1809 nos=0
+145 n=22 np=0 kB=76 dec=153000/8000 wait=0/0 ren=2000/1000 cpy=0/0 lat=156000/8000 gap=187000 c=4 I=1 P=21 B=0 idr=1 kBI=41 fmax=42863 nos=0
+146 n=26 np=0 kB=32 dec=178000/12000 wait=0/0 ren=6000/1000 cpy=0/0 lat=185000/12000 gap=165000 c=4 I=0 P=26 B=0 idr=0 kBI=0 fmax=1590 nos=0
+147 n=30 np=0 kB=44 dec=204000/8000 wait=0/0 ren=3000/1000 cpy=0/0 lat=208000/8000 gap=39000 c=4 I=0 P=30 B=0 idr=0 kBI=0 fmax=1694 nos=0
+148 n=30 np=0 kB=43 dec=199000/8000 wait=0/0 ren=6000/1000 cpy=0/0 lat=205000/8000 gap=39000 c=4 I=0 P=31 B=0 idr=0 kBI=0 fmax=1652 nos=0
+149 n=30 np=0 kB=81 dec=205000/7000 wait=0/0 ren=0/0 cpy=0/0 lat=207000/8000 gap=54000 c=4 I=1 P=29 B=0 idr=1 kBI=41 fmax=42968 nos=0
+150 n=30 np=0 kB=42 dec=200000/8000 wait=0/0 ren=7000/1000 cpy=0/0 lat=207000/8000 gap=39000 c=4 I=0 P=29 B=0 idr=0 kBI=0 fmax=5615 nos=0
+-rwxrwxrwx  1 root      root          24846 Dec 02 08:25 /sdc1/mods/log/nav.log
+176.648 U type=8007 len=35 hex=0a090a051201301801100212160a0a08b89102120233351802120530393a3036189b13
+177.663 U type=8007 len=35 hex=0a090a051201301801100112160a0a08b89102120233351802120530393a3036189a13
+178.654 U type=8006 len=6 hex=0a040a020807
+178.655 U type=8007 len=35 hex=0a090a051201301801100112160a0a08b89102120233351802120530393a3036189913
+179.638 U type=8007 len=38 hex=0a0c0a080814120232301801100712160a0a08b89102120233351802120530393a3036189813
+181.013 U type=8006 len=54 hex=0a340a02080712160a1448c3bc6c73636865696465722053747261c39f6522160a1448c3bc6c73636865696465722053747261c39f65
+181.014 U type=8007 len=38 hex=0a0c0a080814120232301801100612160a0a08b89102120233351802120530393a3036189b13
+181.653 U type=8007 len=38 hex=0a0c0a080814120232301801100512160a0a08b89102120233351802120530393a3036189b13
+182.651 U type=8007 len=38 hex=0a0c0a08080a120231301801100512160a0a08b89102120233351802120530393a3036189a13
+183.657 U type=8006 len=54 hex=0a340a02080712160a1448c3bc6c73636865696465722053747261c39f6522160a1448c3bc6c73636865696465722053747261c39f65
+183.658 U type=8007 len=38 hex=0a0c0a08080a120231301801100312160a0a08b89102120233351802120530393a3036189913
+184.814 U type=8007 len=38 hex=0a0c0a08080a120231301801100212160a0a08b89102120233351802120530393a3036189813
+185.686 U type=8006 len=54 hex=0a340a02080712160a1448c3bc6c73636865696465722053747261c39f6522160a1448c3bc6c73636865696465722053747261c39f65
+185.691 U type=8007 len=35 hex=0a090a051201301801100212160a0a08b89102120233351802120530393a3036189713
+187.633 U type=8007 len=35 hex=0a090a051201301801100112160a0a08b89102120233351802120530393a3036189a13
+189.639 U type=8006 len=54 hex=0a340a02080712160a1448c3bc6c73636865696465722053747261c39f6522160a1448c3bc6c73636865696465722053747261c39f65
+189.639 U type=8007 len=33 hex=0a070a05120130180112160a0a08b89102120233351802120530393a3036189813
+190.991 U type=8007 len=33 hex=0a070a05120130180112160a0a08b89102120233351802120530393a3036189c13
+191.648 U type=8006 len=64 hex=0a3e0a020807121b0a194c353631202d204865656466656c6465722053747261c39f65221b0a194c353631202d204865656466656c6465722053747261c39f65
+191.648 U type=8007 len=33 hex=0a070a05120130180112160a0a08b89102120233351802120530393a3036189b13
+-rwxrwxrwx  1 root      root           1262 Dec 02 08:22 /sdc1/mods/log/phone.log
+587.355 O ch=10
+588.547 P n=0 sig_raw=0x00000000
+# aa-phone v1: s.ms kind fields (RC11 phone trace; lengths only, sig_raw unvalidated)
+0.775 B lib=78100000 gal=1ce048
+0.775 R id=10 ok=1
+2.891 O ch=10
+3.844 P n=0 sig_raw=0x00000000
+768.044 B lib=78100000 gal=1cf1c0
+768.044 R id=10 ok=1
+# aa-phone v1: s.ms kind fields (RC11 phone trace; lengths only, sig_raw unvalidated)
+0.680 B lib=78100000 gal=1cddf8
+0.680 R id=10 ok=1
+8.323 O ch=10
+# aa-phone v1: s.ms kind fields (RC11 phone trace; lengths only, sig_raw unvalidated)
+0.905 B lib=78100000 gal=1ce048
+0.905 R id=10 ok=1
+32.287 B lib=78100000 gal=1cf1c0
+32.287 R id=10 ok=1
+36.789 O ch=10
+37.763 P n=0 sig_raw=0x00000000
+-rwxrwxrwx  1 root      root           5245 Dec 02 08:24 /sdc1/mods/log/media.log
+32.287 R id=11 ok=1
+35.217 A req=4 vw=0 ready=1 drop=0
+35.419 A vw=3 unsol=0 ready=1
+35.419 A focus=3 unsol=0 sent=3
+36.789 O ch=11
+36.931 A req=1 vw=3 ready=1 drop=0
+37.133 A vw=1 unsol=0 ready=1
+37.133 A focus=1 unsol=0 sent=1
+39.475 S state=3 pos=42 shuffle=0 repeat=0 one=0
+40.697 P type=8003 len=102274
+40.889 M dur=156 rating=0 art=102221 title=DIREKT EIN BAUEN
+41.593 P type=8003 len=102287
+41.699 M dur=156 rating=0 art=102221 title=DIREKT EIN BAUEN
+41.701 S state=2 pos=43 shuffle=0 repeat=0 one=0
+155.646 S state=1 pos=0 shuffle=0 repeat=0 one=0
+156.057 P type=8003 len=66811
+156.081 P type=8003 len=59665
+156.150 P type=8003 len=66811
+156.253 M dur=246 rating=0 art=66698 title=Punkrocker (feat. Iggy Pop) - As featured in Superman
+156.254 S state=2 pos=1 shuffle=0 repeat=0 one=0
+-rwxrwxrwx  1 root      root          90039 Dec 02 08:25 /sdc1/mods/log/hmi-ext.log
+189 aaapp Bluetooth updateAccessibleMode null null null
+190 aaapp Bluetooth updateAccessibleMode 14 52 1
+191 aaapp Bluetooth updateAccessibleMode null null null
+192 aaapp Bluetooth updateAccessibleMode 12 98 1
+192 navsd f18 -> dist=0 unit=0 valid=false
+193 aaapp Bluetooth updateAccessibleMode null null null
+194 aaapp Bluetooth updateAccessibleMode 9 165 1
+195 aaapp Bluetooth updateAccessibleMode 13 0 1
+195 aaradio: station list 31
+196 aaapp Bluetooth updateSupportedBTProfiles {coastingIsActive:false,gearboxOilTemperature:74,blinkingState:0,currentGear:3,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:false,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+196 aaapp Bluetooth updateUserFriendlyName {coastingIsActive:false,gearboxOilTemperature:74,blinkingState:0,currentGear:3,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:false,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+196 aaapp Bluetooth updateA2DPUserSetting {coastingIsActive:false,gearboxOilTemperature:74,blinkingState:0,currentGear:3,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:false,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+198 aaapp Bluetooth updateSupportedBTProfiles {state:1,consumptionValue:7.5,consumptionUnit:0} 1
+198 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:7.5,consumptionUnit:0} 1
+198 aaapp Bluetooth updateA2DPUserSetting {state:1,consumptionValue:7.5,consumptionUnit:0} 1
+198 navsd f20 -> turnTo='L561 - Heedfelder Straße' sign=''
+198 aanav show main=13 dir=64 m=0 src=2 ev=7 side=0 road=L561 - Heedfelder Straße
+199 aaapp Bluetooth updateSupportedBTProfiles [10] 1
+199 aaapp Bluetooth updateUserFriendlyName [10] 1
+199 aaapp Bluetooth updateA2DPUserSetting [10] 1
+-rwxrwxrwx  1 root      root            340 Dec 02 08:23 /sdc1/mods/log/crash.log
+# aa-crash v1 armed=1 libc=1000000 fd=12 (RC22)
+# rxprio tid=13 old=2/16 new=22 rc=0
+# rxprio tid=14 old=2/16 new=22 rc=0
+# aa-crash v1 armed=1 libc=1000000 fd=13 (RC22)
+# rxprio tid=13 old=2/16 new=22 rc=0
+# aa-crash v1 armed=1 libc=1000000 fd=11 (RC22)
+# aa-crash v1 armed=1 libc=1000000 fd=13 (RC22)
+# rxprio tid=13 old=2/16 new=22 rc=0
+-rwxrwxrwx  1 root      root        1834359 Dec 02 08:25 /sdc1/mods/log/aacar.log
+1796199925 mfa: Oel 87  Wasser 90 | Getriebe 74  14.9 V | Aussen 2 | Handy --
+1796199926 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=1.59375,engineSpeed=1575,powermeter=0,lateralAcceleration=0.01,relChargingAirPressure=31,absChargingAirPressure=1.51,currentOutputPower=21.6,yawRate=2.63,brakePressure=0.0,wheelAngle=14,acceleratorPosition=46,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=22.0,speedUnit=0),currentTorque=118,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=22.45,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199926 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=24.6,consumptionUnit=0)
+1796199926 CarKombi updateBCShortTermGeneral v=1 BCShortTermGeneralData(distance=CarBCDistance(distanceValueState=1,distanceValue=10.7,distanceUnit=0),speed=CarBCSpeed(speedValueState=1,speedValue=24.0,speedUnit=0),timeValue=CarBCTime(state=1,timeValue=26))
+1796199927 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=1.125,engineSpeed=1758,powermeter=0,lateralAcceleration=0.02,relChargingAirPressure=41,absChargingAirPressure=1.69,currentOutputPower=15.6,yawRate=0.73,brakePressure=0.0,wheelAngle=0,acceleratorPosition=40,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=25.0,speedUnit=0),currentTorque=87,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=25.07,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199927 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=24.9,consumptionUnit=0)
+1796199928 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.40625,engineSpeed=1668,powermeter=0,lateralAcceleration=0.04,relChargingAirPressure=32,absChargingAirPressure=1.53,currentOutputPower=7.2,yawRate=2.87,brakePressure=0.0,wheelAngle=12,acceleratorPosition=30,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=27.0,speedUnit=0),currentTorque=53,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=25.49,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199928 VehicleStates updateDynamicVehicleInfoMidFrequent v=1 DynamicVehicleInfoMidFrequent(coastingIsActive=false,gearboxOilTemperature=74,blinkingState=0,currentGear=3,recommendedGear=0,clutch=0,acceleratorKickDown=false,driverIsBraking=false,aCCIsActive=false,automaticGearShiftTransMode=4,recuperationLevel=0,hdcColor=0,hdcSpeed=0.0,edsDisplay=0,valetParkingState=false,highwayBlinkingState=false,batteryVoltage=14.85,lowBeamHeadlightIsActive=true,highBeamHeadlightIsActive=false,fogLightFrontIsActive=false,fogLightRearIsActive=false,daytimeRunningLightIsActive=false,espLight=false,espPassiveSensing=false,tirePressureFrontLeft=0.0,tirePressureFrontRight=0.0,tirePressureRearLeft=0.0,tirePressureRearRight=0.0)
+1796199928 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=15.900001,consumptionUnit=0)
+1796199929 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.46875,engineSpeed=1011,powermeter=0,lateralAcceleration=0.02,relChargingAirPressure=16,absChargingAirPressure=1.24,currentOutputPower=0.6,yawRate=0.83,brakePressure=0.0,wheelAngle=0,acceleratorPosition=18,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=26.0,speedUnit=0),currentTorque=62,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=24.96,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199929 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=11.900001,consumptionUnit=0)
+1796199929 CarKombi updateBCOilTemperatureValue v=1 CarBCTemperature(state: 1,temperatureValue: 88.0,temperatureUnit: 0)
+1796199929 mfa: Oel 88  Wasser 90 | Getriebe 74  14.9 V | Aussen 2 | Handy --
+1796199931 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=-0.125,engineSpeed=900,powermeter=0,lateralAcceleration=0.01,relChargingAirPressure=3,absChargingAirPressure=1.03,currentOutputPower=0.0,yawRate=1.0,brakePressure=0.0,wheelAngle=0,acceleratorPosition=0,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=23.0,speedUnit=0),currentTorque=-7,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=21.57,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199931 VehicleStates updateDynamicVehicleInfoMidFrequent v=1 DynamicVehicleInfoMidFrequent(coastingIsActive=false,gearboxOilTemperature=74,blinkingState=0,currentGear=2,recommendedGear=0,clutch=0,acceleratorKickDown=false,driverIsBraking=false,aCCIsActive=false,automaticGearShiftTransMode=4,recuperationLevel=0,hdcColor=0,hdcSpeed=0.0,edsDisplay=0,valetParkingState=false,highwayBlinkingState=false,batteryVoltage=14.8,lowBeamHeadlightIsActive=true,highBeamHeadlightIsActive=false,fogLightFrontIsActive=false,fogLightRearIsActive=false,daytimeRunningLightIsActive=false,espLight=false,espPassiveSensing=false,tirePressureFrontLeft=0.0,tirePressureFrontRight=0.0,tirePressureRearLeft=0.0,tirePressureRearRight=0.0)
+1796199931 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=5.0,consumptionUnit=0)
+1796199931 mfa: Oel 88  Wasser 90 | Getriebe 74  14.8 V | Aussen 2 | Handy --
+1796199932 VehicleStates updateDynamicVehicleInfoHighFrequent v=1 DynamicVehicleInfoHighFrequent(longitudinalAcceleration=0.0,engineSpeed=903,powermeter=0,lateralAcceleration=0.0,relChargingAirPressure=4,absChargingAirPressure=1.05,currentOutputPower=0.0,yawRate=-1.65,brakePressure=0.0,wheelAngle=-19,acceleratorPosition=6,vehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=20.0,speedUnit=0),currentTorque=16,systemCycleDistance=0,torqueDistributionFrontLeft=-100,torqueDistributionFrontRight=-100,torqueDistributionRearLeft=-100,torqueDistributionRearRight=-100,realVehicleSpeed=CarBCSpeed(speedValueState=1,speedValue=18.67,speedUnit=0),shiftLight=0,allWheelDriveTorque=0,espOversteering=0.0,espUndersteering=0.0,espWheelVelocityFrontLeft=0.0,espWheelVelocityFrontRight=0.0,espWheelVelocityRearLeft=0.0,espWheelVelocityRearRight=0.0)
+1796199932 VehicleStates updateDynamicVehicleInfoMidFrequent v=1 DynamicVehicleInfoMidFrequent(coastingIsActive=false,gearboxOilTemperature=74,blinkingState=1,currentGear=2,recommendedGear=0,clutch=0,acceleratorKickDown=false,driverIsBraking=true,aCCIsActive=false,automaticGearShiftTransMode=4,recuperationLevel=0,hdcColor=0,hdcSpeed=0.0,edsDisplay=0,valetParkingState=false,highwayBlinkingState=false,batteryVoltage=14.8,lowBeamHeadlightIsActive=true,highBeamHeadlightIsActive=false,fogLightFrontIsActive=false,fogLightRearIsActive=false,daytimeRunningLightIsActive=false,espLight=false,espPassiveSensing=false,tirePressureFrontLeft=0.0,tirePressureFrontRight=0.0,tirePressureRearLeft=0.0,tirePressureRearRight=0.0)
+1796199932 CarKombi updateBCCurrentConsumption1 v=1 CarBCConsumption(state=1,consumptionValue=6.2000003,consumptionUnit=0)

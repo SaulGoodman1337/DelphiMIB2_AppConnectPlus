@@ -1,0 +1,12 @@
+{
+  "status": "BENCH CANDIDATE; NOT DEVICE-TESTED; NO RELEASE",
+  "AndroidAuto.RC26-AFocus": {
+    "bytes": 508492,
+    "sha256": "6fecbba9f527cbe56e8db6c8adcfc76cf16fded4c29a14835373bbe0059e8e0c"
+  },
+  "base": {
+    "AndroidAuto.RC19-ZeroCopy": "379acb024747b7ceba9893b36bf9bc682e02ac4e17354e9a33fa2541ed907a89"
+  },
+  "aa_bin_sha256": "cc5795b5fc377869845d0c382cf8712480e26abca8b4ebf039d82d43e90d2e1f",
+  "config": "mods/aa/aa.cfg unchanged; crash.log in <card>/mods/log is always on"
+}

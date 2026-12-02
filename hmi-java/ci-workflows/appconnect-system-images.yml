@@ -1,0 +1,42 @@
+name: AppConnect system image retrieval
+on:
+  pull_request:
+    paths: ['.github/workflows/appconnect-system-images.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          lfs: false
+      - name: Fetch only STDF and STDB
+        run: |
+          set -euo pipefail
+          git lfs pull --include="firmware/STDF.bin,firmware/STDB.bin,firmware/EXTBIN_APPS.bin" --exclude=""
+          echo "ca4f7ac7264d6fd604f8339ecbedc5793f901fe39ab61986bd89d59367512caf  firmware/STDF.bin" | sha256sum -c -
+          echo "98f5d8aa355866a5d5bdcf6f22de9a0432806a41a631ef50859c4638e376afad  firmware/STDB.bin" | sha256sum -c -
+          file firmware/STDF.bin firmware/STDB.bin
+          echo "4241058e0d69dfdfaf1b0d7569b5cd42cf8db9c57037d3d6da6e3fbf91d6346c  firmware/EXTBIN_APPS.bin" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/ifs"
+          python3 - <<'PY'
+          import tarfile, pathlib, os, shutil
+          with tarfile.open("firmware/EXTBIN_APPS.bin", "r:gz") as t:
+              for n in ("vwjxe.ifs", "delphibin.ifs"):
+                  m=t.getmember("extbin/apps.tmp/bin/"+n)
+                  assert m.isfile()
+                  p=pathlib.Path(os.environ["RUNNER_TEMP"])/"ifs"/n
+                  with p.open("wb") as w: shutil.copyfileobj(t.extractfile(m),w)
+          PY
+          sha256sum "$RUNNER_TEMP/ifs/"*.ifs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: appconnect-system-images-private
+          path: |
+            firmware/STDF.bin
+            firmware/STDB.bin
+            ${{ runner.temp }}/ifs/*.ifs
+          retention-days: 1
+          if-no-files-found: error

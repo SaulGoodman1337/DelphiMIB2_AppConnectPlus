@@ -1,0 +1,32 @@
+# aa-nav v1: s.ms kind fields (RC10 nav trace)
+0.336 B mode=1 lib=78100000 gal=1ce150
+0.336 R id=9 ok=1
+2.496 O ch=9
+2.564 N start sent
+4.890 S 1
+4.926 T side=3 ev=1 ang=0 num=0 img=0 rlen=16 road=5269636874756e672052616d736c6f68
+4.926 D m=0 s=0 e3=0 u=1
+5.884 T side=3 ev=1 ang=0 num=0 img=0 rlen=16 road=5269636874756e672052616d736c6f68
+5.884 D m=0 s=0 e3=0 u=1
+7.184 T side=2 ev=4 ang=0 num=0 img=0 rlen=7 road=52616d736c6f68
+7.184 D m=425 s=63 e3=450000 u=1
+8.063 T side=2 ev=4 ang=0 num=0 img=0 rlen=7 road=52616d736c6f68
+8.063 D m=413 s=61 e3=400000 u=1
+9.050 T side=2 ev=4 ang=0 num=0 img=0 rlen=7 road=52616d736c6f68
+9.051 D m=410 s=61 e3=400000 u=1
+10.057 T side=2 ev=4 ang=0 num=0 img=0 rlen=7 road=52616d736c6f68
+10.058 D m=405 s=60 e3=400000 u=1
+11.070 T side=2 ev=4 ang=0 num=0 img=0 rlen=7 road=52616d736c6f68
+11.070 D m=395 s=59 e3=400000 u=1
+12.063 T side=2 ev=4 ang=0 num=0 img=0 rlen=7 road=52616d736c6f68
+12.063 D m=391 s=58 e3=400000 u=1
+13.059 T side=2 ev=4 ang=0 num=0 img=0 rlen=7 road=52616d736c6f68
+13.066 D m=387 s=58 e3=400000 u=1
+14.085 T side=2 ev=4 ang=0 num=0 img=0 rlen=7 road=52616d736c6f68
+14.085 D m=382 s=57 e3=400000 u=1
+14.527 S 2
+# aa-nav v1: s.ms kind fields (RC10 nav trace)
+0.444 B mode=1 lib=78100000 gal=1ce150
+0.444 R id=9 ok=1
+2.463 O ch=9
+2.512 N start sent

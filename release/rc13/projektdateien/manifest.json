@@ -1,0 +1,12 @@
+{
+  "status": "BENCH CANDIDATE; NOT DEVICE-TESTED; NO RELEASE",
+  "AndroidAuto.RC13-PhoneTrace": {
+    "bytes": 490108,
+    "sha256": "c6dfca2ffebfd39c9bce7703b3e1f58f609ef35bb15d33a89e5ba363b166f52e"
+  },
+  "base": {
+    "AndroidAuto.RC9-Profiler": "91a82a695dc6d55866aa39b4926f817b4a9f354a955581535daa35354ca05779"
+  },
+  "aa_bin_sha256": "3e539784017bc403057b999b7db02215cb2ea3c4f3b99e46142b73cdcebe16fc",
+  "config": "mods/aa/aa.cfg (read from /ramdisk/sdmods/aa.cfg, then /sdc1/mods/aa/aa.cfg)"
+}

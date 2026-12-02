@@ -1,0 +1,12 @@
+{
+  "status": "BENCH CANDIDATE; EMULATOR-TESTED; NOT DEVICE-TESTED",
+  "AndroidAuto.RC45-AA6P": {
+    "bytes": 553736,
+    "sha256": "7ba2c97637d97336edb034602a428bae6cfb90578f26ee4f6ff2567cf88cff54"
+  },
+  "base": {
+    "AndroidAuto.RC19-ZeroCopy": "379acb024747b7ceba9893b36bf9bc682e02ac4e17354e9a33fa2541ed907a89"
+  },
+  "aa_bin_sha256": "452c6409a36c00eb1f14f266517b8b3a498b8acd6d773ba7509378254186a3e3",
+  "config": "mods/aa/aa.cfg: RC45 logbuf= (logio.log) cpu= (crash.log "
+}

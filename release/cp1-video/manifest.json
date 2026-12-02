@@ -1,0 +1,28 @@
+{
+ "variant": "CP1-Video",
+ "firmware": "MST2_EU_VW_P0879D",
+ "inputs": {
+  "libScreenStream.so": "8ade6d6f458c1e1fa99caa508b7fcfe6df0177f639d67a58f4293a5583c3c769",
+  "libAirPlay.so": "ff1f00e43394c451c8578e4f7e237d0a58ebe9916a8d7b3e25e6132ff8392791",
+  "CarPlay": "7a80632c766769f1cb635d805aac3a7543d301f8bdf6d4e37c2ee71d608c54c0"
+ },
+ "outputs": {
+  "libScreenStream.so.CP1": {
+   "sha256": "490b538af5a95fb8b277652595f1de81d60a4d150a42477b3031813e2dd7f99b",
+   "size": 51901
+  },
+  "libAirPlay.so.RX": {
+   "sha256": "9c0b6fee70a2f2b72842fe151a7ebfe62489ebe4f73042f023b064fe756ef5ac",
+   "size": 160384
+  },
+  "CarPlay.CP60": {
+   "sha256": "2ba26dccf93c3caa768431aed52f980184ff2dff78ed26d704c4a946a6366a6e",
+   "size": 644087
+  }
+ },
+ "blob": {
+  "sha256": "31d662f3a9c73a7df8e5675b2f79a7a81c45dacf00ab55d239e3d6248a93151e",
+  "size": 2749,
+  "va": "0xd000"
+ }
+}

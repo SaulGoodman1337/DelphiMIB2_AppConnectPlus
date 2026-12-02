@@ -1,0 +1,36 @@
+ProjectionKeys 0.9 – experimenteller aktiver Runtime-Patch
+Ziel: Delphi H29.319.115, auf Basis des bereitgestellten EXTBIN_APPS.bin.
+
+1. Alten projectionkeys-Ordner auf der SD durch den neuen ersetzen.
+   mode.txt muss OFF enthalten (Auslieferungszustand). Kein Firmwareupdate.
+2. Optionaler, gebuendelter isolierter Test, im Stand/auf dem Pruefstand:
+   ksh /sdc1/projectionkeys/run-all.sh
+   Bei Slot 2 /sdc2 verwenden. Dieser Test startet die OEM-HMI NICHT neu,
+   startet aber nacheinander separate J9-Prozesse. Er aendert keine HMI-Dateien.
+3. Der aktive Java-Code ist in ProjectionKeysActive_EXPERIMENTAL.jar enthalten.
+   Er ist NICHT automatisch in die laufende HMI geladen. Das bisherige J9-
+   Overlay-Ergebnis bestaetigt noch keinen Austausch einer laufenden OEM-Klasse.
+   Der separate Test muss alle neun realen Overlay-Klassen erkennen koennen.
+4. TEMPORAERER_START.txt beschreibt die benoetigten JVM-Argumente fuer einen
+   spaeteren kontrollierten HMI-Start. KEIN Start-/Restart-Skript ausfuehren,
+   keine zweite HMI starten, kein OEM-Startskript auf Flash veraendern.
+   Die konkrete Start-/Supervisor-Sequenz und ein getesteter Rueckfall fehlen.
+5. Erst nach bestaetigtem kontrollierten Start und Klassenlade-Nachweis auf
+   einem Pruefstand kann mode.sh den SD-Marker zur Laufzeit umschalten.
+   OFF: ksh /sdc1/projectionkeys/mode.sh off
+   Status: ksh /sdc1/projectionkeys/mode.sh status
+   ACTIVE erfordert ausserdem eine explizite Pruefstandsbestaetigung; der
+   Status prueft nur die Prozessargumente, NICHT die tatsaechliche Klassenwahl.
+   OFF ist eine logische Deaktivierung, kein Entladen der Overlay-Klassen.
+
+Erste aktive Stufe: Display-PHONE/NAV/MEDIA, kurz -> echte DSI-Kategorieaufrufe
+bei bereits sichtbarer, aktiver AA-/CP-Projektion und bestandenen Schutzpruefungen.
+Lang -> OEM-Events, sofern die Freigabe waehrend des Tastendrucks stabil bleibt.
+Bei ungeeigneter Ausgangslage werden die OEM-Events unveraendert verarbeitet.
+Bei Verbindungs-/Prioritaetswechsel inmitten eines abgefangenen Tastendrucks
+wird die Geste ggf. verworfen, um Doppelaktionen zu vermeiden.
+Kein erzwungener Kontext-/Videofokuswechsel. VOICE und beide Lenkradtasten
+bleiben im realen Adapter OEM; alle sechs werden nur im isolierten Kern getestet.
+Unbekannter Telefon-/Popup-/Fokuszustand sperrt die Umleitung. Die Freigaben
+koennen auf der realen HMI zu streng sein (u.a. Thread- und Call-State-Gates).
+Keine Erprobung im Strassenverkehr. Nicht auf produktivem MIB installieren.

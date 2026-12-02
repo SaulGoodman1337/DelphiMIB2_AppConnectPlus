@@ -1,0 +1,77 @@
+diff --git a/release/rc20-media/media.c b/release/rc20-media/media.c
+index 4850cd1..d0b92a8 100644
+--- a/release/rc20-media/media.c
++++ b/release/rc20-media/media.c
+@@ -207,6 +207,47 @@ static int media_closed(void *ep, unsigned char ch)
+     return ((int (*)(void *, unsigned char))(m->log->lib + LIB_EP_CLOSED))(ep, ch);
+ }
+ 
++/* routeMessage wrapper (crash under protocol 1.7 + cover, 2026-11-30).
++ * 0x8001 status and 0x8003 metadata go unchanged to lib+0x7e258; each 0x8003
++ * is logged with its length first, so a crash inside the library shows up
++ * right after its "P" line. Any other type (the library would return -253
++ * and MessageRouter would call sendUnexpectedMessage) is written to
++ * media.log with up to 96 payload bytes and acknowledged with 0.
++ * Buffer layout as in nav_route: sp = shared_ptr<IoBuffer>* {ctrl, IoBuffer*},
++ * IoBuffer {data, ?, start, end}, payload = data + start + 2.
++ * Runs in the receiver thread: format into the ring only. */
++static const char f_mpkt[] = "P type=%x len=%u\n";
++static const char f_munk[] = "U type=%x len=%u hex=%s\n";
++#define MEDIA_UNK_MAX 96
++
++static int media_route(void *ep, unsigned char ch, unsigned short type, const u32 *sp)
++{
++    media_state *m = media;
++    const u32 *b = sp ? (const u32 *)sp[1] : 0;
++    const unsigned char *p = 0;
++    u32 len = 0;
++    if (b && b[3] >= b[2] + 2) {
++        p = (const unsigned char *)(b[0] + b[2] + 2);
++        len = b[3] - b[2] - 2;
++    }
++    if (type == 0x8001 || type == 0x8003) {
++        if (type == 0x8003) LOG3(m->log, f_mpkt, (int)type, (int)len, 0);
++        return ((int (*)(void *, unsigned char, unsigned short, const u32 *))
++                (m->log->lib + LIB_MEDIA_ROUTE))(ep, ch, type, sp);
++    }
++    {
++        char hex[2 * MEDIA_UNK_MAX + 1];
++        u32 i, k = len < MEDIA_UNK_MAX ? len : MEDIA_UNK_MAX;
++        for (i = 0; i < k; ++i) {
++            hex[2 * i] = hexdig[p[i] >> 4];
++            hex[2 * i + 1] = hexdig[p[i] & 15];
++        }
++        hex[2 * k] = 0;
++        LOG3(m->log, f_munk, (int)type, (int)len, (int)hex);
++    }
++    return 0;
++}
++
+ /* ---- writer thread ---- */
+ 
+ static u32 media_put(char *buf, u32 pos, const char *s)
+@@ -300,12 +341,10 @@ THREAD_ENTRY static void *media_main(void *arg)
+             m->written_gen = m->gen;
+             media_unlock(m);
+             if (m->out.art_gen != old_art) {
+-                /* log the title of each new metadata message */
+-                char t[MEDIA_TXT + 8];
+-                u32 i;
+-                for (i = 0; m->out.title[i] && i < MEDIA_TXT - 1; ++i) t[i] = m->out.title[i];
+-                t[i] = 0;
+-                logf6(m->log, f_mmeta, m->out.duration, m->out.rating, (int)m->out.art_len, 0, 0, 0, t);
++                /* log the title of each new metadata message (media_str
++                 * always terminates it; no stack copy: default thread stack) */
++                logf6(m->log, f_mmeta, m->out.duration, m->out.rating, (int)m->out.art_len, 0, 0, 0,
++                      m->out.title);
+             }
+             media_publish(m);
+         }
+@@ -360,6 +399,7 @@ static void media_register(media_state *m, void *gal)
+     for (i = 0; i < VT_WORDS; ++i) p->vt[i] = ov[i];
+     p->vt[VT_OPENED] = (u32)media_opened;
+     p->vt[VT_CLOSED] = (u32)media_closed;
++    p->vt[VT_ROUTE] = (u32)media_route;  /* unknown types -> log, ack 0 */
+     for (i = 0; i < MEDIA_EP_SIZE / 4; ++i) ep[i] = 0;
+     ep[0] = (u32)(p->vt + 2);     /* vtable copy, address point */
+     ep[2] = (u32)gal;             /* +8 MessageRouter* = GalReceiver* */

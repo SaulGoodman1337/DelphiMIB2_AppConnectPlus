@@ -1,0 +1,15 @@
+# RC3 – Android Auto 110 DPI
+
+Offline candidate only, P0 AP Protection hold unchanged. No device writes, installer, or live validation.
+
+Reopened uploaded AndroidAuto OEM backup and RC2 ZIP; OEM SHA256 797264def1eb4bc96d3b8adcb63d54c3344d50889f760a23e69b2bc574cb81e0. RC2 SHA256 3234cb2e3371d82164824df912bad4d54c4d49d7f91fb0888d7cf92142226a9e. Extracted libautoreceiver.so.1 from original TAR, SHA256 e14aa58d7867955d968d291fd43b941223fb5072ca7184d8885ef40f2323c92d.
+
+LLVM ARM disassembly confirms VA 0x124df8 (file offset 0x24df8) mov r3,#160, stored at SP+0x44, then passed as stack argument at 0x124e10–0x124e20 to helper 0x124ef4. Helper passes density at SP+4 at 0x124fe8–0x124fec before addSupportedConfiguration call 0x125010. Receiver at 0x8e040–0x8e044 loads corresponding argument and stores at configuration+0x14 (density field, per earlier protocol audit).
+
+RC3 changes A0 30 A0 E3 to 6E 30 A0 E3 (mov r3,#110); candidate independently disassembled to confirm. Retains 60 FPS and 1 credit. Exactly three differing bytes vs OEM, one vs RC2; length 482967. Reverse DPI change yields exact RC2. OEM, RC1, RC2 and RC3 reference/candidate copies and manifest included in local ZIP; CRC and all four extracted contents checked. RC3 SHA256 99942554085533605d15986f304a67619178cbf635bc86d8269837b68b7cd6e0. ZIP SHA256 911d8f54d0d5fc2215a9bd054bcc6b53321648102e516d7c7b5c0f0c0c3abd27. No binaries uploaded to repo. Resolution remains 800x480; advertised density is not physical panel DPI. Phone layout, readability, touch mapping, acceptance, actual FPS and protection compatibility remain unverified. No global HMI, renderer, driver-distraction or protection changes.
+
+## Owner-reported RC3 device result — 2026-11-29
+
+Before a radio restart the owner did not observe the DPI change. After manually restarting the radio, the DPI change became apparent and Android Auto was reported to feel substantially smoother, consistent with the 60 FPS candidate. Overall RC3 operation described as excellent so far. No AP Protection or EMB event reported after this restart. Candidate settings: advertised 60 FPS, maxUnacked=1, density=110. These are configuration values; the actual negotiated FPS, presented unique frames, credit behavior, latency and bitrate remain unmeasured. Test duration, exact running executable hash and full cold-boot status unknown.
+
+Likely explanation: replacing the on-disk executable does not reload an already running process. QNX can retain the executable's mapped image and initialized session/configuration until process restart. The observation supports this explanation but does not independently establish the exact process lifetime or mapping strategy. For documentation, record that a normal radio restart was needed for the change to take effect in this observed test, not that every update necessarily requires one. No process-kill workaround, automatic reboot or additional device change introduced. P0 remains unchanged; do not generalize this result to other binaries or arbitrary future patches.

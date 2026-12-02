@@ -1,0 +1,7 @@
+--- 2015-02-01 07:00:30
+Feb 01 07:00:24    5 10000     1 ssl state=SSL negotiation finished successfully 1
+Feb 01 07:00:24    5 10000     1 SSL version=TLSv1.2 Cipher name=ECDHE-RSA-AES256-GCM-SHA384
+Feb 01 07:00:24    5 10000     1 Verify returned: ok
+Feb 01 07:00:25    5    93     0 UG:resmgr_parse_receive_pkt(579): WIFI OFF IND...
+Feb 01 07:00:26    5    93     0 UG:ugzzf_init(761): device 3
+Feb 01 07:00:26    5    93     0 UG:ugzzf_stop(748): device type 3, disable 0

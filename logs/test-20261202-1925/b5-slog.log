@@ -1,0 +1,9 @@
+--- 2015-02-01 07:00:29
+Feb 01 07:00:24    5 10000     1 Starting link, car major=6 minor=2
+Feb 01 07:00:25    5    93     0 UG:resmgr_parse_receive_pkt(437): remote disconnect
+Feb 01 07:00:25    5 10000     1 Phone reported version major=6 minor=1
+Feb 01 07:00:25    5 10000     1 ssl state=SSLv3 read server hello A -1
+Feb 01 07:00:26    5 10000     1 ssl state=SSLv3 read finished A -1
+Feb 01 07:00:27    5 10000     1 ssl state=SSL negotiation finished successfully 1
+Feb 01 07:00:27    5 10000     1 SSL version=TLSv1.2 Cipher name=ECDHE-RSA-AES256-GCM-SHA384
+Feb 01 07:00:27    5 10000     1 Verify returned: ok

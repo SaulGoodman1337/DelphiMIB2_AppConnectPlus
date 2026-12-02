@@ -1,0 +1,69 @@
+# aa-bt v1: s.ms D discovery (label/device) | A car BT addr | M pairing method | P phone pairing request | R already_paired | K auth data | L delayed pairing | C channel open/close (svc id, ch)
+B lib=78100000 hooks=9
+2.346 D label=Android device=Google Pixel 8 Pro icons=152/240/411
+2.759 C open svc=1 ch=1
+2.760 C open svc=2 ch=2
+2.763 C open svc=3 ch=3
+2.765 C open svc=4 ch=4
+2.767 C open svc=5 ch=5
+2.770 C open svc=6 ch=6
+2.770 C open svc=7 ch=7
+2.773 C open svc=8 ch=8
+3.915 P phone=94:45:60:7E:29:D7 method=2
+3.916 L delayed pairing requested
+3.916 R already_paired=0
+584.988 A car=AC:7A:4D:9A:11:CB
+584.989 M method=2
+586.853 D label=Android device=Google Pixel 8 Pro icons=152/240/411
+587.347 C open svc=1 ch=1
+587.348 C open svc=2 ch=2
+587.348 C open svc=3 ch=3
+587.349 C open svc=4 ch=4
+587.350 C open svc=5 ch=5
+587.351 C open svc=6 ch=6
+587.351 C open svc=7 ch=7
+587.353 C open svc=8 ch=8
+588.556 P phone=94:45:60:7E:29:D7 method=2
+588.558 L delayed pairing requested
+# aa-bt v1: s.ms D discovery (label/device) | A car BT addr | M pairing method | P phone pairing request | R already_paired | K auth data | L delayed pairing | C channel open/close (svc id, ch)
+B lib=78100000 hooks=9
+2.355 D label=Android device=Google Pixel 8 Pro icons=152/240/411
+2.876 C open svc=1 ch=1
+2.878 C open svc=2 ch=2
+2.879 C open svc=3 ch=3
+2.881 C open svc=4 ch=4
+2.882 C open svc=5 ch=5
+2.884 C open svc=6 ch=6
+2.884 C open svc=7 ch=7
+2.886 C open svc=8 ch=8
+4.147 P phone=94:45:60:7E:29:D7 method=2
+4.148 R already_paired=0
+768.036 A car=AC:7A:4D:9A:11:CB
+768.037 M method=2
+# aa-bt v1: s.ms D discovery (label/device) | A car BT addr | M pairing method | P phone pairing request | R already_paired | K auth data | L delayed pairing | C channel open/close (svc id, ch)
+B lib=78100000 hooks=9
+4.311 D label=Android device=Google Pixel 8 Pro icons=152/240/411
+8.307 C open svc=1 ch=1
+8.309 C open svc=2 ch=2
+8.310 C open svc=3 ch=3
+8.312 C open svc=4 ch=4
+8.315 C open svc=5 ch=5
+8.317 C open svc=6 ch=6
+8.318 C open svc=7 ch=7
+8.320 C open svc=8 ch=8
+# aa-bt v1: s.ms D discovery (label/device) | A car BT addr | M pairing method | P phone pairing request | R already_paired | K auth data | L delayed pairing | C channel open/close (svc id, ch)
+B lib=78100000 hooks=9
+31.220 A car=AC:7A:4D:9A:11:CB
+31.277 M method=2
+33.079 D label=Android device=Google Pixel 8 Pro icons=152/240/411
+35.040 C open svc=1 ch=1
+35.217 C open svc=2 ch=2
+35.787 C open svc=3 ch=3
+35.787 C open svc=4 ch=4
+35.787 C open svc=5 ch=5
+35.788 C open svc=6 ch=6
+35.788 C open svc=7 ch=7
+35.788 C open svc=8 ch=8
+36.829 P phone=94:45:60:7E:29:D7 method=2
+36.829 L delayed pairing requested
+36.830 R already_paired=0

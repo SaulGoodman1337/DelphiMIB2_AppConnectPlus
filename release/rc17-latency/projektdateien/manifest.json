@@ -1,0 +1,12 @@
+{
+  "status": "BENCH CANDIDATE; NOT DEVICE-TESTED; NO RELEASE",
+  "AndroidAuto.RC17-Latency": {
+    "bytes": 494301,
+    "sha256": "4173f4afc35111d442bcad11cfc33d40ec141a487ee42f3da5254ef16b33715d"
+  },
+  "base": {
+    "AndroidAuto.RC13-PhoneTrace": "c6dfca2ffebfd39c9bce7703b3e1f58f609ef35bb15d33a89e5ba363b166f52e"
+  },
+  "aa_bin_sha256": "56102a0063daaec6832ebeb04bc4dbe1cc935e25316bd8029b67b8d0df4ba0cc",
+  "config": "mods/aa/aa.cfg (read from /ramdisk/sdmods/aa.cfg, then <card>/mods/aa/aa.cfg)"
+}

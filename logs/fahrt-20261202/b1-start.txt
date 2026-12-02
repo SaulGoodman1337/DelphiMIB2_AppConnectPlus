@@ -1,0 +1,253 @@
+===== Diagnose Start b1  2026-12-02 07:50:08  (sloginfo alle 5s, Monitor alle 10s) =====
+--- Karte: /sdc1
+--- AA-Variante (RAM): RC37-AA6S
+--- Schalter in mods/ (AA_RCn: hoechste Nummer gewinnt):
+AA_PROTO AA_RC17 AA_RC22 AA_RC23 AA_RC24 AA_RC25 AA_RC26 AA_RC27 AA_RC28 AA_RC29 AA_RC30 AA_RC31 AA_RC32 AA_RC33 AA_RC34 AA_RC36 AA_RC37 AA_RC8 AUTO_REBOOT BT_PERSIST DIAG DUMPER ENABLE_AA ENABLE_AAAPP ENABLE_CP ENABLE_SSH HIDE_STATUS HMI_LAT INSTALL_CP_STARTER INSTALL_HMI_EXT INSTALL_MENU INSTALL_STARTER.done WATCH WLAN_NO_IGNITION 
+--- AA_PROTO: 62  RAM-Protokoll: 6.2
+--- Starter:   3489 /extbin/apps/bin/AndroidAuto; 482967 /extbin/apps/bin/AndroidAuto.oem; 
+--- CarPlay: 3536 /extbin/apps/bin/CarPlay; 644087 /extbin/apps/bin/CarPlay.oem;   geladen: CP1 video rxprio fps60
+--- aa.cfg (RAM-Kopie, so liest sie AA):
+make=Google
+model=Desktop Head Unit
+hu_make=Google
+hu_model=Desktop Head Unit
+dpi=110
+credits=4
+fps=60
+resolution=800x480
+copy=4
+vsync=0
+buffers=3
+prio=21
+rxprio=22
+afocus=0
+profile=1
+navtrace=1
+phonetrace=1
+gps=1
+bt=1
+media=1
+profile_log=/sdc1/mods/log/profile.log
+navtrace_log=/sdc1/mods/log/nav.log
+phonetrace_log=/sdc1/mods/log/phone.log
+media_log=/sdc1/mods/log/media.log
+touch=1
+touch_to=4000
+ui=1
+ui_theme=0
+myou=3
+guid48=1
+bye=1
+aa6_log=/sdc1/mods/log/aa6.log
+radio=2
+cmedia=1
+huui=2
+trace=1
+vr_media=1
+car_name=Golf
+ping_to=8000
+fuel=3
+gps_log=/sdc1/mods/log/gps.log
+--- lib im RAM: 1621327 libautoreceiver.so.1; 
+--- pidin info:
+CPU:ARM Release:6.5.0  FreeMem:1404Mb/1904Mb BootTime:Dec 02 07:49:51 UTC 2026
+Processes: 95, Threads: 451
+Processor1: 1093648626 Cortex A15 1000MHz FPU 
+Processor2: 1093648626 Cortex A15 1000MHz FPU 
+--- pidin ar:
+     pid Arguments
+       1 procnto-smp-instr -mL -F 10000
+   16386 devc-seromap -T56 -O 1048576 -opriority=26 -e -F -b115200 -u3 -c48000000/16 0x48020000^2,106
+   16387 slogger
+   16388 pipe
+   36870 devf-generic -r -x1 edma=8,clk=64000000,dc=0
+   45061 ksh
+   45063 ksh -o ignoreeof /ffs/etc/rc
+   53257 devb-sd cam pnp,bounce=64k disk name=mmc blk noatime,cache=512K,commit=high qnx6 snapshot=0 sd d=sddriver_j6:if=2,name=emmc
+  110600 TimeStampDriver
+  122890 SlogPrinter
+  122891 EasyLinkMgr
+  122894 devc-pty
+  143373 io-usb -c -d omap5-xhci ioport=0x48890000,irq=108,verbose=0
+  143375 io-usb -c -d omap5-xhci ioport=0x488D0000,irq=110,verbose=0 -n/dev/io-usb1/io-usb
+  221196 screen-cda -a /persistence/splash/splash.xml -A /extbin/apps/splash/splash_default.xml -z
+  311313 dumper -m -d /tmp
+  319507 i2c_drax -p0x4807A000 -i94
+  323604 i2c_drax -p0x4807c000 -i92
+  327701 i2c_usb_bridge -opnp
+  335890 pps
+  339991 MountIFS -f /extbin/apps/bin/vwjxe.ifs -T -m /ifs1
+  360464 devf-ram -s0,32m,,,512k -i1
+  368666 MountIFS -f /extbin/apps/bin/delphibin.ifs -T -m /ifs2
+  397337 io-pkt-v6-hc -i1 –ptcpip
+  401435 io-pkt-v6-hc -i2 -ptcpip stacksize=294912,prefix=/dev/d_ugzzf
+  405532 io-pkt-v6-hc -i5 -ptcpip stacksize=16384,prefix=/dev/d_carplay
+  409629 procman -f /etc/procman_core.cfg
+  421919 RearViewCam
+  421920 ECD
+  421921 CPUMonitor -c 5
+  421922 PrioWatchdog -n5 -m0x07729C00
+  421923 TraceServer
+  421924 VIPLogger -t
+  421925 SystemManager -m400,500
+  421926 PersistenceManager -t
+  421927 DiagnosticsManager
+  421928 AudioManager -v1 -t
+  421929 Most -v0
+  471084 MostCanRouter -v0
+  479262 ThermalManager
+  487448 SystemTimeApp -i3 -p15
+  503850 /ifs2/j9 -Xmca256k -Xmco128k -Xmo44m -Xmoi0 -Xmn2048k -Xmx46m -Xmjit:code=4096,singlecache -DLOG=all=2 -Dde.vw.mib.startup.order=TARGET -noverify -DuseStartupBootExtension -Dde.vw.mib.main.thread.prio=6 -DGenericEvents.queueOverloadThreshold=400 -Dde.vw.mib.installation.directory=/extbin/apps/hmi/HMI/ -Dde.vw.mib.configuration.directory=/extbin/apps/hmi/HMI/config/ -Dde.vw.mib.resources.directory=/extbin/apps/hmi/Resources/ -Dbundles.properties=/extbin/apps/hmi/HMI/config/bundles.properties -Dthreads.properties=/extbin/apps/hmi/HMI/config/threads.properties -Dlogging.properties=/extbin/apps/hmi/HMI/config/logging.properties -Dsystem.properties=/extbin/apps/hmi/HMI/config/system.properties -Ddebugprobes.config.path=/extbin/apps/hmi/HMI/config -Ddsiexclude.properties=/extbin/apps/hmi/HMI/config/dsiexclude.properties -DConfigurationManager.SdRoots=/sdc1;/sdc2 -Dviewhandler.format=zip -Dvw.mib.resources=/extbin/apps/hmi/HMI/res -DGenericEvents.activatePooling=true -DGenericEventPool.poolSize=2048 -DGenericEventPool.poolPreFill=512 -DdsiTimeout=20000 -DdomainTimeout=120000 -Dde.audi.gem.path.scriptfifo=/etc -Dde.audi.gem.path.esdfiles=/extbin/apps/GEM_PROD -Ddsi.adapter.factory.class=delphi.dsi.navigation.util.NavigationFactory -DSTARTUP_LUM_READY=true -Dde.vw.mib.asl.internal.util.SystemKeyUtil.abtMaskSetting=255 -Dde.vw.mib.log4mib.watchdog.enabled=true -Dde.vw.mib.asl.media.startupListTimer=20000 -Dde.vw.mib.format.4asl.rulesets=/extbin/apps/hmi/HMI/config/locationformattingrules_en_US.properties -Dde.vw.mib.format.4asl.rulesets.directory=/extbin/apps/hmi/HMI/config -Dde.vw.mib.useNewScreenOff=true -Dde.vw.mib.asl.internal.system.updateGesture2TimeScaleFactor=10 -Dde.vw.mib.lsc.languagechangetimeout4language=60000 -Dde.vw.mib.lsc.languagechangetimeouttotal=60000 -Dde.vw.mib.log4mib.mlp.enabled=true -Dde.vw.mib.personalization.useDsiUpdates=true -Dde.vw.mib.driverdistraction.default=ALLOFF -Dde.vw.mib.runmode.is_normal -DheapDumpOnOOM=true -DErrorDumpDir=/extbin/apps/hmi/errlog/ -Dcom.delphi.vw.mib.spi.resourcespath=/extbin/apps/hmi/Resources -Dcom.delphi.vw.mib.spi.file.basedirectory=/extbin/apps/hmi/Resources -Dcom.delphi.vw.mib.spi.file.useobjectswapperjava=false -Dcom.delphi.vw.mib.spi.debug.enable.stdout=true -Dcom.delphi.vw.mib.spi.debug.enable.stderr=true -DJDSI_THREAD_POOL_TYPE=SIMPLE -DJDSI_THREAD_POOL_TYPE=ONE2ONEMAPPING -DJDSI_THREAD_POOL_NUM_THREADS=3 -DJDSI_THREAD_POOL_QUEUE_LIMIT=500 -DJDSI_POOL_THREAD_PRIO=7 -DJDSI_NOTIFIER_QUEUE_SIZE=300 -DJDSI_NOTIFIER_THREAD_PRIO=16 -DJDSI_PROCESS_CONFIG_FILE=/extbin/apps/cfg/apps.txt -DJDSI_DOMAIN_CONFIG_FILE=/extbin/apps/cfg/domains.txt -DJDSI_DEBUG=0 -DJSAL_DEBUG=0 -jcl:foun11 -Dcom.ibm.oti.vm.bootstrap.library.path=/ifs2:/proc/boot:/extbin/apps/lib:/ifs2:/extbin/apps/usr/lib/graphics:/extbin/apps/usr/lib/graphics/jacinto6:/extbin/apps/J9/bin:/extbin/apps/J9/lib:. -Djava.library.path=/ifs2:/proc/boot:/extbin/apps/lib:/ifs2:/extbin/apps/usr/lib/graphics:/extbin/apps/usr/lib/graphics/jacinto6:/extbin/apps/J9/bin:/extbin/apps/J9/lib:. -Xbootclasspath:/ifs1/delphi.jxe:/ifs1/MIBHMI.jxe:/extbin/apps/hmi/HMI/jar/TestInterface-H29.319.115.jar:/extbin/apps/J9/lib/charconv.zip:/extbin/apps/J9/lib/jclFoundation11/locale.zip:/extbin/apps/hmi/HMI/jar/GEM.jar:/extbin/apps/hmi/HMI/lib/bcprov-jdk14.jar:/extbin/apps/J9/lib/jclFoundation11/ext/j9jce.jar de.vw.mib.MIBMain
+  512045 SensorHandler
+  516142 CarServices -p12 -t
+  516145 devb-cd cdrom name=cdd blk cache=1M,ra=0 cdd spin=300,verify,no_init
+  516146 MediaHandler -c../cfg/MHConfig.cfg
+  520240 PersistenceServices
+  528431 InfotainmentRecorder -n
+  528437 SysServices
+  528438 DisplayManagement -z
+  532532 WavePlayer -f/extbin/apps/cfg/wavePlayerCfg.xml
+  540723 ImageLoader
+  540728 dvfsmgr-j6 -c /ramdisk/dvfs_j6.conf -o /ramdisk/dvfs_pwrtbl_j6.conf -Di2c_dev=5
+  540730 PictureServices
+  540731 devb-sd cam pnp,bounce=64k disk name=sdc blk noatime,cache=512K, dos exe=all sd d=sddriver_j6:if=0,d=sddriver_j6:if=1
+  540732 SWaP
+  553015 TTIHandler
+  553021 Security
+  553022 ClusterServices -v0
+  557119 dvfs_client
+  581675 TransportServer mountPoint1In=/dev/transport_server/spawn/ mountPoint2Out=/dev/transport_server/connect/ -v0
+  581697 devc-seromap -E -F -S -T56 -t16 -u10 -b19200 -c48000000/16 0x4AE2B000^2,113
+  589888 MediaServer -c/extbin/apps/cfg/MediaServerConfig.xml -t
+  598073 PhoneServer -v1 -t -n
+  716869 TunerManager -v1 -g60002 -t
+  766023 AppConnect -v1
+  766024 random -p
+  766025 mqueue
+  778308 MirrorLinkApp
+  778314 AndroidAutoServices -t
+  778315 /ramdisk/sdmods/AndroidAuto -t
+  913474 CarPlayServices
+  913475 /ramdisk/sdmods/cp/CarPlay
+  929868 OnlineServices -v1
+ 1048646 NetFrontNX
+ 1138765 Exlap
+ 1138766 UPNPManager -c/extbin/apps/cfg/UPNPManagerConfig.xml -t
+ 1138767 UPNPServices -t -g-1
+ 1138768 NavServices
+ 1138769 NavigationServer -fcfg ../cfg/NAV/v0/NC/Delphi/NavServer.cfg
+ 1142806 splash
+ 1142866 HKPLogger -t
+ 1142868 DSPLogger -t
+ 1142870 UnitInfo
+ 1167450 /bin/sh /sdc1/delphi.sh /sdc1/
+ 1175643 /bin/sh /sdc1/delphi.sh /sdc1/
+ 1204313 SpeechManager -fttspath=/lng/lng/tts -fasrpath=/lng/lng/asr -fdbname=/extbin/apps/cfg/SMConfig.db
+ 1216595 ksh /sdc1/mods/boot.sh /sdc1
+ 1343581 SpeechServices -fversion=/extbin/apps/hmi/Resources/skin1/Speech/nuance_res/target/version.txt
+ 1556565 sleep 1
+ 1560663 ksh /sdc1/mods/diaglog/diag.sh /sdc1
+ 1814620 sleep 1
+ 1863768 pidin ar
+--- Mounts / Platz:
+/dev/sdc0t12             1963456     41608   1921848       3%  /sdc1/          
+/dev/fs1p0                 32256      3823     28432      12%  /ramdisk        
+/dev/mmc0t179             966640     65367    901272       7%  /media/         
+/dev/mmc0t178            2916336   1920905    995431      66%  /lng/           
+/dev/mmc0t180             524272     52953    471319      11%  /persistence/   
+/dev/mmc0t177            2686944    918855   1768089      35%  /extbin/        
+/dev/fs0p3                   384         5       378       2%  /home           
+/dev/fs0p1                  9728      5630      4097      58%  /ffs            
+/dev/sdc0                1967616   1967616         0     100%                  
+/dev/cdd0                      0         0         0     100%                  
+/dev/mmc0                7094272   7094272         0     100%                  
+--- ls -l /tmp:
+lrwxrwxrwx  1 root      root             10 Dec 12  2019 /tmp -> /dev/shmem
+--- sloginfo komplett:
+Time             Sev Major Minor Args
+Dec 02 07:49:52    5     1     0 Seeded DMA channels 0 to 31
+Dec 02 07:49:52    2     5     0 libcam.so (Aug 15 2016 11:55:24) bver 6050003
+Dec 02 07:49:52    2     5   100 cam-disk.so (Aug 15 2016 11:55:36)
+Dec 02 07:49:52    5     8   200 wfd: 1 wfdCreateDevice - Tiler is not available. Video buffer will be allocated in normal memory
+Dec 02 07:49:52    5     8   200 wfd: 1 configure_sys_clock - System clock is set to: 20000 KHz
+Dec 02 07:49:52    5     8   200 wfd: 1 configure_dss_func_clock - DSS func clock is set to: 192000 KHz
+Dec 02 07:49:52    5     8   200 wfd: 1 wfdCreateDevice - enable_gamma_lut = 0
+Dec 02 07:49:52    5     8   200 wfd: 1 wfdCreatePort - Port 2 uses VIDEO1_PLL as clock source - default value
+Dec 02 07:49:52    5     8   200 wfd: 1 wfdCreatePort - LCD: Will output in 24bits mode
+Dec 02 07:49:52    5     8   300 screen: starting up...
+Dec 02 07:49:52    5     8   300 screen: connected to powman...
+Dec 02 07:49:52    5     8   300 screen: loading EGL display 1...
+Dec 02 07:49:52    2     8   100 SGX - Starting SGX release driver (version: 1.9@2291151)
+Dec 02 07:49:52    2     8   100 SGX - Power management turn OFF
+Dec 02 07:49:52    2     8   100 SGX - TKT26818_OPTIMIZATION_SUBSET enabled
+Dec 02 07:49:52    2     8   100 SGX - SKIP_ISR_PULSE_WHEN_GPU_OFF enabled
+Dec 02 07:49:52    1    99     0 ResMgrInitialise(): 'sgx-ready' created!
+
+Dec 02 07:49:52    5     8   300 screen: loading blit module pvr2d...
+Dec 02 07:49:52    5     8   300 screen: loading composition module pvr2d...
+Dec 02 07:49:52    5     8   300 screen: process 221196 connecting with flags 0x9
+Dec 02 07:49:53    5    14     0 tcpip starting
+Dec 02 07:49:53    3    14     0 Unable to attach to pci server: No such file or directory
+Dec 02 07:49:53    3    14     0 Using pseudo random generator.  See "random" option
+Dec 02 07:49:53    5    14     0 initializing IPsec... done
+Dec 02 07:49:53    5    14     0 IPsec: Initialized Security Association Processing.
+Dec 02 07:49:53    5    14     0 tcpip starting
+Dec 02 07:49:53    3    14     0 Unable to attach to pci server: No such file or directory
+Dec 02 07:49:53    3    14     0 Using pseudo random generator.  See "random" option
+Dec 02 07:49:53    5    14     0 tcpip: bigstack size 131072 <= stacksize 294912, ignoring
+Dec 02 07:49:53    5    14     0 initializing IPsec... done
+Dec 02 07:49:53    5    14     0 IPsec: Initialized Security Association Processing.
+Dec 02 07:49:53    5    14     0 tcpip starting
+Dec 02 07:49:53    3    14     0 Unable to attach to pci server: No such file or directory
+Dec 02 07:49:53    3    14     0 Using pseudo random generator.  See "random" option
+Dec 02 07:49:53    5    14     0 initializing IPsec... done
+Dec 02 07:49:53    5    14     0 IPsec: Initialized Security Association Processing.
+Dec 02 07:49:53    2     6     0 Master send NACK for slave 0x21 (pid 421919)
+Dec 02 07:49:53    2     5     0 libcam.so (Aug 15 2016 11:55:24) bver 6050003
+Dec 02 07:49:54    2     5     0 libcam.so (Aug 15 2016 11:55:24) bver 6050003
+Dec 02 07:49:55    2    90     0 DVFS:dvfs_populate_pwrtbl(856): pwrtbl_idx= 6
+Dec 02 07:49:55    5    90     0 DVFS:init_cpu_info(844): DRA754/744 Detected
+Dec 02 07:49:55    2     6     0 io-char: UART 16x mode, brd=156
+Dec 02 07:49:55    2     6     0 io-char: Baud Rate Error is 1 / 625
+Dec 02 07:49:57    2     5   200 cam-cdrom.so (Aug 15 2016 11:55:34)
+Dec 02 07:50:00    2    93     0 UG:ugzzf_entry(235): devnp-ugzzf@2016/03/09-13:01:51-EST
+Dec 02 07:50:00    5    93     0 UG:halInit(364): SDIO base 480d1100, iolen 300, irq 128 dma_t 29, dma_r 57
+Dec 02 07:50:00    5    19   1800 sdhc_init: dmachnl=29, treq=57 rreq=58
+Dec 02 07:50:00    5    93     0 UG:halInit(379): SDIO clock 24000000, source clock 48000000, retry 1
+Dec 02 07:50:00    5    19   1800 _omap_bus_speed: clock=400000
+Dec 02 07:50:00    5    19   1800 _omap_bus_speed: actual clock=400000, clkd 120
+Dec 02 07:50:01    2    19   1800 sdio_attach_device(207): tring to do SDIO IO reset....
+Dec 02 07:50:01    2    19   1800 sdio_send_command: send_command (34) error, istatus=400000, eflags=0, resp[0]=28000100
+Dec 02 07:50:01    2    19   1800 sdio_send_command: send_command (34) error, istatus=400000, eflags=0, resp[0]=28000100
+Dec 02 07:50:01    2    19   1800 sdio_send_command: send_command (34) error, istatus=400000, eflags=0, resp[0]=28000100
+Dec 02 07:50:01    2    19   1800 sdio_send_cmd52: send command failed after 3 retries
+Dec 02 07:50:01    2    19   1800 SYSCONFIG=308
+Dec 02 07:50:01    2    19   1800 HCON=10e00
+Dec 02 07:50:01    2    19   1800 BLK=0
+Dec 02 07:50:01    2    19   1800 ARG=80000c08
+Dec 02 07:50:01    2    19   1800 CMD=341a0000
+Dec 02 07:50:01    2    19   1800 RSP10=0
+Dec 02 07:50:01    2    19   1800 RSP32=0
+Dec 02 07:50:01    2    19   1800 RSP54=0
+Dec 02 07:50:01    2    19   1800 RSP76=0
+Dec 02 07:50:01    2    19   1800 PSTATE=1f00000
+Dec 02 07:50:01    2    19   1800 HCTL=7000d02
+Dec 02 07:50:01    2    19   1800 SYSCTL=e1e07
+Dec 02 07:50:01    2    19   1800 STAT=0
+Dec 02 07:50:01    2    19   1800 IE=110f0001
+Dec 02 07:50:01    2    19   1800 ISE=0
+Dec 02 07:50:01    2    19   1800 CAPA=27e10080
+Dec 02 07:50:01    2    19   1800 sdio_attach_device(210): SDIO IO reset failed retry 3
+Dec 02 07:50:02    5    19   1800 _omap_bus_speed: clock=24000000
+Dec 02 07:50:02    5    19   1800 _omap_bus_speed: actual clock=24000000, clkd 2
+Dec 02 07:50:02    5    93     0 UG:halInit(414): SDIO enable function successful, Verbose 3
+Dec 02 07:50:02    5    14     0 pan0
+Dec 02 07:50:02    5    14     0 wlan0
+Dec 02 07:50:02    5    14     0 wlan1
+Dec 02 07:50:02    2     5   100 cam-disk.so (Aug 15 2016 11:55:36)
+Dec 02 07:50:05    5    93     0 UG:resmgr_parse_receive_pkt(387): BT_APPL_APP_INIT_IND, version=102c
+Dec 02 07:50:05    5    93     0 UG:resmgr_parse_receive_pkt(391): Removing WLAN1
+Dec 02 07:50:05    5    93     0 UG:sdio_handler_thread(280): sdio_handler_thread: die 3 pulse 0 received
+Dec 02 07:50:05    5    93     0 UG:ugzzf_detach(175): device type 4, flags=0
+Dec 02 07:50:05    5    93     0 UG:ugzzf_stop(748): device type 4, disable 0
+===== Ende Start-Schnappschuss 2026-12-02 07:50:08 =====

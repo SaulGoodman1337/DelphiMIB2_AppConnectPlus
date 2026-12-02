@@ -1,0 +1,110 @@
+name: AppConnect navigation guidance arbitration
+on:
+  pull_request:
+    paths: ['.github/workflows/appconnect-guidance-java.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  convert:
+    if: github.event.pull_request.head.ref == 'appconnect-system-images-readonly'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: appconnect-system-images-private
+          path: ${{ runner.temp }}/ifs-input
+          github-token: ${{ github.token }}
+          run-id: 46309845094
+      - name: Extract known ROM archives (offline data)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rom"
+          python3 - <<'PY'
+          import ctypes,ctypes.util,hashlib,struct,os,pathlib,zipfile,io
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])
+          paths=list((root/"ifs-input").rglob("vwjxe.ifs"))
+          assert len(paths)==1
+          data=paths[0].read_bytes()
+          assert hashlib.sha256(data).hexdigest()=="4ced7bd12c4f684093f64549361c02bf86e42404401e3d9a515e7bc18bc4066b"
+          lzo=ctypes.CDLL(ctypes.util.find_library("lzo2"))
+          fn=lzo.lzo1x_decompress_safe
+          fn.argtypes=[ctypes.c_void_p,ctypes.c_size_t,ctypes.c_void_p,ctypes.POINTER(ctypes.c_size_t),ctypes.c_void_p]
+          fn.restype=ctypes.c_int
+          # Probe startup-size offsets; accept only the documented complete output hash-locked by both JXE members.
+          start=data.find(bytes.fromhex("eb7eff00"))
+          assert start>=0
+          candidates=set()
+          for off in range(0,128,4):
+              for fmt in ("<I",">I"):
+                  size=struct.unpack_from(fmt,data,start+off)[0]
+                  if 32<=size<200000:candidates.add(start+size)
+          for pos in sorted(candidates):
+              try:
+                  buf=bytearray(); blocks=0
+                  while True:
+                      n=struct.unpack_from(">H",data,pos)[0];pos+=2
+                      if not n:break
+                      if pos+n>len(data):raise ValueError()
+                      out=ctypes.create_string_buffer(65536);size=ctypes.c_size_t(65536)
+                      rc=fn(data[pos:pos+n],n,out,ctypes.byref(size),None)
+                      if rc:raise ValueError(rc)
+                      buf.extend(out.raw[:size.value]);pos+=n;blocks+=1
+                      if len(buf)>48737560:raise ValueError()
+                  if len(buf)!=48737560 or blocks!=744:continue
+                  entries=[("MIBHMI",0xfefc,0x2840e79,"8a5bd5fbd4dfcf1327c092212f9c9c549a8c925bfa6855117365120f7a7cf152"),("delphi",0x285fefc,0x61ae17,"7f2d246e970f170595b002db2c942f50915961799e6e4dcc1ef897e22a275d8b")]
+                  for name,o,n,h in entries:
+                      z=bytes(buf[o:o+n]);assert hashlib.sha256(z).hexdigest()==h
+                      with zipfile.ZipFile(io.BytesIO(z)) as f:assert f.testzip() is None
+                      (root/"rom"/(name+".jxe")).write_bytes(z)
+                  break
+              except (ValueError,AssertionError,struct.error,zipfile.BadZipFile):continue
+          else:raise SystemExit("No verified IFS decompression")
+          PY
+      - name: Obtain pinned JXE converter
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/converter"
+          for file in jxe2jar.py jxe.py bytecode.py constpool.py common.py bitstring.py; do
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/luka-dev/jxe2jar/367e99bee3c90e72de0de1edc1be0529258fd7f2/src/$file" -o "$RUNNER_TEMP/converter/$file"
+          done
+      - name: Convert both ROM archives
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/hmi"
+          for name in MIBHMI delphi; do
+            python3 "$RUNNER_TEMP/converter/jxe2jar.py" "$RUNNER_TEMP/rom/$name.jxe" "$RUNNER_TEMP/$name.jar" --strip-synthetic > "$RUNNER_TEMP/hmi/$name-conversion.log" 2>&1
+          done
+      - name: Export relevant class bytecode
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import zipfile,pathlib,os,re,subprocess,json
+          root=pathlib.Path(os.environ["RUNNER_TEMP"]); dest=root/"hmi"
+          pat=re.compile(r"^de\.vw\.mib\.asl\.(api\.exboxm\.guidance|internal\.exboxm\..*guidance)|^de\.vw\.mib\.bap\.mqbab2\.(common\.api\.(androidauto|exbox|carplay)|navsd\.|common\.api\.stages\.(Function|BAPStageContext)|common\.api\.APIFactory)|^de\.vw\.mib\.bap\.mqbab2\.common\.api\.navigation\.",re.I)
+          coverage=[]
+          for name in ("MIBHMI","delphi"):
+              jar=root/(name+".jar")
+              with zipfile.ZipFile(jar) as z:
+                  classes=[n[:-6].replace("/",".") for n in z.namelist() if n.endswith(".class")]
+              selected=[n for n in classes if pat.search(n)]
+              folder=dest/name;folder.mkdir()
+              for i in range(0,len(selected),30):
+                  group=selected[i:i+30]
+                  p=subprocess.run(["javap","-classpath",str(jar),"-p","-c","-s","-constants",*group],capture_output=True,text=True,errors="replace")
+                  (folder/f"batch-{i:04d}.txt").write_text(p.stdout)
+                  (folder/f"batch-{i:04d}.err").write_text(p.stderr)
+                  coverage.append({"archive":name,"classes":group,"exit":p.returncode})
+              (folder/"class-list.txt").write_text("\n".join(classes)+"\n")
+          (dest/"coverage.json").write_text(json.dumps(coverage,indent=2))
+          assert any("ExboxGuidanceManagerImpl" in c for r in coverage for c in r["classes"])
+          assert all(r["exit"]==0 for r in coverage)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: appconnect-guidance-bytecode
+          path: ${{ runner.temp }}/hmi
+          retention-days: 7
+          if-no-files-found: warn

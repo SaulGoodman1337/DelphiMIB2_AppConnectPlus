@@ -1,0 +1,1527 @@
+0 AAHmiExt v1 started
+0 component started: aamedia.Component
+0 aamedia v1 running
+0 component started: aanav.Component
+0 aanav v1 running
+0 component started: aacar.Component
+0 aacar v1 running
+0 aacar tap on VehicleStates
+0 aacar tap on CarKombi
+0 aacar tap on GeneralVehicleStates
+0 aacar tap on TrafficRegulation
+0 aacar tap on DriverAssistance
+0 component started: aakeys.Component
+0 aakeys v1 running
+0 component started: aareboot.Component
+0 aareboot v1 running
+0 component started: aaapp.Component
+0 aaapp v3 running
+0 component started: aaradio.Component
+0 aaapp tap on CarComfort
+0 aaapp tap on Sound
+0 aaapp tap on Bluetooth
+0 aaradio v1 running
+0 aanav cfg test=0 dir_cw=0 dir_offset=0
+0 aaradio: station list 17
+1 aaapp CarComfort updateRGSViewOptions {beltPretensionerFrontDataLeft:ViewOption(state: 0,reason: 0),beltPretensionerFrontDataRight:ViewOption(state: 0,reason: 0),beltPretensionerRearDataLeft:ViewOption(state: 0,reason: 0),beltPretensionerRearDataRight:ViewOption(state: 0,reason: 0),preCrashSystem:ViewOption(state: 2,reason: 0),rgsSetFactoryDefault:ViewOption(state: 0,reason: 0),preSenseSystem:ViewOption(state: 0,reason: 0),preSenseWar
+1 aaapp CarComfort updateRGSPreCrashSystem true 1
+2 aaapp CarComfort updateDoorLockingViewOptions {message:ViewOption(state: 0,reason: 0),lockStatus:ViewOption(state: 0,reason: 0),windowStatus:ViewOption(state: 0,reason: 0),unlockingMode:ViewOption(state: 2,reason: 0),autoLock:ViewOption(state: 2,reason: 0),clBootLock:ViewOption(state: 0,reason: 0),mirrorProtection:ViewOption(state: 0,reason: 0),lockingConfirmation:ViewOption(state: 0,reason: 0),comfortOpen:ViewOption(state: 2,reason: 0),rainC
+2 aaapp CarComfort updateDoorLockingComfortOpenSettings {driverWindow:true,codriverWindow:true,driverRearWindow:true,codriverRearWindow:true,sunRoof:true,rearBlind:false} 1
+2 aaapp CarComfort updateDoorLockingUnlockingMode 3 1
+2 aaapp CarComfort updateDoorLockingAutoLock 2 1
+2 aaapp CarComfort updateDoorLockingRainClosing true 1
+2 aaapp CarComfort updateWiperViewOptions {wiperServicePosition:ViewOption(state: 0,reason: 0),wiperRainSensorOnOff:ViewOption(state: 2,reason: 0),wiperRainSensorConfig:ViewOption(state: 0,reason: 0),wiperRearWiping:ViewOption(state: 2,reason: 0),wiperTearsWiping:ViewOption(state: 0,reason: 0),wiperWinterPosition:ViewOption(state: 0,reason: 0),easyEntrySteeringColumn:ViewOption(state: 0,reason: 0),wiperSetFactoryDefault:ViewOption(state: 
+2 aaapp CarComfort updateWiperRainSensorOnOff true 1
+2 aaapp CarComfort updateWiperRearWiping false 1
+2 aaapp CarComfort updateRDKViewOptions {tireDisplay:ViewOption(state: 2,reason: 0),tireChanged:ViewOption(state: 0,reason: 0),pressureChanged:ViewOption(state: 2,reason: 0),systemOnOff:ViewOption(state: 0,reason: 0),speedLimit:ViewOption(state: 0,reason: 0),tireSetup:ViewOption(state: 0,reason: 0),configuration:RDKConfiguration(system:0,speedLimitAvailability:RDKSpeedLimitAvailability(speedLimit1:false,speedLimit2:false,speedLimit3:fal
+2 aaapp CarComfort updateRDKSystemOnOff false 1
+2 aaapp CarComfort updateRDKTireSetupSelectedTire 0 1
+2 aaapp CarComfort updateRDKTireDisplay {wheelStates:RDKWheelStates(frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:5,collectedState:0),wheelPressures:RDKWheelPressures(pressureUnit:0,frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:0),requiredWheelPressures:RDKWheelPressures(pressureUnit:0,frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:0),wheelTemperatures:RDKWheelTemperatures(temperatureUnit:0,frontLef
+2 aaapp CarComfort updateRDKSpeedLimit 0 1
+2 aaapp CarComfort updateRDKPressureLevel 0 1
+2 aaapp CarComfort updateMirrorViewOptions {mirrorLowering:ViewOption(state: 2,reason: 0),mirrorSyncAdjust:ViewOption(state: 2,reason: 0),mirrorFolding:ViewOption(state: 2,reason: 0),mirrorDimming:ViewOption(state: 0,reason: 0),mirrorHeating:ViewOption(state: 0,reason: 0),mirrorSetFactoryDefault:ViewOption(state: 2,reason: 0)} 1
+2 aaapp CarComfort updateMirrorLowering true 1
+2 aaapp CarComfort updateMirrorSyncAdjust true 1
+2 aaapp CarComfort updateMirrorFolding true 1
+2 aaapp CarComfort updateMirrorDimming false 1
+2 aaapp CarComfort updateMirrorHeating false 1
+2 aaapp CarComfort updateBrakeViewOptions {brakeElectricalParking:ViewOption(state: 0,reason: 0),brakeAutoHold:ViewOption(state: 0,reason: 0),brakeEscMode:ViewOption(state: 2,reason: 0),configuration:BrakeConfiguration(autoHoldLastMode:false,autoHoldOnOff:false,escOff:false,escSport:true,escTcsOff:true,escOffroad:false,systemtype:true),brakeHdcMode:ViewOption(state: 0,reason: 0)} 1
+2 aaapp CarComfort updateBrakeEscMode 3 1
+2 cluster hook installed
+2 aacar phone: PhoneService wrapper installed
+3 aaapp Sound updateMuteTheftProtection false 1
+5 aaapp Bluetooth updateAccessibleMode null null null
+6 aaapp Bluetooth updateBTState 65538 1
+6 aaapp Bluetooth updateReconnectIndicator 3 1
+6 aaapp Bluetooth updateSupportedBTProfiles true 1
+6 aaapp Bluetooth updateTrustedDevices VW BT 0935 1
+6 aaapp Bluetooth updateUserFriendlyName {reconnectIndicator:65538,deviceNameList:[],serviceTypeList:[I@42f142f1} 1
+6 aaapp Bluetooth updateA2DPUserSetting {} 1
+9 aaapp Sound updateInputGainOffset 160 1
+9 aaapp Sound updateVolume 160 1
+9 aaapp Sound updateEqualizer {} {}
+9 aaapp Sound updateNoiseCompensation 160 0
+9 aaapp Bluetooth updateAccessibleMode [2] 1 1
+9 aaapp Bluetooth updateTrustedDevices true 1
+2015-02-01 07:00:19 INSTALL_HMI_EXT rc=2
+[hmi-ext] Pruefe Voraussetzungen (Sun Feb 01 07:00:19 UTC 2015), Modus auto
+[hmi-ext] OK    kein SWDL-Modus
+[hmi-ext] OK    neues Jar auf der Karte
+[hmi-ext] OK    neue bundles.properties auf der Karte
+[hmi-ext] Bereits diese Version installiert, nichts zu tun
+12 no title 
+16 no title 
+19 now: FLÜGEL
+22 now: FLÜGEL
+23 aaapp Sound updateVolume 156 1
+29 aanav: cluster on (AA guidance, OEM navigation idle)
+29 aanav show main=25 dir=128 m=0 src=2 ev=11 side=0 exit=0 angle=-1 road=
+29 navsd: force rg=1 info=0
+29 probe show: rg732=1 nav733=1 md=25/128
+29 navsd: tap on function 17
+29 navsd f17 -> rg_Status=1 (forced from 0)
+29 navsd: tap on function 18
+29 navsd f18 -> dist=0 unit=0 valid=false
+29 navsd: tap on function 20
+29 navsd f20 -> turnTo='' sign=''
+29 navsd: tap on function 21
+29 navsd f21 -> destDist=0 unit=0 valid=true
+29 navsd: tap on function 22
+29 navsd f22 -> destTime=0:0 type=0
+29 navsd: tap on function 23
+29 navsd f23 -> main=25 dir=128 z=0 side=''
+29 navsd: tap on function 38
+29 navsd f38 -> infoStates=0 (forced from 6)
+29 navsd: tap on function 39
+29 navsd f39 -> rgType=3
+34 aaapp Sound updateSurroundOnOff 156 1
+38 navsd f23 -> main=13 dir=64 z=0 side=''
+38 navsd f18 -> dist=400 unit=0 valid=true
+38 navsd f21 -> destDist=380 unit=1 valid=true
+38 navsd f22 -> destTime=0:35 type=0
+38 aanav show main=13 dir=64 m=30 src=2 ev=7 side=0 exit=0 angle=-1 road=
+38 probe show: rg732=1 nav733=1 md=13/64
+39 navsd f20 -> turnTo='Antonio-Segni-Straße' sign=''
+39 navsd f18 -> dist=200 unit=0 valid=true
+39 aanav show main=13 dir=64 m=20 src=2 ev=7 side=0 exit=0 angle=-1 road=Antonio-Segni-Straße
+57 aaradio: station list 17
+0 AAHmiExt v1 started
+0 component started: aamedia.Component
+0 aamedia v1 running
+0 component started: aanav.Component
+0 aanav v1 running
+0 component started: aacar.Component
+0 aacar v1 running
+0 aacar tap on VehicleStates
+0 aacar tap on CarKombi
+0 aacar tap on GeneralVehicleStates
+0 aacar tap on TrafficRegulation
+0 aacar tap on DriverAssistance
+0 component started: aakeys.Component
+0 aakeys v1 running
+0 component started: aareboot.Component
+0 aareboot v1 running
+0 component started: aaapp.Component
+0 aaapp v3 running
+0 component started: aaradio.Component
+0 aaapp tap on CarComfort
+0 aaapp tap on Sound
+0 aaapp tap on Bluetooth
+0 aaradio v1 running
+0 aanav cfg test=0 dir_cw=0 dir_offset=0
+0 aaradio: station list 17
+1 aacar phone: PhoneService wrapper installed
+1 aaapp CarComfort updateRGSViewOptions {beltPretensionerFrontDataLeft:ViewOption(state: 0,reason: 0),beltPretensionerFrontDataRight:ViewOption(state: 0,reason: 0),beltPretensionerRearDataLeft:ViewOption(state: 0,reason: 0),beltPretensionerRearDataRight:ViewOption(state: 0,reason: 0),preCrashSystem:ViewOption(state: 2,reason: 0),rgsSetFactoryDefault:ViewOption(state: 0,reason: 0),preSenseSystem:ViewOption(state: 0,reason: 0),preSenseWar
+1 cluster hook installed
+1 aaapp CarComfort updateRGSPreCrashSystem true 1
+1 aaapp CarComfort updateDoorLockingViewOptions {message:ViewOption(state: 0,reason: 0),lockStatus:ViewOption(state: 0,reason: 0),windowStatus:ViewOption(state: 0,reason: 0),unlockingMode:ViewOption(state: 2,reason: 0),autoLock:ViewOption(state: 2,reason: 0),clBootLock:ViewOption(state: 0,reason: 0),mirrorProtection:ViewOption(state: 0,reason: 0),lockingConfirmation:ViewOption(state: 0,reason: 0),comfortOpen:ViewOption(state: 2,reason: 0),rainC
+1 aaapp CarComfort updateDoorLockingComfortOpenSettings {driverWindow:true,codriverWindow:true,driverRearWindow:true,codriverRearWindow:true,sunRoof:true,rearBlind:false} 1
+1 aaapp CarComfort updateDoorLockingUnlockingMode 3 1
+1 aaapp CarComfort updateDoorLockingAutoLock 2 1
+1 aaapp CarComfort updateDoorLockingRainClosing true 1
+1 aaapp CarComfort updateWiperViewOptions {wiperServicePosition:ViewOption(state: 0,reason: 0),wiperRainSensorOnOff:ViewOption(state: 2,reason: 0),wiperRainSensorConfig:ViewOption(state: 0,reason: 0),wiperRearWiping:ViewOption(state: 2,reason: 0),wiperTearsWiping:ViewOption(state: 0,reason: 0),wiperWinterPosition:ViewOption(state: 0,reason: 0),easyEntrySteeringColumn:ViewOption(state: 0,reason: 0),wiperSetFactoryDefault:ViewOption(state: 
+1 aaapp CarComfort updateWiperRainSensorOnOff true 1
+1 aaapp CarComfort updateWiperRearWiping false 1
+1 aaapp CarComfort updateRDKViewOptions {tireDisplay:ViewOption(state: 2,reason: 0),tireChanged:ViewOption(state: 0,reason: 0),pressureChanged:ViewOption(state: 2,reason: 0),systemOnOff:ViewOption(state: 0,reason: 0),speedLimit:ViewOption(state: 0,reason: 0),tireSetup:ViewOption(state: 0,reason: 0),configuration:RDKConfiguration(system:0,speedLimitAvailability:RDKSpeedLimitAvailability(speedLimit1:false,speedLimit2:false,speedLimit3:fal
+1 aaapp CarComfort updateRDKSystemOnOff false 1
+1 aaapp CarComfort updateRDKTireSetupSelectedTire 0 1
+1 aaapp CarComfort updateRDKTireDisplay {wheelStates:RDKWheelStates(frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:5,collectedState:0),wheelPressures:RDKWheelPressures(pressureUnit:0,frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:0),requiredWheelPressures:RDKWheelPressures(pressureUnit:0,frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:0),wheelTemperatures:RDKWheelTemperatures(temperatureUnit:0,frontLef
+1 aaapp CarComfort updateRDKSpeedLimit 0 1
+1 aaapp CarComfort updateRDKPressureLevel 0 1
+1 aaapp CarComfort updateMirrorViewOptions {mirrorLowering:ViewOption(state: 2,reason: 0),mirrorSyncAdjust:ViewOption(state: 2,reason: 0),mirrorFolding:ViewOption(state: 2,reason: 0),mirrorDimming:ViewOption(state: 0,reason: 0),mirrorHeating:ViewOption(state: 0,reason: 0),mirrorSetFactoryDefault:ViewOption(state: 2,reason: 0)} 1
+1 aaapp CarComfort updateMirrorLowering true 1
+1 aaapp CarComfort updateMirrorSyncAdjust true 1
+1 aaapp CarComfort updateMirrorFolding true 1
+1 aaapp CarComfort updateMirrorDimming false 1
+1 aaapp CarComfort updateMirrorHeating false 1
+1 aaapp CarComfort updateBrakeViewOptions {brakeElectricalParking:ViewOption(state: 0,reason: 0),brakeAutoHold:ViewOption(state: 0,reason: 0),brakeEscMode:ViewOption(state: 2,reason: 0),configuration:BrakeConfiguration(autoHoldLastMode:false,autoHoldOnOff:false,escOff:false,escSport:true,escTcsOff:true,escOffroad:false,systemtype:true),brakeHdcMode:ViewOption(state: 0,reason: 0)} 1
+1 aaapp CarComfort updateBrakeEscMode 3 1
+4 aaapp Sound updateMuteTheftProtection false 1
+5 aaapp Bluetooth updateAccessibleMode null null null
+5 aaapp Bluetooth updateBTState {} 1
+5 aaapp Bluetooth updateReconnectIndicator null null
+5 aaapp Bluetooth updateSupportedBTProfiles true 1
+5 aaapp Bluetooth updateTrustedDevices {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89195356,latitude:614253443,directionSymbolic:255,directionAngle:279,speed:0,reliability:1536,height:100,visibleSatellites:10,usedSatellites:9,roadClass:0} 1
+6 aaapp Bluetooth updateUserFriendlyName 0 1
+6 aaapp Bluetooth updateA2DPUserSetting [1] 1
+7 no title 
+7 aaapp Sound updateInputGainOffset 160 1
+7 aaapp Sound updateVolume 160 1
+7 aaapp Sound updateEqualizer {} {}
+7 aaapp Sound updateNoiseCompensation 160 0
+7 aaapp Bluetooth updateAccessibleMode {} {} 1
+8 aaapp Bluetooth updateReconnectIndicator 1 1
+8 aaapp Bluetooth updateTrustedDevices 8 1
+9 aaapp Bluetooth updateUserFriendlyName 1 1
+10 aaapp Bluetooth updateTrustedDevices null null
+11 no title 
+13 aaapp Bluetooth updateReconnectIndicator null null
+13 aaapp Bluetooth updateTrustedDevices true 1
+13 aaapp Bluetooth updateA2DPUserSetting {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89195402,latitude:614253472,directionSymbolic:255,directionAngle:279,speed:0,reliability:1536,height:100,visibleSatellites:10,usedSatellites:9,roadClass:0} 1
+14 now: FLÜGEL
+14 aaapp Bluetooth updateA2DPUserSetting null null
+15 aaapp Bluetooth updateA2DPUserSetting false 1
+17 now: FLÜGEL
+23 aaapp Bluetooth updateReconnectIndicator [19] 1
+25 aaapp Bluetooth updateA2DPUserSetting {count:20,numberOfItems:84} 1
+26 aaapp Bluetooth updateA2DPUserSetting null null
+30 aaapp Bluetooth updateA2DPUserSetting false 1
+35 aanav: cluster on (AA guidance, OEM navigation idle)
+35 aanav show main=25 dir=128 m=0 src=2 ev=11 side=0 exit=0 angle=-1 road=
+35 navsd: force rg=1 info=0
+35 probe show: rg732=1 nav733=1 md=25/128
+35 navsd: tap on function 17
+35 navsd f17 -> rg_Status=1 (forced from 0)
+35 navsd: tap on function 18
+35 navsd f18 -> dist=0 unit=0 valid=false
+35 navsd: tap on function 20
+35 navsd f20 -> turnTo='' sign=''
+35 navsd: tap on function 21
+35 navsd f21 -> destDist=0 unit=0 valid=true
+35 navsd: tap on function 22
+35 navsd f22 -> destTime=0:0 type=0
+35 navsd: tap on function 23
+35 navsd f23 -> main=25 dir=128 z=0 side=''
+35 navsd: tap on function 38
+35 navsd f38 -> infoStates=0 (forced from 6)
+35 navsd: tap on function 39
+35 navsd f39 -> rgType=3
+38 navsd f23 -> main=13 dir=64 z=0 side=''
+38 navsd f18 -> dist=200 unit=0 valid=true
+38 navsd f21 -> destDist=380 unit=1 valid=true
+38 navsd f22 -> destTime=0:37 type=0
+38 aanav show main=13 dir=64 m=20 src=2 ev=7 side=0 exit=0 angle=-1 road=
+38 probe show: rg732=1 nav733=1 md=13/64
+39 aaapp Sound updateSurroundOnOff 156 1
+40 navsd f20 -> turnTo='Antonio-Segni-Straße' sign=''
+40 navsd f18 -> dist=400 unit=0 valid=true
+40 aanav show main=13 dir=64 m=30 src=2 ev=7 side=0 exit=0 angle=-1 road=Antonio-Segni-Straße
+64 now: WOKE
+118 aaradio: station list 17
+221 now: JUNGS
+0 AAHmiExt v1 started
+0 component started: aamedia.Component
+0 aamedia v1 running
+0 component started: aanav.Component
+0 aanav v1 running
+0 component started: aacar.Component
+0 aacar v1 running
+0 aacar tap on VehicleStates
+0 aacar tap on CarKombi
+0 aacar tap on GeneralVehicleStates
+0 aacar tap on TrafficRegulation
+0 aacar tap on DriverAssistance
+0 component started: aakeys.Component
+0 aakeys v1 running
+0 component started: aareboot.Component
+0 aareboot v1 running
+0 component started: aaapp.Component
+0 aaapp v3 running
+0 component started: aaradio.Component
+0 aaradio v1 running
+0 aaapp tap on CarComfort
+0 aaapp tap on Sound
+0 aaapp tap on Bluetooth
+0 aanav cfg test=0 dir_cw=0 dir_offset=0
+0 aaradio: station list 17
+1 cluster hook installed
+1 aacar phone: PhoneService wrapper installed
+4 aaapp Sound updateMuteTheftProtection false 1
+9 no title 
+10 aaapp Sound updateInputGainOffset 160 1
+10 aaapp Sound updateVolume 160 1
+10 aaapp Sound updateEqualizer {} {}
+10 aaapp Sound updateNoiseCompensation 160 0
+12 no title 
+13 aaapp Bluetooth updateAccessibleMode 5 true 1
+13 aaapp Bluetooth updateBTState {} 1
+13 aaapp Bluetooth updateSupportedBTProfiles true 1
+13 aaapp Bluetooth updateTrustedDevices VW BT 0935 1
+13 aaapp Bluetooth updateUserFriendlyName {seatRadioKeyAutomatic:ViewOption(state: 0,reason: 0),seatCoDriverSettingsFromDriver:ViewOption(state: 0,reason: 0),seatCoDriverSettingsFromRear:ViewOption(state: 0,reason: 0),seatEasyEntryFrontLeft:ViewOption(state: 0,reason: 0),seatEasyEntryFrontRight:ViewOption(state: 0,reason: 0),seatEasyEntryRearLeft:ViewOption(state: 0,reason: 0),seatEasyEntryRearRight:ViewOption(state: 0,reason: 0),seatSpec
+13 aaapp Bluetooth updateA2DPUserSetting [1] 1
+14 aaapp CarComfort updateRGSViewOptions {beltPretensionerFrontDataLeft:ViewOption(state: 0,reason: 0),beltPretensionerFrontDataRight:ViewOption(state: 0,reason: 0),beltPretensionerRearDataLeft:ViewOption(state: 0,reason: 0),beltPretensionerRearDataRight:ViewOption(state: 0,reason: 0),preCrashSystem:ViewOption(state: 2,reason: 0),rgsSetFactoryDefault:ViewOption(state: 0,reason: 0),preSenseSystem:ViewOption(state: 0,reason: 0),preSenseWar
+15 aaapp CarComfort updateRGSPreCrashSystem true 1
+15 aaapp CarComfort updateDoorLockingViewOptions {message:ViewOption(state: 0,reason: 0),lockStatus:ViewOption(state: 0,reason: 0),windowStatus:ViewOption(state: 0,reason: 0),unlockingMode:ViewOption(state: 2,reason: 0),autoLock:ViewOption(state: 2,reason: 0),clBootLock:ViewOption(state: 0,reason: 0),mirrorProtection:ViewOption(state: 0,reason: 0),lockingConfirmation:ViewOption(state: 0,reason: 0),comfortOpen:ViewOption(state: 2,reason: 0),rainC
+15 aaapp CarComfort updateDoorLockingComfortOpenSettings {driverWindow:true,codriverWindow:true,driverRearWindow:true,codriverRearWindow:true,sunRoof:true,rearBlind:false} 1
+15 aaapp CarComfort updateDoorLockingUnlockingMode 3 1
+15 aaapp CarComfort updateDoorLockingAutoLock 2 1
+15 aaapp CarComfort updateDoorLockingRainClosing true 1
+15 aaapp CarComfort updateWiperViewOptions {wiperServicePosition:ViewOption(state: 0,reason: 0),wiperRainSensorOnOff:ViewOption(state: 2,reason: 0),wiperRainSensorConfig:ViewOption(state: 0,reason: 0),wiperRearWiping:ViewOption(state: 2,reason: 0),wiperTearsWiping:ViewOption(state: 0,reason: 0),wiperWinterPosition:ViewOption(state: 0,reason: 0),easyEntrySteeringColumn:ViewOption(state: 0,reason: 0),wiperSetFactoryDefault:ViewOption(state: 
+15 aaapp CarComfort updateWiperRainSensorOnOff true 1
+15 aaapp CarComfort updateWiperRearWiping false 1
+15 aaapp CarComfort updateRDKViewOptions {tireDisplay:ViewOption(state: 2,reason: 0),tireChanged:ViewOption(state: 0,reason: 0),pressureChanged:ViewOption(state: 2,reason: 0),systemOnOff:ViewOption(state: 0,reason: 0),speedLimit:ViewOption(state: 0,reason: 0),tireSetup:ViewOption(state: 0,reason: 0),configuration:RDKConfiguration(system:0,speedLimitAvailability:RDKSpeedLimitAvailability(speedLimit1:false,speedLimit2:false,speedLimit3:fal
+15 aaapp CarComfort updateRDKSystemOnOff false 1
+15 aaapp CarComfort updateRDKTireDisplay {wheelStates:RDKWheelStates(frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:5,collectedState:0),wheelPressures:RDKWheelPressures(pressureUnit:0,frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:0),requiredWheelPressures:RDKWheelPressures(pressureUnit:0,frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:0),wheelTemperatures:RDKWheelTemperatures(temperatureUnit:0,frontLef
+15 aaapp CarComfort updateMirrorViewOptions {mirrorLowering:ViewOption(state: 2,reason: 0),mirrorSyncAdjust:ViewOption(state: 2,reason: 0),mirrorFolding:ViewOption(state: 2,reason: 0),mirrorDimming:ViewOption(state: 0,reason: 0),mirrorHeating:ViewOption(state: 0,reason: 0),mirrorSetFactoryDefault:ViewOption(state: 2,reason: 0)} 1
+15 aaapp CarComfort updateMirrorLowering true 1
+15 aaapp CarComfort updateMirrorSyncAdjust true 1
+15 aaapp CarComfort updateMirrorFolding true 1
+15 aaapp CarComfort updateMirrorDimming false 1
+15 aaapp CarComfort updateMirrorHeating false 1
+15 aaapp CarComfort updateBrakeViewOptions {brakeElectricalParking:ViewOption(state: 0,reason: 0),brakeAutoHold:ViewOption(state: 0,reason: 0),brakeEscMode:ViewOption(state: 2,reason: 0),configuration:BrakeConfiguration(autoHoldLastMode:false,autoHoldOnOff:false,escOff:false,escSport:true,escTcsOff:true,escOffroad:false,systemtype:true),brakeHdcMode:ViewOption(state: 0,reason: 0)} 1
+15 aaapp CarComfort updateBrakeEscMode 3 1
+15 aaapp Bluetooth updateAccessibleMode null null null
+16 aaapp Bluetooth updateBTState null null
+16 aaapp Bluetooth updateTrustedDevices {imsi:,simId:,nadIMEI:,meIMEI:,meBtAddress:94:45:60:7e:29:d7,meFriendlyName:Pixel 8 Pro,telNetIdAvailIMSI:1,telNetIdAvailSimId:1,telNetIdAvailNadIMEI:1,telNetIdAvailMeIMEI:1,telNetIdAvailMeBtAddress:2,telNetIdAvailMeFriendlyName:2,simName:} 1
+17 aaapp Bluetooth updateA2DPUserSetting false 1
+18 now: KNOTEN
+18 aaapp Bluetooth updateAccessibleMode 0  1
+18 aaapp Bluetooth updateBTState {imsi:,simId:,nadIMEI:,meIMEI:39231FDJG001KA,meBtAddress:94:45:60:7e:29:d7,meFriendlyName:Pixel 8 Pro,telNetIdAvailIMSI:1,telNetIdAvailSimId:1,telNetIdAvailNadIMEI:1,telNetIdAvailMeIMEI:2,telNetIdAvailMeBtAddress:2,telNetIdAvailMeFriendlyName:2,simName:} 1
+18 aaapp Bluetooth updateTrustedDevices {hours:18,minutes:17,seconds:57,timeZone:1.0,summerTime:false} 1
+19 aaapp Bluetooth updateTrustedDevices {coastingIsActive:false,gearboxOilTemperature:34,blinkingState:0,currentGear:0,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:true,aCCIsActive:false,automaticGearShiftTransMode:1,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+21 aaapp Bluetooth updateTrustedDevices {hours:18,minutes:18,seconds:0,timeZone:1.0,summerTime:false} 1
+22 aaapp Bluetooth updateTrustedDevices {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89195315,latitude:614253645,directionSymbolic:255,directionAngle:278,speed:0,reliability:1536,height:104,visibleSatellites:10,usedSatellites:10,roadClass:0} 1
+23 aaapp Bluetooth updateTrustedDevices {hours:18,minutes:18,seconds:2,timeZone:1.0,summerTime:false} 1
+24 aanav: cluster on (AA guidance, OEM navigation idle)
+24 aanav show main=13 dir=64 m=20 src=2 ev=7 side=0 exit=0 angle=-1 road=Antonio-Segni-Straße
+24 navsd: force rg=1 info=0
+24 probe show: rg732=1 nav733=1 md=13/64
+24 navsd: tap on function 17
+24 navsd f17 -> rg_Status=1 (forced from 0)
+24 navsd: tap on function 18
+24 navsd f18 -> dist=200 unit=0 valid=true
+24 navsd: tap on function 20
+24 navsd f20 -> turnTo='Antonio-Segni-Straße' sign=''
+24 navsd: tap on function 21
+24 navsd f21 -> destDist=0 unit=0 valid=true
+24 navsd: tap on function 22
+24 navsd f22 -> destTime=0:0 type=0
+24 navsd: tap on function 23
+24 navsd f23 -> main=13 dir=64 z=0 side=''
+24 navsd: tap on function 38
+24 navsd f38 -> infoStates=0 (forced from 6)
+24 navsd: tap on function 39
+24 navsd f39 -> rgType=3
+24 aaapp Bluetooth updateTrustedDevices {longitudinalAcceleration:-0.15625,engineSpeed:768,powermeter:0,lateralAcceleration:-0.01,relChargingAirPressure:2,absChargingAirPressure:1.06,currentOutputPower:0.0,yawRate:0.49,brakePressure:29.4,wheelAngle:13,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:5,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRi
+25 aaapp Bluetooth updateTrustedDevices {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89195308,latitude:614253647,directionSymbolic:255,directionAngle:278,speed:0,reliability:1536,height:104,visibleSatellites:10,usedSatellites:10,roadClass:0} 1
+26 aaapp Bluetooth updateTrustedDevices {state:2,temperatureValue:178.0,temperatureUnit:0} 1
+28 aaapp Bluetooth updateTrustedDevices {grammarStatus:1,slotIds:[I@9160916} 1
+34 aaapp Sound updateSurroundOnOff 156 1
+35 aaapp Bluetooth updateTrustedDevices {grammarStatus:1,slotIds:[I@67ac67ac} 1
+51 aaradio: station list 16
+82 aaradio: station list 17
+83 navsd f21 -> destDist=400 unit=1 valid=true
+83 navsd f22 -> destTime=0:38 type=0
+110 now: NICHTS
+116 aaradio: station list 17
+274 navsd f18 -> dist=0 unit=0 valid=false
+274 navsd f21 -> destDist=0 unit=1 valid=true
+274 navsd f23 -> main=13 dir=192 z=0 side=''
+274 navsd f20 -> turnTo='Antonio-Segni-Straße' sign=''
+274 navsd f18 -> dist=200 unit=0 valid=true
+274 navsd f21 -> destDist=400 unit=1 valid=true
+274 navsd f22 -> destTime=19:0 type=1
+274 aanav: cluster on (AA guidance, OEM navigation idle)
+274 aanav show main=13 dir=192 m=20 src=2 ev=7 side=0 exit=0 angle=-1 road=Antonio-Segni-Straße
+274 navsd: force rg=1 info=0
+274 probe show: rg732=1 nav733=1 md=13/192
+274 navsd f17 -> rg_Status=1 (forced from 0)
+274 navsd f38 -> infoStates=0 (forced from 1)
+283 aanav cfg test=0 dir_cw=0 dir_offset=0
+283 navsd f23 -> main=13 dir=64 z=0 side=''
+283 aanav show main=13 dir=64 m=20 src=2 ev=7 side=0 exit=0 angle=-1 road=Antonio-Segni-Straße
+283 probe show: rg732=1 nav733=1 md=13/64
+0 AAHmiExt v1 started
+0 component started: aamedia.Component
+0 aamedia v1 running
+0 component started: aanav.Component
+0 aanav v1 running
+0 component started: aacar.Component
+0 aacar v1 running
+0 aacar tap on VehicleStates
+0 aacar tap on CarKombi
+0 component started: aakeys.Component
+0 aacar tap on GeneralVehicleStates
+0 aacar tap on TrafficRegulation
+0 aareboot v1 running
+0 aakeys v1 running
+0 component started: aareboot.Component
+0 aacar tap on DriverAssistance
+0 component started: aaapp.Component
+0 aaapp v3 running
+0 aaapp tap on CarComfort
+0 aaapp tap on Sound
+0 aaapp tap on Bluetooth
+0 component started: aaradio.Component
+0 aaradio v1 running
+0 aanav cfg test=0 dir_cw=0 dir_offset=0
+0 aaradio: station list 17
+1 cluster hook installed
+1 aacar phone: PhoneService wrapper installed
+4 aaapp Sound updateMuteTheftProtection false 1
+9 no title 
+9 aaapp Sound updateInputGainOffset 160 1
+9 aaapp Sound updateVolume 160 1
+9 aaapp Sound updateEqualizer {} {}
+9 aaapp Sound updateNoiseCompensation 160 0
+11 no title 
+20 now: NICHTS
+0 AAHmiExt v1 started
+0 component started: aamedia.Component
+0 aamedia v1 running
+0 component started: aanav.Component
+0 aanav v1 running
+0 component started: aacar.Component
+0 aacar v1 running
+0 aacar tap on VehicleStates
+0 aacar tap on CarKombi
+0 aacar tap on GeneralVehicleStates
+0 aacar tap on TrafficRegulation
+0 aacar tap on DriverAssistance
+0 component started: aakeys.Component
+0 aakeys v1 running
+0 component started: aareboot.Component
+0 aareboot v1 running
+0 component started: aaapp.Component
+0 aaapp v3 running
+0 component started: aaradio.Component
+0 aaapp tap on CarComfort
+0 aaapp tap on Sound
+0 aaapp tap on Bluetooth
+0 aaradio v1 running
+0 aanav cfg test=0 dir_cw=0 dir_offset=0
+0 aaradio: station list 16
+0 aaapp CarComfort updateRGSViewOptions {beltPretensionerFrontDataLeft:ViewOption(state: 0,reason: 0),beltPretensionerFrontDataRight:ViewOption(state: 0,reason: 0),beltPretensionerRearDataLeft:ViewOption(state: 0,reason: 0),beltPretensionerRearDataRight:ViewOption(state: 0,reason: 0),preCrashSystem:ViewOption(state: 2,reason: 0),rgsSetFactoryDefault:ViewOption(state: 0,reason: 0),preSenseSystem:ViewOption(state: 0,reason: 0),preSenseWar
+0 aaapp CarComfort updateRGSPreCrashSystem true 1
+0 aaapp CarComfort updateDoorLockingViewOptions {message:ViewOption(state: 0,reason: 0),lockStatus:ViewOption(state: 0,reason: 0),windowStatus:ViewOption(state: 0,reason: 0),unlockingMode:ViewOption(state: 2,reason: 0),autoLock:ViewOption(state: 2,reason: 0),clBootLock:ViewOption(state: 0,reason: 0),mirrorProtection:ViewOption(state: 0,reason: 0),lockingConfirmation:ViewOption(state: 0,reason: 0),comfortOpen:ViewOption(state: 2,reason: 0),rainC
+0 aaapp CarComfort updateDoorLockingComfortOpenSettings {driverWindow:true,codriverWindow:true,driverRearWindow:true,codriverRearWindow:true,sunRoof:true,rearBlind:false} 1
+0 aaapp CarComfort updateDoorLockingUnlockingMode 3 1
+0 aaapp CarComfort updateDoorLockingAutoLock 2 1
+0 aaapp CarComfort updateDoorLockingRainClosing true 1
+0 aaapp CarComfort updateWiperViewOptions {wiperServicePosition:ViewOption(state: 0,reason: 0),wiperRainSensorOnOff:ViewOption(state: 2,reason: 0),wiperRainSensorConfig:ViewOption(state: 0,reason: 0),wiperRearWiping:ViewOption(state: 2,reason: 0),wiperTearsWiping:ViewOption(state: 0,reason: 0),wiperWinterPosition:ViewOption(state: 0,reason: 0),easyEntrySteeringColumn:ViewOption(state: 0,reason: 0),wiperSetFactoryDefault:ViewOption(state: 
+0 aaapp CarComfort updateWiperRainSensorOnOff true 1
+0 aaapp CarComfort updateWiperRearWiping false 1
+0 aaapp CarComfort updateRDKViewOptions {tireDisplay:ViewOption(state: 2,reason: 0),tireChanged:ViewOption(state: 0,reason: 0),pressureChanged:ViewOption(state: 2,reason: 0),systemOnOff:ViewOption(state: 0,reason: 0),speedLimit:ViewOption(state: 0,reason: 0),tireSetup:ViewOption(state: 0,reason: 0),configuration:RDKConfiguration(system:0,speedLimitAvailability:RDKSpeedLimitAvailability(speedLimit1:false,speedLimit2:false,speedLimit3:fal
+0 aaapp CarComfort updateRDKSystemOnOff false 1
+0 aaapp CarComfort updateRDKTireSetupSelectedTire 0 1
+0 aaapp CarComfort updateRDKTireDisplay {wheelStates:RDKWheelStates(frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:5,collectedState:0),wheelPressures:RDKWheelPressures(pressureUnit:0,frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:0),requiredWheelPressures:RDKWheelPressures(pressureUnit:0,frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:0),wheelTemperatures:RDKWheelTemperatures(temperatureUnit:0,frontLef
+0 aaapp CarComfort updateRDKSpeedLimit 0 1
+0 aaapp CarComfort updateRDKPressureLevel 0 1
+0 aaapp CarComfort updateMirrorViewOptions {mirrorLowering:ViewOption(state: 2,reason: 0),mirrorSyncAdjust:ViewOption(state: 2,reason: 0),mirrorFolding:ViewOption(state: 2,reason: 0),mirrorDimming:ViewOption(state: 0,reason: 0),mirrorHeating:ViewOption(state: 0,reason: 0),mirrorSetFactoryDefault:ViewOption(state: 2,reason: 0)} 1
+0 aaapp CarComfort updateMirrorLowering true 1
+0 aaapp CarComfort updateMirrorSyncAdjust true 1
+0 aaapp CarComfort updateMirrorFolding true 1
+0 aaapp CarComfort updateMirrorDimming false 1
+0 aaapp CarComfort updateMirrorHeating false 1
+0 aaapp CarComfort updateBrakeViewOptions {brakeElectricalParking:ViewOption(state: 0,reason: 0),brakeAutoHold:ViewOption(state: 0,reason: 0),brakeEscMode:ViewOption(state: 2,reason: 0),configuration:BrakeConfiguration(autoHoldLastMode:false,autoHoldOnOff:false,escOff:false,escSport:true,escTcsOff:true,escOffroad:false,systemtype:true),brakeHdcMode:ViewOption(state: 0,reason: 0)} 1
+0 aaapp CarComfort updateBrakeEscMode 3 1
+1 cluster hook installed
+1 aacar phone: PhoneService wrapper installed
+4 aaapp Bluetooth updateAccessibleMode null null null
+4 aaapp Bluetooth updateBTState null null
+4 aaapp Bluetooth updateReconnectIndicator null null
+4 aaapp Bluetooth updateSupportedBTProfiles null null
+4 aaapp Bluetooth updateTrustedDevices VW BT 0935 1
+4 aaapp Bluetooth updateUserFriendlyName {telRegisterState:0,telLongProviderName:,telNumProviderName:,telRegMode:1} 1
+4 aaapp Bluetooth updateA2DPUserSetting null null
+5 aaapp Sound updateMuteTheftProtection false 1
+7 aaapp Bluetooth updateBTState 1 1
+7 aaapp Bluetooth updateReconnectIndicator 2 1
+7 aaapp Bluetooth updateSupportedBTProfiles 0 1
+7 aaapp Bluetooth updateA2DPUserSetting 0 1
+9 aaapp Bluetooth updateTrustedDevices null null
+9 aaapp Bluetooth updateUserFriendlyName null null
+11 aaapp Bluetooth updateTrustedDevices {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89195059,latitude:614253227,directionSymbolic:255,directionAngle:279,speed:0,reliability:1536,height:106,visibleSatellites:12,usedSatellites:10,roadClass:0} 1
+12 aaapp Bluetooth updateTrustedDevices null null
+13 aaapp Bluetooth updateTrustedDevices {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89195064,latitude:614253218,directionSymbolic:255,directionAngle:279,speed:0,reliability:1536,height:106,visibleSatellites:12,usedSatellites:10,roadClass:0} 1
+14 aaapp Bluetooth updateTrustedDevices null null
+14 no title 
+15 aaapp Sound updateInputGainOffset 160 1
+16 aaapp Sound updateVolume 160 1
+16 aaapp Sound updateEqualizer {} {}
+16 aaapp Sound updateNoiseCompensation 160 0
+18 aaapp Bluetooth updateAccessibleMode 0 0 1
+19 no title 
+20 aaapp Bluetooth updateUserFriendlyName {grammarStatus:1,slotIds:[I@130b130b} 1
+23 aaapp Bluetooth updateTrustedDevices {hours:18,minutes:31,seconds:22,timeZone:1.0,summerTime:false} 1
+24 aaapp Bluetooth updateTrustedDevices {longitudinalAcceleration:-0.15625,engineSpeed:768,powermeter:0,lateralAcceleration:-0.02,relChargingAirPressure:2,absChargingAirPressure:1.06,currentOutputPower:0.0,yawRate:0.51,brakePressure:29.7,wheelAngle:13,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:6,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRi
+25 aaapp Bluetooth updateTrustedDevices [19] 1
+25 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89195032,latitude:614253317,directionSymbolic:255,directionAngle:279,speed:0,reliability:1536,height:105,visibleSatellites:11,usedSatellites:9,roadClass:0} 1
+30 now: DACH
+30 aaapp Bluetooth updateAccessibleMode null null null
+30 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:31,seconds:29,timeZone:1.0,summerTime:false} 1
+33 aaapp Bluetooth updateUserFriendlyName null null
+34 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89195033,latitude:614253387,directionSymbolic:255,directionAngle:279,speed:0,reliability:1536,height:104,visibleSatellites:12,usedSatellites:9,roadClass:0} 1
+36 aaapp Bluetooth updateUserFriendlyName null null
+37 aaapp Bluetooth updateAccessibleMode 5 0 1
+37 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89195030,latitude:614253400,directionSymbolic:255,directionAngle:279,speed:0,reliability:1536,height:104,visibleSatellites:13,usedSatellites:8,roadClass:0} 1
+37 aanav: cluster on (AA guidance, OEM navigation idle)
+37 aanav show main=25 dir=128 m=20 src=2 ev=11 side=0 exit=0 angle=-1 road=
+37 navsd: force rg=1 info=0
+37 probe show: rg732=1 nav733=1 md=25/128
+37 navsd: tap on function 17
+37 navsd f17 -> rg_Status=1 (forced from 0)
+37 navsd: tap on function 18
+37 navsd f18 -> dist=200 unit=0 valid=true
+37 navsd: tap on function 20
+37 navsd f20 -> turnTo='' sign=''
+37 navsd: tap on function 21
+37 navsd f21 -> destDist=0 unit=0 valid=true
+37 navsd: tap on function 22
+37 navsd f22 -> destTime=0:0 type=0
+37 navsd: tap on function 23
+37 navsd f23 -> main=25 dir=128 z=0 side=''
+37 navsd: tap on function 38
+37 navsd f38 -> infoStates=0 (forced from 6)
+37 navsd: tap on function 39
+37 navsd f39 -> rgType=3
+38 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:-0.15625,engineSpeed:768,powermeter:0,lateralAcceleration:-0.02,relChargingAirPressure:2,absChargingAirPressure:1.06,currentOutputPower:0.0,yawRate:0.49,brakePressure:29.1,wheelAngle:13,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:5,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRi
+39 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:31,seconds:37,timeZone:1.0,summerTime:false} 1
+40 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:-0.15625,engineSpeed:768,powermeter:0,lateralAcceleration:-0.02,relChargingAirPressure:2,absChargingAirPressure:1.06,currentOutputPower:0.0,yawRate:0.56,brakePressure:29.1,wheelAngle:13,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:5,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRi
+41 aaapp Sound updateSurroundOnOff 156 1
+41 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89195021,latitude:614253428,directionSymbolic:255,directionAngle:279,speed:0,reliability:1536,height:103,visibleSatellites:12,usedSatellites:8,roadClass:0} 1
+42 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:-0.15625,engineSpeed:768,powermeter:0,lateralAcceleration:-0.01,relChargingAirPressure:2,absChargingAirPressure:1.06,currentOutputPower:0.0,yawRate:0.49,brakePressure:29.1,wheelAngle:13,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:4,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRi
+43 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89195018,latitude:614253444,directionSymbolic:255,directionAngle:279,speed:0,reliability:1536,height:103,visibleSatellites:11,usedSatellites:7,roadClass:0} 1
+44 aaapp Bluetooth updateUserFriendlyName null null
+45 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:31,seconds:43,timeZone:1.0,summerTime:false} 1
+46 aaapp Bluetooth updateUserFriendlyName null null
+47 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:31,seconds:45,timeZone:1.0,summerTime:false} 1
+48 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:-0.15625,engineSpeed:768,powermeter:0,lateralAcceleration:-0.02,relChargingAirPressure:2,absChargingAirPressure:1.06,currentOutputPower:0.0,yawRate:0.53,brakePressure:28.2,wheelAngle:13,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:4,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRi
+49 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:31,seconds:47,timeZone:1.0,summerTime:false} 1
+50 aaapp Bluetooth updateUserFriendlyName null null
+51 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89195022,latitude:614253513,directionSymbolic:255,directionAngle:279,speed:0,reliability:1536,height:102,visibleSatellites:13,usedSatellites:8,roadClass:0} 1
+52 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:-0.15625,engineSpeed:768,powermeter:0,lateralAcceleration:-0.02,relChargingAirPressure:2,absChargingAirPressure:1.06,currentOutputPower:0.0,yawRate:0.52,brakePressure:28.2,wheelAngle:13,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:4,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRi
+53 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89195019,latitude:614253529,directionSymbolic:255,directionAngle:279,speed:0,reliability:1536,height:102,visibleSatellites:13,usedSatellites:8,roadClass:0} 1
+54 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:-0.15625,engineSpeed:768,powermeter:0,lateralAcceleration:-0.02,relChargingAirPressure:2,absChargingAirPressure:1.06,currentOutputPower:0.0,yawRate:0.54,brakePressure:27.9,wheelAngle:13,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:5,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRi
+55 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89195014,latitude:614253539,directionSymbolic:255,directionAngle:279,speed:0,reliability:1536,height:102,visibleSatellites:13,usedSatellites:7,roadClass:0} 1
+56 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:31,seconds:54,timeZone:1.0,summerTime:false} 1
+57 aaapp Bluetooth updateUserFriendlyName {currentGear:ViewOption(state: 2,reason: 0),recommendedGear:ViewOption(state: 1,reason: 1),clutch:ViewOption(state: 2,reason: 0),acceleratorKickDown:ViewOption(state: 2,reason: 0),driverIsBraking:ViewOption(state: 2,reason: 0),coastingIsActive:ViewOption(state: 2,reason: 0),gearboxOilTemperature:ViewOption(state: 2,reason: 0),blinkingState:ViewOption(state: 2,reason: 0),aCCIsActive:ViewOption(stat
+64 navsd f21 -> destDist=400 unit=1 valid=true
+64 navsd f22 -> destTime=0:39 type=0
+73 navsd f23 -> main=13 dir=64 z=0 side=''
+73 aanav show main=13 dir=64 m=20 src=2 ev=7 side=0 exit=0 angle=-1 road=
+73 probe show: rg732=1 nav733=1 md=13/64
+75 navsd f22 -> destTime=0:38 type=0
+76 navsd f20 -> turnTo='Antonio-Segni-Straße' sign=''
+76 aanav show main=13 dir=64 m=10 src=2 ev=7 side=0 exit=0 angle=-1 road=Antonio-Segni-Straße
+79 navsd f18 -> dist=0 unit=0 valid=false
+79 aaradio: station list 17
+83 navsd f23 -> main=13 dir=192 z=0 side=''
+83 aanav show main=13 dir=192 m=0 src=2 ev=8 side=0 exit=0 angle=-1 road=Antonio-Segni-Straße
+83 probe show: rg732=1 nav733=1 md=13/192
+84 navsd f18 -> dist=600 unit=0 valid=true
+85 navsd f18 -> dist=400 unit=0 valid=true
+86 navsd f20 -> turnTo='Walter-Bruch-Straße' sign=''
+86 aanav show main=13 dir=192 m=40 src=2 ev=8 side=0 exit=0 angle=-1 road=Walter-Bruch-Straße
+90 navsd f18 -> dist=200 unit=0 valid=true
+95 aaradio: station list 16
+97 navsd f20 -> turnTo='Konrad-Adenauer-Allee' sign=''
+97 aanav show main=13 dir=192 m=10 src=2 ev=8 side=0 exit=0 angle=-1 road=Konrad-Adenauer-Allee
+98 navsd f18 -> dist=600 unit=0 valid=true
+100 navsd f18 -> dist=400 unit=0 valid=true
+104 navsd f18 -> dist=200 unit=0 valid=true
+109 aaradio: station list 16
+110 now: KÖNIG
+110 navsd f18 -> dist=3000 unit=0 valid=true
+111 navsd f20 -> turnTo='L523 - Nortkirchenstraße' sign=''
+111 navsd f18 -> dist=2000 unit=0 valid=true
+111 aanav show main=13 dir=192 m=240 src=2 ev=8 side=0 exit=0 angle=-1 road=L523 - Nortkirchenstraße
+119 navsd f22 -> destTime=0:37 type=0
+121 navsd f18 -> dist=1000 unit=0 valid=true
+126 aaradio: station list 16
+128 navsd f18 -> dist=800 unit=0 valid=true
+131 navsd f18 -> dist=600 unit=0 valid=true
+134 navsd f18 -> dist=400 unit=0 valid=true
+138 navsd f18 -> dist=200 unit=0 valid=true
+140 aaradio: station list 17
+143 navsd f20 -> turnTo='B54 > Hagen' sign=''
+143 aanav show main=13 dir=192 m=10 src=2 ev=8 side=0 exit=0 angle=-1 road=B54 > Hagen
+144 navsd f18 -> dist=4000 unit=0 valid=true
+150 navsd f18 -> dist=3000 unit=0 valid=true
+165 navsd f18 -> dist=2000 unit=0 valid=true
+169 navsd f18 -> dist=1000 unit=0 valid=true
+176 navsd f18 -> dist=800 unit=0 valid=true
+176 navsd f21 -> destDist=390 unit=1 valid=true
+180 navsd f18 -> dist=600 unit=0 valid=true
+184 aaradio: station list 16
+185 navsd f18 -> dist=400 unit=0 valid=true
+189 navsd f18 -> dist=200 unit=0 valid=true
+196 navsd f23 -> main=15 dir=224 z=0 side=''
+196 aanav show main=15 dir=224 m=20 src=2 ev=24 side=0 exit=0 angle=-1 road=B54 > Hagen
+196 probe show: rg732=1 nav733=1 md=15/224
+197 navsd f18 -> dist=20 unit=1 valid=true
+198 navsd f20 -> turnTo='DO-Wellinghofen / -Hörde' sign=''
+198 aanav show main=15 dir=224 m=2000 src=2 ev=24 side=0 exit=0 angle=-1 road=DO-Wellinghofen / -Hörde
+212 navsd f18 -> dist=19 unit=1 valid=true
+214 navsd f18 -> dist=18 unit=1 valid=true
+214 navsd f22 -> destTime=0:36 type=0
+221 navsd f18 -> dist=17 unit=1 valid=true
+228 navsd f18 -> dist=16 unit=1 valid=true
+230 aaradio: station list 17
+232 navsd f18 -> dist=15 unit=1 valid=true
+236 navsd f18 -> dist=14 unit=1 valid=true
+241 navsd f18 -> dist=13 unit=1 valid=true
+244 navsd f18 -> dist=12 unit=1 valid=true
+244 aaradio: station list 16
+248 navsd f18 -> dist=11 unit=1 valid=true
+248 navsd f21 -> destDist=380 unit=1 valid=true
+253 navsd f18 -> dist=10 unit=1 valid=true
+259 navsd f18 -> dist=9000 unit=0 valid=true
+264 navsd f18 -> dist=8000 unit=0 valid=true
+266 now: PUZZLETEIL
+272 navsd f18 -> dist=7000 unit=0 valid=true
+274 navsd f18 -> dist=6000 unit=0 valid=true
+275 aaradio: station list 17
+278 navsd f18 -> dist=5000 unit=0 valid=true
+283 navsd f18 -> dist=4000 unit=0 valid=true
+285 navsd f22 -> destTime=0:35 type=0
+289 aaradio: station list 16
+290 navsd f18 -> dist=3000 unit=0 valid=true
+293 navsd f18 -> dist=2000 unit=0 valid=true
+295 navsd f21 -> destDist=370 unit=1 valid=true
+299 navsd f18 -> dist=800 unit=0 valid=true
+303 navsd f23 -> main=13 dir=192 z=0 side=''
+303 aanav show main=13 dir=192 m=70 src=2 ev=8 side=0 exit=0 angle=-1 road=DO-Wellinghofen / -Hörde
+303 probe show: rg732=1 nav733=1 md=13/192
+304 navsd f18 -> dist=2000 unit=0 valid=true
+304 aaapp Bluetooth updateAccessibleMode null null null
+305 aaradio: station list 17
+307 navsd f20 -> turnTo='Heideblick' sign=''
+307 navsd f18 -> dist=1000 unit=0 valid=true
+307 aanav show main=13 dir=192 m=130 src=2 ev=8 side=0 exit=0 angle=-1 road=Heideblick
+310 aaapp Bluetooth updateAccessibleMode 8 189 1
+311 navsd f18 -> dist=800 unit=0 valid=true
+311 aaapp Bluetooth updateAccessibleMode null null null
+313 aaapp Bluetooth updateAccessibleMode 9 164 1
+314 aaapp Bluetooth updateAccessibleMode null null null
+314 navsd f18 -> dist=600 unit=0 valid=true
+315 aaapp Bluetooth updateAccessibleMode 10 128 1
+316 aaapp Bluetooth updateAccessibleMode null null null
+316 navsd f18 -> dist=400 unit=0 valid=true
+317 aaapp Bluetooth updateAccessibleMode 12 100 1
+318 aaapp Bluetooth updateAccessibleMode null null null
+319 aaapp Bluetooth updateAccessibleMode 13 77 1
+319 navsd f18 -> dist=200 unit=0 valid=true
+319 aaradio: station list 18
+320 aaapp Bluetooth updateAccessibleMode null null null
+321 aaapp Bluetooth updateAccessibleMode 14 54 1
+321 navsd f18 -> dist=0 unit=0 valid=false
+322 aaapp Bluetooth updateAccessibleMode null null null
+323 aaapp Bluetooth updateAccessibleMode 14 35 1
+323 navsd f20 -> turnTo='L661 - Zillestraße' sign=''
+323 aanav show main=13 dir=192 m=0 src=2 ev=8 side=0 exit=0 angle=-1 road=L661 - Zillestraße
+325 aaapp Bluetooth updateAccessibleMode 15 19 1
+325 navsd f18 -> dist=2000 unit=0 valid=true
+326 aaapp Bluetooth updateAccessibleMode null null null
+327 navsd f18 -> dist=1000 unit=0 valid=true
+329 aaapp Bluetooth updateAccessibleMode 15 14 1
+330 aaapp Bluetooth updateAccessibleMode null null null
+331 navsd f18 -> dist=800 unit=0 valid=true
+331 aaapp Bluetooth updateAccessibleMode 15 12 1
+332 aaapp Bluetooth updateAccessibleMode 13 0 1
+333 navsd f18 -> dist=600 unit=0 valid=true
+336 navsd f18 -> dist=400 unit=0 valid=true
+338 navsd f18 -> dist=200 unit=0 valid=true
+341 navsd f18 -> dist=0 unit=0 valid=false
+344 navsd f23 -> main=13 dir=64 z=0 side=''
+344 navsd f20 -> turnTo='Heideblick' sign=''
+344 aanav show main=13 dir=64 m=0 src=2 ev=7 side=0 exit=0 angle=-1 road=Heideblick
+344 probe show: rg732=1 nav733=1 md=13/64
+345 aaradio: station list 18
+346 navsd f18 -> dist=400 unit=0 valid=true
+346 navsd f22 -> destTime=0:34 type=0
+347 navsd f23 -> main=13 dir=192 z=0 side=''
+347 navsd f20 -> turnTo='K2 - Holtbrügge' sign=''
+347 aanav show main=13 dir=192 m=30 src=2 ev=8 side=0 exit=0 angle=-1 road=K2 - Holtbrügge
+347 probe show: rg732=1 nav733=1 md=13/192
+349 navsd f18 -> dist=200 unit=0 valid=true
+353 navsd f18 -> dist=0 unit=0 valid=false
+355 navsd f20 -> turnTo='Fahre zur angezeigten Route' sign=''
+355 aanav show main=13 dir=192 m=0 src=2 ev=8 side=0 exit=0 angle=-1 road=Fahre zur angezeigten Route
+356 navsd f18 -> dist=6000 unit=0 valid=true
+356 navsd f21 -> destDist=380 unit=1 valid=true
+356 navsd f22 -> destTime=0:36 type=0
+358 navsd f20 -> turnTo='Preinstraße' sign=''
+358 navsd f18 -> dist=5000 unit=0 valid=true
+358 aanav show main=13 dir=192 m=500 src=2 ev=8 side=0 exit=0 angle=-1 road=Preinstraße
+359 aaradio: station list 18
+363 aaapp Bluetooth updateAccessibleMode null null null
+363 navsd f38 -> infoStates=0 (forced from 1)
+363 navsd f23 -> main=0 dir=0 z=0 side=''
+363 navsd f20 -> turnTo='' sign=''
+363 navsd f18 -> dist=0 unit=0 valid=false
+363 navsd f21 -> destDist=0 unit=1 valid=true
+363 navsd f22 -> destTime=0:0 type=0
+363 navsd f18 -> dist=-1 unit=255 valid=false
+363 navsd f21 -> destDist=0 unit=1 valid=false
+363 aanav: cluster released
+363 navsd: force off
+363 probe release: rg732=0 nav733=1 md=0/0
+363 navsd f17 -> rg_Status=0
+363 navsd f38 -> infoStates=1
+363 aanav leave: navigation reported off for the cluster page switch
+365 aanav leave: navigation state restored
+369 navsd f38 -> infoStates=6
+371 aaapp Bluetooth updateAccessibleMode 161 1 1
+371 navsd f18 -> dist=0 unit=0 valid=false
+371 navsd f21 -> destDist=0 unit=1 valid=true
+371 navsd f23 -> main=13 dir=192 z=0 side=''
+371 navsd f20 -> turnTo='Preinstraße' sign=''
+371 navsd f18 -> dist=5000 unit=0 valid=true
+371 navsd f21 -> destDist=380 unit=1 valid=true
+371 navsd f22 -> destTime=0:36 type=0
+371 aanav: cluster on (AA guidance, OEM navigation idle)
+371 navsd: force rg=1 info=0
+371 probe show: rg732=1 nav733=1 md=13/192
+371 navsd f17 -> rg_Status=1 (forced from 0)
+371 navsd f38 -> infoStates=0 (forced from 6)
+374 aaapp Bluetooth updateAccessibleMode null null null
+375 aaradio: station list 19
+376 aaapp Bluetooth updateAccessibleMode 13 0 1
+386 aaapp Bluetooth updateAccessibleMode null null null
+402 aaradio: station list 20
+416 aaapp Bluetooth updateAccessibleMode 13 0 1
+432 aaradio: station list 19
+434 now: KOKON
+466 aaradio: station list 20
+534 aaapp Bluetooth updateAccessibleMode null null null
+536 aaradio: station list 20
+557 aaapp Bluetooth updateAccessibleMode 13 0 1
+588 aaapp Bluetooth updateAccessibleMode null null null
+589 aaapp Bluetooth updateAccessibleMode 13 0 1
+596 aaapp Bluetooth updateAccessibleMode null null null
+598 aaapp Bluetooth updateAccessibleMode 13 0 1
+601 now: GENUG
+602 aaapp Bluetooth updateAccessibleMode null null null
+608 aaapp Bluetooth updateAccessibleMode 13 0 1
+611 aaradio: station list 21
+621 aaapp Bluetooth updateUserFriendlyName {coastingIsActive:false,gearboxOilTemperature:60,blinkingState:0,currentGear:0,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:true,aCCIsActive:false,automaticGearShiftTransMode:3,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+622 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:41,seconds:20,timeZone:1.0,summerTime:false} 1
+623 aaapp Bluetooth updateUserFriendlyName false 1
+627 aaapp Bluetooth updateUserFriendlyName null null
+631 aaapp Bluetooth updateUserFriendlyName {coastingIsActive:false,gearboxOilTemperature:60,blinkingState:1,currentGear:1,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:true,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+632 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:41,seconds:29,timeZone:1.0,summerTime:false} 1
+633 aaapp Bluetooth updateUserFriendlyName null null
+634 aaapp Bluetooth updateUserFriendlyName true 1
+638 navsd f22 -> destTime=0:35 type=0
+641 navsd f22 -> destTime=0:36 type=0
+642 aaapp Sound updateVolume 156 1
+643 navsd f18 -> dist=4000 unit=0 valid=true
+650 navsd f18 -> dist=3000 unit=0 valid=true
+657 aaradio: station list 21
+660 navsd f18 -> dist=2000 unit=0 valid=true
+666 navsd f21 -> destDist=370 unit=1 valid=true
+666 navsd f22 -> destTime=0:35 type=0
+667 navsd f18 -> dist=1000 unit=0 valid=true
+679 aaapp Bluetooth updateAccessibleMode null null null
+680 aaapp Bluetooth updateAccessibleMode 13 0 1
+681 aaapp Bluetooth updateAccessibleMode null null null
+682 aaapp Bluetooth updateAccessibleMode 13 0 1
+691 aaradio: station list 22
+692 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:40.600002,consumptionUnit:0} 1
+693 aaapp Bluetooth updateUserFriendlyName null null
+694 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:42,seconds:31,timeZone:1.0,summerTime:false} 1
+695 aaapp Bluetooth updateUserFriendlyName false 1
+698 navsd f18 -> dist=800 unit=0 valid=true
+701 navsd f18 -> dist=600 unit=0 valid=true
+703 navsd f18 -> dist=400 unit=0 valid=true
+705 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89332786,latitude:614109784,directionSymbolic:255,directionAngle:240,speed:20,reliability:1536,height:121,visibleSatellites:12,usedSatellites:9,roadClass:0} 1
+705 navsd f18 -> dist=200 unit=0 valid=true
+706 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:21.1,consumptionUnit:0} 1
+707 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:42,seconds:45,timeZone:1.0,summerTime:false} 1
+708 aaapp Bluetooth updateUserFriendlyName null null
+709 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.9375,engineSpeed:1386,powermeter:0,lateralAcceleration:-0.01,relChargingAirPressure:26,absChargingAirPressure:1.45,currentOutputPower:19.2,yawRate:1.8,brakePressure:0.0,wheelAngle:1,acceleratorPosition:43,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:34.0,speedUnit:0),currentTorque:121,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFront
+710 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.8125,engineSpeed:1452,powermeter:0,lateralAcceleration:0.0,relChargingAirPressure:26,absChargingAirPressure:1.44,currentOutputPower:18.0,yawRate:1.36,brakePressure:0.0,wheelAngle:0,acceleratorPosition:42,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:36.0,speedUnit:0),currentTorque:108,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontR
+711 aaapp Bluetooth updateUserFriendlyName {state:1,temperatureValue:72.0,temperatureUnit:0} 1
+711 navsd f18 -> dist=11 unit=1 valid=true
+712 aaradio: station list 21
+713 aaapp Bluetooth updateUserFriendlyName 0 1
+713 navsd f18 -> dist=10 unit=1 valid=true
+725 navsd f22 -> destTime=0:34 type=0
+727 aaapp Bluetooth updateAccessibleMode 7 212 1
+728 aaradio: station list 19
+728 aaapp Bluetooth updateAccessibleMode null null null
+728 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89354221,latitude:614090580,directionSymbolic:255,directionAngle:213,speed:38,reliability:1536,height:133,visibleSatellites:12,usedSatellites:10,roadClass:0} 1
+730 aaapp Bluetooth updateAccessibleMode 6 214 1
+730 aaapp Bluetooth updateUserFriendlyName {distance:CarBCDistance(distanceValueState:1,distanceValue:4.5,distanceUnit:0),speed:CarBCSpeed(speedValueState:1,speedValue:8.0,speedUnit:0),timeValue:CarBCTime(state:1,timeValue:32)} 1
+731 navsd f18 -> dist=9000 unit=0 valid=true
+731 aaapp Bluetooth updateAccessibleMode null null null
+732 aaapp Bluetooth updateAccessibleMode 13 255 1
+733 aaapp Bluetooth updateUserFriendlyName {state:1,temperatureValue:75.0,temperatureUnit:0} 1
+735 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:43,seconds:13,timeZone:1.0,summerTime:false} 1
+736 aaapp Bluetooth updateUserFriendlyName null null
+737 aaapp Bluetooth updateAccessibleMode 7 211 1
+737 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:10.2,consumptionUnit:0} 1
+738 aaapp Bluetooth updateAccessibleMode null null null
+738 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:43,seconds:16,timeZone:1.0,summerTime:false} 1
+739 aaapp Bluetooth updateAccessibleMode 7 201 1
+739 aaapp Bluetooth updateUserFriendlyName null null
+740 navsd f18 -> dist=8000 unit=0 valid=true
+740 aaapp Bluetooth updateAccessibleMode null null null
+740 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:0.0,consumptionUnit:0} 1
+741 aaapp Bluetooth updateAccessibleMode 7 198 1
+742 aaradio: station list 18
+743 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:-0.4375,engineSpeed:1122,powermeter:0,lateralAcceleration:0.03,relChargingAirPressure:0,absChargingAirPressure:1.01,currentOutputPower:0.0,yawRate:0.81,brakePressure:0.0,wheelAngle:1,acceleratorPosition:2,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:27.0,speedUnit:0),currentTorque:-31,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRi
+744 aaapp Bluetooth updateAccessibleMode null null null
+744 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:43,seconds:22,timeZone:1.0,summerTime:false} 1
+745 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:-0.125,engineSpeed:1041,powermeter:0,lateralAcceleration:0.01,relChargingAirPressure:4,absChargingAirPressure:1.08,currentOutputPower:0.0,yawRate:0.03,brakePressure:0.0,wheelAngle:-6,acceleratorPosition:4,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:26.0,speedUnit:0),currentTorque:-8,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRig
+746 aaapp Bluetooth updateAccessibleMode 7 198 1
+746 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:43,seconds:24,timeZone:1.0,summerTime:false} 1
+747 aaapp Bluetooth updateUserFriendlyName {coastingIsActive:false,gearboxOilTemperature:62,blinkingState:0,currentGear:3,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:false,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+748 aaapp Bluetooth updateAccessibleMode null null null
+748 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:4.4,consumptionUnit:0} 1
+748 navsd f18 -> dist=7000 unit=0 valid=true
+749 aaapp Bluetooth updateAccessibleMode 7 196 1
+749 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89369299,latitude:614072565,directionSymbolic:255,directionAngle:196,speed:22,reliability:1536,height:153,visibleSatellites:11,usedSatellites:9,roadClass:0} 1
+751 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:3.2,consumptionUnit:0} 1
+752 aaapp Bluetooth updateUserFriendlyName null null
+753 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:43,seconds:30,timeZone:1.0,summerTime:false} 1
+754 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89370346,latitude:614070371,directionSymbolic:255,directionAngle:196,speed:12,reliability:1536,height:153,visibleSatellites:11,usedSatellites:9,roadClass:0} 1
+755 aaapp Bluetooth updateAccessibleMode null null null
+755 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.84375,engineSpeed:1143,powermeter:0,lateralAcceleration:0.0,relChargingAirPressure:9,absChargingAirPressure:1.16,currentOutputPower:8.4,yawRate:0.88,brakePressure:0.0,wheelAngle:2,acceleratorPosition:25,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:12.0,speedUnit:0),currentTorque:62,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRig
+756 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:19.0,consumptionUnit:0} 1
+757 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89371087,latitude:614068918,directionSymbolic:255,directionAngle:197,speed:17,reliability:1536,height:151,visibleSatellites:12,usedSatellites:10,roadClass:0} 1
+757 now: ISSA
+758 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:43,seconds:36,timeZone:1.0,summerTime:false} 1
+759 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:14.8,consumptionUnit:0} 1
+760 aaradio: station list 17
+760 aaapp Bluetooth updateUserFriendlyName null null
+761 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.65625,engineSpeed:1146,powermeter:0,lateralAcceleration:0.02,relChargingAirPressure:14,absChargingAirPressure:1.24,currentOutputPower:10.2,yawRate:0.98,brakePressure:0.0,wheelAngle:5,acceleratorPosition:28,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:29.0,speedUnit:0),currentTorque:79,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFront
+762 aaapp Bluetooth updateAccessibleMode 7 198 1
+762 aaapp Bluetooth updateUserFriendlyName {distance:CarBCDistance(distanceValueState:1,distanceValue:283.4,distanceUnit:0),speed:CarBCSpeed(speedValueState:1,speedValue:22.0,speedUnit:0),timeValue:CarBCTime(state:1,timeValue:766)} 1
+764 aaapp Bluetooth updateAccessibleMode null null null
+767 navsd f18 -> dist=6000 unit=0 valid=true
+768 aaapp Bluetooth updateAccessibleMode 7 196 1
+770 aaapp Bluetooth updateAccessibleMode null null null
+771 aaapp Bluetooth updateAccessibleMode 7 197 1
+772 aaapp Bluetooth updateAccessibleMode null null null
+773 aaapp Bluetooth updateAccessibleMode 7 192 1
+773 aaapp Bluetooth updateUserFriendlyName {distance:CarBCDistance(distanceValueState:1,distanceValue:283.5,distanceUnit:0),speed:CarBCSpeed(speedValueState:1,speedValue:22.0,speedUnit:0),timeValue:CarBCTime(state:1,timeValue:766)} 1
+774 aaapp Bluetooth updateAccessibleMode null null null
+776 aaapp Bluetooth updateAccessibleMode 8 187 1
+776 navsd f22 -> destTime=0:33 type=0
+776 aaradio: station list 17
+777 aaapp Bluetooth updateAccessibleMode null null null
+777 navsd f18 -> dist=5000 unit=0 valid=true
+779 aaapp Bluetooth updateAccessibleMode 7 200 1
+780 aaapp Bluetooth updateAccessibleMode null null null
+781 aaapp Bluetooth updateAccessibleMode 7 202 1
+782 aaapp Bluetooth updateAccessibleMode null null null
+782 aaapp Bluetooth updateUserFriendlyName {state:1,temperatureValue:77.0,temperatureUnit:0} 1
+783 aaapp Bluetooth updateAccessibleMode 7 206 1
+784 aaapp Bluetooth updateAccessibleMode 7 211 1
+784 navsd f18 -> dist=4000 unit=0 valid=true
+785 aaapp Bluetooth updateUserFriendlyName null null
+786 aaapp Bluetooth updateAccessibleMode null null null
+788 aaapp Bluetooth updateAccessibleMode 7 208 1
+789 aaapp Bluetooth updateAccessibleMode null null null
+790 aaapp Bluetooth updateAccessibleMode 7 206 1
+791 aaapp Bluetooth updateAccessibleMode null null null
+791 aaapp Bluetooth updateUserFriendlyName {distance:CarBCDistance(distanceValueState:1,distanceValue:283.7,distanceUnit:0),speed:CarBCSpeed(speedValueState:1,speedValue:22.0,speedUnit:0),timeValue:CarBCTime(state:1,timeValue:766)} 1
+792 aaapp Bluetooth updateAccessibleMode 7 204 1
+793 aaapp Bluetooth updateAccessibleMode null null null
+794 aaapp Bluetooth updateAccessibleMode 7 201 1
+795 navsd f21 -> destDist=360 unit=1 valid=true
+795 aaapp Bluetooth updateAccessibleMode null null null
+797 aaapp Bluetooth updateAccessibleMode 7 203 1
+800 navsd f18 -> dist=3000 unit=0 valid=true
+802 aaapp Bluetooth updateAccessibleMode null null null
+803 aaapp Bluetooth updateAccessibleMode 7 201 1
+804 aaapp Bluetooth updateAccessibleMode null null null
+806 aaapp Bluetooth updateAccessibleMode 7 196 1
+806 aaapp Bluetooth updateUserFriendlyName [17] 1
+806 aaradio: station list 17
+807 aaapp Bluetooth updateAccessibleMode null null null
+809 navsd f18 -> dist=2000 unit=0 valid=true
+811 aaapp Bluetooth updateAccessibleMode 7 194 1
+814 aaapp Bluetooth updateAccessibleMode null null null
+815 aaapp Bluetooth updateAccessibleMode 161 1 1
+818 aaapp Bluetooth updateAccessibleMode null null null
+820 navsd f18 -> dist=1000 unit=0 valid=true
+821 aaapp Bluetooth updateAccessibleMode 7 195 1
+821 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:-1.15625,engineSpeed:927,powermeter:0,lateralAcceleration:0.05,relChargingAirPressure:4,absChargingAirPressure:1.08,currentOutputPower:1.2,yawRate:0.93,brakePressure:6.3,wheelAngle:0,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:10.0,speedUnit:0),currentTorque:8,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRigh
+822 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:44,seconds:40,timeZone:1.0,summerTime:false} 1
+822 aaradio: station list 15
+823 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:1.1,consumptionUnit:2} 1
+824 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89403422,latitude:614011404,directionSymbolic:255,directionAngle:195,speed:0,reliability:1536,height:141,visibleSatellites:13,usedSatellites:10,roadClass:0} 1
+825 aaapp Bluetooth updateUserFriendlyName null null
+826 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:0.8,consumptionUnit:2} 1
+828 aaapp Bluetooth updateUserFriendlyName null null
+829 aaapp Bluetooth updateUserFriendlyName {state:1,temperatureValue:79.0,temperatureUnit:0} 1
+834 navsd f22 -> destTime=0:32 type=0
+836 aaradio: station list 17
+838 navsd f18 -> dist=800 unit=0 valid=true
+838 aaapp Bluetooth updateUserFriendlyName null null
+839 aaapp Bluetooth updateAccessibleMode null null null
+840 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.25,engineSpeed:1173,powermeter:0,lateralAcceleration:0.01,relChargingAirPressure:12,absChargingAirPressure:1.21,currentOutputPower:6.0,yawRate:0.16,brakePressure:0.0,wheelAngle:-4,acceleratorPosition:18,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:29.0,speedUnit:0),currentTorque:44,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRig
+841 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:44,seconds:58,timeZone:1.0,summerTime:false} 1
+842 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:6.7000003,consumptionUnit:0} 1
+842 navsd f18 -> dist=600 unit=0 valid=true
+843 aaapp Bluetooth updateAccessibleMode 7 193 1
+843 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89406575,latitude:614004075,directionSymbolic:255,directionAngle:193,speed:27,reliability:1536,height:142,visibleSatellites:12,usedSatellites:9,roadClass:0} 1
+844 aaapp Bluetooth updateAccessibleMode null null null
+844 aaapp Bluetooth updateUserFriendlyName 100 1
+844 navsd f18 -> dist=400 unit=0 valid=true
+845 aaapp Bluetooth updateAccessibleMode 8 188 1
+846 aaapp Bluetooth updateAccessibleMode null null null
+847 navsd f18 -> dist=200 unit=0 valid=true
+848 aaapp Bluetooth updateAccessibleMode 10 143 1
+849 aaapp Bluetooth updateAccessibleMode null null null
+850 aaapp Bluetooth updateAccessibleMode 13 0 1
+850 aaradio: station list 16
+851 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:12.8,consumptionUnit:0} 1
+852 aaapp Bluetooth updateUserFriendlyName {distance:CarBCDistance(distanceValueState:1,distanceValue:284.1,distanceUnit:0),speed:CarBCSpeed(speedValueState:1,speedValue:22.0,speedUnit:0),timeValue:CarBCTime(state:1,timeValue:767)} 1
+852 navsd f23 -> main=13 dir=64 z=0 side=''
+852 aanav show main=13 dir=64 m=10 src=2 ev=7 side=0 exit=0 angle=-1 road=Preinstraße
+852 probe show: rg732=1 nav733=1 md=13/64
+854 navsd f20 -> turnTo='Brandisstraße' sign=''
+854 navsd f18 -> dist=7000 unit=0 valid=true
+854 aanav show main=13 dir=64 m=730 src=2 ev=7 side=0 exit=0 angle=-1 road=Brandisstraße
+862 aaapp Bluetooth updateUserFriendlyName {distance:CarBCDistance(distanceValueState:1,distanceValue:284.2,distanceUnit:0),speed:CarBCSpeed(speedValueState:1,speedValue:22.0,speedUnit:0),timeValue:CarBCTime(state:1,timeValue:767)} 1
+864 navsd f18 -> dist=6000 unit=0 valid=true
+867 aaradio: station list 17
+869 aaapp Bluetooth updateUserFriendlyName null null
+870 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89374917,latitude:613988467,directionSymbolic:255,directionAngle:116,speed:38,reliability:1536,height:142,visibleSatellites:10,usedSatellites:9,roadClass:0} 1
+871 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:6.2000003,consumptionUnit:0} 1
+872 aaapp Bluetooth updateUserFriendlyName {coastingIsActive:false,gearboxOilTemperature:68,blinkingState:0,currentGear:4,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:false,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+874 navsd f18 -> dist=5000 unit=0 valid=true
+875 aaapp Bluetooth updateUserFriendlyName null null
+876 aaapp Bluetooth updateUserFriendlyName {distance:CarBCDistance(distanceValueState:1,distanceValue:5.7,distanceUnit:0),speed:CarBCSpeed(speedValueState:1,speedValue:10.0,speedUnit:0),timeValue:CarBCTime(state:1,timeValue:34)} 1
+882 navsd f18 -> dist=4000 unit=0 valid=true
+885 aaapp Bluetooth updateUserFriendlyName null null
+887 aaapp Bluetooth updateUserFriendlyName {coastingIsActive:false,gearboxOilTemperature:68,blinkingState:0,currentGear:4,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:false,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+888 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89343386,latitude:613981475,directionSymbolic:255,directionAngle:106,speed:36,reliability:1536,height:138,visibleSatellites:12,usedSatellites:10,roadClass:0} 1
+889 aaapp Bluetooth updateUserFriendlyName null null
+890 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:7.6,consumptionUnit:0} 1
+891 aaapp Bluetooth updateUserFriendlyName null null
+894 navsd f18 -> dist=3000 unit=0 valid=true
+897 aaradio: station list 18
+898 navsd f18 -> dist=2000 unit=0 valid=true
+901 navsd f22 -> destTime=0:31 type=0
+902 now: Schlechtes Vorbild
+907 navsd f18 -> dist=1000 unit=0 valid=true
+908 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:46,seconds:6,timeZone:1.0,summerTime:false} 1
+909 aaapp Bluetooth updateUserFriendlyName null null
+910 navsd f21 -> destDist=350 unit=1 valid=true
+912 navsd f18 -> dist=800 unit=0 valid=true
+917 navsd f18 -> dist=400 unit=0 valid=true
+919 aaradio: station list 19
+920 navsd f18 -> dist=200 unit=0 valid=true
+920 aaapp Bluetooth updateUserFriendlyName {coastingIsActive:false,gearboxOilTemperature:68,blinkingState:0,currentGear:2,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:false,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+922 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:18.800001,consumptionUnit:0} 1
+922 navsd f18 -> dist=0 unit=0 valid=false
+923 aaapp Bluetooth updateUserFriendlyName {state:1,temperatureValue:83.0,temperatureUnit:0} 1
+925 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:15.900001,consumptionUnit:0} 1
+925 navsd f23 -> main=13 dir=192 z=0 side=''
+925 aanav show main=13 dir=192 m=0 src=2 ev=8 side=0 exit=0 angle=-1 road=Brandisstraße
+925 probe show: rg732=1 nav733=1 md=13/192
+925 navsd f18 -> dist=21 unit=1 valid=true
+926 aaapp Bluetooth updateUserFriendlyName null null
+927 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:46,seconds:24,timeZone:1.0,summerTime:false} 1
+927 navsd f20 -> turnTo='L556 - Wittbräucker Straße' sign=''
+928 aanav show main=13 dir=192 m=2100 src=2 ev=8 side=0 exit=0 angle=-1 road=L556 - Wittbräucker Straße
+928 aaapp Bluetooth updateUserFriendlyName {coastingIsActive:false,gearboxOilTemperature:68,blinkingState:0,currentGear:4,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:false,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+931 navsd f18 -> dist=20 unit=1 valid=true
+933 aaradio: station list 19
+940 aaapp Bluetooth updateUserFriendlyName {state:1,temperatureValue:83.0,temperatureUnit:0} 1
+940 navsd f18 -> dist=19 unit=1 valid=true
+943 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89290125,latitude:613935716,directionSymbolic:255,directionAngle:169,speed:45,reliability:1536,height:158,visibleSatellites:12,usedSatellites:9,roadClass:0} 1
+944 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:46,seconds:42,timeZone:1.0,summerTime:false} 1
+945 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:10.8,consumptionUnit:0} 1
+945 navsd f18 -> dist=18 unit=1 valid=true
+946 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.625,engineSpeed:1305,powermeter:0,lateralAcceleration:0.0,relChargingAirPressure:26,absChargingAirPressure:1.46,currentOutputPower:17.4,yawRate:0.03,brakePressure:0.0,wheelAngle:-3,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:49.0,speedUnit:0),currentTorque:116,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRi
+947 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:10.400001,consumptionUnit:0} 1
+948 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.5625,engineSpeed:1305,powermeter:0,lateralAcceleration:0.0,relChargingAirPressure:26,absChargingAirPressure:1.45,currentOutputPower:16.8,yawRate:0.04,brakePressure:0.0,wheelAngle:-4,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:49.0,speedUnit:0),currentTorque:113,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontR
+949 aaapp Bluetooth updateUserFriendlyName {distance:CarBCDistance(distanceValueState:1,distanceValue:285.2,distanceUnit:0),speed:CarBCSpeed(speedValueState:1,speedValue:22.0,speedUnit:0),timeValue:CarBCTime(state:1,timeValue:769)} 1
+949 aaradio: station list 20
+952 aaapp Bluetooth updateAccessibleMode null null null
+956 navsd f22 -> destTime=0:30 type=0
+956 aaapp Bluetooth updateAccessibleMode 13 0 1
+956 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.5625,engineSpeed:1305,powermeter:0,lateralAcceleration:0.02,relChargingAirPressure:26,absChargingAirPressure:1.45,currentOutputPower:16.8,yawRate:0.57,brakePressure:0.0,wheelAngle:-1,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:48.0,speedUnit:0),currentTorque:112,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFront
+957 navsd f18 -> dist=17 unit=1 valid=true
+957 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:10.2,consumptionUnit:0} 1
+959 aaapp Bluetooth updateUserFriendlyName null null
+960 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89282784,latitude:613914263,directionSymbolic:255,directionAngle:167,speed:46,reliability:1536,height:173,visibleSatellites:11,usedSatellites:10,roadClass:0} 1
+961 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:46,seconds:58,timeZone:1.0,summerTime:false} 1
+962 aaapp Bluetooth updateUserFriendlyName null null
+962 navsd f18 -> dist=16 unit=1 valid=true
+963 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:7.7000003,consumptionUnit:0} 1
+963 aaradio: station list 20
+964 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.375,engineSpeed:1311,powermeter:0,lateralAcceleration:-0.01,relChargingAirPressure:17,absChargingAirPressure:1.3,currentOutputPower:12.0,yawRate:0.64,brakePressure:0.0,wheelAngle:-3,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:49.0,speedUnit:0),currentTorque:80,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRi
+965 aaapp Bluetooth updateUserFriendlyName {distance:CarBCDistance(distanceValueState:1,distanceValue:285.4,distanceUnit:0),speed:CarBCSpeed(speedValueState:1,speedValue:22.0,speedUnit:0),timeValue:CarBCTime(state:1,timeValue:769)} 1
+971 navsd f18 -> dist=15 unit=1 valid=true
+972 aaapp Bluetooth updateUserFriendlyName null null
+973 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:12.400001,consumptionUnit:0} 1
+976 navsd f18 -> dist=14 unit=1 valid=true
+984 navsd f18 -> dist=13 unit=1 valid=true
+988 aaradio: station list 21
+989 navsd f18 -> dist=12 unit=1 valid=true
+991 navsd f21 -> destDist=340 unit=1 valid=true
+995 navsd f18 -> dist=11 unit=1 valid=true
+998 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.34375,engineSpeed:1377,powermeter:0,lateralAcceleration:0.0,relChargingAirPressure:33,absChargingAirPressure:1.57,currentOutputPower:18.6,yawRate:0.37,brakePressure:0.0,wheelAngle:-4,acceleratorPosition:41,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:67.0,speedUnit:0),currentTorque:116,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFron
+999 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:47,seconds:37,timeZone:1.0,summerTime:false} 1
+1000 aaapp Bluetooth updateUserFriendlyName {distance:CarBCDistance(distanceValueState:1,distanceValue:7.3,distanceUnit:0),speed:CarBCSpeed(speedValueState:1,speedValue:12.0,speedUnit:0),timeValue:CarBCTime(state:1,timeValue:36)} 1
+1003 navsd f18 -> dist=10 unit=1 valid=true
+1004 aaradio: station list 22
+1007 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:47,seconds:44,timeZone:1.0,summerTime:false} 1
+1008 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:11.1,consumptionUnit:0} 1
+1009 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:9.6,consumptionUnit:0} 1
+1010 aaapp Bluetooth updateUserFriendlyName null null
+1011 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:47,seconds:48,timeZone:1.0,summerTime:false} 1
+1011 navsd f18 -> dist=9000 unit=0 valid=true
+1011 navsd f22 -> destTime=0:29 type=0
+1012 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.375,engineSpeed:1407,powermeter:0,lateralAcceleration:0.01,relChargingAirPressure:35,absChargingAirPressure:1.59,currentOutputPower:19.2,yawRate:0.3,brakePressure:0.0,wheelAngle:-3,acceleratorPosition:43,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:68.0,speedUnit:0),currentTorque:119,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontR
+1013 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89329229,latitude:613838912,directionSymbolic:255,directionAngle:200,speed:64,reliability:1536,height:203,visibleSatellites:12,usedSatellites:10,roadClass:0} 1
+1014 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:3.9,consumptionUnit:0} 1
+1015 aaapp Bluetooth updateUserFriendlyName {distance:CarBCDistance(distanceValueState:1,distanceValue:286.2,distanceUnit:0),speed:CarBCSpeed(speedValueState:1,speedValue:22.0,speedUnit:0),timeValue:CarBCTime(state:1,timeValue:770)} 1
+1017 navsd f18 -> dist=8000 unit=0 valid=true
+1018 aaradio: station list 24
+1021 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:5.3,consumptionUnit:0} 1
+1022 aaapp Bluetooth updateUserFriendlyName null null
+1023 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:48,seconds:0,timeZone:1.0,summerTime:false} 1
+1024 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89339549,latitude:613819829,directionSymbolic:255,directionAngle:187,speed:51,reliability:1536,height:205,visibleSatellites:12,usedSatellites:10,roadClass:0} 1
+1025 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.34375,engineSpeed:1164,powermeter:0,lateralAcceleration:0.01,relChargingAirPressure:18,absChargingAirPressure:1.3,currentOutputPower:14.4,yawRate:-1.19,brakePressure:0.0,wheelAngle:-8,acceleratorPosition:36,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:55.0,speedUnit:0),currentTorque:109,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFro
+1026 aaapp Bluetooth updateUserFriendlyName null null
+1026 navsd f18 -> dist=7000 unit=0 valid=true
+1027 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:48,seconds:5,timeZone:1.0,summerTime:false} 1
+1028 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:5.4,consumptionUnit:0} 1
+1029 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89340000,latitude:613812028,directionSymbolic:255,directionAngle:176,speed:53,reliability:1536,height:206,visibleSatellites:11,usedSatellites:9,roadClass:0} 1
+1030 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:7.8,consumptionUnit:0} 1
+1031 navsd f18 -> dist=6000 unit=0 valid=true
+1031 aaapp Bluetooth updateUserFriendlyName null null
+1032 aaradio: station list 26
+1033 aaapp Bluetooth updateUserFriendlyName [26] 1
+1036 navsd f18 -> dist=5000 unit=0 valid=true
+1043 navsd f18 -> dist=4000 unit=0 valid=true
+1047 aaapp Bluetooth updateUserFriendlyName [24] 1
+1048 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:48,seconds:25,timeZone:1.0,summerTime:false} 1
+1048 aaradio: station list 24
+1049 aaapp Bluetooth updateUserFriendlyName {distance:CarBCDistance(distanceValueState:1,distanceValue:8.1,distanceUnit:0),speed:CarBCSpeed(speedValueState:1,speedValue:13.0,speedUnit:0),timeValue:CarBCTime(state:1,timeValue:37)} 1
+1051 navsd f18 -> dist=3000 unit=0 valid=true
+1055 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:48,seconds:33,timeZone:1.0,summerTime:false} 1
+1055 navsd f21 -> destDist=330 unit=1 valid=true
+1056 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:10.0,consumptionUnit:0} 1
+1057 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89355807,latitude:613768266,directionSymbolic:255,directionAngle:232,speed:63,reliability:1536,height:227,visibleSatellites:9,usedSatellites:7,roadClass:0} 1
+1057 navsd f18 -> dist=2000 unit=0 valid=true
+1058 aaapp Bluetooth updateUserFriendlyName null null
+1059 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:11.8,consumptionUnit:0} 1
+1062 navsd f18 -> dist=1000 unit=0 valid=true
+1062 aaradio: station list 25
+1064 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:-2.0625,engineSpeed:1101,powermeter:0,lateralAcceleration:0.0,relChargingAirPressure:5,absChargingAirPressure:1.08,currentOutputPower:0.0,yawRate:0.68,brakePressure:9.6,wheelAngle:-2,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:44.0,speedUnit:0),currentTorque:-35,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRi
+1065 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:-2.09375,engineSpeed:954,powermeter:0,lateralAcceleration:0.02,relChargingAirPressure:5,absChargingAirPressure:1.08,currentOutputPower:0.0,yawRate:0.68,brakePressure:10.2,wheelAngle:0,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:36.0,speedUnit:0),currentTorque:-20,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontR
+1066 navsd f18 -> dist=800 unit=0 valid=true
+1066 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:0.6,consumptionUnit:0} 1
+1067 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89375189,latitude:613759515,directionSymbolic:255,directionAngle:232,speed:22,reliability:1536,height:229,visibleSatellites:8,usedSatellites:7,roadClass:0} 1
+1068 aaapp Bluetooth updateUserFriendlyName null null
+1069 aaapp Bluetooth updateUserFriendlyName {state:1,temperatureValue:89.0,temperatureUnit:0} 1
+1071 aaapp Bluetooth updateAccessibleMode null null null
+1072 aaapp Bluetooth updateUserFriendlyName null null
+1073 aaapp Bluetooth updateAccessibleMode 13 0 1
+1073 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:48,seconds:51,timeZone:1.0,summerTime:false} 1
+1074 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.0625,engineSpeed:768,powermeter:0,lateralAcceleration:0.0,relChargingAirPressure:0,absChargingAirPressure:1.0,currentOutputPower:0.0,yawRate:0.53,brakePressure:25.8,wheelAngle:0,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:8,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRight:-1
+1074 navsd f18 -> dist=600 unit=0 valid=true
+1074 navsd f22 -> destTime=0:28 type=0
+1075 aaapp Bluetooth updateUserFriendlyName {hours:18,minutes:48,seconds:53,timeZone:1.0,summerTime:false} 1
+1076 navsd f18 -> dist=400 unit=0 valid=true
+1077 aaapp Bluetooth updateAccessibleMode null null null
+1077 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.0625,engineSpeed:768,powermeter:0,lateralAcceleration:0.0,relChargingAirPressure:0,absChargingAirPressure:1.0,currentOutputPower:0.0,yawRate:0.5,brakePressure:25.5,wheelAngle:0,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:7,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRight:-10
+1078 aaapp Bluetooth updateUserFriendlyName [25] 1
+1078 aaradio: station list 25
+1080 aaapp Bluetooth updateAccessibleMode 13 0 1
+1092 aaapp Bluetooth updateUserFriendlyName {coastingIsActive:false,gearboxOilTemperature:74,blinkingState:0,currentGear:1,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:true,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+1092 aaradio: station list 27
+1093 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.0625,engineSpeed:768,powermeter:0,lateralAcceleration:0.0,relChargingAirPressure:0,absChargingAirPressure:1.0,currentOutputPower:0.0,yawRate:0.56,brakePressure:28.5,wheelAngle:0,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:6,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRight:-1
+1094 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.0625,engineSpeed:768,powermeter:0,lateralAcceleration:-0.01,relChargingAirPressure:0,absChargingAirPressure:1.0,currentOutputPower:0.0,yawRate:0.5,brakePressure:28.8,wheelAngle:0,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:5,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRight:-
+1095 aaapp Bluetooth updateUserFriendlyName false 1
+1101 navsd f18 -> dist=200 unit=0 valid=true
+1105 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89379012,latitude:613755528,directionSymbolic:255,directionAngle:147,speed:28,reliability:1536,height:230,visibleSatellites:10,usedSatellites:10,roadClass:0} 1
+1106 aaapp Bluetooth updateUserFriendlyName {state:1,consumptionValue:17.800001,consumptionUnit:0} 1
+1106 navsd f18 -> dist=0 unit=0 valid=false
+1107 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:89377186,latitude:613753976,directionSymbolic:255,directionAngle:142,speed:36,reliability:1536,height:230,visibleSatellites:10,usedSatellites:10,roadClass:0} 1
+1107 navsd f20 -> turnTo='54 Ruhrwaldstraße' sign='54 Ruhrwaldstraße
+Dortmund'
+1107 aanav show main=13 dir=192 m=0 src=2 ev=8 side=0 exit=0 angle=-1 road=54 Ruhrwaldstraße
+1108 now: Bilder im Kopf
+1108 aaradio: station list 28
+1109 navsd f18 -> dist=13 unit=1 valid=true
+1109 aaapp Bluetooth updateUserFriendlyName {longitudinalAcceleration:0.90625,engineSpeed:1731,powermeter:0,lateralAcceleration:0.04,relChargingAirPressure:39,absChargingAirPressure:1.66,currentOutputPower:21.0,yawRate:1.8,brakePressure:0.0,wheelAngle:1,acceleratorPosition:42,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:43.0,speedUnit:0),currentTorque:104,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFront
+1110 aaapp Bluetooth updateUserFriendlyName null null
+1111 aaapp Bluetooth updateAccessibleMode null null null
+1114 navsd f18 -> dist=12 unit=1 valid=true
+1122 navsd f18 -> dist=11 unit=1 valid=true
+1124 aaapp Bluetooth updateAccessibleMode 10 143 1
+1126 navsd f22 -> destTime=0:27 type=0
+1128 aaapp Bluetooth updateAccessibleMode 10 139 1
+1129 navsd f18 -> dist=10 unit=1 valid=true
+1130 aaapp Bluetooth updateAccessibleMode null null null
+1133 aaapp Bluetooth updateAccessibleMode 0 0 0
+1136 navsd f18 -> dist=9000 unit=0 valid=true
+1137 aaradio: station list 28
+1146 navsd f18 -> dist=8000 unit=0 valid=true
+1151 aaradio: station list 28
+1151 navsd f18 -> dist=7000 unit=0 valid=true
+1156 navsd f21 -> destDist=320 unit=1 valid=true
+1157 navsd f18 -> dist=6000 unit=0 valid=true
+1163 navsd f18 -> dist=5000 unit=0 valid=true
+1167 aaradio: station list 28
+1173 navsd f18 -> dist=4000 unit=0 valid=true
+1176 navsd f22 -> destTime=0:26 type=0
+1180 navsd f18 -> dist=3000 unit=0 valid=true
+1181 aaradio: station list 29
+1189 navsd f18 -> dist=2000 unit=0 valid=true
+1192 aaapp Sound updateICCAvailable false 2
+1193 aaapp Bluetooth updateAccessibleMode null null null
+1197 aaradio: station list 30
+1201 navsd f18 -> dist=1000 unit=0 valid=true
+1207 navsd f18 -> dist=800 unit=0 valid=true
+1208 navsd f18 -> dist=600 unit=0 valid=true
+1210 navsd f18 -> dist=400 unit=0 valid=true
+1211 aaradio: station list 32
+1213 navsd f18 -> dist=200 unit=0 valid=true
+1218 navsd f23 -> main=15 dir=224 z=0 side=''
+1218 navsd f18 -> dist=0 unit=0 valid=false
+1218 aanav show main=15 dir=224 m=0 src=2 ev=24 side=0 exit=0 angle=-1 road=54 Ruhrwaldstraße
+1218 probe show: rg732=1 nav733=1 md=15/224
+1220 navsd f20 -> turnTo='45 Frankfurt a.M. / Bremen' sign=''
+1220 navsd f18 -> dist=4000 unit=0 valid=true
+1220 aanav show main=15 dir=224 m=440 src=2 ev=24 side=0 exit=0 angle=-1 road=45 Frankfurt a.M. / Bremen
+1224 navsd f18 -> dist=3000 unit=0 valid=true
+1225 aaradio: station list 33
+1230 navsd f18 -> dist=2000 unit=0 valid=true
+1233 navsd f18 -> dist=1000 unit=0 valid=true
+1235 navsd f21 -> destDist=310 unit=1 valid=true
+1236 navsd f18 -> dist=600 unit=0 valid=true
+1236 navsd f22 -> destTime=0:25 type=0
+1237 navsd f18 -> dist=400 unit=0 valid=true
+1238 navsd f18 -> dist=200 unit=0 valid=true
+1241 navsd f23 -> main=12 dir=235 z=0 side=''
+1241 navsd f18 -> dist=2000 unit=0 valid=true
+1241 aanav show main=12 dir=235 m=180 src=2 ev=4 side=0 exit=0 angle=-1 road=45 Frankfurt a.M. / Bremen
+1241 probe show: rg732=1 nav733=1 md=12/235
+1242 aaapp Bluetooth updateAccessibleMode 156 1 1
+1247 navsd f18 -> dist=600 unit=0 valid=true
+1249 navsd f18 -> dist=400 unit=0 valid=true
+1252 navsd f23 -> main=15 dir=224 z=0 side=''
+1252 navsd f20 -> turnTo='Lüdenscheid-Nord' sign='13 • Lüdenscheid-Nord
+Al'
+1252 navsd f18 -> dist=260 unit=1 valid=false
+1252 aanav show main=15 dir=224 m=26000 src=2 ev=24 side=0 exit=0 angle=-1 road=Lüdenscheid-Nord
+1252 probe show: rg732=1 nav733=1 md=15/224
+1256 aaradio: station list 33
+1272 aaradio: station list 34
+1286 navsd f21 -> destDist=300 unit=1 valid=true
+1286 navsd f22 -> destTime=0:24 type=0
+1300 aaradio: station list 33
+1301 aaapp Bluetooth updateAccessibleMode null null null
+1303 aaapp Bluetooth updateAccessibleMode 156 1 1
+1316 aaradio: station list 33
+1316 navsd f22 -> destTime=0:23 type=0
+1332 navsd f18 -> dist=250 unit=1 valid=false
+1332 aaradio: station list 31
+1346 aaradio: station list 30
+1347 now: Astronaut
+1360 aaradio: station list 31
+1366 navsd f21 -> destDist=290 unit=1 valid=true
+1368 navsd f22 -> destTime=0:22 type=0
+1376 aaradio: station list 30
+1389 navsd f18 -> dist=240 unit=1 valid=false
+1391 aaradio: station list 29
+1393 navsd f22 -> destTime=0:21 type=0
+1407 aaradio: station list 27
+716 navsd f23 -> main=15 dir=32 z=0 side=''
+716 navsd f20 -> turnTo='Lüdenscheid-Nord' sign='13 • Lüdenscheid-Nord
+Al'
+716 navsd f18 -> dist=240 unit=1 valid=false
+716 navsd f21 -> destDist=290 unit=1 valid=true
+716 navsd f22 -> destTime=19:35 type=1
+716 aanav show main=15 dir=32 m=24000 src=2 ev=24 side=0 exit=0 angle=-1 road=Lüdenscheid-Nord
+716 probe show: rg732=1 nav733=1 md=15/32
+716 aaradio: station list 25
+719 aanav cfg test=0 dir_cw=0 dir_offset=0
+720 navsd f23 -> main=15 dir=224 z=0 side=''
+720 aanav show main=15 dir=224 m=24000 src=2 ev=24 side=0 exit=0 angle=-1 road=Lüdenscheid-Nord
+720 probe show: rg732=1 nav733=1 md=15/224
+721 aaapp Bluetooth updateAccessibleMode 13 255 1
+0 AAHmiExt v1 started
+0 component started: aamedia.Component
+0 aamedia v1 running
+0 component started: aanav.Component
+0 aanav v1 running
+0 component started: aacar.Component
+0 aacar v1 running
+0 aacar tap on VehicleStates
+0 aacar tap on CarKombi
+0 aacar tap on GeneralVehicleStates
+0 aacar tap on TrafficRegulation
+0 aacar tap on DriverAssistance
+0 component started: aakeys.Component
+0 aakeys v1 running
+0 component started: aareboot.Component
+0 aareboot v1 running
+0 component started: aaapp.Component
+0 aaapp v3 running
+0 component started: aaradio.Component
+0 aaradio v1 running
+0 aaapp tap on CarComfort
+0 aaapp tap on Sound
+0 aaapp tap on Bluetooth
+0 aanav cfg test=0 dir_cw=0 dir_offset=0
+0 aaradio: station list 18
+0 aaapp CarComfort updateRGSViewOptions {beltPretensionerFrontDataLeft:ViewOption(state: 0,reason: 0),beltPretensionerFrontDataRight:ViewOption(state: 0,reason: 0),beltPretensionerRearDataLeft:ViewOption(state: 0,reason: 0),beltPretensionerRearDataRight:ViewOption(state: 0,reason: 0),preCrashSystem:ViewOption(state: 2,reason: 0),rgsSetFactoryDefault:ViewOption(state: 0,reason: 0),preSenseSystem:ViewOption(state: 0,reason: 0),preSenseWar
+0 aaapp CarComfort updateRGSPreCrashSystem true 1
+0 aaapp CarComfort updateDoorLockingViewOptions {message:ViewOption(state: 0,reason: 0),lockStatus:ViewOption(state: 0,reason: 0),windowStatus:ViewOption(state: 0,reason: 0),unlockingMode:ViewOption(state: 2,reason: 0),autoLock:ViewOption(state: 2,reason: 0),clBootLock:ViewOption(state: 0,reason: 0),mirrorProtection:ViewOption(state: 0,reason: 0),lockingConfirmation:ViewOption(state: 0,reason: 0),comfortOpen:ViewOption(state: 2,reason: 0),rainC
+0 aaapp CarComfort updateDoorLockingComfortOpenSettings {driverWindow:true,codriverWindow:true,driverRearWindow:true,codriverRearWindow:true,sunRoof:true,rearBlind:false} 1
+0 aaapp CarComfort updateDoorLockingUnlockingMode 3 1
+0 aaapp CarComfort updateDoorLockingAutoLock 2 1
+0 aaapp CarComfort updateDoorLockingRainClosing true 1
+0 aaapp CarComfort updateWiperViewOptions {wiperServicePosition:ViewOption(state: 0,reason: 0),wiperRainSensorOnOff:ViewOption(state: 2,reason: 0),wiperRainSensorConfig:ViewOption(state: 0,reason: 0),wiperRearWiping:ViewOption(state: 2,reason: 0),wiperTearsWiping:ViewOption(state: 0,reason: 0),wiperWinterPosition:ViewOption(state: 0,reason: 0),easyEntrySteeringColumn:ViewOption(state: 0,reason: 0),wiperSetFactoryDefault:ViewOption(state: 
+0 aaapp CarComfort updateWiperRainSensorOnOff true 1
+0 aaapp CarComfort updateWiperRearWiping false 1
+0 aaapp CarComfort updateRDKViewOptions {tireDisplay:ViewOption(state: 2,reason: 0),tireChanged:ViewOption(state: 0,reason: 0),pressureChanged:ViewOption(state: 2,reason: 0),systemOnOff:ViewOption(state: 0,reason: 0),speedLimit:ViewOption(state: 0,reason: 0),tireSetup:ViewOption(state: 0,reason: 0),configuration:RDKConfiguration(system:0,speedLimitAvailability:RDKSpeedLimitAvailability(speedLimit1:false,speedLimit2:false,speedLimit3:fal
+0 aaapp CarComfort updateRDKSystemOnOff false 1
+0 aaapp CarComfort updateRDKTireSetupSelectedTire 0 1
+0 aaapp CarComfort updateRDKTireDisplay {wheelStates:RDKWheelStates(frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:5,collectedState:0),wheelPressures:RDKWheelPressures(pressureUnit:0,frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:0),requiredWheelPressures:RDKWheelPressures(pressureUnit:0,frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:0),wheelTemperatures:RDKWheelTemperatures(temperatureUnit:0,frontLef
+0 aaapp CarComfort updateRDKSpeedLimit 0 1
+0 aaapp CarComfort updateRDKPressureLevel 0 1
+0 aaapp CarComfort updateMirrorViewOptions {mirrorLowering:ViewOption(state: 2,reason: 0),mirrorSyncAdjust:ViewOption(state: 2,reason: 0),mirrorFolding:ViewOption(state: 2,reason: 0),mirrorDimming:ViewOption(state: 0,reason: 0),mirrorHeating:ViewOption(state: 0,reason: 0),mirrorSetFactoryDefault:ViewOption(state: 2,reason: 0)} 1
+0 aaapp CarComfort updateMirrorLowering true 1
+0 aaapp CarComfort updateMirrorSyncAdjust true 1
+0 aaapp CarComfort updateMirrorFolding true 1
+0 aaapp CarComfort updateMirrorDimming false 1
+0 aaapp CarComfort updateMirrorHeating false 1
+0 aaapp CarComfort updateBrakeViewOptions {brakeElectricalParking:ViewOption(state: 0,reason: 0),brakeAutoHold:ViewOption(state: 0,reason: 0),brakeEscMode:ViewOption(state: 2,reason: 0),configuration:BrakeConfiguration(autoHoldLastMode:false,autoHoldOnOff:false,escOff:false,escSport:true,escTcsOff:true,escOffroad:false,systemtype:true),brakeHdcMode:ViewOption(state: 0,reason: 0)} 1
+0 aaapp CarComfort updateBrakeEscMode 3 1
+1 cluster hook installed
+1 aacar phone: PhoneService wrapper installed
+4 aaapp Bluetooth updateAccessibleMode null null null
+4 aaapp Bluetooth updateBTState 65538 1
+4 aaapp Bluetooth updateReconnectIndicator {} 1
+4 aaapp Bluetooth updateSupportedBTProfiles true 1
+4 aaapp Bluetooth updateTrustedDevices VW BT 0935 1
+4 aaapp Bluetooth updateUserFriendlyName {coastingIsActive:false,gearboxOilTemperature:86,blinkingState:2,currentGear:1,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:true,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+4 aaapp Bluetooth updateA2DPUserSetting VW BT 0935 1
+6 aaapp Sound updateMuteTheftProtection false 1
+6 aaapp Bluetooth updateUserFriendlyName null null
+7 aaapp Bluetooth updateUserFriendlyName [17] 1
+9 aaapp Bluetooth updateTrustedDevices {coastingIsActive:false,gearboxOilTemperature:86,blinkingState:0,currentGear:1,recommendedGear:0,clutch:0,acceleratorKickDown:false,driverIsBraking:true,aCCIsActive:false,automaticGearShiftTransMode:4,recuperationLevel:0,hdcColor:0,hdcSpeed:0.0,edsDisplay:0,valetParkingState:false,highwayBlinkingState:false} 1
+10 aaapp Sound updateInputGainOffset 160 1
+10 aaapp Sound updateVolume 160 1
+10 aaapp Sound updateEqualizer {} {}
+10 aaapp Sound updateNoiseCompensation 160 0
+10 aaapp Bluetooth updateTrustedDevices null null
+11 no title 
+13 no title 
+15 aaapp Bluetooth updateTrustedDevices [1] 1
+22 now: Augen auf
+30 aaapp Bluetooth updateAccessibleMode 5 0 1
+43 aaradio: station list 19
+57 aaradio: station list 21
+74 aaradio: station list 20
+88 aaradio: station list 22
+104 aaradio: station list 23
+118 aaradio: station list 23
+133 aaradio: station list 23
+177 aaradio: station list 23
+237 aaradio: station list 23
+276 aaradio: station list 22
+304 aaapp Bluetooth updateAccessibleMode null null null
+325 aaapp Bluetooth updateAccessibleMode 13 255 1
+326 aaapp Bluetooth updateAccessibleMode null null null
+341 aaapp Bluetooth updateAccessibleMode 13 255 1
+343 aaapp Bluetooth updateAccessibleMode null null null
+346 aaapp Bluetooth updateAccessibleMode 13 255 1
+347 aaapp Bluetooth updateAccessibleMode null null null
+348 aaapp Bluetooth updateAccessibleMode 13 255 1
+350 aaapp Bluetooth updateAccessibleMode null null null
+351 aaapp Bluetooth updateAccessibleMode 13 255 1
+356 aaradio: station list 22
+371 aaapp Bluetooth updateAccessibleMode null null null
+372 aaapp Bluetooth updateAccessibleMode 13 255 1
+410 aaapp Bluetooth updateAccessibleMode null null null
+411 aaapp Bluetooth updateAccessibleMode 13 255 1
+412 aaapp Bluetooth updateAccessibleMode null null null
+416 aaradio: station list 22
+429 aaapp Bluetooth updateAccessibleMode 13 255 1
+430 aaapp Bluetooth updateAccessibleMode null null null
+433 aaapp Bluetooth updateAccessibleMode 13 255 1
+434 aaapp Bluetooth updateAccessibleMode null null null
+437 aaapp Bluetooth updateAccessibleMode 13 255 1
+439 aaapp Bluetooth updateAccessibleMode null null null
+439 aareboot: reboot requested, calling DSIPowerManagement.rebootSystem()
+440 aareboot: rebootSystem() sent
+                                                                                           0 AAHmiExt v1 started
+0 component started: aamedia.Component
+0 aamedia v1 running
+0 component started: aanav.Component
+0 aanav v1 running
+0 component started: aacar.Component
+0 aacar v1 running
+0 aacar tap on VehicleStates
+0 aacar tap on CarKombi
+0 aacar tap on GeneralVehicleStates
+0 component started: aakeys.Component
+0 aacar tap on TrafficRegulation
+0 aacar tap on DriverAssistance
+0 component started: aareboot.Component
+0 aakeys v1 running
+0 aareboot v1 running
+0 component started: aaapp.Component
+0 aaapp v3 running
+0 component started: aaradio.Component
+0 aaapp tap on CarComfort
+0 aaapp tap on Sound
+0 aaradio v1 running
+0 aaapp tap on Bluetooth
+0 aanav cfg test=0 dir_cw=0 dir_offset=0
+0 aaradio: station list 22
+1 aaapp CarComfort updateRGSViewOptions {beltPretensionerFrontDataLeft:ViewOption(state: 0,reason: 0),beltPretensionerFrontDataRight:ViewOption(state: 0,reason: 0),beltPretensionerRearDataLeft:ViewOption(state: 0,reason: 0),beltPretensionerRearDataRight:ViewOption(state: 0,reason: 0),preCrashSystem:ViewOption(state: 2,reason: 0),rgsSetFactoryDefault:ViewOption(state: 0,reason: 0),preSenseSystem:ViewOption(state: 0,reason: 0),preSenseWar
+2 aaapp CarComfort updateRGSPreCrashSystem true 1
+2 aaapp CarComfort updateDoorLockingViewOptions {message:ViewOption(state: 0,reason: 0),lockStatus:ViewOption(state: 0,reason: 0),windowStatus:ViewOption(state: 0,reason: 0),unlockingMode:ViewOption(state: 2,reason: 0),autoLock:ViewOption(state: 2,reason: 0),clBootLock:ViewOption(state: 0,reason: 0),mirrorProtection:ViewOption(state: 0,reason: 0),lockingConfirmation:ViewOption(state: 0,reason: 0),comfortOpen:ViewOption(state: 2,reason: 0),rainC
+2 aaapp CarComfort updateDoorLockingComfortOpenSettings {driverWindow:true,codriverWindow:true,driverRearWindow:true,codriverRearWindow:true,sunRoof:true,rearBlind:false} 1
+2 aaapp CarComfort updateDoorLockingUnlockingMode 3 1
+2 aaapp CarComfort updateDoorLockingAutoLock 2 1
+2 aaapp CarComfort updateDoorLockingRainClosing true 1
+2 aaapp CarComfort updateWiperViewOptions {wiperServicePosition:ViewOption(state: 0,reason: 0),wiperRainSensorOnOff:ViewOption(state: 2,reason: 0),wiperRainSensorConfig:ViewOption(state: 0,reason: 0),wiperRearWiping:ViewOption(state: 2,reason: 0),wiperTearsWiping:ViewOption(state: 0,reason: 0),wiperWinterPosition:ViewOption(state: 0,reason: 0),easyEntrySteeringColumn:ViewOption(state: 0,reason: 0),wiperSetFactoryDefault:ViewOption(state: 
+2 aaapp CarComfort updateWiperRainSensorOnOff true 1
+2 aaapp CarComfort updateWiperRearWiping false 1
+2 aaapp CarComfort updateRDKViewOptions {tireDisplay:ViewOption(state: 2,reason: 0),tireChanged:ViewOption(state: 0,reason: 0),pressureChanged:ViewOption(state: 2,reason: 0),systemOnOff:ViewOption(state: 0,reason: 0),speedLimit:ViewOption(state: 0,reason: 0),tireSetup:ViewOption(state: 0,reason: 0),configuration:RDKConfiguration(system:0,speedLimitAvailability:RDKSpeedLimitAvailability(speedLimit1:false,speedLimit2:false,speedLimit3:fal
+2 aaapp CarComfort updateRDKSystemOnOff false 1
+2 aaapp CarComfort updateRDKTireSetupSelectedTire 0 1
+2 aaapp CarComfort updateRDKTireDisplay {wheelStates:RDKWheelStates(frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:5,collectedState:0),wheelPressures:RDKWheelPressures(pressureUnit:0,frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:0),requiredWheelPressures:RDKWheelPressures(pressureUnit:0,frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:0),wheelTemperatures:RDKWheelTemperatures(temperatureUnit:0,frontLef
+2 aaapp CarComfort updateRDKSpeedLimit 0 1
+2 aaapp CarComfort updateRDKPressureLevel 0 1
+2 aaapp CarComfort updateMirrorViewOptions {mirrorLowering:ViewOption(state: 2,reason: 0),mirrorSyncAdjust:ViewOption(state: 2,reason: 0),mirrorFolding:ViewOption(state: 2,reason: 0),mirrorDimming:ViewOption(state: 0,reason: 0),mirrorHeating:ViewOption(state: 0,reason: 0),mirrorSetFactoryDefault:ViewOption(state: 2,reason: 0)} 1
+2 aaapp CarComfort updateMirrorLowering true 1
+2 aaapp CarComfort updateMirrorSyncAdjust true 1
+2 aaapp CarComfort updateMirrorFolding true 1
+2 aaapp CarComfort updateMirrorDimming false 1
+2 aaapp CarComfort updateMirrorHeating false 1
+2 aaapp CarComfort updateBrakeViewOptions {brakeElectricalParking:ViewOption(state: 0,reason: 0),brakeAutoHold:ViewOption(state: 0,reason: 0),brakeEscMode:ViewOption(state: 2,reason: 0),configuration:BrakeConfiguration(autoHoldLastMode:false,autoHoldOnOff:false,escOff:false,escSport:true,escTcsOff:true,escOffroad:false,systemtype:true),brakeHdcMode:ViewOption(state: 0,reason: 0)} 1
+2 aaapp CarComfort updateBrakeEscMode 3 1
+2 cluster hook installed
+2 aacar phone: PhoneService wrapper installed
+5 aaapp Sound updateMuteTheftProtection false 1
+5 aaapp Bluetooth updateAccessibleMode null null null
+5 aaapp Bluetooth updateBTState null null
+5 aaapp Bluetooth updateReconnectIndicator null null
+5 aaapp Bluetooth updateSupportedBTProfiles 0 1
+5 aaapp Bluetooth updateTrustedDevices 0 1
+5 aaapp Bluetooth updateUserFriendlyName 0 1
+5 aaapp Bluetooth updateA2DPUserSetting 0 1
+8 aaapp Bluetooth updateBTState 2 1
+8 aaapp Bluetooth updateReconnectIndicator [17] 1
+9 aaapp Bluetooth updateAccessibleMode [2] 1 1
+9 aaapp Bluetooth updateSupportedBTProfiles {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:90699930,latitude:611485327,directionSymbolic:255,directionAngle:161,speed:0,reliability:1536,height:408,visibleSatellites:9,usedSatellites:8,roadClass:0} 1
+9 aaapp Bluetooth updateTrustedDevices {telRegisterState:1,telLongProviderName:,telNumProviderName:,telRegMode:1} 1
+9 aaapp Bluetooth updateUserFriendlyName {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:90699930,latitude:611485327,directionSymbolic:255,directionAngle:161,speed:0,reliability:1536,height:408,visibleSatellites:9,usedSatellites:8,roadClass:0} 1
+9 aaapp Bluetooth updateA2DPUserSetting {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:90699930,latitude:611485327,directionSymbolic:255,directionAngle:161,speed:0,reliability:1536,height:408,visibleSatellites:9,usedSatellites:8,roadClass:0} 1
+10 aaapp Bluetooth updateSupportedBTProfiles {telRegisterState:1,telLongProviderName:fraenk,telNumProviderName:,telRegMode:1} 1
+10 aaapp Bluetooth updateTrustedDevices null null
+10 aaapp Bluetooth updateUserFriendlyName {telRegisterState:1,telLongProviderName:fraenk,telNumProviderName:,telRegMode:1} 1
+10 aaapp Bluetooth updateA2DPUserSetting {telRegisterState:1,telLongProviderName:fraenk,telNumProviderName:,telRegMode:1} 1
+11 aaapp Bluetooth updateSupportedBTProfiles null null
+11 aaapp Bluetooth updateTrustedDevices 80 1
+11 aaapp Bluetooth updateUserFriendlyName null null
+11 aaapp Bluetooth updateA2DPUserSetting null null
+2015-02-01 07:00:22 INSTALL_HMI_EXT rc=0
+[hmi-ext] Pruefe Voraussetzungen (Sun Feb 01 07:00:21 UTC 2015), Modus auto
+[hmi-ext] OK    kein SWDL-Modus
+[hmi-ext] OK    neues Jar auf der Karte
+[hmi-ext] OK    neue bundles.properties auf der Karte
+[hmi-ext] OK    OEM-Sicherung vorhanden (Update)
+[hmi-ext] OK    /extbin/apps/hmi/HMI beschreibbar
+[hmi-ext] OK: installiert. Wirkt ab dem naechsten Radiostart. Log: mods/log/hmi-ext.log
+14 aaapp Sound updateInputGainOffset 160 1
+14 aaapp Sound updateVolume 160 1
+14 no title 
+14 aaapp Sound updateEqualizer {} {}
+14 aaapp Sound updateNoiseCompensation 160 0
+14 aaapp Bluetooth updateTrustedDevices {longitudinalAcceleration:-0.0625,engineSpeed:768,powermeter:0,lateralAcceleration:0.02,relChargingAirPressure:0,absChargingAirPressure:0.98,currentOutputPower:0.0,yawRate:0.56,brakePressure:39.0,wheelAngle:12,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:5,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRigh
+15 aaapp Bluetooth updateTrustedDevices {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:90699913,latitude:611485311,directionSymbolic:255,directionAngle:161,speed:0,reliability:1536,height:408,visibleSatellites:10,usedSatellites:9,roadClass:0} 1
+16 aaapp Bluetooth updateTrustedDevices null null
+17 aaapp Bluetooth updateTrustedDevices {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:90699908,latitude:611485307,directionSymbolic:255,directionAngle:161,speed:0,reliability:1536,height:408,visibleSatellites:10,usedSatellites:9,roadClass:0} 1
+17 no title 
+18 aaapp Bluetooth updateTrustedDevices null null
+19 aaapp Bluetooth updateUserFriendlyName [14] 1
+19 aaapp Bluetooth updateA2DPUserSetting [14] 1
+20 aaapp Bluetooth updateSupportedBTProfiles [14] 1
+20 aaapp Bluetooth updateTrustedDevices [14] 1
+28 now: Augen auf
+43 aareboot: reboot requested, calling DSIPowerManagement.rebootSystem()
+0 AAHmiExt v1 started
+0 component started: aamedia.Component
+0 aamedia v1 running
+0 component started: aanav.Component
+0 aanav v1 running
+0 component started: aacar.Component
+0 aacar v1 running
+0 aacar tap on VehicleStates
+0 aacar tap on CarKombi
+0 aacar tap on GeneralVehicleStates
+0 aacar tap on TrafficRegulation
+0 aacar tap on DriverAssistance
+0 component started: aakeys.Component
+0 aakeys v1 running
+0 component started: aareboot.Component
+0 aareboot v1 running
+0 component started: aaapp.Component
+0 aaapp v3 running
+0 aaapp tap on CarComfort
+0 aaapp tap on Sound
+0 aaapp tap on Bluetooth
+0 component started: aaradio.Component
+0 aaradio v1 running
+0 aanav cfg test=0 dir_cw=0 dir_offset=0
+0 aaradio: station list 22
+1 aaapp CarComfort updateRGSViewOptions {beltPretensionerFrontDataLeft:ViewOption(state: 0,reason: 0),beltPretensionerFrontDataRight:ViewOption(state: 0,reason: 0),beltPretensionerRearDataLeft:ViewOption(state: 0,reason: 0),beltPretensionerRearDataRight:ViewOption(state: 0,reason: 0),preCrashSystem:ViewOption(state: 2,reason: 0),rgsSetFactoryDefault:ViewOption(state: 0,reason: 0),preSenseSystem:ViewOption(state: 0,reason: 0),preSenseWar
+1 aaapp CarComfort updateRGSPreCrashSystem true 1
+1 aaapp CarComfort updateDoorLockingViewOptions {message:ViewOption(state: 0,reason: 0),lockStatus:ViewOption(state: 0,reason: 0),windowStatus:ViewOption(state: 0,reason: 0),unlockingMode:ViewOption(state: 2,reason: 0),autoLock:ViewOption(state: 2,reason: 0),clBootLock:ViewOption(state: 0,reason: 0),mirrorProtection:ViewOption(state: 0,reason: 0),lockingConfirmation:ViewOption(state: 0,reason: 0),comfortOpen:ViewOption(state: 2,reason: 0),rainC
+1 aaapp CarComfort updateDoorLockingComfortOpenSettings {driverWindow:true,codriverWindow:true,driverRearWindow:true,codriverRearWindow:true,sunRoof:true,rearBlind:false} 1
+1 aaapp CarComfort updateDoorLockingUnlockingMode 3 1
+1 aaapp CarComfort updateDoorLockingAutoLock 2 1
+1 aaapp CarComfort updateDoorLockingRainClosing true 1
+1 aaapp CarComfort updateWiperViewOptions {wiperServicePosition:ViewOption(state: 0,reason: 0),wiperRainSensorOnOff:ViewOption(state: 2,reason: 0),wiperRainSensorConfig:ViewOption(state: 0,reason: 0),wiperRearWiping:ViewOption(state: 2,reason: 0),wiperTearsWiping:ViewOption(state: 0,reason: 0),wiperWinterPosition:ViewOption(state: 0,reason: 0),easyEntrySteeringColumn:ViewOption(state: 0,reason: 0),wiperSetFactoryDefault:ViewOption(state: 
+1 aaapp CarComfort updateWiperRainSensorOnOff true 1
+1 aaapp CarComfort updateWiperRearWiping false 1
+1 aaapp CarComfort updateRDKViewOptions {tireDisplay:ViewOption(state: 2,reason: 0),tireChanged:ViewOption(state: 0,reason: 0),pressureChanged:ViewOption(state: 2,reason: 0),systemOnOff:ViewOption(state: 0,reason: 0),speedLimit:ViewOption(state: 0,reason: 0),tireSetup:ViewOption(state: 0,reason: 0),configuration:RDKConfiguration(system:0,speedLimitAvailability:RDKSpeedLimitAvailability(speedLimit1:false,speedLimit2:false,speedLimit3:fal
+1 aaapp CarComfort updateRDKSystemOnOff false 1
+1 aaapp CarComfort updateRDKTireSetupSelectedTire 0 1
+1 aaapp CarComfort updateRDKTireDisplay {wheelStates:RDKWheelStates(frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:5,collectedState:0),wheelPressures:RDKWheelPressures(pressureUnit:0,frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:0),requiredWheelPressures:RDKWheelPressures(pressureUnit:0,frontLeft:0,frontRight:0,rearLeft:0,rearRight:0,spareWheel:0),wheelTemperatures:RDKWheelTemperatures(temperatureUnit:0,frontLef
+1 aaapp CarComfort updateRDKSpeedLimit 0 1
+1 aaapp CarComfort updateRDKPressureLevel 0 1
+1 aaapp CarComfort updateMirrorViewOptions {mirrorLowering:ViewOption(state: 2,reason: 0),mirrorSyncAdjust:ViewOption(state: 2,reason: 0),mirrorFolding:ViewOption(state: 2,reason: 0),mirrorDimming:ViewOption(state: 0,reason: 0),mirrorHeating:ViewOption(state: 0,reason: 0),mirrorSetFactoryDefault:ViewOption(state: 2,reason: 0)} 1
+1 aaapp CarComfort updateMirrorLowering true 1
+1 aaapp CarComfort updateMirrorSyncAdjust true 1
+1 aaapp CarComfort updateMirrorFolding true 1
+1 aaapp CarComfort updateMirrorDimming false 1
+1 aaapp CarComfort updateMirrorHeating false 1
+1 aaapp CarComfort updateBrakeViewOptions {brakeElectricalParking:ViewOption(state: 0,reason: 0),brakeAutoHold:ViewOption(state: 0,reason: 0),brakeEscMode:ViewOption(state: 2,reason: 0),configuration:BrakeConfiguration(autoHoldLastMode:false,autoHoldOnOff:false,escOff:false,escSport:true,escTcsOff:true,escOffroad:false,systemtype:true),brakeHdcMode:ViewOption(state: 0,reason: 0)} 1
+1 aaapp CarComfort updateBrakeEscMode 3 1
+1 aacar phone: PhoneService wrapper installed
+1 cluster hook installed
+4 aaapp Sound updateMuteTheftProtection false 1
+5 aaapp Bluetooth updateAccessibleMode null null null
+5 aaapp Bluetooth updateBTState null null
+5 aaapp Bluetooth updateReconnectIndicator null null
+5 aaapp Bluetooth updateSupportedBTProfiles null null
+5 aaapp Bluetooth updateTrustedDevices null null
+5 aaapp Bluetooth updateUserFriendlyName null null
+5 aaapp Bluetooth updateA2DPUserSetting null null
+8 aaapp Bluetooth updateBTState 8 1
+8 aaapp Bluetooth updateReconnectIndicator 3 1
+8 aaapp Bluetooth updateSupportedBTProfiles 3 1
+8 aaapp Bluetooth updateTrustedDevices 8 1
+8 aaapp Bluetooth updateUserFriendlyName 3 1
+8 aaapp Bluetooth updateA2DPUserSetting 3 1
+10 aaapp Bluetooth updateTrustedDevices null null
+13 no title 
+13 aaapp Sound updateInputGainOffset 160 1
+13 aaapp Sound updateVolume 160 1
+13 aaapp Sound updateEqualizer {} {}
+13 aaapp Sound updateNoiseCompensation 160 0
+15 no title 
+15 aaapp Bluetooth updateTrustedDevices {longitudinalAcceleration:-0.0625,engineSpeed:768,powermeter:0,lateralAcceleration:0.02,relChargingAirPressure:0,absChargingAirPressure:0.98,currentOutputPower:0.0,yawRate:0.52,brakePressure:39.6,wheelAngle:12,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:5,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRigh
+16 aaapp Bluetooth updateTrustedDevices {state:2,vdop:0.0,hdop:0.0,pdop:0.0,longitude:90699621,latitude:611485408,directionSymbolic:255,directionAngle:161,speed:0,reliability:1536,height:409,visibleSatellites:10,usedSatellites:9,roadClass:0} 1
+17 aaapp Bluetooth updateTrustedDevices {longitudinalAcceleration:-0.0625,engineSpeed:768,powermeter:0,lateralAcceleration:0.02,relChargingAirPressure:0,absChargingAirPressure:0.98,currentOutputPower:0.0,yawRate:0.53,brakePressure:39.6,wheelAngle:12,acceleratorPosition:0,vehicleSpeed:CarBCSpeed(speedValueState:1,speedValue:0.0,speedUnit:0),currentTorque:5,systemCycleDistance:0,torqueDistributionFrontLeft:-100,torqueDistributionFrontRigh
+18 aaapp Bluetooth updateTrustedDevices [14] 1
+23 now: Augen auf
+54 aanav: cluster on (AA guidance, OEM navigation idle)
+54 aanav show main=21 dir=128 m=0 src=2 ev=34 side=0 exit=4 angle=-1 rb=exit*90 road=L692
+54 navsd: force rg=1 info=0
+54 probe show: rg732=1 nav733=1 md=21/128
+54 navsd: tap on function 17
+54 navsd f17 -> rg_Status=1 (forced from 0)
+54 navsd: tap on function 18
+54 navsd f18 -> dist=0 unit=0 valid=false
+54 navsd: tap on function 20
+54 navsd f20 -> turnTo='L692' sign=''
+54 navsd: tap on function 21
+54 navsd f21 -> destDist=0 unit=0 valid=true
+54 navsd: tap on function 22
+54 navsd f22 -> destTime=0:0 type=0
+54 navsd: tap on function 23
+54 navsd f23 -> main=21 dir=128 z=0 side=''
+54 navsd: tap on function 38
+54 navsd f38 -> infoStates=0 (forced from 6)
+54 navsd: tap on function 39
+54 navsd f39 -> rgType=3
+56 aanav: resend every ms 3000
+57 aaradio: station list 22
+57 aaapp Sound updateSurroundOnOff 156 1
+62 navsd f38 -> infoStates=0 (forced from 1)
+62 navsd f23 -> main=0 dir=0 z=0 side=''
+62 navsd f20 -> turnTo='' sign=''
+62 navsd f18 -> dist=-1 unit=255 valid=false
+62 navsd f21 -> destDist=0 unit=0 valid=false
+62 aanav: cluster released
+62 navsd: force off
+62 probe release: rg732=0 nav733=1 md=0/0
+62 navsd f17 -> rg_Status=0
+62 navsd f38 -> infoStates=1
+62 aanav leave: navigation reported off for the cluster page switch
+64 aanav leave: navigation state restored
+66 navsd f38 -> infoStates=6
+68 navsd f18 -> dist=0 unit=0 valid=false
+68 navsd f21 -> destDist=0 unit=0 valid=true
+68 navsd f23 -> main=21 dir=128 z=0 side=''
+68 navsd f20 -> turnTo='L692' sign=''
+68 navsd f18 -> dist=7000 unit=0 valid=true
+68 navsd f21 -> destDist=51 unit=1 valid=true
+68 navsd f22 -> destTime=0:7 type=0
+68 aanav: cluster on (AA guidance, OEM navigation idle)
+68 navsd: force rg=1 info=0
+68 probe show: rg732=1 nav733=1 md=21/128
+68 navsd f17 -> rg_Status=1 (forced from 0)
+68 navsd f38 -> infoStates=0 (forced from 6)
+73 aaradio: station list 21
+73 aaapp Sound updateInputGainOffset 104 1
+73 aaapp Sound updateVolume 104 1
+73 aaapp Sound updateNoiseCompensation 104 0
+82 aaapp Sound updateBalance 156 1
+82 aaapp Sound updateBass 156 1
+82 aaapp Sound updateFader 156 1
+82 aaapp Sound updateInputGainOffset 122 0
+82 aaapp Sound updateSubwoofer 156 1
+82 aaapp Sound updateSurroundLevel 156 1
+82 aaapp Sound updateTreble 156 1
+82 aaapp Sound updateVolume 156 1
+82 aaapp Sound updateMiddle 156 1
+82 aaapp Sound updateNoiseCompensation 122 0
+82 aaapp Sound updatePresetPosition 156 1
+82 aaapp Sound updatePresetEQ 156 1
+82 aaapp Sound updateSubwooferActivity 156 1
+93 aaradio: station list 22
+107 aaradio: station list 22
+111 aaapp Bluetooth updateAccessibleMode 13 255 1
+112 aaapp Bluetooth updateAccessibleMode null null null
+117 aaapp Bluetooth updateAccessibleMode 9 163 1
+120 aaapp Bluetooth updateAccessibleMode null null null
+121 aaapp Bluetooth updateAccessibleMode 9 161 1
+123 aaapp Bluetooth updateAccessibleMode null null null
+123 aaradio: station list 22
+126 navsd f23 -> main=11 dir=0 z=0 side=''
+126 aanav show main=11 dir=0 m=720 src=2 ev=45 side=0 exit=4 angle=-1 road=L692
+126 probe show: rg732=1 nav733=1 md=11/0
+126 aaapp Bluetooth updateAccessibleMode 9 161 1
+127 navsd f18 -> dist=8000 unit=0 valid=true
+128 navsd f21 -> destDist=35 unit=1 valid=true
+128 navsd f22 -> destTime=0:6 type=0
+128 aaapp Bluetooth updateAccessibleMode null null null
+129 aaapp Bluetooth updateAccessibleMode 9 156 1
+130 navsd f23 -> main=13 dir=192 z=0 side=''
+130 navsd f20 -> turnTo='L561 - Heedfelder Landstraße' sign=''
+130 navsd f18 -> dist=7000 unit=0 valid=true
+130 aanav show main=13 dir=192 m=730 src=2 ev=8 side=0 exit=4 angle=-1 road=L561 - Heedfelder Landstraße
+130 probe show: rg732=1 nav733=1 md=13/192
+130 aaapp Bluetooth updateAccessibleMode null null null
+131 aaapp Bluetooth updateAccessibleMode 9 150 1

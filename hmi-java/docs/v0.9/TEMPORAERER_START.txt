@@ -1,0 +1,19 @@
+Entwicklungsnotiz, keine freigegebene Installationsanleitung
+
+Die originale runHMI.sh setzt:
+PARAMETERS="$PARAMETERS -Xbootclasspath:$BOOTCLASSPATH"
+
+Bei einem spaeteren kontrollierten Start EINER HMI auf dem Pruefstand muessen
+nach diesem Parameter die folgenden zusaetzlichen JVM-Argumente an J9 gehen:
+-Xbootclasspath/p:/sdc1/projectionkeys/ProjectionKeysActive_EXPERIMENTAL.jar
+-Dprojectionkeys.modefile=/sdc1/projectionkeys/mode.txt
+
+Bei Slot 2 beide Pfade auf /sdc2 umstellen. Der Marker bleibt zunaechst OFF.
+Dies ist nur die Argumentdefinition. Kein Hot-Load einer laufenden JVM.
+Der Startmechanismus (Supervisor, Stop/Start, Rueckfall) ist nicht verifiziert.
+Deshalb enthaelt dieses Paket bewusst kein Restart-/Flash-/Autostart-Skript.
+Ein zweiter MIBMain-Prozess darf nicht gestartet werden.
+
+Der Quellcode des Modusskripts dokumentiert den spaeteren Laufzeit-Umschalter.
+Er setzt voraus, dass der Overlay-Start bereits kontrolliert gelungen und
+separat nachgewiesen ist. Das Skript allein kann den Patch nicht laden.

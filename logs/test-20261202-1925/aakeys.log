@@ -1,0 +1,99 @@
+1422774010 key tap on, updateKey2=#3 updateEncoder2=#4
+1422774010 aa tap on
+1422774025 AA videoAvailable=1
+1422774027 AA videoAvailable=1
+1422774010 key tap on, updateKey2=#3 updateEncoder2=#4
+1422774010 aa tap on
+1422774020 AA videoAvailable=1
+1422774020 AA videoAvailable=1
+1422774010 key tap on, updateKey2=#3 updateEncoder2=#4
+1422774010 aa tap on
+1422774021 AA videoAvailable=1
+1422774022 AA videoAvailable=1
+1422774285 KEY kbd=13 key=17 st=1 x=0 1 aa=?
+1422774287 AA videoAvailable=0
+1422774292 cfg reloaded, rules=5 remap=1
+1422774010 key tap on, updateKey2=#3 updateEncoder2=#4
+1422774010 aa tap on
+1422774022 AA videoAvailable=1
+1422774023 AA videoAvailable=1
+1422774010 key tap on, updateKey2=#3 updateEncoder2=#4
+1422774010 aa tap on
+1422774028 AA videoAvailable=1
+1422774030 AA videoAvailable=1
+1422774069 KEY kbd=4 key=36 st=1 x=0 1 aa=?
+1422774069 KEY kbd=4 key=36 st=0 x=12 1 aa=?
+1422774071 KEY kbd=4 key=37 st=1 x=87 1 aa=?
+1422774071 KEY kbd=4 key=37 st=0 x=9 1 aa=?
+1422774071 KEY kbd=4 key=40 st=1 x=27 1 aa=?
+1422774071 KEY kbd=4 key=40 st=0 x=9 1 aa=?
+1422774200 KEY kbd=13 key=78 st=1 x=0 1 aa=?
+1422774200 AA videoAvailable=0
+1422774210 KEY kbd=13 key=78 st=0 x=0 1 aa=?
+1422774228 KEY kbd=13 key=16 st=1 x=0 1 aa=?
+1422774228 KEY kbd=13 key=16 st=0 x=16 1 aa=?
+1422774231 KEY kbd=13 key=16 st=1 x=0 1 aa=?
+1422774231 KEY kbd=13 key=16 st=0 x=14 1 aa=?
+1422774234 KEY kbd=13 key=16 st=1 x=0 1 aa=?
+1422774234 KEY kbd=13 key=16 st=0 x=14 1 aa=?
+1422774236 KEY kbd=13 key=16 st=1 x=157 1 aa=?
+1422774236 KEY kbd=13 key=16 st=0 x=13 1 aa=?
+1422774240 KEY kbd=13 key=16 st=1 x=0 1 aa=?
+1422774241 KEY kbd=13 key=16 st=0 x=14 1 aa=?
+1422774246 KEY kbd=13 key=16 st=1 x=0 1 aa=?
+1422774246 KEY kbd=13 key=16 st=0 x=15 1 aa=?
+1422774249 KEY kbd=13 key=16 st=1 x=243 1 aa=?
+1422774249 KEY kbd=13 key=16 st=0 x=13 1 aa=?
+1422774252 KEY kbd=13 key=16 st=1 x=0 1 aa=?
+1422774252 KEY kbd=13 key=16 st=0 x=15 1 aa=?
+1422774256 KEY kbd=13 key=16 st=1 x=0 1 aa=?
+1422774256 KEY kbd=13 key=16 st=0 x=12 1 aa=?
+1422774304 KEY kbd=13 key=16 st=1 x=0 1 aa=?
+1422774304 KEY kbd=13 key=16 st=0 x=14 1 aa=?
+1422774341 KEY kbd=13 key=78 st=1 x=0 1 aa=?
+1422774341 KEY kbd=13 key=78 st=0 x=15 1 aa=?
+1422774342 AA videoAvailable=1
+1422774386 KEY kbd=13 key=78 st=1 x=0 1 aa=?
+1422774386 AA videoAvailable=0
+1422774396 KEY kbd=13 key=78 st=0 x=0 1 aa=?
+1422774400 KEY kbd=13 key=16 st=1 x=0 1 aa=?
+1422774400 KEY kbd=13 key=16 st=0 x=16 1 aa=?
+1422774404 KEY kbd=13 key=16 st=1 x=0 1 aa=?
+1422774404 KEY kbd=13 key=16 st=0 x=17 1 aa=?
+1422774406 KEY kbd=13 key=16 st=1 x=244 1 aa=?
+1422774407 KEY kbd=13 key=16 st=0 x=19 1 aa=?
+1422774412 KEY kbd=13 key=16 st=1 x=0 1 aa=?
+1422774412 KEY kbd=13 key=16 st=0 x=15 1 aa=?
+1422774549 KEY kbd=13 key=16 st=1 x=0 1 aa=?
+1422774550 KEY kbd=13 key=16 st=0 x=17 1 aa=?
+1422774551 KEY kbd=13 key=16 st=1 x=113 1 aa=?
+1422774551 KEY kbd=13 key=16 st=0 x=13 1 aa=?
+1422774553 KEY kbd=13 key=16 st=1 x=188 1 aa=?
+1422774553 KEY kbd=13 key=16 st=0 x=14 1 aa=?
+1422774557 KEY kbd=13 key=16 st=1 x=0 1 aa=?
+1422774557 KEY kbd=13 key=16 st=0 x=17 1 aa=?
+1422774592 KEY kbd=13 key=78 st=1 x=0 1 aa=?
+1422774592 KEY kbd=13 key=78 st=0 x=10 1 aa=?
+1422774606 AA videoAvailable=1
+1422774634 AA videoAvailable=0
+1422774648 AA videoAvailable=1
+1422774652 KEY kbd=4 key=42 st=1 x=0 1 aa=?
+1422774652 KEY kbd=4 key=42 st=0 x=12 1 aa=?
+1422774652 KEY kbd=4 key=42 st=1 x=15 1 aa=?
+1422774652 KEY kbd=4 key=42 st=0 x=15 1 aa=?
+1422774652 KEY kbd=4 key=42 st=1 x=15 1 aa=?
+1422774652 KEY kbd=4 key=42 st=0 x=9 1 aa=?
+1422774725 KEY kbd=13 key=17 st=1 x=0 1 aa=?
+1422774728 AA videoAvailable=0
+1422774010 key tap on, updateKey2=#3 updateEncoder2=#4
+1422774010 aa tap on
+1422774023 AA videoAvailable=1
+1422774023 AA videoAvailable=1
+1422774011 key tap on, updateKey2=#3 updateEncoder2=#4
+1422774011 aa tap on
+1422774027 AA videoAvailable=1
+1422774030 AA videoAvailable=1
+1422774011 key tap on, updateKey2=#3 updateEncoder2=#4
+1422774011 aa tap on
+1422774025 AA videoAvailable=1
+1422774025 AA videoAvailable=1

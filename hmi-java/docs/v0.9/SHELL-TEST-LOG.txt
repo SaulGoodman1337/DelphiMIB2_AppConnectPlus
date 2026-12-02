@@ -1,0 +1,35 @@
+PASS /bin/dash ok
+PASS /bin/dash no_listener
+PASS /bin/dash status_error
+PASS /bin/dash active_fail
+PASS /bin/dash active_marker
+PASS /bin/dash base_fail
+PASS /bin/dash base_marker
+PASS /bin/dash overlay_fail
+PASS /bin/dash overlay_marker
+PASS /bin/dash router_fail
+PASS /bin/dash router_marker
+PASS /bin/dash missing_oem
+PASS /bin/dash missing_router_dsi
+PASS /bin/dash missing_package
+PASS /bin/bash ok
+PASS /bin/bash no_listener
+PASS /bin/bash status_error
+PASS /bin/bash active_fail
+PASS /bin/bash active_marker
+PASS /bin/bash base_fail
+PASS /bin/bash base_marker
+PASS /bin/bash overlay_fail
+PASS /bin/bash overlay_marker
+PASS /bin/bash router_fail
+PASS /bin/bash router_marker
+PASS /bin/bash missing_oem
+PASS /bin/bash missing_router_dsi
+PASS /bin/bash missing_package
+PASS ZIP CRC / classfile 46 ProjectionKeysActive_EXPERIMENTAL.jar
+PASS ZIP CRC / classfile 46 HmiPassiveOverlay.jar
+PASS ZIP CRC / classfile 46 ActiveSelfTest.jar
+PASS ZIP CRC / classfile 46 RouterCore.jar
+PASS ZIP CRC / classfile 46 HmiClassProbe.jar
+PASS ZIP CRC / classfile 46 RouterSelfTest.jar
+PASS 28 combined shell scenarios; Linux mock, not QNX

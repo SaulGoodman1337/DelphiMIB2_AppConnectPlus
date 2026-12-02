@@ -1,0 +1,69 @@
+#!/bin/sh
+# MIB2 SD-Overlay Starter. Liegt an der Stelle von /extbin/apps/bin/AndroidAuto.
+# procman startet "AndroidAuto -t" ueber PATH; dieses Skript ersetzt sich per exec
+# (gleiche PID) durch die AndroidAuto-Variante von der SD-Karte, ohne Karte durch
+# das OEM-Binary AndroidAuto.oem. Kein Neustart, kein Warten auf den SD-Hook.
+# STARTER_VERSION=7 (install-starter.sh aktualisiert aeltere Starter anhand dieser Zeile)
+OEM=/extbin/apps/bin/AndroidAuto.oem
+RUN=/ramdisk/sdmods
+LIBSIZE=1621327
+
+# v7: AA-Protokoll-Test (Schalter mods/AA_PROTO, Inhalt 6 oder 7, leer = 7).
+# Liegt eine gepatchte libautoreceiver.so.1 im RAM, wird sie per LD_LIBRARY_PATH
+# vor die OEM-Bibliothek in /extbin/apps/lib gestellt. Nur fuer Varianten, nie fuer OEM.
+proto_env() {
+    [ -f $RUN/lib/libautoreceiver.so.1 ] || return 0
+    LD_LIBRARY_PATH=$RUN/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+    export LD_LIBRARY_PATH
+}
+
+# Neustart durch procman: Kopie aus diesem Boot liegt schon im RAM
+[ -x $RUN/AndroidAuto ] && { proto_env; exec $RUN/AndroidAuto "$@"; }
+
+waitfor /sdc1 5 >/dev/null 2>&1
+for SD in /sdc1 /sdc2; do
+    M=$SD/mods
+    [ -f $M/ENABLE_AA ] || continue
+    V=""
+    # Hoechste Nummer gewinnt: Schalter mods/AA_RCn waehlt mods/aa/AndroidAuto.RCn-*
+    # (AA_RC6 = RC6-OEM-Identity). Kuenftige Varianten brauchen kein Starter-Update.
+    best=0
+    for sw in $M/AA_RC*; do
+        [ -f "$sw" ] || continue
+        n=${sw##*/AA_RC}
+        case "$n" in ""|*[!0-9]*) continue ;; esac
+        [ "$n" -gt "$best" ] || continue
+        if [ "$n" = 6 ] && [ -f $M/aa/AndroidAuto.RC6-OEM-Identity ]; then
+            best=6; V=RC6-OEM-Identity; continue
+        fi
+        for f in $M/aa/AndroidAuto.RC$n-*; do
+            [ -f "$f" ] && { best=$n; V=${f##*/AndroidAuto.}; break; }
+        done
+    done
+    [ -z "$V" ] && [ -f $M/AA_DEV_IDENTITY ] && V=RC6-Dev-Bench
+    [ -n "$V" ] || V=RC7-Pipeline
+    [ -f $M/aa/AndroidAuto.$V ] || continue
+    waitfor /ramdisk 5 >/dev/null 2>&1
+    mkdir -p $RUN 2>/dev/null
+    # Kartenwurzel fuer AA (keine festen /sdcN-Pfade) und bereinigte Config im RAM
+    echo "$SD" | awk '{printf "%s", $0}' > $RUN/card 2>/dev/null
+    mkdir -p $M/log 2>/dev/null
+    if [ -f $M/aa/aa.cfg ]; then
+        awk -v sd="$SD" -f $M/starter/cfg2ram.awk $M/aa/aa.cfg > $RUN/aa.cfg 2>/dev/null || cp $M/aa/aa.cfg $RUN/aa.cfg 2>/dev/null
+    fi
+    if [ -f $M/AA_PROTO ]; then
+        P=""; read P < $M/AA_PROTO 2>/dev/null
+        case "$P" in 6*) P=6 ;; *) P=7 ;; esac   # auch mit Windows-Zeilenende
+        L=$M/aa/lib/libautoreceiver.so.1.v$P
+        if [ "$(ls -l $L 2>/dev/null | awk '{print $5}')" = "$LIBSIZE" ]; then
+            mkdir -p $RUN/lib 2>/dev/null
+            cp $L $RUN/lib/libautoreceiver.so.1.part 2>/dev/null && mv $RUN/lib/libautoreceiver.so.1.part $RUN/lib/libautoreceiver.so.1 && echo "1.$P" > $RUN/proto
+        fi
+    fi
+    if cp $M/aa/AndroidAuto.$V $RUN/AndroidAuto.part 2>/dev/null && chmod 755 $RUN/AndroidAuto.part && mv $RUN/AndroidAuto.part $RUN/AndroidAuto; then
+        echo "$V" > $RUN/AndroidAuto.variant
+        proto_env
+        exec $RUN/AndroidAuto "$@"
+    fi
+done
+exec $OEM "$@"

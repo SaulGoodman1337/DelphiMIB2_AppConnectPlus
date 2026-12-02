@@ -1,0 +1,348 @@
+index	VA_hex	size	type	bind	visibility	section	mangled	demangled
+0	00000000	0	NOTYPE	LOCAL	DEFAULT	UND		
+1	00175db8	20	OBJECT	GLOBAL	DEFAULT	17	_ZTV23PlayedFrameReaderThread	vtable for PlayedFrameReaderThread
+2	00175fe8	20	OBJECT	GLOBAL	DEFAULT	17	_ZTV14xAppFacadeBase	vtable for xAppFacadeBase
+3	00175c68	36	OBJECT	GLOBAL	DEFAULT	17	_ZTV10SinkThread	vtable for SinkThread
+4	00104800	0	FUNC	GLOBAL	DEFAULT	UND	CRC32_new	CRC32_new
+5	0010480c	0	FUNC	GLOBAL	DEFAULT	UND	sem_init	sem_init
+6	00104818	0	FUNC	GLOBAL	DEFAULT	UND	screen_get_buffer_property_iv	screen_get_buffer_property_iv
+7	00000000	0	OBJECT	GLOBAL	DEFAULT	UND	_ZTV9AudioSink	vtable for AudioSink
+8	00104824	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Get_Thread_Name_Self	SAL_Get_Thread_Name_Self
+9	00104830	0	FUNC	GLOBAL	DEFAULT	UND	screen_destroy_context	screen_destroy_context
+10	0010483c	0	FUNC	GLOBAL	DEFAULT	UND	rewind	rewind
+11	00104848	0	FUNC	GLOBAL	DEFAULT	UND	_ZN11SensorBatchC1Ev	SensorBatch::SensorBatch()
+12	0013d9a8	164	FUNC	GLOBAL	DEFAULT	10	MP_MediaPlayerNotificationThread	MP_MediaPlayerNotificationThread
+13	00000000	0	NOTYPE	WEAK	DEFAULT	UND	__register_frame_info	__register_frame_info
+14	0012bfc4	40	FUNC	WEAK	DEFAULT	10	_ZNSt3setIiSt4lessIiESaIiEED1Ev	std::set<int, std::less<int>, std::allocator<int> >::~set()
+15	00175e38	40	OBJECT	GLOBAL	DEFAULT	17	_ZTV25AaRegisterVendorExtension	vtable for AaRegisterVendorExtension
+16	00104860	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Create_Thread	SAL_Create_Thread
+17	0010486c	0	FUNC	GLOBAL	DEFAULT	UND	pthread_attr_setschedparam	pthread_attr_setschedparam
+18	00175ee0	24	OBJECT	WEAK	DEFAULT	17	_ZTV21IAudioSourceCallbacks	vtable for IAudioSourceCallbacks
+19	00104878	0	FUNC	GLOBAL	DEFAULT	UND	screen_flush_context	screen_flush_context
+20	00104884	0	FUNC	GLOBAL	DEFAULT	UND	calloc	calloc
+21	00104890	0	FUNC	GLOBAL	DEFAULT	UND	_Znaj	operator new[](unsigned int)
+22	00176670	4	OBJECT	GLOBAL	DEFAULT	21	_ZN10SinkThread11spoInstanceE	SinkThread::spoInstance
+23	00000000	0	OBJECT	GLOBAL	DEFAULT	UND	_ZTV13MediaSinkBase	vtable for MediaSinkBase
+24	0010489c	0	FUNC	GLOBAL	DEFAULT	UND	pthread_attr_setinheritsched	pthread_attr_setinheritsched
+25	001048a8	0	FUNC	GLOBAL	DEFAULT	UND	_ZN6google8protobuf8internal21StringTypeHandlerBase3NewEv	google::protobuf::internal::StringTypeHandlerBase::New()
+26	001048b4	0	FUNC	GLOBAL	DEFAULT	UND	clock_gettime	clock_gettime
+27	001048c0	0	FUNC	GLOBAL	DEFAULT	UND	open	open
+28	001048cc	0	FUNC	GLOBAL	DEFAULT	UND	_ZN13MediaSinkBase9ackFramesEij	MediaSinkBase::ackFrames(int, unsigned int)
+29	00175fd0	20	OBJECT	GLOBAL	DEFAULT	17	_ZTVN3sal6ThreadE	vtable for sal::Thread
+30	001048d8	0	FUNC	GLOBAL	DEFAULT	UND	pthread_attr_setdetachstate	pthread_attr_setdetachstate
+31	001048e4	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Receive	SAL_Receive
+32	001048f0	0	FUNC	GLOBAL	DEFAULT	UND	screen_get_window_property_pv	screen_get_window_property_pv
+33	00113e04	68	FUNC	WEAK	DEFAULT	10	toupper	toupper
+34	001048fc	0	FUNC	GLOBAL	DEFAULT	UND	_ZN17BluetoothEndpoint27registerCarBluetoothAddressERKSs	BluetoothEndpoint::registerCarBluetoothAddress(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+35	0012c750	1692	FUNC	WEAK	DEFAULT	10	_ZNSt5_TreeISt12_Tset_traitsIiSt4lessIiESaIiELb0EEE7_InsertEbPNSt9_Tree_nodIS4_E5_NodeERKi	std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::_Insert(bool, std::_Tree_nod<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::_Node*, int const&)
+36	00106274	44	FUNC	WEAK	DEFAULT	10	_ZNKSt11logic_error4whatEv	std::logic_error::what() const
+37	00104908	0	FUNC	GLOBAL	DEFAULT	UND	_ZdaPv	operator delete[](void*)
+38	00104914	0	FUNC	GLOBAL	DEFAULT	UND	_ZN20ProtocolEndpointBase15onChannelOpenedEh	ProtocolEndpointBase::onChannelOpened(unsigned char)
+39	00104920	0	FUNC	GLOBAL	DEFAULT	UND	atomic_sub_value	atomic_sub_value
+40	00175d08	48	OBJECT	GLOBAL	DEFAULT	17	_ZTV20AaVideoSinkCallbacks	vtable for AaVideoSinkCallbacks
+41	0010492c	0	FUNC	GLOBAL	DEFAULT	UND	_ZN10SslWrapperC1Ev	SslWrapper::SslWrapper()
+42	00104938	0	FUNC	GLOBAL	DEFAULT	UND	usleep	usleep
+43	00104944	0	FUNC	GLOBAL	DEFAULT	UND	memcpy	memcpy
+44	00104950	0	FUNC	GLOBAL	DEFAULT	UND	_ZN9SemaphoreD1Ev	Semaphore::~Semaphore()
+45	001766a4	4	OBJECT	GLOBAL	DEFAULT	21	_ZN10SensorData11spoInstanceE	SensorData::spoInstance
+46	0010495c	0	FUNC	GLOBAL	DEFAULT	UND	_ZN11InputSource11reportTouchEyiPKjS1_S1_ii	InputSource::reportTouch(unsigned long long, int, unsigned int const*, unsigned int const*, unsigned int const*, int, int)
+47	00000000	0	NOTYPE	WEAK	DEFAULT	UND	_Jv_RegisterClasses	_Jv_RegisterClasses
+48	00104968	0	FUNC	GLOBAL	DEFAULT	UND	_ZN12SensorSource15reportSpeedDataEibbbi	SensorSource::reportSpeedData(int, bool, bool, bool, int)
+49	00104974	0	FUNC	GLOBAL	DEFAULT	UND	sleep	sleep
+50	00104980	0	FUNC	GLOBAL	DEFAULT	UND	realloc	realloc
+51	0010498c	0	FUNC	GLOBAL	DEFAULT	UND	_ZN9Transport11waitForExitEv	Transport::waitForExit()
+52	00104998	0	FUNC	GLOBAL	DEFAULT	UND	vfprintf	vfprintf
+53	001049a4	0	FUNC	GLOBAL	DEFAULT	UND	_ZN9Transport5startEv	Transport::start()
+54	00000000	0	OBJECT	GLOBAL	DEFAULT	UND	_ZTV20ProtocolEndpointBase	vtable for ProtocolEndpointBase
+55	00106e7c	260	FUNC	WEAK	DEFAULT	10	_ZNSs5_GrowEjb	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Grow(unsigned int, bool)
+56	0011c9a0	52	FUNC	WEAK	DEFAULT	10	_ZN10shared_ptrI8IoBufferED1Ev	shared_ptr<IoBuffer>::~shared_ptr()
+57	001065c0	92	FUNC	WEAK	DEFAULT	10	_ZNSsC1EPKc	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string(char const*)
+58	00176608	4	OBJECT	GLOBAL	DEFAULT	21	errno	errno
+59	001049b0	0	FUNC	GLOBAL	DEFAULT	UND	_ZN12SensorSource23reportDrivingStatusDataEi	SensorSource::reportDrivingStatusData(int)
+60	00167d38	0	FUNC	GLOBAL	DEFAULT	11	_fini	_fini
+61	001049bc	0	FUNC	GLOBAL	DEFAULT	UND	pthread_attr_init	pthread_attr_init
+62	00175eb0	20	OBJECT	GLOBAL	DEFAULT	17	_ZTV22MicrophoneReaderThread	vtable for MicrophoneReaderThread
+63	001438e8	68	FUNC	GLOBAL	DEFAULT	10	_ZN3sal6Thread14threadFunctionEPv	sal::Thread::threadFunction(void*)
+64	00126098	668	FUNC	GLOBAL	DEFAULT	10	_Z12Callback_Log16proxy_traceLevelPc	Callback_Log(proxy_traceLevel, char*)
+65	001049c8	0	FUNC	GLOBAL	DEFAULT	UND	aoa_disconnect	aoa_disconnect
+66	00000000	0	OBJECT	GLOBAL	DEFAULT	UND	_ZTV6Thread	vtable for Thread
+67	001049d4	0	FUNC	GLOBAL	DEFAULT	UND	remove	remove
+68	0011c160	140	FUNC	WEAK	DEFAULT	10	_ZN10shared_ptrI7ChannelE6putRefEv	shared_ptr<Channel>::putRef()
+69	00106350	80	FUNC	WEAK	DEFAULT	10	_ZNSt12length_errorD0Ev	std::length_error::~length_error()
+70	001766b4	128	OBJECT	GLOBAL	DEFAULT	21	contextMic	contextMic
+71	001049e0	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Sleep	SAL_Sleep
+72	00175ef8	52	OBJECT	GLOBAL	DEFAULT	17	_ZTV12AaController	vtable for AaController
+73	001049ec	0	FUNC	GLOBAL	DEFAULT	UND	_ZN10Controller18setNavigationFocusE12NavFocusType	Controller::setNavigationFocus(NavFocusType)
+74	00168180	24	OBJECT	WEAK	DEFAULT	12	_ZTVSt12out_of_range	vtable for std::out_of_range
+75	00000000	0	FUNC	WEAK	DEFAULT	UND	__cxa_finalize	__cxa_finalize
+76	00104a04	0	FUNC	GLOBAL	DEFAULT	UND	sched_get_priority_max	sched_get_priority_max
+77	00104a10	0	FUNC	GLOBAL	DEFAULT	UND	_ZN15VendorExtension8sendDataEPvj	VendorExtension::sendData(void*, unsigned int)
+78	0017666c	4	OBJECT	GLOBAL	DEFAULT	21	_ZN6Server11spoInstanceE	Server::spoInstance
+79	00104a1c	0	FUNC	GLOBAL	DEFAULT	UND	_ZN6ThreadD2Ev	Thread::~Thread()
+80	00104a28	0	FUNC	GLOBAL	DEFAULT	UND	mkdir	mkdir
+81	00175fa0	16	OBJECT	GLOBAL	DEFAULT	17	_ZTVN3sal11ApplicationE	vtable for sal::Application
+82	00104a34	0	FUNC	GLOBAL	DEFAULT	UND	malloc	malloc
+83	00104a40	0	FUNC	GLOBAL	DEFAULT	UND	_ZdlPv	operator delete(void*)
+84	00104a4c	0	FUNC	GLOBAL	DEFAULT	UND	_init_array	_init_array
+85	00104a58	0	FUNC	GLOBAL	DEFAULT	UND	__get_errno_ptr	__get_errno_ptr
+86	00104a64	0	FUNC	GLOBAL	DEFAULT	UND	_ZN10SslWrapperD1Ev	SslWrapper::~SslWrapper()
+87	00104a70	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Unsubscribe	SAL_Unsubscribe
+88	0012e2f8	180	FUNC	WEAK	DEFAULT	10	_ZNSt5_TreeISt12_Tset_traitsIiSt4lessIiESaIiELb0EEE6_EraseEPNSt9_Tree_nodIS4_E5_NodeE	std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::_Erase(std::_Tree_nod<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::_Node*)
+89	00104a7c	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Wait_Destroyed	SAL_Wait_Destroyed
+90	00176610	24	OBJECT	GLOBAL	DEFAULT	21	_ZTVSt9exception	vtable for std::exception
+91	00106450	80	FUNC	WEAK	DEFAULT	10	_ZNSt12out_of_rangeD0Ev	std::out_of_range::~out_of_range()
+92	00104a88	0	FUNC	GLOBAL	DEFAULT	UND	strlen	strlen
+93	00104a94	0	FUNC	GLOBAL	DEFAULT	UND	_ZN10Controller18sendByeByeResponseEv	Controller::sendByeByeResponse()
+94	00104aa0	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Set_Thread_Priority	SAL_Set_Thread_Priority
+95	00104aac	0	FUNC	GLOBAL	DEFAULT	UND	_ZN11GalReceiver5startEv	GalReceiver::start()
+96	00104ab8	0	FUNC	GLOBAL	DEFAULT	UND	screen_create_context	screen_create_context
+97	00104ac4	0	FUNC	GLOBAL	DEFAULT	UND	sched_get_priority_min	sched_get_priority_min
+98	00129e74	684	FUNC	GLOBAL	DEFAULT	10	_Z14DSPLogCallBack16proxy_traceLevelPc	DSPLogCallBack(proxy_traceLevel, char*)
+99	00104ad0	0	FUNC	GLOBAL	DEFAULT	UND	strtol	strtol
+100	00104adc	0	FUNC	GLOBAL	DEFAULT	UND	delay	delay
+101	00104ae8	0	FUNC	GLOBAL	DEFAULT	UND	gmtime	gmtime
+102	00131114	88	FUNC	WEAK	DEFAULT	10	_ZN25IVendorExtensionCallbacksD0Ev	IVendorExtensionCallbacks::~IVendorExtensionCallbacks()
+103	00104af4	0	FUNC	GLOBAL	DEFAULT	UND	snprintf	snprintf
+104	00104b00	0	FUNC	GLOBAL	DEFAULT	UND	__cxa_pure_virtual	__cxa_pure_virtual
+105	00106570	44	FUNC	WEAK	DEFAULT	10	_ZNSsD1Ev	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::~basic_string()
+106	00176668	4	OBJECT	WEAK	DEFAULT	21	_ZGVNSt8numpunctIcE2idE	guard variable for std::numpunct<char>::id
+107	00104b0c	0	FUNC	GLOBAL	DEFAULT	UND	_ZN10Controller13setAudioFocusE19AudioFocusStateTypeb	Controller::setAudioFocus(AudioFocusStateType, bool)
+108	00104b18	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Subscribe	SAL_Subscribe
+109	00104b24	0	FUNC	GLOBAL	DEFAULT	UND	_ZN12SensorSource19reportNightModeDataEb	SensorSource::reportNightModeData(bool)
+110	00104b30	0	FUNC	GLOBAL	DEFAULT	UND	read	read
+111	00175e90	28	OBJECT	GLOBAL	DEFAULT	17	_ZTV10SensorData	vtable for SensorData
+112	00104b3c	0	FUNC	GLOBAL	DEFAULT	UND	atomic_add_value	atomic_add_value
+113	001353e0	684	FUNC	GLOBAL	DEFAULT	10	_Z14MicLogCallBack16proxy_traceLevelPc	MicLogCallBack(proxy_traceLevel, char*)
+114	00104b48	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Create_Queue	SAL_Create_Queue
+115	0013118c	40	FUNC	WEAK	DEFAULT	10	_ZN20ProtocolEndpointBase12routeMessageEhtRK10shared_ptrI8IoBufferE	ProtocolEndpointBase::routeMessage(unsigned char, unsigned short, shared_ptr<IoBuffer> const&)
+116	00104b54	0	FUNC	GLOBAL	DEFAULT	UND	_ZN9AudioSink25addSupportedConfigurationEjjj	AudioSink::addSupportedConfiguration(unsigned int, unsigned int, unsigned int)
+117	00104b60	0	FUNC	GLOBAL	DEFAULT	UND	_ZN11GalReceiver8shutdownEv	GalReceiver::shutdown()
+118	00104b6c	0	FUNC	GLOBAL	DEFAULT	UND	atexit	atexit
+119	00104b78	0	FUNC	GLOBAL	DEFAULT	UND	DTS_Client_Get_Frontend	DTS_Client_Get_Frontend
+120	0013fe1c	164	FUNC	GLOBAL	DEFAULT	10	VP_VideoPlayerNotificationThread	VP_VideoPlayerNotificationThread
+121	00176664	4	OBJECT	WEAK	DEFAULT	21	_ZGVNSt7num_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE2idE	guard variable for std::num_put<char, std::ostreambuf_iterator<char, std::char_traits<char> > >::id
+122	00104b84	0	FUNC	GLOBAL	DEFAULT	UND	__aeabi_uidiv	__aeabi_uidiv
+123	00104b90	0	FUNC	GLOBAL	DEFAULT	UND	munmap_device_memory	munmap_device_memory
+124	00104b9c	0	FUNC	GLOBAL	DEFAULT	UND	_ZN6Thread5startEv	Thread::start()
+125	00104ba8	0	FUNC	GLOBAL	DEFAULT	UND	sem_destroy	sem_destroy
+126	00104bb4	0	FUNC	GLOBAL	DEFAULT	UND	MsgReceive	MsgReceive
+127	001765c0	0	NOTYPE	GLOBAL	DEFAULT	20	__data_start	__data_start
+128	00000000	0	OBJECT	GLOBAL	DEFAULT	UND	_ZTV17BluetoothEndpoint	vtable for BluetoothEndpoint
+129	00104bc0	0	FUNC	GLOBAL	DEFAULT	UND	_ZN20ProtocolEndpointBase15onChannelClosedEh	ProtocolEndpointBase::onChannelClosed(unsigned char)
+130	00104bcc	0	FUNC	GLOBAL	DEFAULT	UND	mmap_device_memory	mmap_device_memory
+131	00175e20	20	OBJECT	WEAK	DEFAULT	17	_ZTV19IBluetoothCallbacks	vtable for IBluetoothCallbacks
+132	00000000	0	OBJECT	GLOBAL	DEFAULT	UND	_ZN6google8protobuf8internal12kEmptyStringE	google::protobuf::internal::kEmptyString
+133	00000000	0	OBJECT	GLOBAL	DEFAULT	UND	_ZTV11InputSource	vtable for InputSource
+134	00104bd8	0	FUNC	GLOBAL	DEFAULT	UND	__assert	__assert
+135	00104be4	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Undeclare_Urgent	SAL_Undeclare_Urgent
+136	00104bf0	0	FUNC	GLOBAL	DEFAULT	UND	getpid	getpid
+137	00104bfc	0	FUNC	GLOBAL	DEFAULT	UND	CRC32_delete	CRC32_delete
+138	00176604	0	NOTYPE	GLOBAL	DEFAULT	ABS	__bss_start__	__bss_start__
+139	00106d84	248	FUNC	WEAK	DEFAULT	10	_ZNSs5eraseEjj	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::erase(unsigned int, unsigned int)
+140	00104c08	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Receive_Only_Timeout	SAL_Receive_Only_Timeout
+141	00104c14	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Publish	SAL_Publish
+142	00104c20	0	FUNC	GLOBAL	DEFAULT	UND	aoa_bulk_tx	aoa_bulk_tx
+143	00175c48	28	OBJECT	GLOBAL	DEFAULT	17	_ZTV6Server	vtable for Server
+144	00104c2c	0	FUNC	GLOBAL	DEFAULT	UND	RAND_seed	RAND_seed
+145	00104c38	0	FUNC	GLOBAL	DEFAULT	UND	mktime	mktime
+146	00104c44	0	FUNC	GLOBAL	DEFAULT	UND	memmove	memmove
+147	00104c50	0	FUNC	GLOBAL	DEFAULT	UND	fclose	fclose
+148	00104c5c	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Close_Shared_Memory	SAL_Close_Shared_Memory
+149	00104c68	0	FUNC	GLOBAL	DEFAULT	UND	_ZNKSt12_String_base5_XlenEv	std::_String_base::_Xlen() const
+150	001681b0	24	OBJECT	WEAK	DEFAULT	12	_ZTVSt11logic_error	vtable for std::logic_error
+151	00104c74	0	FUNC	GLOBAL	DEFAULT	UND	fread	fread
+152	00104c80	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Run	SAL_Run
+153	0017665c	4	OBJECT	WEAK	DEFAULT	21	_ZNSt7num_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE2idE	std::num_put<char, std::ostreambuf_iterator<char, std::char_traits<char> > >::id
+154	00104c8c	0	FUNC	GLOBAL	DEFAULT	UND	fopen	fopen
+155	0011b330	52	FUNC	WEAK	DEFAULT	10	_ZN10shared_ptrI20IControllerCallbacksED1Ev	shared_ptr<IControllerCallbacks>::~shared_ptr()
+156	00175d38	48	OBJECT	WEAK	DEFAULT	17	_ZTV19IVideoSinkCallbacks	vtable for IVideoSinkCallbacks
+157	00104c98	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Get_Thread_Id	SAL_Get_Thread_Id
+158	00104ca4	0	FUNC	GLOBAL	DEFAULT	UND	ConnectDetach	ConnectDetach
+159	00104cb0	0	FUNC	GLOBAL	DEFAULT	UND	_ZN6google8protobuf8internal20RepeatedPtrFieldBase7ReserveEi	google::protobuf::internal::RepeatedPtrFieldBase::Reserve(int)
+160	00174bf8	0	NOTYPE	GLOBAL	DEFAULT	ABS	__exidx_end	__exidx_end
+161	00106400	80	FUNC	WEAK	DEFAULT	10	_ZNSt12out_of_rangeD1Ev	std::out_of_range::~out_of_range()
+162	00104cbc	0	FUNC	GLOBAL	DEFAULT	UND	pthread_attr_destroy	pthread_attr_destroy
+163	00104cc8	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Create_Timer	SAL_Create_Timer
+164	00104cd4	0	FUNC	GLOBAL	DEFAULT	UND	time	time
+165	00104ce0	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Destroy_Timer	SAL_Destroy_Timer
+166	00104cec	0	FUNC	GLOBAL	DEFAULT	UND	_ZN6Thread4joinEv	Thread::join()
+167	001310bc	88	FUNC	WEAK	DEFAULT	10	_ZN25IVendorExtensionCallbacksD1Ev	IVendorExtensionCallbacks::~IVendorExtensionCallbacks()
+168	0011b364	52	FUNC	WEAK	DEFAULT	10	_ZN10shared_ptrI7ChannelED1Ev	shared_ptr<Channel>::~shared_ptr()
+169	00104cf8	0	FUNC	GLOBAL	DEFAULT	UND	pthread_create	pthread_create
+170	00104d04	0	FUNC	GLOBAL	DEFAULT	UND	write	write
+171	00104d10	0	FUNC	GLOBAL	DEFAULT	UND	ConnectAttach	ConnectAttach
+172	00104d1c	0	FUNC	GLOBAL	DEFAULT	UND	_ZN5Mutex4lockEv	Mutex::lock()
+173	00104d28	0	FUNC	GLOBAL	DEFAULT	UND	_init_libc	_init_libc
+174	00104d34	0	FUNC	GLOBAL	DEFAULT	UND	screen_get_context_property_iv	screen_get_context_property_iv
+175	00104d40	0	FUNC	GLOBAL	DEFAULT	UND	_ZNKSt12_String_base5_XranEv	std::_String_base::_Xran() const
+176	00104d4c	0	FUNC	GLOBAL	DEFAULT	UND	_ZN11InputSource9reportKeyEyjbj	InputSource::reportKey(unsigned long long, unsigned int, bool, unsigned int)
+177	00104d58	0	FUNC	GLOBAL	DEFAULT	UND	_ZN10Controller14setClientCredsERKSsS1_S1_	Controller::setClientCreds(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+178	00104d64	0	FUNC	GLOBAL	DEFAULT	UND	close	close
+179	00104d70	0	FUNC	GLOBAL	DEFAULT	UND	_ZN7ServiceC1Ev	Service::Service()
+180	001064a0	32	FUNC	WEAK	DEFAULT	10	_ZNKSt12out_of_range8_DoraiseEv	std::out_of_range::_Doraise() const
+181	00104d7c	0	FUNC	GLOBAL	DEFAULT	UND	_ZN9Transport11requestStopEv	Transport::requestStop()
+182	0011ad78	260	FUNC	WEAK	DEFAULT	10	_ZN10ControllerD1Ev	Controller::~Controller()
+183	001061b4	96	FUNC	WEAK	DEFAULT	10	_ZNSt11logic_errorD1Ev	std::logic_error::~logic_error()
+184	00176734	0	NOTYPE	GLOBAL	DEFAULT	ABS	__end__	__end__
+185	00176734	0	NOTYPE	GLOBAL	DEFAULT	ABS	__bss_end__	__bss_end__
+186	00104d88	0	FUNC	GLOBAL	DEFAULT	UND	screen_destroy_window	screen_destroy_window
+187	00104d94	0	FUNC	GLOBAL	DEFAULT	UND	pthread_self	pthread_self
+188	00104da0	0	FUNC	GLOBAL	DEFAULT	UND	sscanf	sscanf
+189	00104dac	0	FUNC	GLOBAL	DEFAULT	UND	_ZN11AudioSource9setConfigEiii	AudioSource::setConfig(int, int, int)
+190	00104db8	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Get_Max_Number_Of_Threads	SAL_Get_Max_Number_Of_Threads
+191	00104dc4	0	FUNC	GLOBAL	DEFAULT	UND	_ZN11GalReceiver15prepareShutdownEv	GalReceiver::prepareShutdown()
+192	00104dd0	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Is_Thread_Alive	SAL_Is_Thread_Alive
+193	00104ddc	0	FUNC	GLOBAL	DEFAULT	UND	strncpy	strncpy
+194	00168198	24	OBJECT	WEAK	DEFAULT	12	_ZTVSt12length_error	vtable for std::length_error
+195	00175f68	16	OBJECT	GLOBAL	DEFAULT	17	_ZTV6Logger	vtable for Logger
+196	00104de8	0	FUNC	GLOBAL	DEFAULT	UND	screen_set_window_property_pv	screen_set_window_property_pv
+197	00120f34	100	FUNC	WEAK	DEFAULT	10	_ZN15GalReaderThreadD1Ev	GalReaderThread::~GalReaderThread()
+198	00104df4	0	FUNC	GLOBAL	DEFAULT	UND	_ZN11GalReceiver15registerServiceEP20ProtocolEndpointBase	GalReceiver::registerService(ProtocolEndpointBase*)
+199	00175dd0	40	OBJECT	GLOBAL	DEFAULT	17	_ZTV24AaGuidAudioSinkCallbacks	vtable for AaGuidAudioSinkCallbacks
+200	00120f98	100	FUNC	WEAK	DEFAULT	10	_ZN15GalWriterThreadD1Ev	GalWriterThread::~GalWriterThread()
+201	00104e00	0	FUNC	GLOBAL	DEFAULT	UND	__aeabi_uldivmod	__aeabi_uldivmod
+202	00175e08	20	OBJECT	GLOBAL	DEFAULT	17	_ZTV20AaBluetoothCallbacks	vtable for AaBluetoothCallbacks
+203	00104e0c	0	FUNC	GLOBAL	DEFAULT	UND	_ZN5MutexC1Ev	Mutex::Mutex()
+204	00104e18	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Send	SAL_Send
+205	00104e24	0	FUNC	GLOBAL	DEFAULT	UND	ChannelCreate	ChannelCreate
+206	00104e30	0	FUNC	GLOBAL	DEFAULT	UND	gmtime_r	gmtime_r
+207	00104e3c	0	FUNC	GLOBAL	DEFAULT	UND	MsgReply	MsgReply
+208	00104e48	0	FUNC	GLOBAL	DEFAULT	UND	MsgSendPulse	MsgSendPulse
+209	00104e54	0	FUNC	GLOBAL	DEFAULT	UND	pthread_attr_setschedpolicy	pthread_attr_setschedpolicy
+210	00137990	328	FUNC	WEAK	DEFAULT	10	_ZNSs6appendERKSsjj	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::append(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned int, unsigned int)
+211	00104e60	0	FUNC	GLOBAL	DEFAULT	UND	_ZN9VideoSink13setVideoFocusEib	VideoSink::setVideoFocus(int, bool)
+212	00104e6c	0	FUNC	GLOBAL	DEFAULT	UND	MsgSend	MsgSend
+213	00104e78	0	FUNC	GLOBAL	DEFAULT	UND	_ZN9VideoSink25addSupportedConfigurationEiiiiiii	VideoSink::addSupportedConfiguration(int, int, int, int, int, int, int)
+214	0011b430	52	FUNC	WEAK	DEFAULT	10	_ZN10shared_ptrI19IVideoSinkCallbacksED1Ev	shared_ptr<IVideoSinkCallbacks>::~shared_ptr()
+215	00175d90	40	OBJECT	WEAK	DEFAULT	17	_ZTV19IAudioSinkCallbacks	vtable for IAudioSinkCallbacks
+216	00104e84	0	FUNC	GLOBAL	DEFAULT	UND	fflush	fflush
+217	00104e90	0	FUNC	GLOBAL	DEFAULT	UND	memset	memset
+218	00176604	0	NOTYPE	GLOBAL	DEFAULT	ABS	__bss_start	__bss_start
+219	00104e9c	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Exit	SAL_Exit
+220	00176660	4	OBJECT	WEAK	DEFAULT	21	_ZNSt8numpunctIcE2idE	std::numpunct<char>::id
+221	00104ea8	0	FUNC	GLOBAL	DEFAULT	UND	DTS_Set_Thread_Name_Func_Getter	DTS_Set_Thread_Name_Func_Getter
+222	00104eb4	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Get_Thread_Priority	SAL_Get_Thread_Priority
+223	00176734	0	NOTYPE	GLOBAL	DEFAULT	ABS	_bss_end__	_bss_end__
+224	00115e60	196	FUNC	WEAK	DEFAULT	10	_ZNSs6appendEjc	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::append(unsigned int, char)
+225	00104ec0	0	FUNC	GLOBAL	DEFAULT	UND	_ZN11AudioSource4sendEyRK10shared_ptrI8IoBufferE	AudioSource::send(unsigned long long, shared_ptr<IoBuffer> const&)
+226	00104ecc	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Stat_Queue	SAL_Stat_Queue
+227	00104ed8	0	FUNC	GLOBAL	DEFAULT	UND	fprintf	fprintf
+228	00175ec8	24	OBJECT	GLOBAL	DEFAULT	17	_ZTV22AaAudioSourceCallbacks	vtable for AaAudioSourceCallbacks
+229	00104ee4	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Wait_Ready	SAL_Wait_Ready
+230	00106300	80	FUNC	WEAK	DEFAULT	10	_ZNSt12length_errorD1Ev	std::length_error::~length_error()
+231	001062c0	64	FUNC	WEAK	DEFAULT	10	_ZNSt12length_errorC1ERKSs	std::length_error::length_error(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+232	00104ef0	0	FUNC	GLOBAL	DEFAULT	UND	abort	abort
+233	00104efc	0	FUNC	GLOBAL	DEFAULT	UND	memcmp	memcmp
+234	00104f08	0	FUNC	GLOBAL	DEFAULT	UND	screen_get_context_property_pv	screen_get_context_property_pv
+235	0013de04	20	FUNC	GLOBAL	DEFAULT	10	proxy_dummyLog	proxy_dummyLog
+236	00175df8	16	OBJECT	GLOBAL	DEFAULT	17	_ZTV16MediaAudioPlayer	vtable for MediaAudioPlayer
+237	00104f14	0	FUNC	GLOBAL	DEFAULT	UND	_ZN17BluetoothEndpoint12sendAuthDataERKSs	BluetoothEndpoint::sendAuthData(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+238	00104f20	0	FUNC	GLOBAL	DEFAULT	UND	sprintf	sprintf
+239	00104f2c	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Open_Shared_Memory	SAL_Open_Shared_Memory
+240	00104f38	0	FUNC	GLOBAL	DEFAULT	UND	_ZN17BluetoothEndpoint17onReadyForPairingEb	BluetoothEndpoint::onReadyForPairing(bool)
+241	00175e60	20	OBJECT	GLOBAL	DEFAULT	17	_ZTV31AaVendorExtensionCallbackRouter	vtable for AaVendorExtensionCallbackRouter
+242	00104f44	0	FUNC	GLOBAL	DEFAULT	UND	getprio	getprio
+243	00104f50	0	FUNC	GLOBAL	DEFAULT	UND	screen_get_buffer_property_pv	screen_get_buffer_property_pv
+244	0011c8b4	52	FUNC	WEAK	DEFAULT	10	_ZN10shared_ptrI5FrameED1Ev	shared_ptr<Frame>::~shared_ptr()
+245	00104f5c	0	FUNC	GLOBAL	DEFAULT	UND	_fini_array	_fini_array
+246	00104f68	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Declare_Urgent	SAL_Declare_Urgent
+247	00104f74	0	FUNC	GLOBAL	DEFAULT	UND	_preinit_array	_preinit_array
+248	00175d68	40	OBJECT	GLOBAL	DEFAULT	17	_ZTV25AaMediaAudioSinkCallbacks	vtable for AaMediaAudioSinkCallbacks
+249	00114724	76	FUNC	WEAK	DEFAULT	10	_ZNSsC1Ev	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string()
+250	00104f80	0	FUNC	GLOBAL	DEFAULT	UND	fseek	fseek
+251	00104f8c	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Signal_Ready	SAL_Signal_Ready
+252	00104f98	0	FUNC	GLOBAL	DEFAULT	UND	_ZNSt9exceptionD2Ev	std::exception::~exception()
+253	00104fa4	0	FUNC	GLOBAL	DEFAULT	UND	_ZN9SemaphoreC1Ev	Semaphore::Semaphore()
+254	00104fb0	0	FUNC	GLOBAL	DEFAULT	UND	aoa_bulk_rx	aoa_bulk_rx
+255	00000000	0	OBJECT	GLOBAL	DEFAULT	UND	_ZTV10Controller	vtable for Controller
+256	00104fbc	0	FUNC	GLOBAL	DEFAULT	UND	_ZN11GalReceiver4initERK10shared_ptrI20IControllerCallbacksE	GalReceiver::init(shared_ptr<IControllerCallbacks> const&)
+257	00104fc8	0	FUNC	GLOBAL	DEFAULT	UND	memchr	memchr
+258	00104fd4	0	FUNC	GLOBAL	DEFAULT	UND	screen_set_window_property_iv	screen_set_window_property_iv
+259	00104fe0	0	FUNC	GLOBAL	DEFAULT	UND	pthread_setname_np	pthread_setname_np
+260	00104fec	0	FUNC	GLOBAL	DEFAULT	UND	_ZN15VendorExtension16handleRawMessageEhRK10shared_ptrI8IoBufferE	VendorExtension::handleRawMessage(unsigned char, shared_ptr<IoBuffer> const&)
+261	00000000	0	OBJECT	GLOBAL	DEFAULT	UND	_Touptab	_Touptab
+262	00106bcc	60	FUNC	WEAK	DEFAULT	10	_ZNSs6assignEPKc	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign(char const*)
+263	0011c9d4	140	FUNC	WEAK	DEFAULT	10	_ZN10shared_ptrI8IoBufferE6putRefEv	shared_ptr<IoBuffer>::putRef()
+264	00176734	0	NOTYPE	GLOBAL	DEFAULT	ABS	_end	_end
+265	00104ff8	0	FUNC	GLOBAL	DEFAULT	UND	_ZN20ProtocolEndpointBase14mayOpenChannelEh	ProtocolEndpointBase::mayOpenChannel(unsigned char)
+266	00175f78	36	OBJECT	GLOBAL	DEFAULT	17	_ZTVN3sal12ActiveObjectE	vtable for sal::ActiveObject
+267	00105004	0	FUNC	GLOBAL	DEFAULT	UND	_ZN12SensorSource18reportLocationDataEyiibibibibi	SensorSource::reportLocationData(unsigned long long, int, int, bool, int, bool, int, bool, int, bool, int)
+268	00000000	0	OBJECT	GLOBAL	DEFAULT	UND	_ZTV9VideoSink	vtable for VideoSink
+269	00105010	0	FUNC	GLOBAL	DEFAULT	UND	pthread_getschedparam	pthread_getschedparam
+270	0010501c	0	FUNC	GLOBAL	DEFAULT	UND	exit	exit
+271	0010699c	172	FUNC	WEAK	DEFAULT	10	_ZNSs5_TidyEbj	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Tidy(bool, unsigned int)
+272	0012a120	24	FUNC	GLOBAL	DEFAULT	10	_Z25DSPElapsedSamplesCallBackjjyPv	DSPElapsedSamplesCallBack(unsigned int, unsigned int, unsigned long long, void*)
+273	001146f0	52	FUNC	WEAK	DEFAULT	10	_ZNSs6assignERKSs	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+274	0011b4e0	52	FUNC	WEAK	DEFAULT	10	_ZN10shared_ptrI19IAudioSinkCallbacksED1Ev	shared_ptr<IAudioSinkCallbacks>::~shared_ptr()
+275	00105028	0	FUNC	GLOBAL	DEFAULT	UND	_ZN17BluetoothEndpoint17registerCallbacksERK10shared_ptrI19IBluetoothCallbacksE	BluetoothEndpoint::registerCallbacks(shared_ptr<IBluetoothCallbacks> const&)
+276	00105034	0	FUNC	GLOBAL	DEFAULT	UND	DTS_Client_Prepare_Name	DTS_Client_Prepare_Name
+277	00175cb0	28	OBJECT	WEAK	DEFAULT	17	_ZTV9Transport	vtable for Transport
+278	001063a0	32	FUNC	WEAK	DEFAULT	10	_ZNKSt12length_error8_DoraiseEv	std::length_error::_Doraise() const
+279	00105040	0	FUNC	GLOBAL	DEFAULT	UND	screen_post_window	screen_post_window
+280	001062a0	32	FUNC	WEAK	DEFAULT	10	_ZNKSt11logic_error8_DoraiseEv	std::logic_error::_Doraise() const
+281	0010504c	0	FUNC	GLOBAL	DEFAULT	UND	_ZN17BluetoothEndpoint21registerPairingMethodERK22BluetoothPairingMethod	BluetoothEndpoint::registerPairingMethod(BluetoothPairingMethod const&)
+282	00175fb0	28	OBJECT	GLOBAL	DEFAULT	17	_ZTVN3sal13PassiveObjectE	vtable for sal::PassiveObject
+283	00105058	0	FUNC	GLOBAL	DEFAULT	UND	sem_post	sem_post
+284	00000000	0	OBJECT	GLOBAL	DEFAULT	UND	_ZTV12SensorSource	vtable for SensorSource
+285	00175f30	28	OBJECT	GLOBAL	DEFAULT	17	_ZTV12UsbTransport	vtable for UsbTransport
+286	00106a48	292	FUNC	WEAK	DEFAULT	10	_ZNSs6assignERKSsjj	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned int, unsigned int)
+287	00000000	0	OBJECT	GLOBAL	DEFAULT	UND	_ZTV15GalWriterThread	vtable for GalWriterThread
+288	00000000	0	OBJECT	GLOBAL	DEFAULT	UND	_ZTV15GalReaderThread	vtable for GalReaderThread
+289	00105064	0	FUNC	GLOBAL	DEFAULT	UND	getopt	getopt
+290	00105070	0	FUNC	GLOBAL	DEFAULT	UND	_ZN6Thread7setNameEPKc	Thread::setName(char const*)
+291	0010507c	0	FUNC	GLOBAL	DEFAULT	UND	_ZN12SensorSource14reportGearDataEi	SensorSource::reportGearData(int)
+292	00125f30	168	FUNC	GLOBAL	DEFAULT	10	_Z21Callback_DecoderErrorjjPv	Callback_DecoderError(unsigned int, unsigned int, void*)
+293	00105088	0	FUNC	GLOBAL	DEFAULT	UND	_ZN11InputSource14reportRelativeEyji	InputSource::reportRelative(unsigned long long, unsigned int, int)
+294	00105094	0	FUNC	GLOBAL	DEFAULT	UND	RAND_status	RAND_status
+295	00106214	96	FUNC	WEAK	DEFAULT	10	_ZNSt11logic_errorD0Ev	std::logic_error::~logic_error()
+296	001050a0	0	FUNC	GLOBAL	DEFAULT	UND	_ZN12SensorSource22reportGpsSatelliteDataEibiPKiS1_PKbS1_S1_	SensorSource::reportGpsSatelliteData(int, bool, int, int const*, int const*, bool const*, int const*, int const*)
+297	00105230	0	NOTYPE	GLOBAL	DEFAULT	10	_btext	_btext
+298	001766b0	4	OBJECT	GLOBAL	DEFAULT	21	loggedLines	loggedLines
+299	001050ac	0	FUNC	GLOBAL	DEFAULT	UND	_ZNKSt9exception6_RaiseEv	std::exception::_Raise() const
+300	001050b8	0	FUNC	GLOBAL	DEFAULT	UND	aoa_err2str	aoa_err2str
+301	001050c4	0	FUNC	GLOBAL	DEFAULT	UND	free	free
+302	001050d0	0	FUNC	GLOBAL	DEFAULT	UND	screen_create_window_buffers	screen_create_window_buffers
+303	0011b2dc	36	FUNC	WEAK	DEFAULT	10	_ZNSt5dequeI10shared_ptrI5FrameESaIS2_EED1Ev	std::deque<shared_ptr<Frame>, std::allocator<shared_ptr<Frame> > >::~deque()
+304	001050dc	0	FUNC	GLOBAL	DEFAULT	UND	sem_open	sem_open
+305	001050e8	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Get_Config	SAL_Get_Config
+306	00176604	0	NOTYPE	GLOBAL	DEFAULT	ABS	_edata	_edata
+307	001050f4	0	FUNC	GLOBAL	DEFAULT	UND	_ZN22VendorExtensionServiceC1Ev	VendorExtensionService::VendorExtensionService()
+308	00105100	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Get_App_Id	SAL_Get_App_Id
+309	0010510c	0	FUNC	GLOBAL	DEFAULT	UND	aoa_connect	aoa_connect
+310	00105118	0	FUNC	GLOBAL	DEFAULT	UND	strerror	strerror
+311	00175cd0	52	OBJECT	WEAK	DEFAULT	17	_ZTV20IControllerCallbacks	vtable for IControllerCallbacks
+312	00105124	0	FUNC	GLOBAL	DEFAULT	UND	screen_set_window_property_cv	screen_set_window_property_cv
+313	00105130	0	FUNC	GLOBAL	DEFAULT	UND	printf	printf
+314	00175e78	20	OBJECT	WEAK	DEFAULT	17	_ZTV25IVendorExtensionCallbacks	vtable for IVendorExtensionCallbacks
+315	00175f50	20	OBJECT	GLOBAL	DEFAULT	17	_ZTV18UsbReadaheadThread	vtable for UsbReadaheadThread
+316	00174bf8	0	NOTYPE	GLOBAL	DEFAULT	ABS	__exidx_start	__exidx_start
+317	0010513c	0	FUNC	GLOBAL	DEFAULT	UND	_Znwj	operator new(unsigned int)
+318	00105148	0	FUNC	GLOBAL	DEFAULT	UND	_ZSt6_ThrowRKSt9exception	std::_Throw(std::exception const&)
+319	00105154	0	FUNC	GLOBAL	DEFAULT	UND	puts	puts
+320	00105160	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Stop_Timer	SAL_Stop_Timer
+321	00175c90	28	OBJECT	GLOBAL	DEFAULT	17	_ZTV12RemoteClient	vtable for RemoteClient
+322	0010516c	0	FUNC	GLOBAL	DEFAULT	UND	_ZN5MutexD1Ev	Mutex::~Mutex()
+323	00105178	0	FUNC	GLOBAL	DEFAULT	UND	fscanf	fscanf
+324	00105184	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Start_Timer_Ex	SAL_Start_Timer_Ex
+325	00105190	0	FUNC	GLOBAL	DEFAULT	UND	asctime	asctime
+326	0010519c	0	FUNC	GLOBAL	DEFAULT	UND	TimerTimeout	TimerTimeout
+327	00125fd8	192	FUNC	GLOBAL	DEFAULT	10	_Z20Callback_OutputReady19vp_decodeResponse_tPv	Callback_OutputReady(vp_decodeResponse_t, void*)
+328	001051a8	0	FUNC	GLOBAL	DEFAULT	UND	_ZN17BluetoothEndpoint21requestDelayedPairingEv	BluetoothEndpoint::requestDelayedPairing()
+329	001766ac	4	OBJECT	GLOBAL	DEFAULT	21	error_fp	error_fp
+330	001051b4	0	FUNC	GLOBAL	DEFAULT	UND	_ZN5Mutex6unlockEv	Mutex::unlock()
+331	0011ac54	92	FUNC	WEAK	DEFAULT	10	_ZN8IoBufferD1Ev	IoBuffer::~IoBuffer()
+332	00000000	0	OBJECT	GLOBAL	DEFAULT	UND	_ZTV15VendorExtension	vtable for VendorExtension
+333	00080000	0	NOTYPE	GLOBAL	DEFAULT	23	_stack	_stack
+334	001051c0	0	FUNC	GLOBAL	DEFAULT	UND	pipe	pipe
+335	00000000	0	OBJECT	GLOBAL	DEFAULT	UND	_ZTV11AudioSource	vtable for AudioSource
+336	00176628	4	OBJECT	GLOBAL	DEFAULT	21	optarg	optarg
+337	001051cc	0	FUNC	GLOBAL	DEFAULT	UND	_ZN12SensorSource19reportGyroscopeDataEbibibi	SensorSource::reportGyroscopeData(bool, int, bool, int, bool, int)
+338	001051d8	0	FUNC	GLOBAL	DEFAULT	UND	screen_create_window	screen_create_window
+339	0010597c	276	FUNC	GLOBAL	DEFAULT	10	main	main
+340	001047e4	0	FUNC	GLOBAL	DEFAULT	8	_init	_init
+341	001051e4	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Start_Timer	SAL_Start_Timer
+342	001051f0	0	FUNC	GLOBAL	DEFAULT	UND	SAL_Init	SAL_Init
+343	001051fc	0	FUNC	GLOBAL	DEFAULT	UND	DTS_System_Init	DTS_System_Init
+344	00000000	0	NOTYPE	WEAK	DEFAULT	UND	__deregister_frame_info	__deregister_frame_info
+345	00105214	0	FUNC	GLOBAL	DEFAULT	UND	sem_wait	sem_wait
+346	00105220	0	FUNC	GLOBAL	DEFAULT	UND	screen_get_display_property_iv	screen_get_display_property_iv

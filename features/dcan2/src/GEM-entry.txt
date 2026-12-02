@@ -1,0 +1,21 @@
+GEM-Menueeintrag fuer das AA-Mods-Menue (Hold MENU)
+===================================================
+
+Neuer Schalter, analog zu CHIPID:
+
+  Label (Anzeige):   "DCAN2-Lesen (nur-lesend)"
+  Flag-Datei:        mods/DCAN2        (leer; Vorhandensein = aktiv)
+  Default:           AUS               (bewusst aktivieren)
+  Wirkung an:        boot.sh fuehrt beim Start mods/dcan2/dcan2read aus
+                     und schreibt den Bericht nach mods/log/dcan.log.
+  Abhaengigkeiten:   keine. Beruehrt AA/CP nicht.
+  Hinweis-Text:      "Liest beim Start passiv die DCAN2-Statusregister
+                      (belegte Message-Objects, Aktivitaet). Schreibt NICHTS
+                      auf den CAN. Fuer Diagnose der Fahrzeug-CAN."
+
+Dateien im Paket (mods/):
+  mods/DCAN2                 (leere Flag-Datei, nur wenn per GEM aktiviert)
+  mods/dcan2/dcan2read       (ARM-QNX-Binary, aus dcan2read.c gebaut)
+
+Standing Rule: der Eintrag gehoert in JEDES SD-Paket (wie alle AA-Mods-Eintraege),
+Default AUS, damit nichts ungewollt am Fahrzeug-CAN liest.

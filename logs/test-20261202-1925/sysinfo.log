@@ -1,0 +1,576 @@
+===== sysinfo b1 2015-02-01 07:00:18 =====
+--- pidin info (CPU, RAM):
+CPU:ARM Release:6.5.0  FreeMem:1380Mb/1904Mb BootTime:Feb 01 06:59:59 UTC 2015
+Processes: 99, Threads: 471
+Processor1: 1093648626 Cortex A15 1000MHz FPU 
+Processor2: 1093648626 Cortex A15 1000MHz FPU 
+--- pidin syspage=cpuinfo:
+Header size=0x0000009c, Total Size=0x000008e8, #Cpu=2, Type=4
+Section:cpuinfo offset:0x000001b8 size:0x00000040
+  0) cpu:412fc0f2 flags:c000007e speed:000003e8 cache i/d:0/1 name:56
+  1) cpu:412fc0f2 flags:c000007e speed:000003e8 cache i/d:0/1 name:56
+--- pidin syspage=asinfo (Speicherbereiche):
+Header size=0x0000009c, Total Size=0x000008e8, #Cpu=2, Type=4
+Section:asinfo offset:0x00000468 size:0x00000180
+  0000) 0000000000000000-00000000ffffffff o:ffff a:0010 p:100 n:/memory
+  0020) 0000000000000000-00000000ffffffff o:0000 a:0010 p:100 n:/memory/below4G
+  0040) 0000000048000000-000000004affffff o:0000 a:0013 p:100 n:/memory/L4-Ctrl
+  0060) 0000000048000000-000000004affffff o:0040 a:0003 p:100 n:/memory/L4-Ctrl/io
+  0080) 0000000088000000-00000000feffffff o:0020 a:0017 p:100 n:/memory/below4G/ram
+  00a0) 0000000000000000-00000000ffffffff o:ffff a:0010 p:100 n:/memory
+  00c0) 0000000088000000-0000000097ffffff o:00a0 a:0007 p:100 n:/memory/1to1
+  00e0) 0000000088024108-00000000887d4d2f o:0000 a:0005 p:100 n:/memory/imagefs
+  0100) 0000000088000000-0000000088024107 o:0000 a:0007 p:100 n:/memory/startup
+  0120) 0000000088024108-00000000887d4d2f o:0000 a:0007 p:100 n:/memory/bootram
+  0140) 00000000887d4d30-00000000887defff o:0080 a:0007 p:100 n:/memory/below4G/ram/sysram
+  0160) 00000000887f2000-00000000feffffff o:0080 a:0007 p:100 n:/memory/below4G/ram/sysram
+--- df -k (Partitionen, Groesse/frei):
+/dev/sdc0t12             1963456    201316   1762140      11%  /sdc1/          
+/dev/fs1p0                 32256      3847     28408      12%  /ramdisk        
+/dev/mmc0t179             966640     65359    901280       7%  /media/         
+/dev/mmc0t178            2916336   1920905    995431      66%  /lng/           
+/dev/mmc0t180             524272     53095    471176      11%  /persistence/   
+/dev/mmc0t177            2686944    918861   1768083      35%  /extbin/        
+/dev/fs0p3                   384         5       378       2%  /home           
+/dev/fs0p1                  9728      5631      4096      58%  /ffs            
+/dev/cdd0                      0         0         0     100%                  
+/dev/sdc0                1967616   1967616         0     100%                  
+/dev/mmc0                7094272   7094272         0     100%                  
+--- Blockgeraete (/dev hd*, mmc*, emmc*, sd*, fs*):
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 emmc
+brw-r-----  1 root      root         4,   0 Feb 01 07:00 fs0
+brw-r-----  1 root      root         4,   1 Feb 01 07:00 fs0p0
+brw-r-----  1 root      root         4,   2 Feb 01 07:00 fs0p1
+brw-r-----  1 root      root         4,   3 Feb 01 07:00 fs0p2
+brw-r-----  1 root      root         4,   4 Feb 01 07:00 fs0p3
+brw-r-----  1 root      root         4,  32 Feb 01 07:00 fs1
+brw-r-----  1 root      root         4,   5 Feb 01 07:00 fs1p0
+brw-------  1 root      root         7,   0 Feb 01 07:00 mmc0
+brw-------  1 root      root         1,   8 Feb 01 07:00 mmc0t177
+brw-------  1 root      root         1,   9 Feb 01 07:00 mmc0t178
+brw-------  1 root      root         1,  10 Feb 01 07:00 mmc0t179
+brw-------  1 root      root         1,  11 Feb 01 07:00 mmc0t180
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 sd_bus
+brw-------  1 root      root        10,   0 Feb 01 07:00 sdc0
+brw-------  1 root      root         1,  12 Feb 01 07:00 sdc0t12
+--- Groessen der Blockgeraete (ls -lL, Bytes):
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 /dev/emmc
+brw-------  1 root      root         7,   0 Feb 01 07:00 /dev/mmc0
+brw-------  1 root      root         1,   8 Feb 01 07:00 /dev/mmc0t177
+brw-------  1 root      root         1,   9 Feb 01 07:00 /dev/mmc0t178
+brw-------  1 root      root         1,  10 Feb 01 07:00 /dev/mmc0t179
+brw-------  1 root      root         1,  11 Feb 01 07:00 /dev/mmc0t180
+--- mount (aktive Mounts):
+/dev/sdc0t12 on /sdc1 type dos (fat32) 
+/dev/fs1p0 on /ramdisk type flash 
+/dev/mmc0t179 on /media type qnx6 
+/dev/mmc0t178 on /lng type qnx6 
+/dev/mmc0t180 on /persistence type qnx6 
+/dev/mmc0t177 on /extbin type qnx6 
+/dev/fs0p3 on /home type flash 
+/dev/fs0p1 on /ffs type flash 
+
+===== sysinfo b2 2015-02-01 07:00:16 =====
+--- pidin info (CPU, RAM):
+CPU:ARM Release:6.5.0  FreeMem:1396Mb/1904Mb BootTime:Feb 01 06:59:59 UTC 2015
+Processes: 93, Threads: 462
+Processor1: 1093648626 Cortex A15 1000MHz FPU 
+Processor2: 1093648626 Cortex A15 1000MHz FPU 
+--- pidin syspage=cpuinfo:
+Header size=0x0000009c, Total Size=0x000008e8, #Cpu=2, Type=4
+Section:cpuinfo offset:0x000001b8 size:0x00000040
+  0) cpu:412fc0f2 flags:c000007e speed:000003e8 cache i/d:0/1 name:56
+  1) cpu:412fc0f2 flags:c000007e speed:000003e8 cache i/d:0/1 name:56
+--- pidin syspage=asinfo (Speicherbereiche):
+Header size=0x0000009c, Total Size=0x000008e8, #Cpu=2, Type=4
+Section:asinfo offset:0x00000468 size:0x00000180
+  0000) 0000000000000000-00000000ffffffff o:ffff a:0010 p:100 n:/memory
+  0020) 0000000000000000-00000000ffffffff o:0000 a:0010 p:100 n:/memory/below4G
+  0040) 0000000048000000-000000004affffff o:0000 a:0013 p:100 n:/memory/L4-Ctrl
+  0060) 0000000048000000-000000004affffff o:0040 a:0003 p:100 n:/memory/L4-Ctrl/io
+  0080) 0000000088000000-00000000feffffff o:0020 a:0017 p:100 n:/memory/below4G/ram
+  00a0) 0000000000000000-00000000ffffffff o:ffff a:0010 p:100 n:/memory
+  00c0) 0000000088000000-0000000097ffffff o:00a0 a:0007 p:100 n:/memory/1to1
+  00e0) 0000000088024108-00000000887d4d2f o:0000 a:0005 p:100 n:/memory/imagefs
+  0100) 0000000088000000-0000000088024107 o:0000 a:0007 p:100 n:/memory/startup
+  0120) 0000000088024108-00000000887d4d2f o:0000 a:0007 p:100 n:/memory/bootram
+  0140) 00000000887d4d30-00000000887defff o:0080 a:0007 p:100 n:/memory/below4G/ram/sysram
+  0160) 00000000887f2000-00000000feffffff o:0080 a:0007 p:100 n:/memory/below4G/ram/sysram
+--- df -k (Partitionen, Groesse/frei):
+/dev/sdc0t12             1963456    202160   1761296      11%  /sdc1/          
+/dev/fs1p0                 32256      3881     28374      13%  /ramdisk        
+/dev/mmc0t179             966640     65362    901277       7%  /media/         
+/dev/mmc0t178            2916336   1920905    995431      66%  /lng/           
+/dev/mmc0t180             524272     53096    471176      11%  /persistence/   
+/dev/mmc0t177            2686944    918861   1768083      35%  /extbin/        
+/dev/fs0p3                   384         5       378       2%  /home           
+/dev/fs0p1                  9728      5631      4096      58%  /ffs            
+/dev/cdd0                      0         0         0     100%                  
+/dev/sdc0                1967616   1967616         0     100%                  
+/dev/mmc0                7094272   7094272         0     100%                  
+--- Blockgeraete (/dev hd*, mmc*, emmc*, sd*, fs*):
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 emmc
+brw-r-----  1 root      root         4,   0 Feb 01 07:00 fs0
+brw-r-----  1 root      root         4,   1 Feb 01 07:00 fs0p0
+brw-r-----  1 root      root         4,   2 Feb 01 07:00 fs0p1
+brw-r-----  1 root      root         4,   3 Feb 01 07:00 fs0p2
+brw-r-----  1 root      root         4,   4 Feb 01 07:00 fs0p3
+brw-r-----  1 root      root         4,  32 Feb 01 07:00 fs1
+brw-r-----  1 root      root         4,   5 Feb 01 07:00 fs1p0
+brw-------  1 root      root         7,   0 Feb 01 07:00 mmc0
+brw-------  1 root      root         1,   8 Feb 01 07:00 mmc0t177
+brw-------  1 root      root         1,   9 Feb 01 07:00 mmc0t178
+brw-------  1 root      root         1,  10 Feb 01 07:00 mmc0t179
+brw-------  1 root      root         1,  11 Feb 01 07:00 mmc0t180
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 sd_bus
+brw-------  1 root      root        10,   0 Feb 01 07:00 sdc0
+brw-------  1 root      root         1,  12 Feb 01 07:00 sdc0t12
+--- Groessen der Blockgeraete (ls -lL, Bytes):
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 /dev/emmc
+brw-------  1 root      root         7,   0 Feb 01 07:00 /dev/mmc0
+brw-------  1 root      root         1,   8 Feb 01 07:00 /dev/mmc0t177
+brw-------  1 root      root         1,   9 Feb 01 07:00 /dev/mmc0t178
+brw-------  1 root      root         1,  10 Feb 01 07:00 /dev/mmc0t179
+brw-------  1 root      root         1,  11 Feb 01 07:00 /dev/mmc0t180
+--- mount (aktive Mounts):
+/dev/sdc0t12 on /sdc1 type dos (fat32) 
+/dev/fs1p0 on /ramdisk type flash 
+/dev/mmc0t179 on /media type qnx6 
+/dev/mmc0t178 on /lng type qnx6 
+/dev/mmc0t180 on /persistence type qnx6 
+/dev/mmc0t177 on /extbin type qnx6 
+/dev/fs0p3 on /home type flash 
+/dev/fs0p1 on /ffs type flash 
+
+===== sysinfo b3 2015-02-01 07:00:17 =====
+--- pidin info (CPU, RAM):
+CPU:ARM Release:6.5.0  FreeMem:1377Mb/1904Mb BootTime:Feb 01 06:59:59 UTC 2015
+Processes: 99, Threads: 459
+Processor1: 1093648626 Cortex A15 1000MHz FPU 
+Processor2: 1093648626 Cortex A15 1000MHz FPU 
+--- pidin syspage=cpuinfo:
+Header size=0x0000009c, Total Size=0x000008e8, #Cpu=2, Type=4
+Section:cpuinfo offset:0x000001b8 size:0x00000040
+  0) cpu:412fc0f2 flags:c000007e speed:000003e8 cache i/d:0/1 name:56
+  1) cpu:412fc0f2 flags:c000007e speed:000003e8 cache i/d:0/1 name:56
+--- pidin syspage=asinfo (Speicherbereiche):
+Header size=0x0000009c, Total Size=0x000008e8, #Cpu=2, Type=4
+Section:asinfo offset:0x00000468 size:0x00000180
+  0000) 0000000000000000-00000000ffffffff o:ffff a:0010 p:100 n:/memory
+  0020) 0000000000000000-00000000ffffffff o:0000 a:0010 p:100 n:/memory/below4G
+  0040) 0000000048000000-000000004affffff o:0000 a:0013 p:100 n:/memory/L4-Ctrl
+  0060) 0000000048000000-000000004affffff o:0040 a:0003 p:100 n:/memory/L4-Ctrl/io
+  0080) 0000000088000000-00000000feffffff o:0020 a:0017 p:100 n:/memory/below4G/ram
+  00a0) 0000000000000000-00000000ffffffff o:ffff a:0010 p:100 n:/memory
+  00c0) 0000000088000000-0000000097ffffff o:00a0 a:0007 p:100 n:/memory/1to1
+  00e0) 0000000088024108-00000000887d4d2f o:0000 a:0005 p:100 n:/memory/imagefs
+  0100) 0000000088000000-0000000088024107 o:0000 a:0007 p:100 n:/memory/startup
+  0120) 0000000088024108-00000000887d4d2f o:0000 a:0007 p:100 n:/memory/bootram
+  0140) 00000000887d4d30-00000000887defff o:0080 a:0007 p:100 n:/memory/below4G/ram/sysram
+  0160) 00000000887f2000-00000000feffffff o:0080 a:0007 p:100 n:/memory/below4G/ram/sysram
+--- df -k (Partitionen, Groesse/frei):
+/dev/sdc0t12             1963456    204668   1758788      11%  /sdc1/          
+/dev/fs1p0                 32256      3988     28267      13%  /ramdisk        
+/dev/mmc0t179             966640     65386    901254       7%  /media/         
+/dev/mmc0t178            2916336   1920905    995431      66%  /lng/           
+/dev/mmc0t180             524272     53118    471154      11%  /persistence/   
+/dev/mmc0t177            2686944    918861   1768083      35%  /extbin/        
+/dev/fs0p3                   384         5       378       2%  /home           
+/dev/fs0p1                  9728      5631      4096      58%  /ffs            
+/dev/cdd0                      0         0         0     100%                  
+/dev/sdc0                1967616   1967616         0     100%                  
+/dev/mmc0                7094272   7094272         0     100%                  
+--- Blockgeraete (/dev hd*, mmc*, emmc*, sd*, fs*):
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 emmc
+brw-r-----  1 root      root         4,   0 Feb 01 07:00 fs0
+brw-r-----  1 root      root         4,   1 Feb 01 07:00 fs0p0
+brw-r-----  1 root      root         4,   2 Feb 01 07:00 fs0p1
+brw-r-----  1 root      root         4,   3 Feb 01 07:00 fs0p2
+brw-r-----  1 root      root         4,   4 Feb 01 07:00 fs0p3
+brw-r-----  1 root      root         4,  32 Feb 01 07:00 fs1
+brw-r-----  1 root      root         4,   5 Feb 01 07:00 fs1p0
+brw-------  1 root      root         7,   0 Feb 01 07:00 mmc0
+brw-------  1 root      root         1,   8 Feb 01 07:00 mmc0t177
+brw-------  1 root      root         1,   9 Feb 01 07:00 mmc0t178
+brw-------  1 root      root         1,  10 Feb 01 07:00 mmc0t179
+brw-------  1 root      root         1,  11 Feb 01 07:00 mmc0t180
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 sd_bus
+brw-------  1 root      root        10,   0 Feb 01 07:00 sdc0
+brw-------  1 root      root         1,  12 Feb 01 07:00 sdc0t12
+--- Groessen der Blockgeraete (ls -lL, Bytes):
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 /dev/emmc
+brw-------  1 root      root         7,   0 Feb 01 07:00 /dev/mmc0
+brw-------  1 root      root         1,   8 Feb 01 07:00 /dev/mmc0t177
+brw-------  1 root      root         1,   9 Feb 01 07:00 /dev/mmc0t178
+brw-------  1 root      root         1,  10 Feb 01 07:00 /dev/mmc0t179
+brw-------  1 root      root         1,  11 Feb 01 07:00 /dev/mmc0t180
+--- mount (aktive Mounts):
+/dev/sdc0t12 on /sdc1 type dos (fat32) 
+/dev/fs1p0 on /ramdisk type flash 
+/dev/mmc0t179 on /media type qnx6 
+/dev/mmc0t178 on /lng type qnx6 
+/dev/mmc0t180 on /persistence type qnx6 
+/dev/mmc0t177 on /extbin type qnx6 
+/dev/fs0p3 on /home type flash 
+/dev/fs0p1 on /ffs type flash 
+
+===== sysinfo b4 2015-02-01 07:00:16 =====
+--- pidin info (CPU, RAM):
+CPU:ARM Release:6.5.0  FreeMem:1376Mb/1904Mb BootTime:Feb 01 06:59:59 UTC 2015
+Processes: 102, Threads: 467
+Processor1: 1093648626 Cortex A15 1000MHz FPU 
+Processor2: 1093648626 Cortex A15 1000MHz FPU 
+--- pidin syspage=cpuinfo:
+Header size=0x0000009c, Total Size=0x000008e8, #Cpu=2, Type=4
+Section:cpuinfo offset:0x000001b8 size:0x00000040
+  0) cpu:412fc0f2 flags:c000007e speed:000003e8 cache i/d:0/1 name:56
+  1) cpu:412fc0f2 flags:c000007e speed:000003e8 cache i/d:0/1 name:56
+--- pidin syspage=asinfo (Speicherbereiche):
+Header size=0x0000009c, Total Size=0x000008e8, #Cpu=2, Type=4
+Section:asinfo offset:0x00000468 size:0x00000180
+  0000) 0000000000000000-00000000ffffffff o:ffff a:0010 p:100 n:/memory
+  0020) 0000000000000000-00000000ffffffff o:0000 a:0010 p:100 n:/memory/below4G
+  0040) 0000000048000000-000000004affffff o:0000 a:0013 p:100 n:/memory/L4-Ctrl
+  0060) 0000000048000000-000000004affffff o:0040 a:0003 p:100 n:/memory/L4-Ctrl/io
+  0080) 0000000088000000-00000000feffffff o:0020 a:0017 p:100 n:/memory/below4G/ram
+  00a0) 0000000000000000-00000000ffffffff o:ffff a:0010 p:100 n:/memory
+  00c0) 0000000088000000-0000000097ffffff o:00a0 a:0007 p:100 n:/memory/1to1
+  00e0) 0000000088024108-00000000887d4d2f o:0000 a:0005 p:100 n:/memory/imagefs
+  0100) 0000000088000000-0000000088024107 o:0000 a:0007 p:100 n:/memory/startup
+  0120) 0000000088024108-00000000887d4d2f o:0000 a:0007 p:100 n:/memory/bootram
+  0140) 00000000887d4d30-00000000887defff o:0080 a:0007 p:100 n:/memory/below4G/ram/sysram
+  0160) 00000000887f2000-00000000feffffff o:0080 a:0007 p:100 n:/memory/below4G/ram/sysram
+--- df -k (Partitionen, Groesse/frei):
+/dev/sdc0t12             1963456    204972   1758484      11%  /sdc1/          
+/dev/fs1p0                 32256      3988     28267      13%  /ramdisk        
+/dev/mmc0t179             966640     65385    901254       7%  /media/         
+/dev/mmc0t178            2916336   1920905    995431      66%  /lng/           
+/dev/mmc0t180             524272     53118    471154      11%  /persistence/   
+/dev/mmc0t177            2686944    918861   1768083      35%  /extbin/        
+/dev/fs0p3                   384         5       378       2%  /home           
+/dev/fs0p1                  9728      5631      4096      58%  /ffs            
+/dev/cdd0                      0         0         0     100%                  
+/dev/sdc0                1967616   1967616         0     100%                  
+/dev/mmc0                7094272   7094272         0     100%                  
+--- Blockgeraete (/dev hd*, mmc*, emmc*, sd*, fs*):
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 emmc
+brw-r-----  1 root      root         4,   0 Feb 01 07:00 fs0
+brw-r-----  1 root      root         4,   1 Feb 01 07:00 fs0p0
+brw-r-----  1 root      root         4,   2 Feb 01 07:00 fs0p1
+brw-r-----  1 root      root         4,   3 Feb 01 07:00 fs0p2
+brw-r-----  1 root      root         4,   4 Feb 01 07:00 fs0p3
+brw-r-----  1 root      root         4,  32 Feb 01 07:00 fs1
+brw-r-----  1 root      root         4,   5 Feb 01 07:00 fs1p0
+brw-------  1 root      root         7,   0 Feb 01 07:00 mmc0
+brw-------  1 root      root         1,   8 Feb 01 07:00 mmc0t177
+brw-------  1 root      root         1,   9 Feb 01 07:00 mmc0t178
+brw-------  1 root      root         1,  10 Feb 01 07:00 mmc0t179
+brw-------  1 root      root         1,  11 Feb 01 07:00 mmc0t180
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 sd_bus
+brw-------  1 root      root        10,   0 Feb 01 07:00 sdc0
+brw-------  1 root      root         1,  12 Feb 01 07:00 sdc0t12
+--- Groessen der Blockgeraete (ls -lL, Bytes):
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 /dev/emmc
+brw-------  1 root      root         7,   0 Feb 01 07:00 /dev/mmc0
+brw-------  1 root      root         1,   8 Feb 01 07:00 /dev/mmc0t177
+brw-------  1 root      root         1,   9 Feb 01 07:00 /dev/mmc0t178
+brw-------  1 root      root         1,  10 Feb 01 07:00 /dev/mmc0t179
+brw-------  1 root      root         1,  11 Feb 01 07:00 /dev/mmc0t180
+--- mount (aktive Mounts):
+/dev/sdc0t12 on /sdc1 type dos (fat32) 
+/dev/fs1p0 on /ramdisk type flash 
+/dev/mmc0t179 on /media type qnx6 
+/dev/mmc0t178 on /lng type qnx6 
+/dev/mmc0t180 on /persistence type qnx6 
+/dev/mmc0t177 on /extbin type qnx6 
+/dev/fs0p3 on /home type flash 
+/dev/fs0p1 on /ffs type flash 
+
+===== sysinfo b5 2015-02-01 07:00:16 =====
+--- pidin info (CPU, RAM):
+CPU:ARM Release:6.5.0  FreeMem:1372Mb/1904Mb BootTime:Feb 01 06:59:59 UTC 2015
+Processes: 105, Threads: 474
+Processor1: 1093648626 Cortex A15 1000MHz FPU 
+Processor2: 1093648626 Cortex A15 1000MHz FPU 
+--- pidin syspage=cpuinfo:
+Header size=0x0000009c, Total Size=0x000008e8, #Cpu=2, Type=4
+Section:cpuinfo offset:0x000001b8 size:0x00000040
+  0) cpu:412fc0f2 flags:c000007e speed:000003e8 cache i/d:0/1 name:56
+  1) cpu:412fc0f2 flags:c000007e speed:000003e8 cache i/d:0/1 name:56
+--- pidin syspage=asinfo (Speicherbereiche):
+Header size=0x0000009c, Total Size=0x000008e8, #Cpu=2, Type=4
+Section:asinfo offset:0x00000468 size:0x00000180
+  0000) 0000000000000000-00000000ffffffff o:ffff a:0010 p:100 n:/memory
+  0020) 0000000000000000-00000000ffffffff o:0000 a:0010 p:100 n:/memory/below4G
+  0040) 0000000048000000-000000004affffff o:0000 a:0013 p:100 n:/memory/L4-Ctrl
+  0060) 0000000048000000-000000004affffff o:0040 a:0003 p:100 n:/memory/L4-Ctrl/io
+  0080) 0000000088000000-00000000feffffff o:0020 a:0017 p:100 n:/memory/below4G/ram
+  00a0) 0000000000000000-00000000ffffffff o:ffff a:0010 p:100 n:/memory
+  00c0) 0000000088000000-0000000097ffffff o:00a0 a:0007 p:100 n:/memory/1to1
+  00e0) 0000000088024108-00000000887d4d2f o:0000 a:0005 p:100 n:/memory/imagefs
+  0100) 0000000088000000-0000000088024107 o:0000 a:0007 p:100 n:/memory/startup
+  0120) 0000000088024108-00000000887d4d2f o:0000 a:0007 p:100 n:/memory/bootram
+  0140) 00000000887d4d30-00000000887defff o:0080 a:0007 p:100 n:/memory/below4G/ram/sysram
+  0160) 00000000887f2000-00000000feffffff o:0080 a:0007 p:100 n:/memory/below4G/ram/sysram
+--- df -k (Partitionen, Groesse/frei):
+/dev/sdc0t12             1963456    205096   1758360      11%  /sdc1/          
+/dev/fs1p0                 32256      3984     28271      13%  /ramdisk        
+/dev/mmc0t179             966640     65383    901257       7%  /media/         
+/dev/mmc0t178            2916336   1920905    995431      66%  /lng/           
+/dev/mmc0t180             524272     53114    471157      11%  /persistence/   
+/dev/mmc0t177            2686944    918861   1768083      35%  /extbin/        
+/dev/fs0p3                   384         5       378       2%  /home           
+/dev/fs0p1                  9728      5631      4096      58%  /ffs            
+/dev/cdd0                      0         0         0     100%                  
+/dev/sdc0                1967616   1967616         0     100%                  
+/dev/mmc0                7094272   7094272         0     100%                  
+--- Blockgeraete (/dev hd*, mmc*, emmc*, sd*, fs*):
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 emmc
+brw-r-----  1 root      root         4,   0 Feb 01 07:00 fs0
+brw-r-----  1 root      root         4,   1 Feb 01 07:00 fs0p0
+brw-r-----  1 root      root         4,   2 Feb 01 07:00 fs0p1
+brw-r-----  1 root      root         4,   3 Feb 01 07:00 fs0p2
+brw-r-----  1 root      root         4,   4 Feb 01 07:00 fs0p3
+brw-r-----  1 root      root         4,  32 Feb 01 07:00 fs1
+brw-r-----  1 root      root         4,   5 Feb 01 07:00 fs1p0
+brw-------  1 root      root         7,   0 Feb 01 07:00 mmc0
+brw-------  1 root      root         1,   8 Feb 01 07:00 mmc0t177
+brw-------  1 root      root         1,   9 Feb 01 07:00 mmc0t178
+brw-------  1 root      root         1,  10 Feb 01 07:00 mmc0t179
+brw-------  1 root      root         1,  11 Feb 01 07:00 mmc0t180
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 sd_bus
+brw-------  1 root      root        10,   0 Feb 01 07:00 sdc0
+brw-------  1 root      root         1,  12 Feb 01 07:00 sdc0t12
+--- Groessen der Blockgeraete (ls -lL, Bytes):
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 /dev/emmc
+brw-------  1 root      root         7,   0 Feb 01 07:00 /dev/mmc0
+brw-------  1 root      root         1,   8 Feb 01 07:00 /dev/mmc0t177
+brw-------  1 root      root         1,   9 Feb 01 07:00 /dev/mmc0t178
+brw-------  1 root      root         1,  10 Feb 01 07:00 /dev/mmc0t179
+brw-------  1 root      root         1,  11 Feb 01 07:00 /dev/mmc0t180
+--- mount (aktive Mounts):
+/dev/sdc0t12 on /sdc1 type dos (fat32) 
+/dev/fs1p0 on /ramdisk type flash 
+/dev/mmc0t179 on /media type qnx6 
+/dev/mmc0t178 on /lng type qnx6 
+/dev/mmc0t180 on /persistence type qnx6 
+/dev/mmc0t177 on /extbin type qnx6 
+/dev/fs0p3 on /home type flash 
+/dev/fs0p1 on /ffs type flash 
+
+===== sysinfo b6 2015-02-01 07:00:18 =====
+--- pidin info (CPU, RAM):
+CPU:ARM Release:6.5.0  FreeMem:1373Mb/1904Mb BootTime:Feb 01 06:59:59 UTC 2015
+Processes: 102, Threads: 469
+Processor1: 1093648626 Cortex A15 1000MHz FPU 
+Processor2: 1093648626 Cortex A15 1000MHz FPU 
+--- pidin syspage=cpuinfo:
+Header size=0x0000009c, Total Size=0x000008e8, #Cpu=2, Type=4
+Section:cpuinfo offset:0x000001b8 size:0x00000040
+  0) cpu:412fc0f2 flags:c000007e speed:000003e8 cache i/d:0/1 name:56
+  1) cpu:412fc0f2 flags:c000007e speed:000003e8 cache i/d:0/1 name:56
+--- pidin syspage=asinfo (Speicherbereiche):
+Header size=0x0000009c, Total Size=0x000008e8, #Cpu=2, Type=4
+Section:asinfo offset:0x00000468 size:0x00000180
+  0000) 0000000000000000-00000000ffffffff o:ffff a:0010 p:100 n:/memory
+  0020) 0000000000000000-00000000ffffffff o:0000 a:0010 p:100 n:/memory/below4G
+  0040) 0000000048000000-000000004affffff o:0000 a:0013 p:100 n:/memory/L4-Ctrl
+  0060) 0000000048000000-000000004affffff o:0040 a:0003 p:100 n:/memory/L4-Ctrl/io
+  0080) 0000000088000000-00000000feffffff o:0020 a:0017 p:100 n:/memory/below4G/ram
+  00a0) 0000000000000000-00000000ffffffff o:ffff a:0010 p:100 n:/memory
+  00c0) 0000000088000000-0000000097ffffff o:00a0 a:0007 p:100 n:/memory/1to1
+  00e0) 0000000088024108-00000000887d4d2f o:0000 a:0005 p:100 n:/memory/imagefs
+  0100) 0000000088000000-0000000088024107 o:0000 a:0007 p:100 n:/memory/startup
+  0120) 0000000088024108-00000000887d4d2f o:0000 a:0007 p:100 n:/memory/bootram
+  0140) 00000000887d4d30-00000000887defff o:0080 a:0007 p:100 n:/memory/below4G/ram/sysram
+  0160) 00000000887f2000-00000000feffffff o:0080 a:0007 p:100 n:/memory/below4G/ram/sysram
+--- df -k (Partitionen, Groesse/frei):
+/dev/sdc0t12             1963456    207644   1755812      11%  /sdc1/          
+/dev/fs1p0                 32256      3968     28287      13%  /ramdisk        
+/dev/mmc0t179             966640     65375    901264       7%  /media/         
+/dev/mmc0t178            2916336   1920905    995431      66%  /lng/           
+/dev/mmc0t180             524272     53111    471160      11%  /persistence/   
+/dev/mmc0t177            2686944    918861   1768083      35%  /extbin/        
+/dev/fs0p3                   384         5       378       2%  /home           
+/dev/fs0p1                  9728      5631      4096      58%  /ffs            
+/dev/cdd0                      0         0         0     100%                  
+/dev/sdc0                1967616   1967616         0     100%                  
+/dev/mmc0                7094272   7094272         0     100%                  
+--- Blockgeraete (/dev hd*, mmc*, emmc*, sd*, fs*):
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 emmc
+brw-r-----  1 root      root         4,   0 Feb 01 07:00 fs0
+brw-r-----  1 root      root         4,   1 Feb 01 07:00 fs0p0
+brw-r-----  1 root      root         4,   2 Feb 01 07:00 fs0p1
+brw-r-----  1 root      root         4,   3 Feb 01 07:00 fs0p2
+brw-r-----  1 root      root         4,   4 Feb 01 07:00 fs0p3
+brw-r-----  1 root      root         4,  32 Feb 01 07:00 fs1
+brw-r-----  1 root      root         4,   5 Feb 01 07:00 fs1p0
+brw-------  1 root      root         7,   0 Feb 01 07:00 mmc0
+brw-------  1 root      root         1,   8 Feb 01 07:00 mmc0t177
+brw-------  1 root      root         1,   9 Feb 01 07:00 mmc0t178
+brw-------  1 root      root         1,  10 Feb 01 07:00 mmc0t179
+brw-------  1 root      root         1,  11 Feb 01 07:00 mmc0t180
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 sd_bus
+brw-------  1 root      root        10,   0 Feb 01 07:00 sdc0
+brw-------  1 root      root         1,  12 Feb 01 07:00 sdc0t12
+--- Groessen der Blockgeraete (ls -lL, Bytes):
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 /dev/emmc
+brw-------  1 root      root         7,   0 Feb 01 07:00 /dev/mmc0
+brw-------  1 root      root         1,   8 Feb 01 07:00 /dev/mmc0t177
+brw-------  1 root      root         1,   9 Feb 01 07:00 /dev/mmc0t178
+brw-------  1 root      root         1,  10 Feb 01 07:00 /dev/mmc0t179
+brw-------  1 root      root         1,  11 Feb 01 07:00 /dev/mmc0t180
+--- mount (aktive Mounts):
+/dev/sdc0t12 on /sdc1 type dos (fat32) 
+/dev/fs1p0 on /ramdisk type flash 
+/dev/mmc0t179 on /media type qnx6 
+/dev/mmc0t178 on /lng type qnx6 
+/dev/mmc0t180 on /persistence type qnx6 
+/dev/mmc0t177 on /extbin type qnx6 
+/dev/fs0p3 on /home type flash 
+/dev/fs0p1 on /ffs type flash 
+
+===== sysinfo b7 2015-02-01 07:00:20 =====
+--- pidin info (CPU, RAM):
+CPU:ARM Release:6.5.0  FreeMem:1374Mb/1904Mb BootTime:Feb 01 06:59:59 UTC 2015
+Processes: 99, Threads: 465
+Processor1: 1093648626 Cortex A15 1000MHz FPU 
+Processor2: 1093648626 Cortex A15 1000MHz FPU 
+--- pidin syspage=cpuinfo:
+Header size=0x0000009c, Total Size=0x000008e8, #Cpu=2, Type=4
+Section:cpuinfo offset:0x000001b8 size:0x00000040
+  0) cpu:412fc0f2 flags:c000007e speed:000003e8 cache i/d:0/1 name:56
+  1) cpu:412fc0f2 flags:c000007e speed:000003e8 cache i/d:0/1 name:56
+--- pidin syspage=asinfo (Speicherbereiche):
+Header size=0x0000009c, Total Size=0x000008e8, #Cpu=2, Type=4
+Section:asinfo offset:0x00000468 size:0x00000180
+  0000) 0000000000000000-00000000ffffffff o:ffff a:0010 p:100 n:/memory
+  0020) 0000000000000000-00000000ffffffff o:0000 a:0010 p:100 n:/memory/below4G
+  0040) 0000000048000000-000000004affffff o:0000 a:0013 p:100 n:/memory/L4-Ctrl
+  0060) 0000000048000000-000000004affffff o:0040 a:0003 p:100 n:/memory/L4-Ctrl/io
+  0080) 0000000088000000-00000000feffffff o:0020 a:0017 p:100 n:/memory/below4G/ram
+  00a0) 0000000000000000-00000000ffffffff o:ffff a:0010 p:100 n:/memory
+  00c0) 0000000088000000-0000000097ffffff o:00a0 a:0007 p:100 n:/memory/1to1
+  00e0) 0000000088024108-00000000887d4d2f o:0000 a:0005 p:100 n:/memory/imagefs
+  0100) 0000000088000000-0000000088024107 o:0000 a:0007 p:100 n:/memory/startup
+  0120) 0000000088024108-00000000887d4d2f o:0000 a:0007 p:100 n:/memory/bootram
+  0140) 00000000887d4d30-00000000887defff o:0080 a:0007 p:100 n:/memory/below4G/ram/sysram
+  0160) 00000000887f2000-00000000feffffff o:0080 a:0007 p:100 n:/memory/below4G/ram/sysram
+--- df -k (Partitionen, Groesse/frei):
+/dev/sdc0t12             1963456    215836   1747620      11%  /sdc1/          
+/dev/fs1p0                 32256      3885     28370      13%  /ramdisk        
+/dev/mmc0t179             966640     65376    901264       7%  /media/         
+/dev/mmc0t178            2916336   1920905    995431      66%  /lng/           
+/dev/mmc0t180             524272     53113    471159      11%  /persistence/   
+/dev/mmc0t177            2686944    918861   1768083      35%  /extbin/        
+/dev/fs0p3                   384         5       378       2%  /home           
+/dev/fs0p1                  9728      5631      4096      58%  /ffs            
+/dev/cdd0                      0         0         0     100%                  
+/dev/sdc0                1967616   1967616         0     100%                  
+/dev/mmc0                7094272   7094272         0     100%                  
+--- Blockgeraete (/dev hd*, mmc*, emmc*, sd*, fs*):
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 emmc
+brw-r-----  1 root      root         4,   0 Feb 01 07:00 fs0
+brw-r-----  1 root      root         4,   1 Feb 01 07:00 fs0p0
+brw-r-----  1 root      root         4,   2 Feb 01 07:00 fs0p1
+brw-r-----  1 root      root         4,   3 Feb 01 07:00 fs0p2
+brw-r-----  1 root      root         4,   4 Feb 01 07:00 fs0p3
+brw-r-----  1 root      root         4,  32 Feb 01 07:00 fs1
+brw-r-----  1 root      root         4,   5 Feb 01 07:00 fs1p0
+brw-------  1 root      root         7,   0 Feb 01 07:00 mmc0
+brw-------  1 root      root         1,   8 Feb 01 07:00 mmc0t177
+brw-------  1 root      root         1,   9 Feb 01 07:00 mmc0t178
+brw-------  1 root      root         1,  10 Feb 01 07:00 mmc0t179
+brw-------  1 root      root         1,  11 Feb 01 07:00 mmc0t180
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 sd_bus
+brw-------  1 root      root        10,   0 Feb 01 07:00 sdc0
+brw-------  1 root      root         1,  12 Feb 01 07:00 sdc0t12
+--- Groessen der Blockgeraete (ls -lL, Bytes):
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 /dev/emmc
+brw-------  1 root      root         7,   0 Feb 01 07:00 /dev/mmc0
+brw-------  1 root      root         1,   8 Feb 01 07:00 /dev/mmc0t177
+brw-------  1 root      root         1,   9 Feb 01 07:00 /dev/mmc0t178
+brw-------  1 root      root         1,  10 Feb 01 07:00 /dev/mmc0t179
+brw-------  1 root      root         1,  11 Feb 01 07:00 /dev/mmc0t180
+--- mount (aktive Mounts):
+/dev/sdc0t12 on /sdc1 type dos (fat32) 
+/dev/fs1p0 on /ramdisk type flash 
+/dev/mmc0t179 on /media type qnx6 
+/dev/mmc0t178 on /lng type qnx6 
+/dev/mmc0t180 on /persistence type qnx6 
+/dev/mmc0t177 on /extbin type qnx6 
+/dev/fs0p3 on /home type flash 
+/dev/fs0p1 on /ffs type flash 
+
+===== sysinfo b8 2015-02-01 07:00:18 =====
+--- pidin info (CPU, RAM):
+CPU:ARM Release:6.5.0  FreeMem:1377Mb/1904Mb BootTime:Feb 01 06:59:59 UTC 2015
+Processes: 96, Threads: 451
+Processor1: 1093648626 Cortex A15 1000MHz FPU 
+Processor2: 1093648626 Cortex A15 1000MHz FPU 
+--- pidin syspage=cpuinfo:
+Header size=0x0000009c, Total Size=0x000008e8, #Cpu=2, Type=4
+Section:cpuinfo offset:0x000001b8 size:0x00000040
+  0) cpu:412fc0f2 flags:c000007e speed:000003e8 cache i/d:0/1 name:56
+  1) cpu:412fc0f2 flags:c000007e speed:000003e8 cache i/d:0/1 name:56
+--- pidin syspage=asinfo (Speicherbereiche):
+Header size=0x0000009c, Total Size=0x000008e8, #Cpu=2, Type=4
+Section:asinfo offset:0x00000468 size:0x00000180
+  0000) 0000000000000000-00000000ffffffff o:ffff a:0010 p:100 n:/memory
+  0020) 0000000000000000-00000000ffffffff o:0000 a:0010 p:100 n:/memory/below4G
+  0040) 0000000048000000-000000004affffff o:0000 a:0013 p:100 n:/memory/L4-Ctrl
+  0060) 0000000048000000-000000004affffff o:0040 a:0003 p:100 n:/memory/L4-Ctrl/io
+  0080) 0000000088000000-00000000feffffff o:0020 a:0017 p:100 n:/memory/below4G/ram
+  00a0) 0000000000000000-00000000ffffffff o:ffff a:0010 p:100 n:/memory
+  00c0) 0000000088000000-0000000097ffffff o:00a0 a:0007 p:100 n:/memory/1to1
+  00e0) 0000000088024108-00000000887d4d2f o:0000 a:0005 p:100 n:/memory/imagefs
+  0100) 0000000088000000-0000000088024107 o:0000 a:0007 p:100 n:/memory/startup
+  0120) 0000000088024108-00000000887d4d2f o:0000 a:0007 p:100 n:/memory/bootram
+  0140) 00000000887d4d30-00000000887defff o:0080 a:0007 p:100 n:/memory/below4G/ram/sysram
+  0160) 00000000887f2000-00000000feffffff o:0080 a:0007 p:100 n:/memory/below4G/ram/sysram
+--- df -k (Partitionen, Groesse/frei):
+/dev/sdc0t12             1963456    215932   1747524      11%  /sdc1/          
+/dev/fs1p0                 32256      3975     28280      13%  /ramdisk        
+/dev/mmc0t179             966640     65376    901264       7%  /media/         
+/dev/mmc0t178            2916336   1920905    995431      66%  /lng/           
+/dev/mmc0t180             524272     53111    471160      11%  /persistence/   
+/dev/mmc0t177            2686944    918863   1768080      35%  /extbin/        
+/dev/fs0p3                   384         5       378       2%  /home           
+/dev/fs0p1                  9728      5631      4096      58%  /ffs            
+/dev/cdd0                      0         0         0     100%                  
+/dev/sdc0                1967616   1967616         0     100%                  
+/dev/mmc0                7094272   7094272         0     100%                  
+--- Blockgeraete (/dev hd*, mmc*, emmc*, sd*, fs*):
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 emmc
+brw-r-----  1 root      root         4,   0 Feb 01 07:00 fs0
+brw-r-----  1 root      root         4,   1 Feb 01 07:00 fs0p0
+brw-r-----  1 root      root         4,   2 Feb 01 07:00 fs0p1
+brw-r-----  1 root      root         4,   3 Feb 01 07:00 fs0p2
+brw-r-----  1 root      root         4,   4 Feb 01 07:00 fs0p3
+brw-r-----  1 root      root         4,  32 Feb 01 07:00 fs1
+brw-r-----  1 root      root         4,   5 Feb 01 07:00 fs1p0
+brw-------  1 root      root         7,   0 Feb 01 07:00 mmc0
+brw-------  1 root      root         1,   8 Feb 01 07:00 mmc0t177
+brw-------  1 root      root         1,   9 Feb 01 07:00 mmc0t178
+brw-------  1 root      root         1,  10 Feb 01 07:00 mmc0t179
+brw-------  1 root      root         1,  11 Feb 01 07:00 mmc0t180
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 sd_bus
+brw-------  1 root      root        10,   0 Feb 01 07:00 sdc0
+brw-------  1 root      root         1,  12 Feb 01 07:00 sdc0t12
+--- Groessen der Blockgeraete (ls -lL, Bytes):
+nrw-rw-rw-  1 root      root              0 Jan 01  1970 /dev/emmc
+brw-------  1 root      root         7,   0 Feb 01 07:00 /dev/mmc0
+brw-------  1 root      root         1,   8 Feb 01 07:00 /dev/mmc0t177
+brw-------  1 root      root         1,   9 Feb 01 07:00 /dev/mmc0t178
+brw-------  1 root      root         1,  10 Feb 01 07:00 /dev/mmc0t179
+brw-------  1 root      root         1,  11 Feb 01 07:00 /dev/mmc0t180
+--- mount (aktive Mounts):
+/dev/sdc0t12 on /sdc1 type dos (fat32) 
+/dev/fs1p0 on /ramdisk type flash 
+/dev/mmc0t179 on /media type qnx6 
+/dev/mmc0t178 on /lng type qnx6 
+/dev/mmc0t180 on /persistence type qnx6 
+/dev/mmc0t177 on /extbin type qnx6 
+/dev/fs0p3 on /home type flash 
+/dev/fs0p1 on /ffs type flash 
+

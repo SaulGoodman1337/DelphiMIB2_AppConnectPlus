@@ -1,0 +1,8 @@
+# CarPlay asynchronous notification ABI
+Original EXTBIN_APPS.bin SHA256 4241058e0d69dfdfaf1b0d7569b5cd42cf8db9c57037d3d6da6e3fbf91d6346c and extracted libScreenStream.so SHA256 8ade6d6f458c1e1fa99caa508b7fcfe6df0177f639d67a58f4293a5583c3c769 verified locally. Method: tar -xOzf, sha256sum, readelf -Ws, llvm-objdump -d, strings -tx. ARM ELF VAs, no execution.
+
+VP_NotificationReceiver 0x71d8 receives message through proxy+8 at 0x7210. Message word 0 selects type 0 output, 1 error, 2 sets proxy+0x6c=1. Type 0 loads callback proxy+0x18 and invokes at 0x7318. Actual eight-word ARM call: r0=msg[+8], r1=msg[+0xc], r2=msg[+0x10], r3=msg[+0x14]; stack words msg[+0x18], msg[+0x1c], msg[+0x20], proxy[+0x1c]. First four words logged by Callback_OutputReady 0x2674–0x2720 as frame, consumed bytes, produced bytes, token (string file 0x9bb8). This does NOT establish a four-argument ABI; remaining words and types unknown. Callback only logs first four, no render call. Error callback proxy+0x20 invoked at 0x7370 with msg+8, msg+0xc, proxy+0x24. Message freed at 0x73e0 after callback; this does not prove pixel buffer lifetime. Notification thread 0x7434 loops through receiver call 0x749c until proxy+0x6c nonzero. No scheduling changes proposed.
+
+VP_Decode 0x65c0 calls response checker even in async mode. At 0x65f8 nonzero mode skips synchronous seven-word output copy and branches to 0x66ac; status from response+0x18 and free at 0x66cc still occur. Async does not necessarily eliminate IPC wait.
+
+Manual reconstruction only, not full decompilation. Next: trace message producer in MCP, buffer addresses/ownership and registration context; compare AA ABI independently. No firmware changes, target tests or SDK build. C1 remains deferred until B4.

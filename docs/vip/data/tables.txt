@@ -1,0 +1,227 @@
+Vektortabelle @0x400: SP=0x8042B90C Reset=0x8013354D
+
+== HiSIP AID-Tabelle (0x80429b90, 19 x {u8 aid, char* name}) ==
+  AID 0x04 POWER_SYNC
+  AID 0x05 VEHICLE_IF
+  AID 0x06 DIAGNOSTICS
+  AID 0x08 THEFT
+  AID 0x10 KEYBOARDS
+  AID 0x15 MOST
+  AID 0x16 CAN_MOST_RTR
+  AID 0x17 NAV_PSD
+  AID 0x18 NAV_POS
+  AID 0x22 AMPLIFIER
+  AID 0x34 DVD
+  AID 0x40 AMFM
+  AID 0xF1 DEBUG
+  AID 0xFE SYSTEM
+  AID 0x50 BAP_CM
+  AID 0x55 BAP_KOMBI
+  AID 0x70 SW_UPDATE
+  AID 0x71 PERSISTENT
+  AID 0xFF INVALID
+
+== Diagnose-FIDs (AID 0x06) ==
+  VIP->AP
+    FID 0x04 Cust VIP->AP REQ
+    FID 0x06 Cust VIP->AP CMD
+    FID 0x0A Cust VIP->AP Func START
+    FID 0x0E Cust VIP->AP Func STOP
+    FID 0x25 GEM VIP->AP REPORT
+    FID 0x29 IRC VIP->AP REPORT
+  VIP->HKP
+    FID 0x04 Cust VIP->HKP REQ
+    FID 0x06 Cust VIP->HKP CMD
+    FID 0x19 MDiag VIP->HKP REPORT
+    FID 0x1E MDiag VIP->HKP Error SET
+    FID 0x22 MDiag VIP->HKP Error CLREAR
+  AP->VIP
+    FID 0x05 Cust AP->VIP REPORT
+    FID 0x12 Cust AP->VIP DTC SET
+    FID 0x16 Cust AP->VIP DTC CLR
+    FID 0x09 Cust AP->VIP Func START REPORT
+    FID 0x0D Cust AP->VIP Func STOP REPORT
+    FID 0x24 GEM AP->VIP REQ
+    FID 0x26 GEM AP->VIP CMD
+  HKP->VIP
+    FID 0x05 Cust HKP->VIP REPORT
+    FID 0x12 Cust HKP->VIP DTC SET
+    FID 0x16 Cust HKP->VIP DTC CLREAR
+    FID 0x18 MDiag HKP->VIP REQ
+    FID 0x1A MDiag HKP->VIP CMD
+    FID 0x29 IRC HKP->VIP REPORT
+
+== UDS-Diensttabelle (0x801e066c, 28 x 12 Byte) ==
+  SID 0x01 handler=- sessionmask=0x0007
+  SID 0x02 handler=- sessionmask=0x0007
+  SID 0x03 handler=- sessionmask=0x0007
+  SID 0x04 handler=- sessionmask=0x0007
+  SID 0x06 handler=- sessionmask=0x0007
+  SID 0x07 handler=- sessionmask=0x0007
+  SID 0x08 handler=- sessionmask=0x0007
+  SID 0x09 handler=- sessionmask=0x0007
+  SID 0x10 handler=0x80118E27 sessionmask=0x000F
+  SID 0x11 handler=0x80118E13 sessionmask=0x000F
+  SID 0x14 handler=0x80118DFF sessionmask=0x000F
+  SID 0x19 handler=0x80118DEB sessionmask=0x000F
+  SID 0x22 handler=0x80118DD7 sessionmask=0x000F
+  SID 0x23 handler=- sessionmask=0x000F
+  SID 0x27 handler=0x80118DC3 sessionmask=0x000E
+  SID 0x28 handler=0x80118DAF sessionmask=0x000E
+  SID 0x2F handler=0x80118D9B sessionmask=0x000F
+  SID 0x31 handler=0x80118D87 sessionmask=0x000E
+  SID 0x34 handler=0x80118D73 sessionmask=0x000C
+  SID 0x35 handler=0x80118D5F sessionmask=0x000C
+  SID 0x36 handler=0x80118D4B sessionmask=0x000C
+  SID 0x37 handler=0x80118D37 sessionmask=0x000C
+  SID 0x2E handler=0x80118D23 sessionmask=0x000F
+  SID 0x3D handler=- sessionmask=0x000F
+  SID 0x3E handler=0x800F8061 sessionmask=0x000F
+  SID 0x85 handler=0x80118D0F sessionmask=0x000E
+  SID 0x86 handler=0x80118CFB sessionmask=0x000E
+  SID 0x87 handler=0x80118EDF sessionmask=0x000E
+
+== 'diag'-Befehlsbaum (0x801cd260, 108 x 16 Byte) ==
+  diag  -- 
+    add  -- Adds data to buffer. Used to ommit terminal limitation for max number of arguments.
+    ses  -- set diagnostic session
+    reset  -- enter reset mode
+    dtc  -- read diagnostics trouble code
+    mvb  -- read measured value block
+    adpt  -- set adaptation
+    act  -- run actuator
+    cond_full  -- sets all conditions to execute diagnostic functions
+    comp  -- 
+      list  -- Prints list of all Project components which are monitored by diagnostic
+      alive  -- Sets internal 'alive' flag for specific component This command can work in two different ways: 1. There were n
+      not_alive  -- Clears internal 'alive' flag for specific component This command can work in same way as 'comp_alive'
+      ready  -- Sets internal 'ready' flag for specific component This command can work in same way as 'comp_alive'
+      not_ready  -- Clears internal 'ready' flag for specific component This command can work in same way as 'comp_alive'
+    ps  -- 
+      block  -- 
+        list  -- Prints list of all PS blocks available on VIP
+        lock  -- Locks PS block(s) against 'write' and 'flush' requests. THIS COMMAND LOCKS ONLY WRITES DONE BY Diag_PS_Write!!
+        unlock  -- Unlocks PS block(s) for 'write' and 'flush' requests. THIS COMMAND LOCKS ONLY WRITES DONE BY Diag_PS_Write!!! 
+        reset  -- resets PS data block(s) This command can work in three different ways: 1. There were no parameters -> all Diag
+      item  -- 
+        list  -- Prints list of all Diagnmostic PS items available on VIP
+        read  -- Prints context of specific Diagnmostic PS item 	Format: 		VIPCmd diag ps_item_read <module_id> <item_id> 	Exam
+        edit  -- Reads item to RAM buffer and allows to edit it 	Format: 		VIPCmd diag ps_item_edit <module_id> <item_id> <addr
+        set  -- Writes item previously edited by ps_item_edit with checking conditions/informing application
+        write  -- Writes item to persistence without any more actions
+        reset  -- Resets specific diag PS item to defaults. Format same as for ps_item_read
+      lock_mode  -- Simulates locked persistence module (no responses for write request. Can be called with parameter 0 or 1
+      flush  -- sends request to PS module to FLUSH all AP PS data to FLASH memory
+      wait  -- waits for AP PS memory to be synchronized with FLASH
+      dtc  -- 
+        store  -- 
+          lock  -- locks DTCs storing to PS and also related FLUSH requests. Setting stored to PS -> works also in next power cyc
+          unlock  -- unlocks DTCs storing to PS and also related FLUSH requests. Setting stored to PS -> works also in next power c
+        report  -- 
+          lock  -- locks DTCs reporting. Setting stored to PS -> works also in next power cycles
+          unlock  -- unlocks DTCs reporting. Setting stored to PS -> works also in next power cycles
+      flush  -- 
+        lock  -- locks all diagnostic FLUSH requests. Setting stored to PS -> works also in next power cycles
+        unlock  -- unlocks all diagnostic FLUSH requests. Setting stored to PS -> works also in next power cycles
+    dtc  -- 
+      list  -- 
+        id  -- Prints params of specific DTC
+        sto  -- Prints list of DTCs stored in PS
+        actv  -- Prints list of active DTCs
+        pass  -- Prints list of passive DTCs
+        nt  -- Prints list of not tested DTCs
+        all  -- Prints list of all DTCs
+      actv  -- Activates specific DTC
+      cf_actv  -- Activates specific DTC without checking lock/variant flags
+      pass  -- Deactivates specific DTC
+      cf_pass  -- Deactivates specific DTC without checking lock/variant flags
+      clr  -- Clears specific DTC
+      clr_all  -- Clears all DTCs
+      report  -- 
+        lock  -- Locks DTC(s) for reporting to DEH This command can work in two different ways: 1. There were no parameters -> 
+        unlock  -- Unlocks DTC(s) for reporting to DEH This command can work in two different ways: 1. There were no parameters -
+      store  -- 
+        lock  -- Locks DEH PS callbacks - no write operation to PS will be allowed from DEH module
+        unlock  -- Unlocks DEH PS callbacks - write operation to PS will be allowed from DEH module
+    dataset  -- 
+      start  -- starts dataset writing. Format: 	VIPCmd diag dataset_start <<3 bytes start address - hex>> <<3 bytes size - he
+      do  -- writes part of dataset. Format: 	VIPCmd diag dataset_do <<1 byte sequence number - hex >> <<n bytes data - hex
+      finish  -- finalyzes dataset writing. Must be called after all packets (dataset_do) has been sent. Format, Example: 	VIPC
+      fix_crc  -- sets correct CRC for dataset. Format: 	VIPCmd diag dataset_fix_crc <<1 byte dataset_id - hex>> Example (datase
+      fix_crc_all  -- sets correct CRC for all datasets. Format, Example: 	VIPCmd diag dataset_fix_crc_all
+      list  -- prints list of all datasets with addresses and CRC states. Format, Example: 	VIPCmd diag dataset_list
+    vipap  -- sends HISIP message from Diangostic task to AP. Format: 	VIPCmd diag vipap <<1 byte FID - hex>> <<1 byte seq -
+    viphkp  -- sends HISIP message from Diangostic task to HKP. Format - same like for vipap
+    apvip  -- emulates HISIP message from AP to Diangostic task. Format - same like for vipap
+    hkpvip  -- emulates HISIP message from HKP to Diangostic task. Format - same like for vipap
+    fid_list  -- prints list of all FIDs possible to be used with commands 'vipap', 'viphkp', 'apvip', 'hkpvip'
+    swdl  -- 
+      lock_unit  -- SWDL step 1: Locks control unit
+      choose  -- 
+        sd1  -- SWDL step 2: Choose medium - SD1
+        sd2  -- SWDL step 2: Choose medium - SD2
+        usb  -- SWDL step 2: Choose medium - USB
+      get_train  -- SWDL step 3: Get available SW train
+      start  -- SWDL step 4: Starts SW update
+      back_doc  -- SWDL step 5: Starts backup documentation
+      adpt  -- SWDL step 6: Performs SWDL adaptation for 'Software Confirmation'
+      all  -- 
+        sd1  -- SWDL step 1-6; SD1 as medium
+        sd2  -- SWDL step 1-6; SD2 as medium
+        usb  -- SWDL step 1-6; USB as medium
+      status  -- reads SWDL status
+    context  -- switches data context mode printing
+    mil  -- sets mileage
+
+== Thread-Tabelle (0x801d724c, 24 x 28 Byte: name, id, prio, stack) ==
+  SysPwrFail     id= 5 prio=12 stack=0x1000
+  CAN            id= 7 prio=11 stack=0x1000
+  CAN_MOST       id=10 prio=10 stack=0x1000
+  Nav_Sensor     id=11 prio=10 stack=0x1000
+  PSD            id=12 prio=10 stack=0x1000
+  Diagnostic     id=13 prio=10 stack=0x1000
+  Com_Proxy      id=14 prio=10 stack=0x1000
+  ComMgr_Ser     id=15 prio=10 stack=0x1000
+  CMgrSer_Rx     id=16 prio=10 stack=0x1000
+  EL_Adpt_Tx     id=17 prio=10 stack=0x1000
+  EL_Adpt_Rx     id=22 prio=10 stack=0x1000
+  Accel          id=24 prio= 8 stack=0x1000
+  AMFM_Mngr      id=25 prio= 6 stack=0x1000
+  Amplifier      id=26 prio= 6 stack=0x1000
+  Keypanel       id=27 prio= 6 stack=0x1000
+  CD_Handler     id=28 prio= 6 stack=0x1000
+  AMFM_Diag      id=29 prio= 6 stack=0x1000
+  DLOG           id=32 prio= 6 stack=0x1000
+  BAP Appl       id=33 prio= 6 stack=0x1400
+  Theft_Prot     id=34 prio= 6 stack=0x1000
+  PStorage       id=35 prio= 6 stack=0x1000
+  Dimming        id=36 prio= 6 stack=0x1000
+  ED_Term        id=37 prio= 6 stack=0x1000
+  Tcs_AP_Tcpip   id=38 prio= 6 stack=0x1000
+
+== CAN-TP/Diag-RX-Tabelle (0x801e1688, 25 x 12 Byte: can_id, cfg*, flags) ==
+  CAN-ID 0x773 (11 bit) flags=0x0000
+  CAN-ID 0x700 (11 bit) flags=0x0001
+  CAN-ID 0x17F8F173 (29 bit) flags=0xE800
+  CAN-ID 0x17FAF173 (29 bit) flags=0xED00
+  CAN-ID 0x17FE05F1 (29 bit) flags=0xCD00
+  CAN-ID 0x17FE060E (29 bit) flags=0xC900
+  CAN-ID 0x17F8F073 (29 bit) flags=0xE900
+  CAN-ID 0x17FAF073 (29 bit) flags=0xEE00
+  CAN-ID 0x17FE05F0 (29 bit) flags=0xCE00
+  CAN-ID 0x17FE0647 (29 bit) flags=0xC700
+  CAN-ID 0x17F8F273 (29 bit) flags=0xE700
+  CAN-ID 0x17FAF273 (29 bit) flags=0xEC00
+  CAN-ID 0x17FE05F2 (29 bit) flags=0xCC00
+  CAN-ID 0x17FE0636 (29 bit) flags=0xC800
+  CAN-ID 0x17FC0173 (29 bit) flags=0x4800
+  CAN-ID 0x76F (11 bit) flags=0x0200
+  CAN-ID 0x76D (11 bit) flags=0x0300
+  CAN-ID 0x770 (11 bit) flags=0x0100
+  CAN-ID 0x17FC016F (29 bit) flags=0x4A00
+  CAN-ID 0x17FC016D (29 bit) flags=0x4B00
+  CAN-ID 0x17FC0170 (29 bit) flags=0x4900
+  CAN-ID 0x280 (11 bit) flags=0xAA00
+  CAN-ID 0x280 (11 bit) flags=0xA900
+  CAN-ID 0x280 (11 bit) flags=0xA800
+  CAN-ID 0x280 (11 bit) flags=0xA700

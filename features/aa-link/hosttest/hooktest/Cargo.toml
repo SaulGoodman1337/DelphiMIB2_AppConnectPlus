@@ -1,0 +1,13 @@
+[package]
+name = "hooktest"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Host test for ../../dongle-hook: loads the component the way aa-proxy-rs
+# does (src/script_wasm.rs: wasmtime 38, component model, sync, epoch
+# interruption, WASI p2, host interface from wit/world.wit).
+[dependencies]
+wasmtime = "=38.0.4"
+wasmtime-wasi = "=38.0.4"
+anyhow = "1"

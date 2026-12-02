@@ -1,0 +1,8 @@
+sha256 e1892b727050e11ae838a655f068e1bd9f4271fd6982d339611ab62fc0071716 (VIP1)
+build VIP_20191212_SOP4.1
+typ=2 Initialized Section  file=0x000404 addr=0x00000000 filesz=0x000050 memsz=0x000050
+typ=2 Initialized Section  file=0x000454 addr=0x00000400 filesz=0x000140 memsz=0x000140
+typ=2 Initialized Section  file=0x000594 addr=0x000007F0 filesz=0x000000 memsz=0x000010
+typ=2 Initialized Section  file=0x000594 addr=0x80000000 filesz=0x1EFBA8 memsz=0x1EFBA8
+typ=2 Initialized Section  file=0x1F013C addr=0x80280000 filesz=0x000000 memsz=0x198E40
+typ=2 Initialized Section  file=0x1F013C addr=0x80418E40 filesz=0x012ACB memsz=0x017ACC

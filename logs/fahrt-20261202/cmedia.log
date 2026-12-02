@@ -1,0 +1,23 @@
+# aa-cmedia v1 (car_local_media_service, field 16): s.ms B start | R service id | O/C channel open/close | M phone message (type, len, payload hex)
+0.376 B lib=78100000 gal=1ce150
+0.376 R id=13 ok=1
+2.780 O ch=13
+584.997 B lib=78100000 gal=1cf1c0
+584.998 R id=13 ok=1
+587.360 O ch=13
+# aa-cmedia v1 (car_local_media_service, field 16): s.ms B start | R service id | O/C channel open/close | M phone message (type, len, payload hex)
+0.784 B lib=78100000 gal=1ce048
+0.784 R id=13 ok=1
+2.897 O ch=13
+768.046 B lib=78100000 gal=1cf1c0
+768.046 R id=13 ok=1
+# aa-cmedia v1 (car_local_media_service, field 16): s.ms B start | R service id | O/C channel open/close | M phone message (type, len, payload hex)
+0.697 B lib=78100000 gal=1cddf8
+0.697 R id=13 ok=1
+8.329 O ch=13
+# aa-cmedia v1 (car_local_media_service, field 16): s.ms B start | R service id | O/C channel open/close | M phone message (type, len, payload hex)
+0.314 B lib=78100000 gal=1ce048
+0.314 R id=13 ok=1
+30.289 B lib=78100000 gal=1cf1c0
+30.290 R id=13 ok=1
+34.790 O ch=13

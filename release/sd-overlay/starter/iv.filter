@@ -1,0 +1,11 @@
+#!/bin/sh
+# MIB2 SD-Overlay: Filter vor /extbin/apps/bin/iv (OEM-iv liegt in /extbin/apps/bin/oem/iv).
+# Unterdrueckt nur die drei Statusbilder, die /etc/rc um den SD-Hook (delphi.sh) anzeigt
+# (blau update.png, gruen completed_successfully.png, rot aborted.png). Jeder andere
+# Aufruf geht unveraendert per exec an das OEM-iv; der Prozess heisst weiter "iv".
+case "$*" in
+    "-bg=blue -z=200 -file=/extbin/apps/bmp/update.png"|\
+    "-bg=green -z=255 -file=/extbin/apps/bmp/completed_successfully.png"|\
+    "-bg=red -z=255 -file=/extbin/apps/bmp/aborted.png") exit 0 ;;
+esac
+exec /extbin/apps/bin/oem/iv "$@"

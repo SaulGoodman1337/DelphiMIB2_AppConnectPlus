@@ -1,0 +1,61 @@
+22 aanav cfg test=0 dir_cw=0 dir_offset=0
+0 AAHmiExt v1 started
+0 component started: aanav.Component
+0 aanav v1 running
+0 aanav cfg test=0 dir_cw=0 dir_offset=0
+0 AAHmiExt v1 started
+0 component started: aanav.Component
+0 aanav v1 running
+0 aanav cfg test=0 dir_cw=0 dir_offset=0
+105 aanav: cluster on (AA guidance, OEM navigation idle)
+105 aanav show main=25 dir=128 m=0 src=2 ev=11 side=0 exit=0 angle=-1 road=
+105 navsd: force rg=1 info=0
+105 probe show: rg732=1 nav733=1 md=25/128
+105 navsd: tap on function 17
+105 navsd f17 -> rg_Status=1 (forced from 0)
+105 navsd: tap on function 18
+105 navsd f18 -> dist=0 unit=0 valid=false
+105 navsd: tap on function 20
+105 navsd f20 -> turnTo='' sign=''
+105 navsd: tap on function 21
+105 navsd f21 -> destDist=0 unit=0 valid=true
+105 navsd: tap on function 22
+105 navsd f22 -> destTime=0:0 type=0
+105 navsd: tap on function 23
+105 navsd f23 -> main=25 dir=128 z=0 side=''
+105 navsd: tap on function 38
+105 navsd f38 -> infoStates=0 (forced from 6)
+105 navsd: tap on function 39
+105 navsd f39 -> rgType=3
+148 navsd f18 -> dist=200 unit=0 valid=true
+148 navsd f21 -> destDist=380 unit=1 valid=true
+148 navsd f22 -> destTime=0:35 type=0
+262 navsd f38 -> infoStates=0 (forced from 1)
+303 navsd f23 -> main=0 dir=0 z=0 side=''
+303 navsd f18 -> dist=0 unit=0 valid=false
+303 navsd f21 -> destDist=0 unit=1 valid=true
+303 navsd f22 -> destTime=0:0 type=0
+303 navsd f18 -> dist=-1 unit=255 valid=false
+303 navsd f21 -> destDist=0 unit=1 valid=false
+303 aanav: cluster released
+303 navsd: force off
+303 probe release: rg732=0 nav733=1 md=0/0
+303 navsd f17 -> rg_Status=0
+303 navsd f38 -> infoStates=1
+303 aanav leave: navigation reported off for the cluster page switch
+305 aanav leave: navigation state restored
+350 navsd f38 -> infoStates=6
+351 navsd f18 -> dist=0 unit=0 valid=false
+351 navsd f21 -> destDist=0 unit=1 valid=true
+351 navsd f23 -> main=13 dir=64 z=0 side=''
+351 navsd f20 -> turnTo='Antonio-Segni-Straße' sign=''
+351 aanav: cluster on (AA guidance, OEM navigation idle)
+351 aanav show main=13 dir=64 m=0 src=2 ev=7 side=0 exit=0 angle=-1 road=Antonio-Segni-Straße
+351 navsd: force rg=1 info=0
+351 probe show: rg732=1 nav733=1 md=13/64
+351 navsd f17 -> rg_Status=1 (forced from 0)
+351 navsd f38 -> infoStates=0 (forced from 6)
+374 navsd f18 -> dist=200 unit=0 valid=true
+374 navsd f21 -> destDist=380 unit=1 valid=true
+374 navsd f22 -> destTime=0:35 type=0
+386 navsd f18 -> dist=400 unit=0 valid=true

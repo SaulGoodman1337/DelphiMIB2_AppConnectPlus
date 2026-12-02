@@ -1,0 +1,5 @@
+2015-02-01 07:00:47 [reboot] Neustart angefordert (Anlass: INSTALL_HMI_EXT)
+EV_PERSISTENCE_DO_FORCE_WRITEDOWN
+2015-02-01 07:00:51 [reboot] PersShell -f rc=255
+2015-02-01 07:00:51 [reboot] hmi_reboot.req gesetzt (aareboot laeuft), warte bis 60 s auf die HMI
+2015-02-01 07:00:14 [reboot] Neustart erfolgt

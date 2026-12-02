@@ -1,0 +1,33 @@
+# aa-phone v1: s.ms kind fields (RC11 phone trace; lengths only, sig_raw unvalidated)
+0.341 B lib=78100000 gal=1ce150
+0.341 R id=10 ok=1
+2.776 O ch=10
+4.743 P n=0 sig_raw=0x00000000
+133.679 P n=1 sig_raw=0x00000000 [st=1 dur=0 num=4 id=7 typ=0 img=0]
+134.482 P n=1 sig_raw=0x00000000 [st=1 dur=0 num=4 id=7 typ=0 img=3533]
+135.038 P n=1 sig_raw=0x00000000 [st=1 dur=0 num=4 id=7 typ=0 img=3533]
+143.328 P n=1 sig_raw=0x00000000 [st=3 dur=8 num=4 id=7 typ=0 img=3533]
+143.460 P n=0 sig_raw=0x00000000
+143.946 P n=0 sig_raw=0x00000000
+584.996 B lib=78100000 gal=1cf1c0
+584.996 R id=10 ok=1
+587.355 O ch=10
+588.547 P n=0 sig_raw=0x00000000
+# aa-phone v1: s.ms kind fields (RC11 phone trace; lengths only, sig_raw unvalidated)
+0.775 B lib=78100000 gal=1ce048
+0.775 R id=10 ok=1
+2.891 O ch=10
+3.844 P n=0 sig_raw=0x00000000
+768.044 B lib=78100000 gal=1cf1c0
+768.044 R id=10 ok=1
+# aa-phone v1: s.ms kind fields (RC11 phone trace; lengths only, sig_raw unvalidated)
+0.680 B lib=78100000 gal=1cddf8
+0.680 R id=10 ok=1
+8.323 O ch=10
+# aa-phone v1: s.ms kind fields (RC11 phone trace; lengths only, sig_raw unvalidated)
+0.905 B lib=78100000 gal=1ce048
+0.905 R id=10 ok=1
+32.287 B lib=78100000 gal=1cf1c0
+32.287 R id=10 ok=1
+36.789 O ch=10
+37.763 P n=0 sig_raw=0x00000000

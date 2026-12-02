@@ -1,0 +1,9 @@
+# Java DSI phone mapping (#10)
+
+Source: uploaded Delphi08xx_HMI_Bytecode.zip SHA256 1daf1e8b3363a45981d7e32438f8ca7ab4d9da9a7231bd09fab7217d18278d86. Read ZIP members directly; existing javap export, no new decompilation.
+
+MIBHMI/batch-0000.txt org.dsi.ifc.androidauto2.CallState constructor (String,String,int,int,String,ResourceLocator) assigns phoneNumber, callerName, status, direction, uniqueCallID, callerThumbnail at bytecode 6,11,16,22,28,34 respectively. Getters confirm names. MIBHMI/batch-0030.txt TelephonyState(int) assigns signalStrength at bytecode 6; getter at 1. DSIAndroidAuto2 ATTR_CALLSTATE=1, ATTR_TELEPHONYSTATE=2. Listener descriptors ([Lorg/dsi/ifc/androidauto2/CallState;I)V and (Lorg/dsi/ifc/androidauto2/TelephonyState;I)V.
+
+MIBHMI/batch-0090.txt AndroidAutoTarget.initializeDSI obtains service at 65, creates listener adapter at 118, adds response listener at 179 and setNotification with DSI_ANDROIDAUTO2_ATTR at 209. Both dsiAndroidAuto2UpdateCallState and dsiAndroidAuto2UpdateTelephonyState only trace if enabled and return at 13; no payload consumption.
+
+Mapping candidates (not verified OEM conversion): CallerNumber -> phoneNumber; CallerId -> callerName (semantics open); PhoneState -> status (enum translation required); SignalStrength -> signalStrength (scale and native serialization open); CallerThumbnail bytes -> ResourceLocator (resource lifetime/format open). No direct DSI fields for CallDurationSeconds or CallerNumberType. No direct receiver fields for direction or uniqueCallID. Do not invent IDs, direction, or status mappings. Native 0x84 record offsets are consistent with Java field order but serialization must confirm. No OEM phone consumer or native producer linkage established. No implementation or tests in this pass. No firmware modifications.

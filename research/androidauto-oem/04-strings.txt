@@ -1,0 +1,1287 @@
+     f4 /usr/lib/ldqnx.so.2
+   2061 libXSAL.so
+   206c clock_gettime
+   207a SAL_Set_Thread_Priority
+   2092 pthread_attr_destroy
+   20a7 SAL_Stat_Queue
+   20b6 pthread_create
+   20c5 strerror
+   20ce pthread_attr_init
+   20e0 SAL_Undeclare_Urgent
+   20f5 snprintf
+   20fe SAL_Get_Thread_Name_Self
+   2117 pthread_setname_np
+   212a usleep
+   2131 SAL_Destroy_Timer
+   2143 SAL_Subscribe
+   2151 getpid
+   2158 memcpy
+   215f SAL_Wait_Ready
+   216e SAL_Get_Thread_Priority
+   2186 __cxa_finalize
+   2195 sem_destroy
+   21a1 malloc
+   21a8 SAL_Run
+   21b0 SAL_Get_Thread_Id
+   21c2 sem_wait
+   21cb sem_post
+   21d4 SAL_Publish
+   21e0 SAL_Signal_Ready
+   21f1 SAL_Start_Timer_Ex
+   2204 abort
+   220a SAL_Receive
+   2216 SAL_Is_Thread_Alive
+   222a pthread_getschedparam
+   2240 calloc
+   2247 __deregister_frame_info
+   225f SAL_Create_Timer
+   2270 SAL_Init
+   2279 SAL_Get_Max_Number_Of_Threads
+   2297 SAL_Unsubscribe
+   22a7 __get_errno_ptr
+   22b7 sem_init
+   22c0 strncpy
+   22c8 SAL_Stop_Timer
+   22d7 SAL_Exit
+   22e0 memcmp
+   22e7 memset
+   22ee DTS_Client_Get_Frontend
+   2306 _fini
+   230c sprintf
+   2314 SAL_Wait_Destroyed
+   2327 SAL_Sleep
+   2331 SAL_Declare_Urgent
+   2344 pthread_self
+   2351 SAL_Create_Thread
+   2363 SAL_Get_App_Id
+   2372 SAL_Create_Queue
+   2383 SAL_Start_Timer
+   2393 SAL_Send
+   239c pthread_attr_setschedpolicy
+   23b8 _Jv_RegisterClasses
+   23cc pthread_attr_setdetachstate
+   23e8 __register_frame_info
+   2403 SAL_Get_Config
+   2412 SAL_Receive_Only_Timeout
+   242b SAL_Open_Shared_Memory
+   2442 SAL_Close_Shared_Memory
+   245a libTSD.so
+   2464 __aeabi_uldivmod
+   247a __aeabi_uidiv
+   2488 libDebugTrace.so
+   2499 memmove
+   24a1 fflush
+   24a8 strtol
+   24af write
+   24b5 DTS_System_Init
+   24c5 DTS_Set_Thread_Name_Func_Getter
+   24e5 atomic_add_value
+   24f6 realloc
+   24fe fopen
+   2504 fclose
+   250b strlen
+   2512 DTS_Client_Prepare_Name
+   252a libaoa-lite.so.1
+   253b aoa_disconnect
+   254a aoa_connect
+   2556 aoa_err2str
+   2562 aoa_bulk_rx
+   256e aoa_bulk_tx
+   257a libautoreceiver.so.1
+   258f _ZTV9AudioSink
+   259e _ZN11SensorBatchC1Ev
+   25b3 _ZNSt3setIiSt4lessIiESaIiEED1Ev
+   25d3 _Znaj
+   25d9 _ZTV13MediaSinkBase
+   25ed _ZN6google8protobuf8internal21StringTypeHandlerBase3NewEv
+   2627 _ZN13MediaSinkBase9ackFramesEij
+   2647 _ZN17BluetoothEndpoint27registerCarBluetoothAddressERKSs
+   2680 _ZNSt5_TreeISt12_Tset_traitsIiSt4lessIiESaIiELb0EEE7_InsertEbPNSt9_Tree_nodIS4_E5_NodeERKi
+   26db _ZNKSt11logic_error4whatEv
+   26f6 _ZdaPv
+   26fd _ZN20ProtocolEndpointBase15onChannelOpenedEh
+   272a atomic_sub_value
+   273b _ZN10SslWrapperC1Ev
+   274f _ZN9SemaphoreD1Ev
+   2761 _ZN11InputSource11reportTouchEyiPKjS1_S1_ii
+   278d _ZN12SensorSource15reportSpeedDataEibbbi
+   27b6 _ZN9Transport11waitForExitEv
+   27d3 _ZN9Transport5startEv
+   27e9 _ZTV20ProtocolEndpointBase
+   2804 _ZNSs5_GrowEjb
+   2813 _ZN10shared_ptrI8IoBufferED1Ev
+   2832 _ZNSsC1EPKc
+   283e _ZN12SensorSource23reportDrivingStatusDataEi
+   286b _ZTV6Thread
+   2877 _ZN10shared_ptrI7ChannelE6putRefEv
+   289a _ZNSt12length_errorD0Ev
+   28b2 _ZN10Controller18setNavigationFocusE12NavFocusType
+   28e5 _ZTVSt12out_of_range
+   28fa _ZN15VendorExtension8sendDataEPvj
+   291c _ZN6ThreadD2Ev
+   292b _ZdlPv
+   2932 _ZN10SslWrapperD1Ev
+   2946 _ZNSt5_TreeISt12_Tset_traitsIiSt4lessIiESaIiELb0EEE6_EraseEPNSt9_Tree_nodIS4_E5_NodeE
+   299c _ZNSt12out_of_rangeD0Ev
+   29b4 _ZN10Controller18sendByeByeResponseEv
+   29da _ZN11GalReceiver5startEv
+   29f3 _ZN25IVendorExtensionCallbacksD0Ev
+   2a16 __cxa_pure_virtual
+   2a29 _ZNSsD1Ev
+   2a33 _ZN10Controller13setAudioFocusE19AudioFocusStateTypeb
+   2a69 _ZN12SensorSource19reportNightModeDataEb
+   2a92 _ZN20ProtocolEndpointBase12routeMessageEhtRK10shared_ptrI8IoBufferE
+   2ad6 _ZN9AudioSink25addSupportedConfigurationEjjj
+   2b03 _ZN11GalReceiver8shutdownEv
+   2b1f _ZN6Thread5startEv
+   2b32 _ZTV17BluetoothEndpoint
+   2b4a _ZN20ProtocolEndpointBase15onChannelClosedEh
+   2b77 _ZN6google8protobuf8internal12kEmptyStringE
+   2ba3 _ZTV11InputSource
+   2bb5 _ZNSs5eraseEjj
+   2bc4 _ZNKSt12_String_base5_XlenEv
+   2be1 _ZTVSt11logic_error
+   2bf5 _ZN10shared_ptrI20IControllerCallbacksED1Ev
+   2c21 _ZN6google8protobuf8internal20RepeatedPtrFieldBase7ReserveEi
+   2c5e _ZNSt12out_of_rangeD1Ev
+   2c76 _ZN6Thread4joinEv
+   2c88 _ZN25IVendorExtensionCallbacksD1Ev
+   2cab _ZN10shared_ptrI7ChannelED1Ev
+   2cc9 _ZN5Mutex4lockEv
+   2cda _ZNKSt12_String_base5_XranEv
+   2cf7 _ZN11InputSource9reportKeyEyjbj
+   2d17 _ZN10Controller14setClientCredsERKSsS1_S1_
+   2d42 _ZN7ServiceC1Ev
+   2d52 _ZN9Transport11requestStopEv
+   2d6f _ZN10ControllerD1Ev
+   2d83 _ZNSt11logic_errorD1Ev
+   2d9a _ZN11AudioSource9setConfigEiii
+   2db9 _ZN11GalReceiver15prepareShutdownEv
+   2ddd _ZTVSt12length_error
+   2df2 _ZN15GalReaderThreadD1Ev
+   2e0b _ZN11GalReceiver15registerServiceEP20ProtocolEndpointBase
+   2e45 _ZN15GalWriterThreadD1Ev
+   2e5e _ZN5MutexC1Ev
+   2e6c _ZN9VideoSink13setVideoFocusEib
+   2e8c _ZN9VideoSink25addSupportedConfigurationEiiiiiii
+   2ebd _ZN10shared_ptrI19IVideoSinkCallbacksED1Ev
+   2ee8 _ZN11AudioSource4sendEyRK10shared_ptrI8IoBufferE
+   2f19 _ZNSt12length_errorD1Ev
+   2f31 _ZNSt12length_errorC1ERKSs
+   2f4c _ZN17BluetoothEndpoint12sendAuthDataERKSs
+   2f76 _ZN17BluetoothEndpoint17onReadyForPairingEb
+   2fa2 _ZN10shared_ptrI5FrameED1Ev
+   2fbe _ZNSsC1Ev
+   2fc8 _ZNSt9exceptionD2Ev
+   2fdc _ZN9SemaphoreC1Ev
+   2fee _ZTV10Controller
+   2fff _ZN11GalReceiver4initERK10shared_ptrI20IControllerCallbacksE
+   303c _ZN15VendorExtension16handleRawMessageEhRK10shared_ptrI8IoBufferE
+   307e _ZN10shared_ptrI8IoBufferE6putRefEv
+   30a2 _ZN20ProtocolEndpointBase14mayOpenChannelEh
+   30ce _ZN12SensorSource18reportLocationDataEyiibibibibi
+   3100 _ZTV9VideoSink
+   310f _ZNSs5_TidyEbj
+   311e _ZNSs6assignERKSs
+   3130 _ZN10shared_ptrI19IAudioSinkCallbacksED1Ev
+   315b _ZN17BluetoothEndpoint17registerCallbacksERK10shared_ptrI19IBluetoothCallbacksE
+   31ab _ZN17BluetoothEndpoint21registerPairingMethodERK22BluetoothPairingMethod
+   31f4 _ZTV12SensorSource
+   3207 _ZNSs6assignERKSsjj
+   321b _ZTV15GalWriterThread
+   3231 _ZTV15GalReaderThread
+   3247 _ZN6Thread7setNameEPKc
+   325e _ZN12SensorSource14reportGearDataEi
+   3282 _ZN11InputSource14reportRelativeEyji
+   32a7 RAND_status
+   32b3 _ZNSt11logic_errorD0Ev
+   32ca _ZN12SensorSource22reportGpsSatelliteDataEibiPKiS1_PKbS1_S1_
+   3307 _ZNSt5dequeI10shared_ptrI5FrameESaIS2_EED1Ev
+   3334 _ZN22VendorExtensionServiceC1Ev
+   3354 _ZTV25IVendorExtensionCallbacks
+   3374 _Znwj
+   337a _ZN5MutexD1Ev
+   3388 _ZN17BluetoothEndpoint21requestDelayedPairingEv
+   33b8 _ZN5Mutex6unlockEv
+   33cb _ZN8IoBufferD1Ev
+   33dc _ZTV15VendorExtension
+   33f2 _ZTV11AudioSource
+   3404 _ZN12SensorSource19reportGyroscopeDataEbibibi
+   3432 libprotobuf-lite.so.7
+   3448 libssl.so.2
+   3454 libm.so.2
+   345e libscreen.so.1
+   346d MsgSend
+   3475 screen_get_window_property_pv
+   3493 screen_set_window_property_pv
+   34b1 screen_create_window_buffers
+   34ce screen_flush_context
+   34e3 screen_destroy_window
+   34f9 screen_get_buffer_property_iv
+   3517 screen_get_buffer_property_pv
+   3535 screen_set_window_property_iv
+   3553 screen_set_window_property_cv
+   3571 screen_create_window
+   3586 screen_create_context
+   359c screen_post_window
+   35af screen_get_context_property_pv
+   35ce screen_get_display_property_iv
+   35ed screen_destroy_context
+   3604 TimerTimeout
+   3611 screen_get_context_property_iv
+   3630 libUtilities.so
+   3640 CRC32_new
+   364a __assert
+   3653 CRC32_delete
+   3660 sscanf
+   3667 _Touptab
+   3670 _ZNKSt12length_error8_DoraiseEv
+   3690 _ZNKSt11logic_error8_DoraiseEv
+   36af _ZNKSt9exception6_RaiseEv
+   36c9 _ZSt6_ThrowRKSt9exception
+   36e3 libcpp-ne.so.4
+   36f2 _ZTVSt9exception
+   3703 _ZGVNSt8numpunctIcE2idE
+   371b _ZGVNSt7num_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE2idE
+   375e _ZNSt7num_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE2idE
+   379f _ZNKSt12out_of_range8_DoraiseEv
+   37bf _ZNSs6appendERKSsjj
+   37d3 _ZNSt8numpunctIcE2idE
+   37e9 _ZNSs6appendEjc
+   37f9 fseek
+   37ff memchr
+   3806 _ZNSs6assignEPKc
+   3817 libc.so.3
+   3821 asctime
+   3829 _init_array
+   3835 errno
+   383b _preinit_array
+   384a fscanf
+   3851 remove
+   3858 optarg
+   385f gmtime_r
+   386d MsgSendPulse
+   387a ConnectDetach
+   3888 pthread_attr_setinheritsched
+   38a5 mktime
+   38ac mmap_device_memory
+   38bf getprio
+   38c7 sched_get_priority_max
+   38de sched_get_priority_min
+   38f5 ConnectAttach
+   3903 fread
+   3909 _init_libc
+   3914 getopt
+   3920 ChannelCreate
+   392e _fini_array
+   393a delay
+   3940 atexit
+   3947 MsgReceive
+   3952 sem_open
+   395b munmap_device_memory
+   3970 rewind
+   3977 gmtime
+   397e toupper
+   3986 pthread_attr_setschedparam
+   39a1 MsgReply
+   39aa mkdir
+   39b0 vfprintf
+   39b9 libcrypto.so.2
+   39c8 RAND_seed
+   39d2 _btext
+   39d9 __exidx_start
+   39e7 __exidx_end
+   39f3 __data_start
+   3a00 _edata
+   3a07 __bss_start
+   3a13 __bss_start__
+   3a21 __bss_end__
+   3a2d __end__
+   3a35 _stack
+   3a3c _ZTV23PlayedFrameReaderThread
+   3a5a _ZTV14xAppFacadeBase
+   3a6f _ZTV10SinkThread
+   3a80 MP_MediaPlayerNotificationThread
+   3aa1 _ZTV25AaRegisterVendorExtension
+   3ac1 _ZTV21IAudioSourceCallbacks
+   3add _ZN10SinkThread11spoInstanceE
+   3afb _ZTVN3sal6ThreadE
+   3b0d _ZTV20AaVideoSinkCallbacks
+   3b28 _ZN10SensorData11spoInstanceE
+   3b46 _ZTV22MicrophoneReaderThread
+   3b63 _ZN3sal6Thread14threadFunctionEPv
+   3b85 _Z12Callback_Log16proxy_traceLevelPc
+   3baa contextMic
+   3bb5 _ZTV12AaController
+   3bc8 _ZN6Server11spoInstanceE
+   3be1 _ZTVN3sal11ApplicationE
+   3bf9 _Z14DSPLogCallBack16proxy_traceLevelPc
+   3c20 _ZTV10SensorData
+   3c31 _Z14MicLogCallBack16proxy_traceLevelPc
+   3c58 VP_VideoPlayerNotificationThread
+   3c79 _ZTV19IBluetoothCallbacks
+   3c93 _ZTV6Server
+   3c9f _ZTV19IVideoSinkCallbacks
+   3cb9 _ZTV6Logger
+   3cc5 _ZTV24AaGuidAudioSinkCallbacks
+   3ce4 _ZTV20AaBluetoothCallbacks
+   3cff _ZTV19IAudioSinkCallbacks
+   3d19 _ZTV22AaAudioSourceCallbacks
+   3d36 proxy_dummyLog
+   3d45 _ZTV16MediaAudioPlayer
+   3d5c _ZTV31AaVendorExtensionCallbackRouter
+   3d82 _ZTV25AaMediaAudioSinkCallbacks
+   3da2 _ZTVN3sal12ActiveObjectE
+   3dbb _Z25DSPElapsedSamplesCallBackjjyPv
+   3dde _ZTV9Transport
+   3ded _ZTVN3sal13PassiveObjectE
+   3e07 _ZTV12UsbTransport
+   3e1a _Z21Callback_DecoderErrorjjPv
+   3e38 loggedLines
+   3e44 _ZTV20IControllerCallbacks
+   3e5f _ZTV18UsbReadaheadThread
+   3e78 _ZTV12RemoteClient
+   3e8b _Z20Callback_OutputReady19vp_decodeResponse_tPv
+   3ebb error_fp
+  67d40 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Application/build/../source/Application.cpp
+  67da8 parseCommandLineArgs - config file '%s'
+  67dd0 parseCommandLineArgs - last exit code %s
+  67dfc parseCommandLineArgs - manufacturing mode detected -> no special handling
+  67e48 parseCommandLineArgs - display id %s
+  67e70 g:l:t:e:N:v:c:X:yD:
+  67e84 "androidauto"
+  67e94 %s: [pid: %d] - Logger activated (compilation %s %s)
+  67ecc Dec 12 2019
+  67ed8 17:43:26
+  67f08 XAPP_MAIN
+  67f38 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Application/build/../source/Dispatcher.cpp
+  67f9c Dispatcher::onStartingExecute: EV_APP_INITIALIZED published
+  67fd8 invalid map/set<T> iterator
+  6804c XAPP_MAIN
+  68070 ../../../../sw/AP_XSALcpp/public/salTemplateDispatcher.h
+  680ac TemplateDispatcher::onMessage(),No passive object avaliable with id: %d
+  680f4 assertion failed: isRegistered( passive )
+  68120 map/set<T> too long
+  681e0 UNKNOWN0000
+  681f0 UNKNOWN
+  681f8 %d.%d
+  68200 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/Server.cpp
+  68258 Server::onMessage - event %d
+  68278 Server::onMessage - EV_AA_REGISTER_LISTENER - listener %llx, appId %d, threadId %d passiveObjId %d
+  682dc Server::onMessage - EV_AA_UNREGISTER_LISTENER - listener %llx
+  6831c Server::onMessage - EV_AA_VISIBLE - visible=%d zorder=%d
+  68358 Server::onMessage - EV_MH_USB_DEVICE_INFO - path=%s, devno=%u, busno=%u, status=%u, mediatype=%u
+  683bc Server::onMessage - EV_AA_START_SERVICE 
+  683e8 Server::onMessage - EV_AA_PUB_SUBSCRIBE_SERVICE_STATUS - appId %d, threadId %d
+  68438 Server::onMessage - EV_AA_PUB_VENDOR_EXTN_DATA_RX
+  6846c Server::onMessage - EV_AA_BUTTON_EVENT - button=%d buttonState=%d
+  684b0 Server::onMessage - EV_AA_ROTARY_EVENT - rotations=%d 
+  684e8 Server::onMessage - EV_AA_TOUCH_EVENT - TouchSource=%d Action=%d ActionIndex=%d
+  68538 Server::onMessage - EV_AA_DAYNIGHT_MODE
+  68560 Server::onMessage - EV_AA_DRIVING_STATUS_RSP
+  68590 Server::onMessage - EV_AA_AUDIO_FOCUS_NOTIFICATION
+  685c4 Server::onMessage - EV_AA_MICROPHONE_NOTIFICATION
+  685f8 Server::onMessage - EV_AA_NAV_FOCUS_NOTIFICATION
+  6862c Server::onMessage - EV_AA_VIDEO_FOCUS_NOTIFICATION
+  68660 Server::onMessage - EV_AA_INT_ON_VIDEO_FOCUS_REQ_NOTIFICATION
+  686a0 Server::onMessage - EV_AA_INT_ON_AUDIO_FOCUS_REQ_NOTIFICATION
+  686e0 Server::onMessage - EV_AA_INT_ON_MIC_REQ_NOTIFICATION
+  68718 Server::onMessage - EV_AA_INT_ON_NAV_FOCUS_REQ_NOTIFICATION
+  68754 Server::onMessage - EV_AA_INT_ON_VOICE_SESSION_REQ_NOTIFICATION
+  68794 Received event EV_AA_INT_ON_VIDEO_STREAMING_STARTED
+  687c8 Setting pending video focus to phone
+  687f0 Server::onMessage - EV_AA_INT_ON_AUDIO_AVAILABLE_NOTIFICATION
+  68830 Server::onMessage -AC_BT_STATUS_EVT has arrived!!!
+  68864 %02x:%02x:%02x:%02x:%02x:%02x
+  68884 Server::BT is enabled with btState = %x,callState = %x, headunitAddr = "%s" ,pairingMethod = %x
+  688e4 Server::onMessage -AC_AAP_AUTH_DATA_EVT has arrived!!!
+  6891c Server::onMessage -AC_AAP_PAIRING_RSP has arrived!!! with %d %d
+  6895c Server::onMessage - EV_APP_EXIT - appId %d
+  68988 Received event EV_AA_PUB_SERVICE_STARTED...
+  689b4 Server::onMessage - EV_AA_SHUTDOWN_AOAP
+  689dc Server::onMessage - EV_SYSTEM_SHUTDOWN not processed
+  68a14 Server::onMessage - unexpected message with event id: %d
+  68a50 196_1714
+  68a5c Server::processRegisterListener - number of clients %d
+  68a94 Server::processUnregisterListener(listener) - listener unregistered
+  68ad8 Server::processUnregisterListener - number of clients %d
+  68b14 Server::processUnregisterListener(appId) - listener unregistered
+  68b58 Server::processUnregisterListener(appId) - number of clients %d
+  68b98 Server::processUnregisterListener(appId, threadId, passiveObjId) - listener unregistered
+  68bf4 Server::processUnregisterListener(appId, threadId, passiveObjId) - number of clients %d
+  68c4c Server::processVisible(abVisible:%d, aiZOrder:%d) received from client
+  68c94 Server::processButtonEvent(int aiButton,int aiButtonState) received from client
+  68ce4 Server::processRotaryEvent(int aiTicks) received from client
+  68d24 Server::processTouchEvent(int aiTouchSource, const std::vector<TouchEvent>& aroPointers, int aiAction, int aiActionIndex) received from client
+  68db4 Server::processStartService
+  68dd0 Android auto session already exists, cannot create a second sink!
+  68e14 Unknown audio focus state notification
+  68e3c Microphone notification not able to be sent to phone
+  68e74 Not sending video focus grant/response from HMI to phone since video streaming not yet available
+  68ed8 vector<T> too long
+  68eec map/set<T> too long
+  691b0 XAPP_MAIN
+  69288 UNKNOWN0000
+  69298 UNKNOWN
+  692a0 SinkConn
+  692ac c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/SinkThread.cpp
+  6930c %s - event=%d
+  6931c %s - SinkThread::onMessage - EV_AA_START_ANDROIDAUTO_SINK
+  69358 %s - SinkThread::onMessage - EV_AA_SHUTDOWN_AOAP
+  6938c %s - unhandled event %d 
+  693a8 aoa_connect() error: %s (%d)
+  693c8 aoa_disconnect() error: %s (%d)
+  693e8 checkRandomAvailability failed
+  69408 Android auto session already exists, cannot create a second sink!
+  6944c Publishing event EV_AA_PUB_SERVICE_AOAP_NOT_SUPPORTED_ON_MD
+  69488 Publishing event EV_AA_PUB_SERVICE_STOPPED
+  694b4 Publishing event EV_AA_PUB_SERVICE_DISCONNECT_AA_DEVICE
+  694ec Connected to a registered device with aoa hdl = %p, creating android auto sink...
+  69540 Failed to start Android Auto, Sink Initialisation failed!
+  6957c Publishing event EV_AA_PUB_SERVICE_STARTED
+  695a8 setVideoFocusNotification cannot be processed. No android auto sink exists!
+  695f4 setAudioFocusToPhone cannot be processed. No android auto sink exists!
+  6963c setNavigationFocusToPhone cannot be processed. No android auto sink exists!
+  69688 useNonDuckingAudioChannel cannot be processed. No android auto sink exists!
+  696d4 Key events from HMI cannot be processed. No android auto sink exists!
+  6971c Rotary events from HMI cannot be processed. No android auto sink exists!
+  69768 Touch events from HMI cannot be processed. No android auto sink exists!
+  697b0 BluetoothResponse cannot be processed. No android auto sink exists!
+  697f4 Vendor Extn. Request could not be sent to phone. No android auto sink exists!
+  69844 BluetoothAuthData cannot be processed. No android auto sink exists!
+  69888 GPS data could not be sent to phone. No android auto sink exists!
+  698cc GPS Satellite data could not be sent to phone. No android auto sink exists!
+  69918 Gyro data could not be sent to phone. No android auto sink exists!
+  6995c Accelerometer data could not be sent to phone. No android auto sink exists!
+  699a8 Speed data could not be sent to phone. No android auto sink exists!
+  699ec Gear data could not be sent to phone. No android auto sink exists!
+  69a30 Driving Status could not be sent to phone. No android auto sink exists!
+  69a78 DayNight Mode could not be sent to phone. No android auto sink exists!
+  69ac0 requestUSBTransportStop cannot be sent. No android auto sink exists!
+  69b08 No /dev/urandom - Must seed RNG manually.
+  69b34 /dev/urandom
+  69b44 The error generated was %d (%s)
+  69b68 Trying again after 500ms....
+  69b98 XAPP_MAIN
+  69e90 onMessage
+  69ea4 ~SinkThread
+  69eb0 SinkThread
+  69ec0 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/Graphics.cpp
+  69f20 gfxInitInstanceOnce() - entry
+  69f40 gfxInitInstanceOnce() - exit
+  69f60 gfxDestroy() - entry
+  69f78 gfxDestroy() - exit
+  69f8c gfxDeinitInstanceOnce() - entry
+  69fac gfxDeinitInstanceOnce() - exit
+  69fcc gfxDisplayFrame(%d %d)
+  69fe8 DPY_EXTERNAL_SMARTPHONE_AA
+  6a008 ../include/UsbTransport.h
+  6a028 Failed to set up readahead thread.
+  6a04c Starting USB Readahead thread...
+  6a070 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/AaSink.cpp
+  6a0c8 AaSink::init()
+  6a0e0 Delphi
+  6a0e8 VAG_MIB20_STD_AP
+  6a0fc Unkown position for Driver Position
+  6a120 UsbReaderThread
+  6a130 UsbWriterThread
+  6a140 AaSink::shutdown()
+  6a154 -----BEGIN CERTIFICATE-----
+  6a170 MIIDiTCCAnGgAwIBAgIJAMFO56WkVE1CMA0GCSqGSIb3DQEBBQUAMFsxCzAJBgNV
+  6a1b1 BAYTAlVTMRMwEQYDVQQIDApDYWxpZm9ybmlhMRYwFAYDVQQHDA1Nb3VudGFpbiBW
+  6a1f2 aWV3MR8wHQYDVQQKDBZHb29nbGUgQXV0b21vdGl2ZSBMaW5rMB4XDTE0MDYwNjE4
+  6a233 MjgxOVoXDTQ0MDYwNTE4MjgxOVowWzELMAkGA1UEBhMCVVMxEzARBgNVBAgMCkNh
+  6a274 bGlmb3JuaWExFjAUBgNVBAcMDU1vdW50YWluIFZpZXcxHzAdBgNVBAoMFkdvb2ds
+  6a2b5 ZSBBdXRvbW90aXZlIExpbmswggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIB
+  6a2f6 AQDUH+iIbwwVb74NdI5eBv/ACFmh4ml/NOW7gUVWdYX50n8uQQsHHLCNIhk5VV2H
+  6a337 hanvAZ/XXHPuVAPadE2HpnNqePKF/RDo4eJo/+rOief8gBYq/Z+OQTZeLdNm+GoI
+  6a378 HBrEjU4Ms8IdLuFW0jF8LlIRgekjLHpc7duUl3QpwBlmAWQK40T/SZjprlmhyqfJ
+  6a3b9 g1rxFdnGbrSibmCsTmb3m6WZyZUyrcwmd7t6q3pHbMABO+o02asPG/YPj/SJo4+i
+  6a3fa fb5/Nk56f3hH9pBiPKQXJnVUdVLKMXSRgydDBsGSBol4C0JL77MNDrMR5jdafJ4j
+  6a43b mWmsa2+mnzoAv9AxEL9T0LiNAgMBAAGjUDBOMB0GA1UdDgQWBBS5dqvv8DPQiwrM
+  6a47c fgn8xKR91k7wgjAfBgNVHSMEGDAWgBS5dqvv8DPQiwrMfgn8xKR91k7wgjAMBgNV
+  6a4bd HRMEBTADAQH/MA0GCSqGSIb3DQEBBQUAA4IBAQDKcnBsrbB0Jbz2VGJKP2lwYB6P
+  6a4fe dCTCCpQu7dVp61UQOX+zWfd2hnNMnLs/r1xPO+eyN0vmw7sD05phaIhbXVauKWZi
+  6a53f 9WqWHTaR+9s6CTyBOc1Mye0DMj+4vHt+WLmf0lYjkYUVYvR1EImX8ktXzkVmOqn+
+  6a580 e30siqlZ8pQpsOgegIKfJ+pNQM8c3eXVv3KFMUgjZW33SziZL8IMsLvSO+1LtH37
+  6a5c1 KqbTEMP6XUwVuZopgGvaHU74eT/WSRGlL7vX4OL5/UXXP4qsGH2Zp7uQlErv4H9j
+  6a602 kMs37UL1vGb4M8RM7Eyu9/RulepSmqZUF+3i+3eby8iGq/3OWk9wgJf7AXnx
+  6a63f -----END CERTIFICATE-----
+  6a65c -----BEGIN CERTIFICATE-----
+  6a678 MIIDMjCCAhoCAgCEMA0GCSqGSIb3DQEBCwUAMFsxCzAJBgNVBAYTAlVTMRMwEQYD
+  6a6b9 VQQIDApDYWxpZm9ybmlhMRYwFAYDVQQHDA1Nb3VudGFpbiBWaWV3MR8wHQYDVQQK
+  6a6fa DBZHb29nbGUgQXV0b21vdGl2ZSBMaW5rMCYXETE0MDcwNDAwMDAwMC0wNzAwFxE0
+  6a73b NjEyMTUxNjAzMTItMDgwMDBaMQswCQYDVQQGEwJERTEVMBMGA1UECAwMTG93ZXIg
+  6a77c U2F4b255MRIwEAYDVQQHDAlXb2xmc2J1cmcxEzARBgNVBAoMClZvbGtzd2FnZW4x
+  6a7bd CzAJBgNVBAsMAjEyMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3fz0
+  6a7fe 5mCgRuUXyfaNXQcbIAKedKAftliDmzIQo0+1eCuCry5mdqAt9EQCXxFdbdbLQjWP
+  6a83f eh5JaKbosxOCWN3AXSGW5S8PKvLnFmGhDUYg2Amm0eovCP7tYspMSPHwFMphJgvY
+  6a880 WL5cCIPqQU0PjfKaA313StKBXbNCJWVLmPVdyDnW+ZFs7PywZUFQi5FpzmQZzOKf
+  6a8c1 2qkVLXvRLs+rsBepmlr9Uw8NYk0IU3uGdG5QWStuE3yxWEnFfFuv4wX0HMvT2qA8
+  6a902 Nw6FpGLF/woRGXIb+EOvyEQLLCHuVO9NSg4tjEX+BrI2bw1ogMpmLBKVwCLkFHbg
+  6a943 VPLhtgv0nCirxg3PPwIDAQABMA0GCSqGSIb3DQEBCwUAA4IBAQBrZUeyVf/4Vw/V
+  6a984 pMhIpbujDOjtsyWfeqHM1z1a7BP61M2a5D+xKWdYW84Wk9A18+c4TI48YiPqzA3o
+  6a9c5 zyp0KaedtW/Gjl9sFWQRrravhpjOFp2O9sNGpOBuYVFcTgy4hpOBB50r5pwq7E2e
+  6aa06 Q93ujBQaopzUW8X0z6Q6j3Cf155YnR6lsGc+K9y7fUWKG6LBcJAaANd2h7dNyt5K
+  6aa47 YhF33M3yeSgNdYoZqD0DaTlKxRP2R91mjy7QnUznKN7W+YdeJM9EmhjuO0N3x0Re
+  6aa88 GHqNJ44K3+3UuaWOtnE0EyIDYQAqMC+UMwfvM1oNnwRZMdDqZ84HdPfL+OZ4ORcH
+  6aac9 psb2VWmd
+  6aad2 -----END CERTIFICATE-----
+  6aaf0 -----BEGIN PRIVATE KEY-----
+  6ab0c MIIEvwIBADANBgkqhkiG9w0BAQEFAASCBKkwggSlAgEAAoIBAQDd/PTmYKBG5RfJ
+  6ab4d 9o1dBxsgAp50oB+2WIObMhCjT7V4K4KvLmZ2oC30RAJfEV1t1stCNY96Hklopuiz
+  6ab8e E4JY3cBdIZblLw8q8ucWYaENRiDYCabR6i8I/u1iykxI8fAUymEmC9hYvlwIg+pB
+  6abcf TQ+N8poDfXdK0oFds0IlZUuY9V3IOdb5kWzs/LBlQVCLkWnOZBnM4p/aqRUte9Eu
+  6ac10 z6uwF6maWv1TDw1iTQhTe4Z0blBZK24TfLFYScV8W6/jBfQcy9PaoDw3DoWkYsX/
+  6ac51 ChEZchv4Q6/IRAssIe5U701KDi2MRf4GsjZvDWiAymYsEpXAIuQUduBU8uG2C/Sc
+  6ac92 KKvGDc8/AgMBAAECggEBALl+hXn4ZhW3m2BFKK0CohTme1gC8Vziq95EQIjms0He
+  6acd3 Qc52nGIlySCir8SW8xY0dRY3QVQO+NJ9Hld9Rt9RNUvdJIUQBMGjxZv7KqO35PwB
+  6ad14 XKdt463Fr8FsP8B4gmAtGG69WSQWtTrcWCQG66d2gGHINqWML1OH1g7/jOMcrSgA
+  6ad55 NnEveThAcJH1SW7bYKvIkAz9M0UJrmUDB7R+JW6PzE3/zEBOxk7zFqRZLCRzthhh
+  6ad96 2UWV5sOjk4v7rvl9TS649EH7TN1CHtFZsE5U9cC0JrLDr1uwfjYepvIo4/N4laL9
+  6add7 7ps5yCaVJX7iUN/1w26m8OFegAQczQXZXccNO3kx6JkCgYEA9DHASys4ozJVVas7
+  6ae18 v97i+DhSU82v4lWkqIZQXtFUhjUVHpfVJg6nViTNKuPyT+x78ly1jlZNfEoRxXq2
+  6ae59 u0/5nm5klJEjcAiyZY0S/14Y10e0/EWsRswnPKOL7a7QgwfeAQX0g/uCaxw/uVW4
+  6ae9a vIZZAf4Bk1YflwxIvW7dLOF3onMCgYEA6LhfRMC+YJfwFSDxw2N0TfpalWxpgFY9
+  6aedb +HgT2SUZ6kbJ7vrmZsT4Hgx7X4tXyMbQUeRluVRG8cu7/NRgrIzJXnK6bbGBxcy2
+  6af1c +W3QEDIHuJ4gxUlFwm1pCQDCr2gFwZy2QPoQUNZjSY15YnUAlC7tdH4sezh14G/o
+  6af5d I1JStM3aEQUCgYAeI9nhLUeDVR4VQdpRF1iaXJFEyLlxzTJSnqli2qF9IyYlLYZg
+  6af9e eSSMTGSKa7InzT+LLYg3Nk3ADoBdCIVvXzKnLGb7s2JVXK1wPVZf8KRORgp/rLXT
+  6afdf 0zTwlhsaTh5sXdc39x00ASIayFTRMlRn6Ikp5skY/2NMyHZd80YXWQjkIwKBgQCD
+  6b020 FKaEoVQaMDqIjB/hADnYWjV/iKr8IJeTRn9XhfBM50aCl0wDgtqGgl1TebceXe2k
+  6b061 0tMBSpkTRMBELpOtXTdnPZQIiT0hXqeJYvMYzDVRJbArr5PdaacJ7SW7iwoC/fQi
+  6b0a2 MTfTcI5INamzbVfAH5acUR1Y4npyylWk34+6S2CSyQKBgQC+xY1gf3rGvoFEH0Hk
+  6b0e3 FGFYAyqF4LbpQyf0a78+WMjXkOyzYkcTp155THTBXaexb/28KKBrgFBYO3VNIM3N
+  6b124 pRQ7dlJe9rVvI0iyPpNBNqHPpzWKtblmcrq+7vu9niZ7M+/uo0zB1qqjpTDZtbZ4
+  6b165 eGYfUrKPXXYh9TVuMuBWtgzg2Q==
+  6b182 -----END PRIVATE KEY-----
+  6b1a0 -----BEGIN CERTIFICATE-----
+  6b1bc MIIDITCCAgkCAh6GMA0GCSqGSIb3DQEBCwUAMFsxCzAJBgNVBAYTAlVTMRMwEQYD
+  6b1fd VQQIDApDYWxpZm9ybmlhMRYwFAYDVQQHDA1Nb3VudGFpbiBWaWV3MR8wHQYDVQQK
+  6b23e DBZHb29nbGUgQXV0b21vdGl2ZSBMaW5rMB4XDTE0MDcwODIyNTUyOFoXDTQ0MDcw
+  6b27f NzIyNTUyOFowUTELMAkGA1UEBhMCVVMxCzAJBgNVBAgMAkNBMRYwFAYDVQQHDA1N
+  6b2c0 b3VudGFpbiBWaWV3MR0wGwYDVQQKDBRHb29nbGUtUW54LVJlZmVyZW5jZTCCASIw
+  6b301 DQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBANjChGBuSyb3uj/ZZy2Lxj4VMCud
+  6b342 xcSn+Bq0Py0jinjJgkcg1g+k6nk7hR83g/OfT5hvInvV3PgwijhVBJwDtkLtDH4p
+  6b383 /DeDtoDj4cLYOVylhsz2Bny7S4YSbkxlP3koGEpZxOZg1tR5KJd7fXa6siswZjL3
+  6b3c4 6RDIeSx+oqoyFVxPx5F72MmzqFXPhz4J3EPf7YZWb9ryxvbMO+8RiBoQKTFA9P+0
+  6b405 T+00qjS1RFPIgYSALoW6u9YSVuNN83JWNV0ttw+uxX0edybUXyLbn7NyB/ADoxIp
+  6b446 LkmESG2aqIeBrucP9z8meWxeKeEH4//kbQZk7ikm+e9Te17LnZfn/ykwzI8CAwEA
+  6b487 ATANBgkqhkiG9w0BAQsFAAOCAQEAS4HwFTOmF7pYo5Z2awB6VRaKpSVIy4eczdK6
+  6b4c8 bO8Q5Z0FYoasg7RqsTes7viOy0d2zESiqHW9kdTTOlvjp+D1EvS0dZg9f9pjwXpn
+  6b509 8mGD7PFIoV6bdfBzKgele1cDtCoeqfC12fti4+jiRE6U+teg94HqQtdqm6PAaEwS
+  6b54a AVr8ZPu847LXUPE8FMulAhOSWW4g70GoBUrN+fIUvXXA0akikE/8u87W0ctfHLnx
+  6b58b gCcKQcIlQ97fbzOPTg6WsLYO0JDpsnXpy4hZqpJQ6PSKRWlY6cuD62Jj9XCcGggy
+  6b5cc VbQGFnPRoz0YViBqp2tqYB3c8OH0Ove9pjsW6GyD8RGDVDd4Ww==
+  6b601 -----END CERTIFICATE-----
+  6b61c -----BEGIN PRIVATE KEY-----
+  6b638 MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDYwoRgbksm97o/
+  6b679 2Wcti8Y+FTArncXEp/gatD8tI4p4yYJHINYPpOp5O4UfN4Pzn0+YbyJ71dz4MIo4
+  6b6ba VQScA7ZC7Qx+Kfw3g7aA4+HC2DlcpYbM9gZ8u0uGEm5MZT95KBhKWcTmYNbUeSiX
+  6b6fb e312urIrMGYy9+kQyHksfqKqMhVcT8eRe9jJs6hVz4c+CdxD3+2GVm/a8sb2zDvv
+  6b73c EYgaECkxQPT/tE/tNKo0tURTyIGEgC6FurvWElbjTfNyVjVdLbcPrsV9Hncm1F8i
+  6b77d 25+zcgfwA6MSKS5JhEhtmqiHga7nD/c/JnlsXinhB+P/5G0GZO4pJvnvU3tey52X
+  6b7be 5/8pMMyPAgMBAAECggEAVvqnF/LqITbi++AHMRWXdS4XaEklJOap/j055KkQVau2
+  6b7ff pUgd3aU1mXQy1PX38viIfgiKc9q7krQXoscq1FgA+RYaHz5FwRkPUOUgoIkXa3/Y
+  6b840 ecJ3k/GsOp6GuA0gzUMzjBI9mpxdWGFN0otxKwV7nS0MtYMZeOyZAyvFpjn2rFVx
+  6b881 ppGZeNVWbO7UcbO7QXL1KljQLKR12/wq4BVw51cIpeoFO9JFEVagojOuvJmdBbyH
+  6b8c2 mTOG8+Ei8kx/Eoba4ZDCoVJXHJvfYY+keLUMMQcURxZWbz2iheKG3J0pPY8vh2fJ
+  6b903 0kl5RKrWF+pW6nfnTiP3NBCfAiPi76xQBaMlThc2oQKBgQD8QxfN/lH32ReXF6BM
+  6b944 SDW1HhH4bME3V3xXI/5ITLab7tu3mTPHh50khaDpleMyxZrLpXo+4iYfguOsTT9r
+  6b985 w9LmHhrnw0k/uvAFSsHHn90WNIcJo/zAeXxbrkTbWWvR4HEfCzUyffunUmclhtz1
+  6b9c6 H6Tac7vqeC1Ovj5f9ZnL1i4BGQKBgQDb+MDU8ESNIOjA2rHwf+q3N3paInjLNoxb
+  6ba07 R7az45+GKdGiCbyCNZ9ySNgHpQe7laoq4qK6XUT81p4rWjiXezhQnyK+/oynr6d4
+  6ba48 dzoid6kQC1Lhrz0iw4CHazVs+dN2g9VTp/dRHLhrhI7h+gYblANyWRPi85ZYW/Mg
+  6ba89 N3KFUPsn5wKBgQDTfOxYJv9Raw/7/DLHwUJFthAa1hKm8xGrfOGSe74cvQQ3yJlA
+  6baca jtGP7Pga3S69Qi2kzfbPAYo0oOd/bMPe9S26/0JPS8n9RBw2U5ZiZgRUuXT9AB7G
+  6bb0b vxMjSdcwjqd2LVSpUhwnWLfCb7NKIubcGst62cyRpm9VtOlWSfHGkqm/AQKBgHBU
+  6bb4c kExtQeR76MALLhDtkbPsTbvXnK3Rdk1qyr8EP0No+Zdwt2Ya8giPcFo/CTrey95I
+  6bb8d i+b1mDQxeOYUlY+tqe1pxnmYTcWX6sKWyAYv6xK5ZaLANU0aXvlIYyj6TuVXn0mw
+  6bbce HZi7POYS9FAruJC+vh/Xo1MjJySKGBbcmcvAtfEDAoGBAMFHHUxVPeIee9X5wcwm
+  6bc0f DagF2du1ez6gdMbJT9abPFl6P/mmbNculIZKhtoWGXNyMnZ0XTYosP44yCM+U0ba
+  6bc50 94CD2QDoFdzYn8DZNvck+eDdoJJIAtEkM05tfq5qZawvpyyxJfxs+EvYOr8X4g4Z
+  6bc91 uf/bIzPqCDP88nUXf1W6v1P8
+  6bcaa -----END PRIVATE KEY-----
+  6bcc8 GPS time not available, reading System/Cluster time...
+  6bd00 Head Unit time: epoch = %u, formatted (DDMMYYYY HH:MM:SS) = %02d%02d%d %02d:%02d:%02d
+  6bd58 Formatted time not available, Head Unit time (epoch) = %u
+  6bd94 Android Auto sink is not available!
+  6bdb8 %s - %d %d
+  6bdc4 NAV_FOCUS_PROJECTED
+  6bdd8 NAV_FOCUS_NATIVE
+  6bdec %s - %s
+  6bdf4 Requesting to stop USB Transport...
+  6be18 vector<T> too long
+  6c0dc XAPP_MAIN
+  6c130 setNavigationFocusToPhone
+  6c14c setAudioFocusToPhone
+  6c168 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/AaVideoSink.cpp
+  6c1c8 %s - VIDEO_STREAM: codec=%d, x=%d, y=%d, density=%d
+  6c1fc PROJECTED
+  6c208 NATIVE
+  6c218 false
+  6c220 %s - mode=%s, unsolicited=%s
+  6c240 VIDEO_STREAM: Non zero copy version invoked. This is unsupported!
+  6c284 %s - VIDEO_STREAM: sessionId=%u, timestamp=%lld, data=0x%p, len=%zu
+  6c2c8 %s - VIDEO_STREAM: data=0x%p, len=%zu
+  6c2f0 %s - VIDEO_STREAM: mediaCodecType=%d
+  6c318 %s - VIDEO_STREAM: sessionId=%d
+  6c338 %s - VIDEO_STREAM: index=%d
+  6c354 %s - VIDEO_STREAM: focus=%d, reason=%d
+  6c37c Unknown videoFocusCallback received from Phone!
+  6c688 videoFocusCallback
+  6c69c sourceVideoConfigCallback
+  6c6b8 playbackStopCallback
+  6c6d0 playbackStartCallback
+  6c6e8 setupCallback
+  6c6f8 codecConfigCallback
+  6c70c dataAvailableCallback
+  6c724 setVideoFocusNotification
+  6c740 addSupportedConfigurations
+  6c75c shutdown
+  6c770 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/MediaVideoPlayer.cpp
+  6c7d8 Callback_DecoderError - consumed bytes %d, token %d
+  6c80c Callback_OutputReady - frame %d, consumed bytes %d, produced bytes %d, token %d
+  6c85c [VP_ERR] %s
+  6c868 [VP_WRN] %s
+  6c874 [VP_INF] %s
+  6c880 [VP_DBG] %s
+  6c88c Callback_Log - invalid trace level %d
+  6c8b4 VP_InitializeProxy() succeeded. Input buffer size %d, output buffer 1 size %d, output buffer 2 size %d
+  6c91c VP_InitializeProxy() returned NULL
+  6c940 VP_Open(VP_CODEC_H264, %d, %d, SYNCHRONOUS, VP_YUV_420SP, VP_MEMTYPE_RAW) succeeded.
+  6c998 VP_Open(VP_CODEC_H264, %d, %d, SYNCHRONOUS, VP_YUV_420SP, VP_MEMTYPE_RAW) failed with error %d
+  6c9f8 Cannot open video player since VP Handle does not exist!
+  6ca34 VP_Close() succeeded
+  6ca4c VP_Close() failed with error %d
+  6ca6c Video player is not opened to be closed
+  6ca94 Cannot close video player since VP Handle does not exist!
+  6cad0 Video Player not ready/opened!
+  6caf0 VP_Decode() returned %d with consumed bytes %d, produced bytes %d, frame number %d, token %d
+  6cb50 VP_Decode() failed with error %d consumed %d
+  6cb80 VP_UnInitializeProxy() succeeded
+  6cba4 VP_UnInitializeProxy() failed with error %d
+  6cbd0 deinit
+  6cbe0 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/AaMediaAudioSink.cpp
+  6cc4c Media type is not AUDIO_STREAM_MEDIA!,receievd = %s
+  6cc80 Media Audio Player not started! Unknown media audio type!
+  6ccbc Media Audio Player not started! Unknown audio codec type!
+  6ccf8 AUDIO_STREAM_MEDIA
+  6cd0c AUDIO_STREAM_GUIDANCE
+  6cd24 AUDIO_STREAM_SYSTEM_AUDIO
+  6cd40 AUDIO_STREAM_NOT_SUPPORTED
+  6cd5c %s: Non zero copy version invoked. This is unsupported!
+  6cd94 %s - %s: sessionId=%u, timestamp=%lld, data=0x%p, len=%zu
+  6cdd0 DSP Overflow detected for %s, all audio frames from MD will be ignored hereafter
+  6ce24 %s - %s: data=0x%p, len=%zu
+  6ce40 %s - %s: mediaCodecType=%d
+  6ce5c %s - %s: sessionId=%d
+  6d150 playbackStopCallback
+  6d168 playbackStartCallback
+  6d180 setupCallback
+  6d190 codecConfigCallback
+  6d1a4 dataAvailableCallback
+  6d1bc shutdown
+  6d1d0 GuidFrRead
+  6d1dc c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/AaGuidAudioSink.cpp
+  6d244 Media type is not AUDIO_STREAM_GUIDANCE!,receievd = %s
+  6d27c Media Audio Player not started! Unknown media audio type!
+  6d2b8 Media Audio Player not started! Unknown audio codec type!
+  6d2f4 AUDIO_STREAM_MEDIA
+  6d308 AUDIO_STREAM_GUIDANCE
+  6d320 AUDIO_STREAM_SYSTEM_AUDIO
+  6d33c AUDIO_STREAM_NOT_SUPPORTED
+  6d358 %s: Non zero copy version invoked. This is unsupported!
+  6d390 %s - %s: sessionId=%u, timestamp=%lld, data=0x%p, len=%zu, frameNr=%u
+  6d3d8 %s - %s: data=0x%p, len=%zu
+  6d3f4 %s - %s: mediaCodecType=%d
+  6d410 %s - %s: sessionId=%d
+  6d428 Playback already ongoing. Ignoring playbackStartCallback from MD
+  6d46c Playing audio using ANN channel
+  6d48c Playing audio using NAV channel
+  6d4ac Pausing audio in ANN channel
+  6d4cc Pausing audio in NAV channel
+  6d4ec Couldn't pause audio player since none playing
+  6d51c Acknowledged %d frames, last played frame = %d
+  6d54c Acknowledged %d remaining frames before stopping
+  6d580 GuidFrRead Thread exit.
+  6d870 playbackStopCallback
+  6d888 playbackStartCallback
+  6d8a0 setupCallback
+  6d8b0 codecConfigCallback
+  6d8c4 dataAvailableCallback
+  6d8dc shutdown
+  6d8f0 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/MediaAudioPlayer.cpp
+  6d958 DSP Err - %s
+  6d968 DSP Wrn - %s
+  6d978 DSP Inf - %s
+  6d988 DSP Dbg - %s
+  6d998 DSPLogCallBack - unknown trace level %d
+  6d9c0 MediaAudioPlayer::MediaAudioPlayer - unknown media audio type %d
+  6da04 MediaAudioPlayer::MediaAudioPlayer - MP_InititalizeProxy(%d) failed
+  6da48 MediaAudioPlayer::MediaAudioPlayer - MP_InititalizeProxy(%d) succeeded
+  6da90 MediaAudioPlayer::~MediaAudioPlayer - MP_UnitializeProxy() failed
+  6dad4 MediaAudioPlayer::activate[%d] - MP_ActivateProxy() failed
+  6db10 MediaAudioPlayer::activate - activate(%d) succeeded
+  6db44 MediaAudioPlayer::activate[%d] - handle is NULL
+  6db74 MediaAudioPlayer::deactivate[%d] - MP_ActivateProxy() failed
+  6dbb4 MediaAudioPlayer::deactivate - deactivate(%d) succeeded
+  6dbec MediaAudioPlayer::deactivate[%d] - handle is NULL
+  6dc20 MediaAudioPlayer::play[%d] - MP_Play() failed
+  6dc50 MediaAudioPlayer::play[%d] - MP_Play() successful
+  6dc84 MediaAudioPlayer::pause[%d] - MP_Stop() failed
+  6dcb4 MediaAudioPlayer::pause[%d] - MP_Stop() successful
+  6dce8 MediaAudioPlayer::send[%d] - MP_DataAlloc() failed
+  6dd1c MediaAudioPlayer::send[%d] - MP_DataSend() failed
+  6dd50 MediaAudioPlayer::send[%d] - media player instance not ready
+  6dd90 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/AaInputSource.cpp
+  6ddf8 Rotary is not registered to the MD from HU
+  6de24 Touch Event cannot be sent to the mobile device!!!!
+  6de58 Rotary Event cannot be sent to the mobile device!!!
+  6de8c Rotary event not sent to MD since DDS Control is disabled in GEM!
+  6ded0 Sending the following Button Event %d %d %d
+  6defc Key Event cannot be sent to the mobile device!!!
+  6df30 map/set<T> too long
+  6df44 invalid map/set<T> iterator
+  6e234 onKeyEvent
+  6e240 onRotaryEvent
+  6e250 onTouchEvent
+  6e260 shutdown
+  6e278 %hhx:%hhx:%hhx:%hhx:%hhx:%hhx
+  6e298 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/AaBluetoothEndpoint.cpp
+  6e300 Sending BT pairing request from Phone: address %s and pairing method %d
+  6e34c Creating Bluetooth Endpoint!!!
+  6e36c Registering BT with address %s and pairing method %x
+  6e3a4 Mac Address of the head unit is empty!!!Registering with Persisted Headunit Address %s and Pairing Method %d
+  6e414 Shutting down Bluetooth!
+  6e430 Prepare the headunit for Pairing!!!!!
+  6e458 BluetoothEndpoint received invalid Response for Bluetooth Pairing
+  6e49c Send Authentication Data to Headunit!!
+  6e7a0 onBluetoothAuthData
+  6e7b4 onBluetoothResponse
+  6e7c8 shutdown
+  6e7e0 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/AaSensorSource.cpp
+  6e848 China
+  6e850 SENSOR_LOCATION not registered for China variants!
+  6e884 AaSensorSource - EV_SH_GPS_DATA [ latitude %d, longitude %d ] bearing %d
+  6e8d0 GPS data sent to the mobile device
+  6e8f4 GPS data not sent to the mobile device for unknown reasons
+  6e930 AaSensorSource - EV_SH_GPS_DATA Number of Sats used in fix = %d
+  6e970 Gyro data could not be sent to the mobile device for unknown reasons!
+  6e9b8 Speed data could not be sent to the mobile device for unknown reasons!
+  6ea00 Sending Drive Level Status %d
+  6ea20 Driving Status data could not be sent to the mobile device for unknown reasons!
+  6ea70 Sending Day Night Mode Change!!!
+  6ea94 Day Night Mode change could not be sent to the mobile device for unknown reasons!
+  6eae8 map/set<T> too long
+  6edac XAPP_MAIN
+  6ee00 shutdown
+  6ee18 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/AaVendorExtension.cpp
+  6ee80 Data is received on phone!!! Sending the received Data to Sink
+  6eec0 com.vwag.infotainment.gal.exlap
+  6eee0 com.vwag.infotainment.aa.vex
+  6ef00 de.vw.exlap.android
+  6ef18 Creating Vendor Extension
+  6ef34 Shutting down Vendor Extension!
+  6ef54 Sending Vendor Extension Data to phone
+  6f258 shutdown
+  6f270 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/SensorData.cpp
+  6f2d0 SensorData::onMessage - event %d
+  6f2f4 SensorData::onMessage - EV_SH_GPS_DATA [ longitude %f, latitude %f bearing %f]
+  6f344 SensorData::onMessage - EV_SH_GPS_DATA [ NMEA string <%d> "%s" ]
+  6f388 China
+  6f390 No provisioning of Position information to China variants
+  6f3cc No proper GPS signal, hence not reporting to phone
+  6f400 SensorData::onMessage - EV_SH_GYRO_DATA [ Gyro data z-axis %f Timestamp %u ]
+  6f450 SensorData::onMessage - EV_SH_ACCELEROMETER_DATA [ accelerometer data x-axis %d y-axis %d z-axis %d timestamp %u ]
+  6f4c4 SensorData::onMessage - CARSERV_EV_CURRENT_GEAR_RES [ Current gear %d ]
+  6f50c SensorData::onMessage -Speed sent: %d
+  6f534 SensorData::onMessage - Periodic speed sent: %d
+  6f564 SensorData::onMessage - unexpected message with event id %d
+  6f5a0 map/set<T> too long
+  6f5c4 XAPP_MAIN
+  6f600 MicRead
+  6f608 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/AaAudioSource.cpp
+  6f670 %s - sessionId=%d, ack=%u
+  6f68c %s - open=%d, ancEnabled=%d, ecEnabled=%d, maxUnacked=%d
+  6f6c8 Tried to open when already open. Ignoring.
+  6f6f4 Tried to close when already closed. Ignoring.
+  6f724 Microphone reader thread started.
+  6f748 Failed to initialize microphone.
+  6f76c Mic couldn't be opened
+  6f784 Mic reader thread terminating due to close().
+  6f7b4 Failed to read microphone. Exiting reader thread.
+  6f7e8 Out of while loop
+  6f7fc Microphone reader thread exit.
+  6faf4 microphoneRequestCallback
+  6fb10 ackCallback
+  6fb1c shutdown
+  6fb30 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/AaController.cpp
+  6fb94 %s - smallIcon=%s, mediumIcon=%s, largeIcon=%s, label=%s, deviceName=%s 
+  6fbe0 Encountered unrecoverable error=%d. Shutting down.
+  6fc18 %s - focusType=%d
+  6fc2c %s - reason=%d
+  6fc3c %s - status=%d
+  6fc4c %s - request=%d
+  6fc5c Unknown AudioFocusRequest Type received!
+  6ff38 XAPP_MAIN
+  6ff90 audioFocusRequestCallback
+  6ffac voiceSessionNotificationCallback
+  6ffd0 byeByeResponseCallback
+  6ffe8 byeByeRequestCallback
+  70000 navigationFocusCallback
+  70018 pingResponseCallback
+  70030 pingRequestCallback
+  70044 serviceDiscoveryRequestCallback
+  70068 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/UsbTransport.cpp
+  700cc abortReads...
+  700dc Fatal error on write: %s
+  700f8 UsbReadAhead
+  70108 USB Readahead thread started...
+  70128 Fatal error on read: %s
+  70140 Failed write to pipe. Aborting.
+  70438 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Server/build/../source/Microphone.cpp
+  70498 Mic Err - %s
+  704a8 Mic Wrn - %s
+  704b8 Mic Inf - %s
+  704c8 Mic Dbg - %s
+  704d8 MicLogCallBack - unknown trace level %d
+  70500 Microphone::init - MicCaptureInit() success
+  7052c Microphone::init - MicCaptureInit() failed with error %d
+  70568 EC ENABLED
+  70574 EC DISABLED
+  70580 Microphone::open - "%s"
+  70598 Microphone::open - Mic already started, trying to start again
+  705d8 Microphone::open(%s) - StartMicCapture() failed with error %d
+  70618 Microphone::open(%s) - StartMicCapture() succeeded
+  7064c Microphone::open - not initialized
+  70670 Microphone::close - Mic already stopped, trying to stop again
+  706b0 Microphone::close() - StopMicCapture() failed with error %d
+  706ec Microphone::close() - StopMicCapture() succeeded
+  70720 Microphone::getData - unsupported format [ %d Hz  ]
+  70754 Microphone::getData - apzSize 0x%p, appcData 0x%p, sample rate %dHz, bits per sample %d, channels %d
+  707bc Microphone::getData - unsupported format [ %d Hz %d bit %d channels ]
+  70804 Microphone::getData - no data found, data length is %d
+  7083c Microphone::getData - WaitForMicData() failed with error %d
+  70878 Microphone::getData - invalid output arguments - apzSize 0x%p, appcData 0x%p
+  708c8 Microphone::getData - Mic session not started
+  708f8 Microphone::getData - Mic not initialized
+  70924 Microphone::freeData - apcData 0x%p
+  70948  - entry
+  70954 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Utils/build/../source/Logger.cpp
+  709b0  - exit
+  709b8 Unknown
+  709c4 VWAG_SKODA
+  709d0 VWAG_AUDI
+  709dc Volkswagen
+  709e8 VWAG_PORSCHE
+  709f8 VWAG_SEAT
+  70a04 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Utils/build/../source/HeadUnit.cpp
+  70a60 HeadUnit::getManufacturerName - no valid brand detected, using "%s"
+  70aa4 Europe
+  70ab0 NorthAmerica
+  70ac0 China
+  70ac8 HeadUnit::getMarketName - no valid region detected, using "%s"
+  70b08 MIB Standard2 ZR Nav
+  70b20 HeadUnit::getHUModel = %s
+  70b44 HeadUnit::getSoftwareVersion - ImageInfo-Object returned wrong pointer to VersionNumber
+  70b9c HeadUnit::getSoftwareVersion - init() failed
+  70bd0 0x%#x
+  70bd8 Skoda
+  70be8 Porsche
+  70bf8 HeadUnit::getOEMIconLabel - no valid brand detected, using "%s"
+  70c38 /extbin/apps/bmp/
+  70c4c Delphi_CarPlay_oemIcon.png
+  70c68 Skoda_CarPlay_oemIcon.png
+  70c84 Audi_CarPlay_oemIcon.png
+  70ca0 VW_CarPlay_oemIcon.png
+  70cb8 Porsche_CarPlay_oemIcon.png
+  70cd4 Seat_CarPlay_oemIcon.png
+  70ff8 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_Android_Auto/Utils/build/../source/HuTime.cpp
+  71054 Failed to to access shared memory for System time retrieval.
+  71094 Failed to to access shared memory for GPS time retrieval.
+  710d0 Received UTC time is not valid
+  710f0 Could not fetch GPS-UTC time
+  71110 Failed to to access shared memory for UTC time retrieval.
+  7114c enabled
+  71154 disabled
+  71160 GPS time: %s, TZ: %s
+  71178 Speech_MicCapture_Cmd_Arm2DspQueue
+  7119c Failed to open microphone capture command queue for SPEECH
+  711d8 Speech_MicCapture_Rsp_Dsp2ArmQueue
+  711fc Failed to open microphone capture response queue for SPEECH
+  7123c Speech_MicCapture_Data_Dsp2ArmQueue
+  71260 MirrorLink_MicCapture_Cmd_Arm2DspQueue
+  71288 Failed to open microphone capture command queue for MIRRORLINK
+  712c8 MirrorLink_MicCapture_Rsp_Dsp2ArmQueue
+  712f0 Failed to open microphone capture response queue for MIRRORLINK
+  71334 MirrorLink_MicCapture_Data_Dsp2ArmQueue
+  7135c CarPlay_MicCapture_Cmd_Arm2DspQueue
+  71380 Failed to open microphone capture command queue for CARPLAY
+  713c0 CarPlay_MicCapture_Rsp_Dsp2ArmQueue
+  713e4 Failed to open microphone capture response queue for CARPLAY
+  71424 CarPlay_MicCapture_Data_Dsp2ArmQueue
+  7144c AndroidAuto_MicCapture_Cmd_Arm2DspQueue
+  71474 Failed to open microphone capture command queue for ANDROIDAUTO
+  714b8 AndroidAuto_MicCapture_Rsp_Dsp2ArmQueue
+  714e0 Failed to open microphone capture response queue for ANDROIDAUTO
+  71524 AndroidAuto_MicCapture_Data_Dsp2ArmQueue
+  71550 StartMicCapture
+  71564 [MicCapture] Failed to allocate EasyLink message
+  71598 [MicCapture] Failed to put EasyLink message
+  715c8 [MicCapture] Failed to free EasyLink message
+  715f8 WaitForMicData
+  71608 WaitForMicData: Function called even though overflow is detected
+  7164c WaitForMicData: Overflow detected
+  71670 WaitForMicData: DSP responded with wrong message type
+  716a8 FreeMicData: Invalid MicUser! %d
+  716cc FreeMicData: EasyLink free failure!
+  716f0 FreeMicData: Trying to free a message without calling WaitForMicData first
+  7173c StopMicCapture
+  7174c StopMicCapture: Trying to stop mic capture without freeing last message first
+  7179c [MP_ActivateProxy] Invalid handle (NULL pointer passed)
+  717d4 Proxy already activated, cannot activate an already active proxy.
+  71818 [MP_DeactivateProxy] Invalid handle (NULL pointer passed)
+  71854 ERROR! Proxy not active, cannot deactivate an already deactivated proxy.
+  718a0 CRITICAL ERROR IN MEDIA PLAYER PROXY: Failed to allocate memory (channel %d)!
+  718f0 Initializing media player proxy for channel %d
+  71920 MediaPlayer_Arm2DspQueue
+  7193c MediaPlayer_Dsp2ArmQueue
+  71958 MediaPlayer_NotifyQueue
+  71970 MediaPlayer_DataQueue
+  71988 PhoneRTPlayer_Arm2DspQueue
+  719a4 PhoneRTPlayer_Dsp2ArmQueue
+  719c0 PhoneRTPlayer_NotifyQueue
+  719dc PhoneRTPlayer_DataQueue
+  719f4 NAVPlayer_Arm2DspQueue
+  71a0c NAVPlayer_Dsp2ArmQueue
+  71a24 NAVPlayer_NotifyQueue
+  71a3c NAVPlayer_DataQueue
+  71a50 SDSPlayer_Arm2DspQueue
+  71a68 SDSPlayer_Dsp2ArmQueue
+  71a80 SDSPlayer_NotifyQueue
+  71a98 SDSPlayer_DataQueue
+  71aac SysTonesPlayer_Arm2DspQueue
+  71ac8 SysTonesPlayer_Dsp2ArmQueue
+  71ae4 SysTonesPlayer_NotifyQueue
+  71b00 SysTonesPlayer_DataQueue
+  71b1c MirrorLinkEntPlayer_Arm2DspQueue
+  71b40 MirrorLinkEntPlayer_Dsp2ArmQueue
+  71b64 MirrorLinkEntPlayer_NotifyQueue
+  71b84 MirrorLinkEntPlayer_DataQueue
+  71ba4 MirrorLinkAnnPlayer_Arm2DspQueue
+  71bc8 MirrorLinkAnnPlayer_Dsp2ArmQueue
+  71bec MirrorLinkAnnPlayer_NotifyQueue
+  71c0c MirrorLinkAnnPlayer_DataQueue
+  71c2c MirrorLinkNavPlayer_Arm2DspQueue
+  71c50 MirrorLinkNavPlayer_Dsp2ArmQueue
+  71c74 MirrorLinkNavPlayer_NotifyQueue
+  71c94 MirrorLinkNavPlayer_DataQueue
+  71cb4 MirrorLinkPhonePlayer_Arm2DspQueue
+  71cd8 MirrorLinkPhonePlayer_Dsp2ArmQueue
+  71cfc MirrorLinkPhonePlayer_NotifyQueue
+  71d20 MirrorLinkPhonePlayer_DataQueue
+  71d40 BT_MediaPlayer_Arm2DspQueue
+  71d5c BT_MediaPlayer_Dsp2ArmQueue
+  71d78 BT_MediaPlayer_NotifyQueue
+  71d94 BT_MediaPlayer_DataQueue
+  71db0 Invalid channel, %d
+  71dc8 Initializing media player communication...
+  71df4 Initialization OK!
+  71e08 Handshaking...
+  71e18 Handshaking OK!
+  71e2c Starting notification thread...
+  71e50 Notification thread started OK!
+  71e74 UnInitializing media player proxy
+  71e98 [MediaPlayer] Failed to allocate EasyLink message
+  71ecc [MediaPlayer] Failed to put EasyLink message
+  71efc [MediaPlayer] Failed to free EasyLink message
+  71f2c Proxy not active. Cannot use playback related API calls without activating Proxy first.
+  71f88 MP_Stop
+  71f94 MP_Play
+  71fa0 MP_Fade
+  71fac MP_TrickPlayStart
+  71fc0 MP_TrickPlayStop
+  71fd4 Invalid number of samples passed!
+  71ff8 MP_SetElapsedSamplesThreshold
+  72018 MP_Pause
+  72024 MP_UnPause
+  72030 Failed to allocate %d bytes of memory for MP_DataSend
+  72068 Invalid data message (NULL pointer)
+  72090 Number of frames to send larger than allocated
+  720c0 Could not open reader queue
+  720e0 Flushed %d messages
+  720f8 Could not open writer queue
+  72118 Could not open data writer queue
+  7213c Could not close reader queue
+  7215c Could not close writer queue
+  7217c Could not close notification reader queue
+  721a8 Could not close data writer queue
+  721cc MP_Handshake
+  721dc Failed to allocate message for MP_Handshake
+  7220c Failed to put message for MP_Handshake
+  72234 MediaPlayer ARM<->DSP interface mismatch!
+  72260 ARM interface version: %d
+  7227c DSP interface version: %d
+  72298 Failed to free EasyLink message
+  722bc Mapping time update address (0x%08x) failed!
+  722ec EasyLink_free failed!
+  72304 EasyLink_get failed for MPNotificationReceiver
+  72334 Warning, no handler registered for data request!
+  72368 Warning, no handler registered for end of playback!
+  723a0 Warning, no handler registered for decode errors!
+  723d4 Warning, no handler registered for fade request done!
+  7240c Warning, no handler registered for elapsed samples!
+  72444 Unknown MediaPlayer notification: %d
+  7246c Failed to free notification message
+  72494 Failed to open notification reader queue
+  724c0 pthread_attr_setdetachstate failed
+  724e4 pthread_getschedparam failed
+  72504 Setting scheduling parameters failed
+  7252c Could not set priority, not in valid interval. Min: %d, Max: %d, Used: %d
+  72578 Failed to create MP_MediaPlayerNotificationThread
+  725ac Wrong sequence number returned from DSP, %d, expected %d. Message discarded
+  725fc Wrong message id returned from DSP, %d, expected %d. Message discarded
+  72644 [Proxy] Failed to free EasyLink message
+  72670 /tmp/mcp_decoder_locked.txt
+  72690 MCP decoder instance already initialized, unintialize before attempting again!
+  726e4 Failed to open MCP decoder locked file (%s)!
+  72714 CRITICAL ERROR IN VIDEO PLAYER PROXY: Failed to allocate memory!
+  72758 Initializing video player proxy
+  72778 VPlayerCmd_Ap2McpQueue
+  72790 VPlayerRsp_Mcp2ApQueue
+  727a8 VPlayerNtf_Mcp2ApQueue
+  727c0 Initializing video player communication...
+  727ec Initialization OK!
+  72800 Handshaking...
+  72810 Handshaking OK!
+  72824 Starting notification thread...
+  72848 Notification thread started OK!
+  7286c UnInitializing video player proxy
+  72890 [VideoPlayer] Failed to allocate EasyLink message
+  728c4 [VideoPlayer] Failed to put EasyLink message
+  728f4 [VideoPlayer] Failed to free EasyLink message
+  72924 Unable to remove decoder locked file (%s)!
+  72950 VP_Open
+  7295c VP_Close
+  72968 VP_Decode
+  72974 [VideoPlayer] Invalid decode response pointer passed
+  729ac VP_Reset
+  729b8 Could not open reader queue
+  729d8 Flushed %d messages
+  729f0 Could not open writer queue
+  72a10 Could not close reader queue
+  72a30 Could not close writer queue
+  72a50 Could not close notification reader queue
+  72a7c VP_Handshake
+  72a8c Failed to allocate message for VP_Handshake
+  72abc Failed to put message for VP_Handshake
+  72ae4 VideoPlayer AP<->MCP interface mismatch!
+  72b10 AP interface version: %d
+  72b2c MCP interface version: %d
+  72b48 Mapping input address (0x%08x) failed!
+  72b70 Mapping output1 address (0x%08x) failed!
+  72b9c Mapping output2 address (0x%08x) failed!
+  72bc8 EasyLink_free failed!
+  72be0 EasyLink_get failed for VP_NotificationReceiver
+  72c14 Warning, no handler registered for output ready!
+  72c48 Warning, no handler registered for decode errors!
+  72c7c Unknown VideoPlayer notification: %d
+  72ca4 Failed to free notification message
+  72ccc Failed to open notification reader queue
+  72cf8 pthread_attr_setdetachstate failed
+  72d1c pthread_getschedparam failed
+  72d3c Setting scheduling parameters failed
+  72d64 Could not set priority, not in valid interval. Min: %d, Max: %d, Used: %d
+  72db0 Failed to create VP_VideoPlayerNotificationThread
+  72de4 /tmp/EasyLinkReady.lock
+  72e00 EasyLink.c: Warning !! Could not open %s
+  72e2c EasyLink.c: Warning !! Could not open %s, Exiting
+  72e60 /tmp/EasyLinkReady.txt
+  72e78 failed to open file %s
+  72e90 %d %d
+  72e98 /tmp/easylink_error_log_%d
+  72eb4 [EasyLink] EasyLink_channelCreate failed 0x%08x
+  72ee8 That means: %s
+  72ef8 [EasyLink] ConnectAttach failed in EasyLink_open() with chId: %d pid: %d
+  72f44 [EasyLink] EasyLink_msgSend failed 0x%08x
+  72f70 [EasyLink] EasyLink_msgReceive (PID %d) failed 0x%08x
+  72fa8 [EasyLink] EasyLink_put (PID %d) - EasyLink_msgSendPulse failed 0x%08x
+  72ff0 [EasyLink] EasyLink_get (PID %d) - ERROR! readIdx %d is out of bounds!
+  73038 [EasyLink] EasyLink_get (PID %d) - ERROR! magic header overwritten 0x%08x
+  73084 [EasyLink] EasyLink_get (PID %d) - ERROR! readIdx+dataSize+header %d > bufferLen %d
+  730dc [EasyLink] EasyLink_free (PID %d) - EasyLink_msgSendPulse failed 0x%08x
+  73128 [EasyLink] EasyLink_free (PID %d) - Invalid message pointer: 0x%08x
+  73170 [EasyLink] EasyLink_closeReader - MsgSend failed 0x%08x
+  731ac [EasyLink] EasyLink_closeReader - ConnectDetach failed 0x%08x
+  731ec [EasyLink] EasyLink_closeReader - munmap_device_memory failed for 0x%08x with length %d
+  73248 [EasyLink] EasyLink_closeWriter - MsgSend failed 0x%08x
+  73284 [EasyLink] EasyLink_closeWriter - ConnectDetach failed 0x%08x
+  732c4 [EasyLink] EasyLink_closeWriter - munmap_device_memory failed for 0x%08x with length %d
+  73320 [EasyLink] EasyLink_startTimer (PID %d) - clock_gettime failed 0x%08x
+  73368 [EasyLink] EasyLink_timeElapsed (PID %d) - clock_gettime failed 0x%08x
+  733b0 Call completed successfully
+  733cc Call timed out
+  733dc Error occurred while receiving internal message
+  7340c Error occurred while sending internal pulse
+  73438 Error occurred while sending message
+  73460 The requested size is not available in the buffer
+  73494 Error occurred while placing the message into the buffer
+  734d0 Error occurred while retrieving message from buffer
+  73504 Pointer to message passed is not within the buffer area
+  7353c Detaching connection from the ELM failed
+  73568 Un-mapping of shared memory failed
+  7358c /tmp/
+  73598 ERROR! Failed to create error log file %s!
+  735c4 ERROR! %s created! pid: %d tid: %d date: Dec 12 2019 time: 17:17:07
+  7360c EasyLink error log %d - pid: %d tid: %d date: Dec 12 2019 time: 17:17:07
+  73658 C:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_XSALcpp/build/../source/salActiveObject.cpp
+  736ac assertion failed: SAL_Get_Thread_Id() == getId()
+  736e0 SAL_Create_Queue() failure
+  736fc SAL_Receive() failure
+  73714 Alive ActiveObject cannot be destroyed
+  7373c C:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_XSALcpp/build/../source/salApplication.cpp
+  73790 assertion failed: appId > 1
+  737ac assertion failed: maxNumberOfThreads > 0
+  737d8 assertion failed: appId >= std::numeric_limits<SAL_App_Id_T>::min() && appId <= std::numeric_limits<SAL_App_Id_T>::max()
+  73854 C:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_XSALcpp/build/../source/salException.cpp
+  738a8 assertion failed: h != 0
+  738c4 Resource fatal error: %s
+  738e0 C:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_XSALcpp/build/../source/salIByteBuffer.cpp
+  73934 assertion failed: mPosition + sizeof( d ) <= mSize
+  73968 assertion failed: position < mSize
+  7398c assertion failed: mPosition + bytes <= mSize
+  739bc assertion failed: !( d == 0 && s > 0 )
+  739e4 assertion failed: mPosition + s <= mSize
+  73a10 C:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_XSALcpp/build/../source/salMessage.cpp
+  73a60 assertion failed: msg != 0
+  73a7c C:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_XSALcpp/build/../source/salOByteBuffer.cpp
+  73ad0 assertion failed: d != 0
+  73af0 assign
+  73af8 C:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_XSALcpp/build/../source/salThread.cpp
+  73b48 assertion failed: name != 0 && ! isAlive()
+  73b74 assertion failed: p!=0
+  73b8c cstr != 0
+  73b98 ../public/salFixedString.h
+  73bb4 assertion failed: threadName != 0
+  73bd8 assertion failed: SAL_UNKNOWN_THREAD_ID == threadId || (threadId > 0 && threadId <= static_cast<int>( getMaxNumberOfThreads() ) )
+  73c5c C:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_XSALcpp/build/../source/salTimer.cpp
+  73cac assertion failed: objectId >= -32768 && objectId <= 32767
+  73ce8 C:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_XSALcpp/build/../source/salUtils.cpp
+  73d38 assertion failed: eventId >= std::numeric_limits<int16_t>::min() && eventId <= std::numeric_limits<int16_t>::max()
+  73dac C:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_XSALcpp/build/../source/salError.cpp
+  73dfc Allocation fatal error
+  73e14 Lock fatal error
+  73e28 Resource fatal error
+  74160 vector<T> too long
+  74350 c:/bd/MIB/SOP4.1/VAG_MIB20_STD_AP/sw/AP_SystemTime_MIB20/SystemTime_LIB/build/../source/SystemTimeAccess.c
+  743c0 SystemTime_open(): This call is obsolete - please remove in next baseline
+  7440c /SystemTimeSem
+  7441c SystemTime_get(): Open of Semaphore returned with ErrorNumber = %d
+  74460 SystemTime_get(): Meaning of this errno: %s
+  7448c SystemTime_get(): Wait for Semaphore returned with ErrorNumber = %d
+  744d0 SystemTime_get(): Opening of Shared Memory failed - Return with not valid SystemTime
+  74528 SystemTime_get():  time_offset = %d
+  7454c SystemTime_get(): Closing of Shared Memory failed
+  74580 SystemTime_get(): Post of Semaphore returned with ErrorNumber = %d
+  745c4 ERROR in SystemTime-LIB-Function SystemTime_get(): SystemTime has negative value
+  74618 GPSTime_get(): Open of Semaphore returned with ErrorNumber = %d
+  74658 GPSTime_get(): Meaning of this errno: %s
+  74684 GPSTime_get(): Wait for Semaphore returned with ErrorNumber = %d
+  746c8 GPSTime_get(): Opening of Shared Memory failed - Return with not valid GPSTime
+  74718 GPSTime_get():  time_offset = %d
+  7473c GPSTime_get(): Closing of Shared Memory failed
+  7476c GPSTime_get(): Post of Semaphore returned with ErrorNumber = %d
+  747ac ERROR in GPSTime_get(): GPSTime has negative value!
+  747e0 UTCTime_get(): Open of Semaphore returned with ErrorNumber = %d
+  74820 UTCTime_get(): Meaning of this errno: %s
+  7484c UTCTime_get(): Wait for Semaphore returned with ErrorNumber = %d
+  74890 UTCTime_get(): Opening of Shared Memory failed - Return with NULL-Pointer
+  748dc UTCTime_get(): time_offset = %d, TimezoneOffset = %d
+  74914 UTCTime_get(): DayLightSavingFlag = %d, ValidFlag = %d
+  7494c UTCTime_get(): Closing of Shared Memory failed
+  7497c UTCTime_get(): Post of Semaphore returned with ErrorNumber = %d
+  749bc ERROR in UTCTime_get(): UTCTime has negative value!
+  749f4 UTCTime_get():  Hour:Minutes:Seconds = %d:%d:%d
+  74a24 UTCTime_get():  Day:Month:Year = %d:%d:%d
+  74a50 UTCTime_get():  TimeZoneOffset:DayLightSavingFlag = %d:%d
+  74a8c ERROR in UTCTime_get(): QNX-Call gmtime_r() failed - Return with NULL-Pointer
+  74adc SystemTime_close(): This call is obsolete - please remove in next baseline
+  74b28 /dev/fs0
+  74b39  systeminfo: malloc failed
+  74b55  systeminfo: magic doesn't match
+  74b78 /home/root/platformrestart_yes
+  74b98 /home/root/platformrestart_no
+  74bc0 /home/root/tracescope_yes
+  74bdc /home/root/tracescope_no
+  75605 GCC: (GNU) 4.4.2
+  75617 GCC: (GNU) 4.4.2
+  75629 GCC: (GNU) 4.4.2
+  7563b GCC: (GNU) 4.4.2
+  7564d GCC: (GNU) 4.4.2
+  7565f GCC: (GNU) 4.4.2
+  75671 GCC: (GNU) 4.4.2
+  75683 GCC: (GNU) 4.4.2
+  75695 GCC: (GNU) 4.4.2
+  756a7 GCC: (GNU) 4.4.2
+  756b9 GCC: (GNU) 4.4.2
+  756cb GCC: (GNU) 4.4.2
+  756dd GCC: (GNU) 4.4.2
+  756ef GCC: (GNU) 4.4.2
+  75701 GCC: (GNU) 4.4.2
+  75713 GCC: (GNU) 4.4.2
+  75725 GCC: (GNU) 4.4.2
+  75737 GCC: (GNU) 4.4.2
+  75749 GCC: (GNU) 4.4.2
+  7575b GCC: (GNU) 4.4.2
+  7576d GCC: (GNU) 4.4.2
+  7577f GCC: (GNU) 4.4.2
+  75791 GCC: (GNU) 4.4.2
+  757a3 GCC: (GNU) 4.4.2
+  757b5 GCC: (GNU) 4.4.2
+  757c7 GCC: (GNU) 4.4.2
+  757d9 GCC: (GNU) 4.4.2
+  757eb GCC: (GNU) 4.4.2
+  757fd GCC: (GNU) 4.4.2
+  7580f GCC: (GNU) 4.4.2
+  75821 GCC: (GNU) 4.4.2
+  75833 GCC: (GNU) 4.4.2
+  75845 GCC: (GNU) 4.4.2
+  75857 GCC: (GNU) 4.4.2
+  75869 GCC: (GNU) 4.4.2
+  7587b GCC: (GNU) 4.4.2
+  7588d GCC: (GNU) 4.4.2
+  7589f GCC: (GNU) 4.4.2
+  758b1 GCC: (GNU) 4.4.2
+  758c3 GCC: (GNU) 4.4.2
+  758d5 GCC: (GNU) 4.4.2
+  758e7 GCC: (GNU) 4.4.2
+  758f9 GCC: (GNU) 4.4.2
+  7590b GCC: (GNU) 4.4.2
+  7591d GCC: (GNU) 4.4.2
+  7592f GCC: (GNU) 4.4.2
+  75941 GCC: (GNU) 4.4.2
+  75953 GCC: (GNU) 4.4.2
+  75965 GCC: (GNU) 4.4.2
+  75977 GCC: (GNU) 4.4.2
+  7598d aeabi
+  759b6 .shstrtab
+  759c0 .interp
+  759c8 .note
+  759ce .hash
+  759d4 .dynsym
+  759dc .dynstr
+  759e4 .rel.dyn
+  759ed .rel.plt
+  759f6 .init
+  759fc .text
+  75a02 .fini
+  75a08 .rodata
+  75a10 .eh_frame
+  75a1a .init_array
+  75a26 .fini_array
+  75a37 .data.rel.ro
+  75a44 .dynamic
+  75a52 .data
+  75a5d .comment
+  75a66 .ARM.attributes

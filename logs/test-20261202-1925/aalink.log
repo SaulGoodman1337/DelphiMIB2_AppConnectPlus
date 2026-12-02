@@ -1,0 +1,323 @@
+# aalink v2 (RC43): s.ms L message from the phone app (#count, repeats every 12th) | W file written | E rejected | B binary request (op seq status len path)
+24.058 L #1 len=15 ping=1796232190
+24.059 W /ramdisk/sdmods/aalink/ping.txt rc=33
+24.940 L #4 len=15 ping=1796232191
+24.940 W /ramdisk/sdmods/aalink/ping.txt rc=33
+# aalink v2 (RC43): s.ms L message from the phone app (#count, repeats every 12th) | W file written | E rejected | B binary request (op seq status len path)
+36.201 B op=1 seq=37956 st=0 len=41 
+36.373 B op=7 seq=37963 st=-2 len=0 /sdc1/aaflash
+596.151 L #1 len=12 limit=-- osm
+596.152 W /ramdisk/sdmods/aaapp/limit.txt rc=33
+656.163 L #13 len=12 limit=-- osm
+656.163 W /ramdisk/sdmods/aaapp/limit.txt rc=33
+716.196 L #25 len=12 limit=-- osm
+716.196 W /ramdisk/sdmods/aaapp/limit.txt rc=33
+729.871 L #28 len=14 limit=80 debug
+729.872 W /ramdisk/sdmods/aaapp/limit.txt rc=33
+738.469 L #30 len=14 limit=-- debug
+738.469 W /ramdisk/sdmods/aaapp/limit.txt rc=33
+741.158 L #31 len=14 limit=80 debug
+741.158 W /ramdisk/sdmods/aaapp/limit.txt rc=33
+745.901 L #32 len=14 limit=-- debug
+745.902 W /ramdisk/sdmods/aaapp/limit.txt rc=33
+746.233 L #33 len=12 limit=-- osm
+746.234 W /ramdisk/sdmods/aaapp/limit.txt rc=33
+819.726 L #45 len=12 limit=-- osm
+819.726 W /ramdisk/sdmods/aaapp/limit.txt rc=33
+879.781 L #57 len=12 limit=-- osm
+879.781 W /ramdisk/sdmods/aaapp/limit.txt rc=33
+939.825 L #69 len=12 limit=-- osm
+939.826 W /ramdisk/sdmods/aaapp/limit.txt rc=33
+999.860 L #81 len=12 limit=-- osm
+999.861 W /ramdisk/sdmods/aaapp/limit.txt rc=33
+1172.539 L #85 len=15 ping=1796233845
+1172.540 W /ramdisk/sdmods/aalink/ping.txt rc=33
+1337.180 L #86 len=12 limit=-- osm
+1337.261 W /ramdisk/sdmods/aaapp/limit.txt rc=33
+1343.148 L #88 len=15 ping=1796234016
+1343.148 W /ramdisk/sdmods/aalink/ping.txt rc=33
+1347.188 L #90 len=12 limit=-- osm
+1347.188 W /ramdisk/sdmods/aaapp/limit.txt rc=33
+1385.535 B op=1 seq=22308 st=0 len=41 
+1385.701 B op=7 seq=22315 st=-2 len=0 /sdc1/aaflash
+# aalink v2 (RC43): s.ms L message from the phone app (#count, repeats every 12th) | W file written | E rejected | B binary request (op seq status len path)
+21.485 B op=1 seq=28771 st=0 len=41 
+30.199 L #1 len=15 ping=1796235306
+30.199 W /ramdisk/sdmods/aalink/ping.txt rc=33
+33.816 B op=1 seq=10835 st=0 len=41 
+35.337 B op=7 seq=10842 st=-2 len=0 /sdc1/aaflash
+45.165 B op=3 seq=10862 st=0 len=0 /sdc1/aaflash/up_20261202191520/CHANGELOG.txt
+47.234 B op=5 seq=10871 st=0 len=4 
+48.087 B op=3 seq=10872 st=0 len=0 /sdc1/aaflash/up_20261202191520/LIESMICH.txt
+49.250 B op=5 seq=10876 st=0 len=4 
+49.577 B op=3 seq=10877 st=0 len=0 /sdc1/aaflash/up_20261202191520/SHA256SUMS.txt
+50.063 B op=5 seq=10880 st=0 len=4 
+50.161 B op=3 seq=10881 st=0 len=0 /sdc1/aaflash/up_20261202191520/VERSION.txt
+50.824 B op=5 seq=10883 st=0 len=4 
+51.231 B op=3 seq=10884 st=0 len=0 /sdc1/aaflash/up_20261202191520/delphi.sh
+51.769 B op=5 seq=10886 st=0 len=4 
+52.088 B op=3 seq=10887 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/AA_PROTO
+53.077 B op=5 seq=10889 st=0 len=4 
+53.460 B op=3 seq=10890 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/AA_RC44
+53.859 B op=5 seq=10891 st=0 len=4 
+54.139 B op=3 seq=10892 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/AA_RC45
+54.225 B op=5 seq=10893 st=0 len=4 
+54.271 B op=3 seq=10894 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/AUTO_REBOOT
+54.332 B op=5 seq=10895 st=0 len=4 
+54.673 B op=3 seq=10896 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/BT_PERSIST
+54.743 B op=5 seq=10897 st=0 len=4 
+54.847 B op=3 seq=10898 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/BT_WIDEBAND
+54.937 B op=5 seq=10899 st=0 len=4 
+54.999 B op=3 seq=10900 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/DIAG
+55.246 B op=5 seq=10902 st=0 len=4 
+55.629 B op=3 seq=10903 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/DUMPER
+55.713 B op=5 seq=10904 st=0 len=4 
+55.981 B op=3 seq=10905 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/ENABLE_AA
+56.043 B op=5 seq=10906 st=0 len=4 
+56.192 B op=3 seq=10907 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/ENABLE_AAAPP
+56.276 B op=5 seq=10908 st=0 len=4 
+57.616 B op=3 seq=10909 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/ENABLE_CP
+57.774 B op=5 seq=10910 st=0 len=4 
+57.844 B op=3 seq=10911 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/ENABLE_SSH
+57.905 B op=5 seq=10912 st=0 len=4 
+57.971 B op=3 seq=10913 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/HIDE_STATUS
+58.067 B op=5 seq=10914 st=0 len=4 
+58.100 B op=3 seq=10915 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/HMI_LAT
+58.803 B op=5 seq=10917 st=0 len=4 
+59.503 B op=3 seq=10918 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/INSTALL_CP_STARTER
+59.919 B op=5 seq=10919 st=0 len=4 
+60.266 B op=3 seq=10920 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/INSTALL_HMI_EXT
+60.436 B op=5 seq=10921 st=0 len=4 
+60.559 B op=3 seq=10922 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/INSTALL_MENU
+60.610 B op=5 seq=10923 st=0 len=4 
+60.669 B op=3 seq=10924 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/INSTALL_STARTER
+60.738 B op=5 seq=10925 st=0 len=4 
+60.794 B op=3 seq=10926 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/WATCH
+60.861 B op=5 seq=10927 st=0 len=4 
+61.673 B op=3 seq=10928 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aaapp.cfg
+62.413 B op=5 seq=10930 st=0 len=4 
+62.618 B op=3 seq=10931 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aacar.cfg
+63.034 B op=5 seq=10933 st=0 len=4 
+63.148 B op=3 seq=10934 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aakeys.cfg
+64.208 B op=5 seq=10936 st=0 len=4 
+64.287 B op=3 seq=10937 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aanav.cfg
+64.939 B op=5 seq=10939 st=0 len=4 
+65.891 B op=3 seq=10940 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/boot.sh
+66.968 B op=5 seq=10946 st=0 len=4 
+68.116 B op=3 seq=10947 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aa/AndroidAuto.OEM
+75.177 B op=5 seq=11009 st=0 len=4 
+76.414 B op=3 seq=11010 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aa/AndroidAuto.RC44-AA6N
+91.549 B op=5 seq=11081 st=0 len=4 
+91.551 B op=5 seq=11082 st=-4 len=4 
+91.553 B op=5 seq=11083 st=-4 len=4 
+92.488 B op=3 seq=11084 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aa/AndroidAuto.RC45-AA6P
+101.263 B op=5 seq=11155 st=0 len=4 
+102.078 B op=3 seq=11156 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aa/aa.cfg
+103.206 B op=5 seq=11159 st=0 len=4 
+103.935 B op=3 seq=11160 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aa/radio.txt
+105.176 B op=5 seq=11162 st=0 len=4 
+106.603 B op=3 seq=11163 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aa/lib/README-PROTO.md
+107.714 B op=5 seq=11165 st=0 len=4 
+108.806 B op=3 seq=11166 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aa/lib/libautoreceiver.so.1.v62
+139.562 B op=4 seq=11351 st=-5 len=0 
+139.736 B op=4 seq=11352 st=-5 len=0 
+139.737 B op=4 seq=11353 st=-5 len=0 
+139.740 B op=4 seq=11354 st=-5 len=0 
+139.742 B op=4 seq=11355 st=-5 len=0 
+139.744 B op=4 seq=11356 st=-5 len=0 
+139.748 B op=4 seq=11357 st=-5 len=0 
+139.752 B op=4 seq=11358 st=-5 len=0 
+139.756 B op=4 seq=11359 st=-5 len=0 
+139.758 B op=4 seq=11360 st=-5 len=0 
+139.761 B op=4 seq=11361 st=-5 len=0 
+139.764 B op=4 seq=11362 st=-5 len=0 
+139.767 B op=4 seq=11363 st=-5 len=0 
+139.769 B op=4 seq=11364 st=-5 len=0 
+139.773 B op=4 seq=11365 st=-5 len=0 
+139.776 B op=4 seq=11366 st=-5 len=0 
+139.779 B op=4 seq=11367 st=-5 len=0 
+139.781 B op=4 seq=11368 st=-5 len=0 
+139.783 B op=4 seq=11369 st=-5 len=0 
+139.785 B op=5 seq=11370 st=0 len=4 
+140.782 B op=3 seq=11371 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aa/lib/libautoreceiver.so.1.v62
+144.607 B op=5 seq=11399 st=0 len=4 
+145.980 B op=3 seq=11400 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aa/lib/libautoreceiver.so.1.v7
+171.673 B op=5 seq=11604 st=0 len=4 
+174.376 B op=3 seq=11605 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aaapp/README-aaapp-DE.md
+175.641 B op=5 seq=11608 st=0 len=4 
+176.681 B op=3 seq=11609 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aaapp/aaapp.sh
+178.592 B op=5 seq=11612 st=0 len=4 
+178.739 B op=3 seq=11613 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aaapp/aaappd
+179.655 B op=5 seq=11616 st=0 len=4 
+179.684 B op=3 seq=11617 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/aaapp/pspatch
+181.192 B op=5 seq=11620 st=0 len=4 
+182.869 B op=3 seq=11621 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/backup/LIESMICH-backup.txt
+184.458 B op=5 seq=11623 st=0 len=4 
+184.793 B op=3 seq=11624 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/backup/SHA256SUMS
+185.356 B op=5 seq=11626 st=0 len=4 
+185.754 B op=3 seq=11627 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/backup/backup.sh
+187.170 B op=5 seq=11630 st=0 len=4 
+188.242 B op=3 seq=11631 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/backup/mibdump
+189.097 B op=5 seq=11634 st=0 len=4 
+190.232 B op=3 seq=11635 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/btaudio/LIESMICH-btaudio.txt
+191.483 B op=5 seq=11637 st=0 len=4 
+191.839 B op=3 seq=11638 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/btaudio/SHA256SUMS.txt
+192.260 B op=5 seq=11640 st=0 len=4 
+193.241 B op=3 seq=11641 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/btaudio/btaudio
+195.060 B op=5 seq=11644 st=0 len=4 
+195.965 B op=3 seq=11645 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/btaudio/btaudio.sh
+197.782 B op=5 seq=11647 st=0 len=4 
+199.450 B op=3 seq=11648 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/btpers/btpers.sh
+199.977 B op=5 seq=11650 st=0 len=4 
+201.452 B op=3 seq=11651 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/chipid/chipid
+202.036 B op=5 seq=11653 st=0 len=4 
+203.445 B op=3 seq=11654 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/cp/CarPlay.CP60
+211.881 B op=5 seq=11736 st=0 len=4 
+212.762 B op=3 seq=11737 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/cp/CarPlay.starter
+214.820 B op=5 seq=11739 st=0 len=4 
+215.782 B op=3 seq=11740 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/cp/LIESMICH-cp.txt
+217.793 B op=5 seq=11742 st=0 len=4 
+219.304 B op=3 seq=11743 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/cp/SHA256SUMS.txt
+221.689 B op=5 seq=11745 st=0 len=4 
+222.897 B op=3 seq=11746 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/cp/cp.cfg
+226.859 B op=5 seq=11748 st=0 len=4 
+229.096 B op=3 seq=11749 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/cp/install-cp.sh
+231.820 B op=5 seq=11751 st=0 len=4 
+232.822 B op=3 seq=11752 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/cp/libAirPlay.so.RX
+237.108 B op=5 seq=11774 st=0 len=4 
+239.865 B op=3 seq=11775 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/cp/libScreenStream.so.CP1
+247.848 B op=5 seq=11783 st=0 len=4 
+247.849 B op=5 seq=11784 st=-4 len=4 
+248.190 B op=3 seq=11785 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/cp/manifest.json
+251.216 B op=5 seq=11787 st=0 len=4 
+252.173 B op=3 seq=11788 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/cp/uninstall-cp.sh
+253.684 B op=5 seq=11790 st=0 len=4 
+255.154 B op=3 seq=11791 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/cpupin/cpupin
+256.356 B op=5 seq=11793 st=0 len=4 
+258.956 B op=3 seq=11794 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/cpupin/cpupin.sh
+259.364 B op=5 seq=11796 st=0 len=4 
+259.876 B op=3 seq=11797 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/dcan2/README-dcan2-DE.md
+262.127 B op=5 seq=11799 st=0 len=4 
+262.666 B op=3 seq=11800 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/dcan2/dcan2read
+267.076 B op=5 seq=11802 st=0 len=4 
+267.157 B op=5 seq=11803 st=-4 len=4 
+271.806 B op=3 seq=11804 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/diaglog/diag.sh
+273.114 B op=3 seq=11805 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/diaglog/diag.sh
+274.773 B op=5 seq=11807 st=0 len=4 
+277.705 B op=3 seq=11808 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/hmi-ext/LIESMICH-hmi-ext.txt
+281.326 B op=5 seq=11810 st=0 len=4 
+281.883 B op=3 seq=11811 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/hmi-ext/README-aacar-DE.md
+283.459 B op=5 seq=11814 st=0 len=4 
+284.691 B op=3 seq=11815 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/hmi-ext/README-aakeys-DE.md
+287.025 B op=5 seq=11817 st=0 len=4 
+288.315 B op=3 seq=11818 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/hmi-ext/README-aanav-DE.md
+290.739 B op=5 seq=11820 st=0 len=4 
+291.695 B op=3 seq=11821 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/hmi-ext/SHA256SUMS.txt
+295.294 B op=5 seq=11823 st=0 len=4 
+295.745 B op=3 seq=11824 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/hmi-ext/TestInterface-H29.319.115.jar
+301.853 B op=5 seq=11895 st=0 len=4 
+303.656 B op=3 seq=11896 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/hmi-ext/bundles.properties
+306.627 B op=5 seq=11899 st=0 len=4 
+307.360 B op=3 seq=11900 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/hmi-ext/install-hmi-ext.sh
+307.929 B op=5 seq=11902 st=0 len=4 
+308.078 B op=3 seq=11903 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/hmi-ext/sizes.txt
+308.358 B op=5 seq=11905 st=0 len=4 
+309.710 B op=3 seq=11906 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/hmi-ext/uninstall-hmi-ext.sh
+311.162 B op=5 seq=11908 st=0 len=4 
+312.295 B op=3 seq=11909 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/hmilat/LIESMICH-hmilat.txt
+313.195 B op=5 seq=11911 st=0 len=4 
+314.046 B op=3 seq=11912 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/hmilat/SHA256SUMS.txt
+315.171 B op=5 seq=11914 st=0 len=4 
+315.292 B op=3 seq=11915 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/hmilat/hmilat.sh
+317.521 B op=5 seq=11918 st=0 len=4 
+318.980 B op=3 seq=11919 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/menu/LIESMICH-menu.txt
+320.358 B op=5 seq=11921 st=0 len=4 
+321.208 B op=3 seq=11922 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/menu/SHA256SUMS.txt
+322.406 B op=5 seq=11924 st=0 len=4 
+323.083 B op=3 seq=11925 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/menu/install-menu.sh
+325.131 B op=5 seq=11927 st=0 len=4 
+326.035 B op=3 seq=11928 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/menu/menu.sh
+328.126 B op=5 seq=11940 st=0 len=4 
+329.133 B op=3 seq=11941 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/menu/uninstall-menu.sh
+329.924 B op=5 seq=11943 st=0 len=4 
+330.853 B op=3 seq=11944 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/reboot/reboot.sh
+331.966 B op=5 seq=11946 st=0 len=4 
+333.348 B op=3 seq=11947 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/AndroidAuto.starter
+334.031 B op=5 seq=11949 st=0 len=4 
+334.208 B op=3 seq=11950 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/cfg2ram.awk
+335.583 B op=5 seq=11952 st=0 len=4 
+336.332 B op=3 seq=11953 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/install-starter.sh
+339.242 B op=5 seq=11955 st=0 len=4 
+339.798 B op=3 seq=11956 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/iv.filter
+341.045 B op=5 seq=11958 st=0 len=4 
+341.296 B op=3 seq=11959 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/uninstall-starter.sh
+342.256 B op=5 seq=11961 st=0 len=4 
+343.060 B op=3 seq=11962 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/img/fail_files.png
+345.288 B op=5 seq=11967 st=0 len=4 
+345.739 B op=3 seq=11968 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/img/fail_firmware.png
+347.507 B op=5 seq=11973 st=0 len=4 
+347.851 B op=3 seq=11974 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/img/fail_generic.png
+348.779 B op=5 seq=11979 st=0 len=4 
+349.485 B op=3 seq=11980 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/img/fail_readonly.png
+350.345 B op=5 seq=11984 st=0 len=4 
+350.475 B op=3 seq=11985 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/img/fail_swdl.png
+350.785 B op=5 seq=11989 st=0 len=4 
+351.941 B op=3 seq=11990 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/img/hmi_fail.png
+353.478 B op=5 seq=11995 st=0 len=4 
+354.051 B op=3 seq=11996 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/img/hmi_installed.png
+355.567 B op=5 seq=12000 st=0 len=4 
+355.837 B op=3 seq=12001 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/img/hmi_reboot.png
+357.598 B op=5 seq=12005 st=0 len=4 
+357.783 B op=3 seq=12006 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/img/hmi_removed.png
+359.360 B op=5 seq=12010 st=0 len=4 
+359.840 B op=3 seq=12011 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/img/install.png
+360.941 B op=5 seq=12015 st=0 len=4 
+362.409 B op=3 seq=12016 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/img/reboot.png
+363.062 B op=5 seq=12021 st=0 len=4 
+363.343 B op=3 seq=12022 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/img/reboot_manual.png
+365.548 B op=5 seq=12027 st=0 len=4 
+365.885 B op=3 seq=12028 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/img/update_aa.png
+367.742 B op=5 seq=12032 st=0 len=4 
+368.471 B op=3 seq=12033 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/img/update_reboot.png
+370.272 B op=5 seq=12037 st=0 len=4 
+370.496 B op=3 seq=12038 st=0 len=0 /sdc1/aaflash/up_20261202191520/mods/starter/img/update_wait.png
+372.581 B op=5 seq=12043 st=0 len=4 
+372.992 B op=3 seq=12044 st=0 len=0 /sdc1/aaflash/up_20261202191520/ssh/LIESMICH-SD.txt
+374.408 B op=5 seq=12046 st=0 len=4 
+375.280 B op=3 seq=12047 st=0 len=0 /sdc1/aaflash/up_20261202191520/ssh/SHA256SUMS
+375.979 B op=5 seq=12049 st=0 len=4 
+376.552 B op=3 seq=12050 st=0 len=0 /sdc1/aaflash/up_20261202191520/ssh/dropbear
+378.202 B op=5 seq=12078 st=0 len=4 
+378.926 B op=3 seq=12079 st=0 len=0 /sdc1/aaflash/up_20261202191520/ssh/dropbearkey
+380.026 B op=5 seq=12099 st=0 len=4 
+380.142 B op=3 seq=12100 st=0 len=0 /sdc1/aaflash/up_20261202191520/ssh/mkpass.py
+380.766 B op=5 seq=12102 st=0 len=4 
+381.337 B op=3 seq=12103 st=0 len=0 /sdc1/aaflash/up_20261202191520/ssh/netinfo.sh
+381.757 B op=5 seq=12105 st=0 len=4 
+382.506 B op=3 seq=12106 st=0 len=0 /sdc1/aaflash/up_20261202191520/ssh/password
+383.080 B op=5 seq=12108 st=0 len=4 
+383.217 B op=3 seq=12109 st=0 len=0 /sdc1/aaflash/up_20261202191520/ssh/scp
+384.934 B op=5 seq=12115 st=0 len=4 
+385.257 B op=3 seq=12116 st=0 len=0 /sdc1/aaflash/up_20261202191520/ssh/ssh-fw.sh
+385.665 B op=5 seq=12118 st=0 len=4 
+386.520 B op=3 seq=12119 st=0 len=0 /sdc1/aaflash/up_20261202191520/ssh/start-ssh.sh
+388.771 B op=5 seq=12121 st=0 len=4 
+389.873 B op=3 seq=12122 st=0 len=0 /sdc1/aaflash/up_20261202191520/ssh/stop-ssh.sh
+390.781 B op=5 seq=12124 st=0 len=4 
+426.191 B op=3 seq=12241 st=0 len=0 /sdc1/aaflash/up_20261202191520/READY
+426.241 B op=5 seq=12242 st=0 len=4 
+428.453 B op=6 seq=12243 st=-2 len=0 /ramdisk/sdmods/hmi_reboot.done
+428.501 B op=3 seq=12244 st=0 len=0 /ramdisk/sdmods/hmi_reboot.req
+428.572 B op=5 seq=12246 st=0 len=4 
+429.822 B op=2 seq=12247 st=-2 len=0 /ramdisk/sdmods/hmi_reboot.done
+429.822 B op=2 seq=12248 st=-2 len=0 /ramdisk/sdmods/hmi_reboot.done
+429.824 B op=2 seq=12249 st=-2 len=0 /ramdisk/sdmods/hmi_reboot.done
+429.827 B op=2 seq=12250 st=-2 len=0 /ramdisk/sdmods/hmi_reboot.done
+429.828 B op=2 seq=12251 st=-2 len=0 /ramdisk/sdmods/hmi_reboot.done
+429.829 B op=2 seq=12252 st=-2 len=0 /ramdisk/sdmods/hmi_reboot.done
+# aalink v2 (RC43): s.ms L message from the phone app (#count, repeats every 12th) | W file written | E rejected | B binary request (op seq status len path)
+34.546 L #1 len=15 ping=1796235834
+34.547 W /ramdisk/sdmods/aalink/ping.txt rc=33
+71.886 B op=1 seq=12254 st=0 len=41 
+176.927 L #2 len=12 limit=-- osm
+176.928 W /ramdisk/sdmods/aaapp/limit.txt rc=33

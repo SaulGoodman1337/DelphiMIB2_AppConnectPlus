@@ -1,0 +1,2024 @@
+VA	evidence	direct_calls	symbol_if_known
+0x1047e4	prologue+symbol	0	_init
+0x104800	direct_call_target+symbol	1	CRC32_new
+0x10480c	direct_call_target+symbol	2	sem_init
+0x104818	direct_call_target+symbol	1	screen_get_buffer_property_iv
+0x104830	direct_call_target+symbol	1	screen_destroy_context
+0x10483c	direct_call_target+symbol	1	rewind
+0x104848	direct_call_target+symbol	1	SensorBatch::SensorBatch()
+0x104854	direct_call_target	1	
+0x104860	direct_call_target+symbol	1	SAL_Create_Thread
+0x10486c	direct_call_target+symbol	2	pthread_attr_setschedparam
+0x104878	direct_call_target+symbol	1	screen_flush_context
+0x104884	direct_call_target+symbol	3	calloc
+0x104890	direct_call_target+symbol	7	operator new[](unsigned int)
+0x10489c	direct_call_target+symbol	2	pthread_attr_setinheritsched
+0x1048a8	direct_call_target+symbol	1	google::protobuf::internal::StringTypeHandlerBase::New()
+0x1048b4	direct_call_target+symbol	4	clock_gettime
+0x1048c0	direct_call_target+symbol	1	open
+0x1048cc	direct_call_target+symbol	4	MediaSinkBase::ackFrames(int, unsigned int)
+0x1048d8	direct_call_target+symbol	2	pthread_attr_setdetachstate
+0x1048e4	direct_call_target+symbol	1	SAL_Receive
+0x1048f0	direct_call_target+symbol	3	screen_get_window_property_pv
+0x1048fc	direct_call_target+symbol	2	BluetoothEndpoint::registerCarBluetoothAddress(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+0x104908	direct_call_target+symbol	7	operator delete[](void*)
+0x104920	direct_call_target+symbol	11	atomic_sub_value
+0x10492c	direct_call_target+symbol	1	SslWrapper::SslWrapper()
+0x104938	direct_call_target+symbol	1	usleep
+0x104944	direct_call_target+symbol	86	memcpy
+0x104950	direct_call_target+symbol	1	Semaphore::~Semaphore()
+0x10495c	direct_call_target+symbol	1	InputSource::reportTouch(unsigned long long, int, unsigned int const*, unsigned int const*, unsigned int const*, int, int)
+0x104968	direct_call_target+symbol	2	SensorSource::reportSpeedData(int, bool, bool, bool, int)
+0x104974	direct_call_target+symbol	5	sleep
+0x104980	direct_call_target+symbol	1	realloc
+0x10498c	direct_call_target+symbol	1	Transport::waitForExit()
+0x104998	direct_call_target+symbol	1	vfprintf
+0x1049a4	direct_call_target+symbol	1	Transport::start()
+0x1049b0	direct_call_target+symbol	2	SensorSource::reportDrivingStatusData(int)
+0x1049bc	direct_call_target+symbol	2	pthread_attr_init
+0x1049c8	direct_call_target+symbol	1	aoa_disconnect
+0x1049d4	direct_call_target+symbol	1	remove
+0x1049ec	direct_call_target+symbol	1	Controller::setNavigationFocus(NavFocusType)
+0x1049f8	direct_call_target	1	
+0x104a04	direct_call_target+symbol	4	sched_get_priority_max
+0x104a10	direct_call_target+symbol	1	VendorExtension::sendData(void*, unsigned int)
+0x104a1c	direct_call_target+symbol	8	Thread::~Thread()
+0x104a28	direct_call_target+symbol	1	mkdir
+0x104a34	direct_call_target+symbol	21	malloc
+0x104a40	direct_call_target+symbol	410	operator delete(void*)
+0x104a58	direct_call_target+symbol	48	__get_errno_ptr
+0x104a64	direct_call_target+symbol	1	SslWrapper::~SslWrapper()
+0x104a88	direct_call_target+symbol	9	strlen
+0x104a94	direct_call_target+symbol	1	Controller::sendByeByeResponse()
+0x104aac	direct_call_target+symbol	1	GalReceiver::start()
+0x104ab8	direct_call_target+symbol	1	screen_create_context
+0x104ac4	direct_call_target+symbol	4	sched_get_priority_min
+0x104ad0	direct_call_target+symbol	1	strtol
+0x104adc	direct_call_target+symbol	1	delay
+0x104ae8	direct_call_target+symbol	1	gmtime
+0x104af4	direct_call_target+symbol	1	snprintf
+0x104b0c	direct_call_target+symbol	1	Controller::setAudioFocus(AudioFocusStateType, bool)
+0x104b24	direct_call_target+symbol	2	SensorSource::reportNightModeData(bool)
+0x104b30	direct_call_target+symbol	2	read
+0x104b3c	direct_call_target+symbol	8	atomic_add_value
+0x104b48	direct_call_target+symbol	1	SAL_Create_Queue
+0x104b54	direct_call_target+symbol	2	AudioSink::addSupportedConfiguration(unsigned int, unsigned int, unsigned int)
+0x104b60	direct_call_target+symbol	1	GalReceiver::shutdown()
+0x104b78	direct_call_target+symbol	870	DTS_Client_Get_Frontend
+0x104b84	direct_call_target+symbol	3	__aeabi_uidiv
+0x104b90	direct_call_target+symbol	11	munmap_device_memory
+0x104b9c	direct_call_target+symbol	3	Thread::start()
+0x104ba8	direct_call_target+symbol	5	sem_destroy
+0x104bb4	direct_call_target+symbol	1	MsgReceive
+0x104bcc	direct_call_target+symbol	9	mmap_device_memory
+0x104bd8	direct_call_target+symbol	2	__assert
+0x104bf0	direct_call_target+symbol	13	getpid
+0x104bfc	direct_call_target+symbol	1	CRC32_delete
+0x104c08	direct_call_target+symbol	4	SAL_Receive_Only_Timeout
+0x104c20	direct_call_target+symbol	1	aoa_bulk_tx
+0x104c2c	direct_call_target+symbol	1	RAND_seed
+0x104c38	direct_call_target+symbol	2	mktime
+0x104c44	direct_call_target+symbol	31	memmove
+0x104c50	direct_call_target+symbol	12	fclose
+0x104c5c	direct_call_target+symbol	3	SAL_Close_Shared_Memory
+0x104c68	direct_call_target+symbol	10	std::_String_base::_Xlen() const
+0x104c74	direct_call_target+symbol	35	fread
+0x104c8c	direct_call_target+symbol	13	fopen
+0x104c98	direct_call_target+symbol	13	SAL_Get_Thread_Id
+0x104ca4	direct_call_target+symbol	1	ConnectDetach
+0x104cb0	direct_call_target+symbol	2	google::protobuf::internal::RepeatedPtrFieldBase::Reserve(int)
+0x104cbc	direct_call_target+symbol	4	pthread_attr_destroy
+0x104cc8	direct_call_target+symbol	2	SAL_Create_Timer
+0x104cd4	direct_call_target+symbol	3	time
+0x104ce0	direct_call_target+symbol	2	SAL_Destroy_Timer
+0x104cec	direct_call_target+symbol	5	Thread::join()
+0x104cf8	direct_call_target+symbol	2	pthread_create
+0x104d04	direct_call_target+symbol	1	write
+0x104d10	direct_call_target+symbol	1	ConnectAttach
+0x104d1c	direct_call_target+symbol	3	Mutex::lock()
+0x104d34	direct_call_target+symbol	1	screen_get_context_property_iv
+0x104d40	direct_call_target+symbol	5	std::_String_base::_Xran() const
+0x104d4c	direct_call_target+symbol	1	InputSource::reportKey(unsigned long long, unsigned int, bool, unsigned int)
+0x104d58	direct_call_target+symbol	1	Controller::setClientCreds(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+0x104d64	direct_call_target+symbol	4	close
+0x104d70	direct_call_target+symbol	1	Service::Service()
+0x104d7c	direct_call_target+symbol	5	Transport::requestStop()
+0x104d88	direct_call_target+symbol	1	screen_destroy_window
+0x104d94	direct_call_target+symbol	2	pthread_self
+0x104da0	direct_call_target+symbol	1	sscanf
+0x104dac	direct_call_target+symbol	1	AudioSource::setConfig(int, int, int)
+0x104dc4	direct_call_target+symbol	1	GalReceiver::prepareShutdown()
+0x104ddc	direct_call_target+symbol	1	strncpy
+0x104de8	direct_call_target+symbol	1	screen_set_window_property_pv
+0x104df4	direct_call_target+symbol	8	GalReceiver::registerService(ProtocolEndpointBase*)
+0x104e00	direct_call_target+symbol	1	__aeabi_uldivmod
+0x104e0c	direct_call_target+symbol	3	Mutex::Mutex()
+0x104e18	direct_call_target+symbol	2	SAL_Send
+0x104e24	direct_call_target+symbol	1	ChannelCreate
+0x104e30	direct_call_target+symbol	1	gmtime_r
+0x104e3c	direct_call_target+symbol	1	MsgReply
+0x104e48	direct_call_target+symbol	1	MsgSendPulse
+0x104e54	direct_call_target+symbol	2	pthread_attr_setschedpolicy
+0x104e60	direct_call_target+symbol	1	VideoSink::setVideoFocus(int, bool)
+0x104e6c	direct_call_target+symbol	1	MsgSend
+0x104e78	direct_call_target+symbol	1	VideoSink::addSupportedConfiguration(int, int, int, int, int, int, int)
+0x104e84	direct_call_target+symbol	1	fflush
+0x104e90	direct_call_target+symbol	6	memset
+0x104ea8	direct_call_target+symbol	1	DTS_Set_Thread_Name_Func_Getter
+0x104eb4	direct_call_target+symbol	1	SAL_Get_Thread_Priority
+0x104ec0	direct_call_target+symbol	1	AudioSource::send(unsigned long long, shared_ptr<IoBuffer> const&)
+0x104ecc	direct_call_target+symbol	1	SAL_Stat_Queue
+0x104ed8	direct_call_target+symbol	1	fprintf
+0x104ef0	direct_call_target+symbol	47	abort
+0x104efc	direct_call_target+symbol	1	memcmp
+0x104f08	direct_call_target+symbol	1	screen_get_context_property_pv
+0x104f14	direct_call_target+symbol	1	BluetoothEndpoint::sendAuthData(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+0x104f20	direct_call_target+symbol	24	sprintf
+0x104f2c	direct_call_target+symbol	3	SAL_Open_Shared_Memory
+0x104f38	direct_call_target+symbol	1	BluetoothEndpoint::onReadyForPairing(bool)
+0x104f44	direct_call_target+symbol	1	getprio
+0x104f50	direct_call_target+symbol	4	screen_get_buffer_property_pv
+0x104f80	direct_call_target+symbol	34	fseek
+0x104f98	direct_call_target+symbol	21	std::exception::~exception()
+0x104fa4	direct_call_target+symbol	1	Semaphore::Semaphore()
+0x104fb0	direct_call_target+symbol	1	aoa_bulk_rx
+0x104fbc	direct_call_target+symbol	1	GalReceiver::init(shared_ptr<IControllerCallbacks> const&)
+0x104fc8	direct_call_target+symbol	1	memchr
+0x104fd4	direct_call_target+symbol	10	screen_set_window_property_iv
+0x104fe0	direct_call_target+symbol	1	pthread_setname_np
+0x105004	direct_call_target+symbol	1	SensorSource::reportLocationData(unsigned long long, int, int, bool, int, bool, int, bool, int, bool, int)
+0x105010	direct_call_target+symbol	2	pthread_getschedparam
+0x10501c	direct_call_target+symbol	2	exit
+0x105028	direct_call_target+symbol	1	BluetoothEndpoint::registerCallbacks(shared_ptr<IBluetoothCallbacks> const&)
+0x105034	direct_call_target+symbol	2	DTS_Client_Prepare_Name
+0x105040	direct_call_target+symbol	2	screen_post_window
+0x10504c	direct_call_target+symbol	2	BluetoothEndpoint::registerPairingMethod(BluetoothPairingMethod const&)
+0x105058	direct_call_target+symbol	5	sem_post
+0x105064	direct_call_target+symbol	1	getopt
+0x105070	direct_call_target+symbol	4	Thread::setName(char const*)
+0x10507c	direct_call_target+symbol	2	SensorSource::reportGearData(int)
+0x105088	direct_call_target+symbol	1	InputSource::reportRelative(unsigned long long, unsigned int, int)
+0x105094	direct_call_target+symbol	2	RAND_status
+0x1050a0	direct_call_target+symbol	1	SensorSource::reportGpsSatelliteData(int, bool, int, int const*, int const*, bool const*, int const*, int const*)
+0x1050ac	direct_call_target+symbol	31	std::exception::_Raise() const
+0x1050b8	direct_call_target+symbol	4	aoa_err2str
+0x1050c4	direct_call_target+symbol	21	free
+0x1050d0	direct_call_target+symbol	1	screen_create_window_buffers
+0x1050dc	direct_call_target+symbol	3	sem_open
+0x1050e8	direct_call_target+symbol	3	SAL_Get_Config
+0x1050f4	direct_call_target+symbol	1	VendorExtensionService::VendorExtensionService()
+0x105100	direct_call_target+symbol	2	SAL_Get_App_Id
+0x10510c	direct_call_target+symbol	1	aoa_connect
+0x105118	direct_call_target+symbol	23	strerror
+0x105124	direct_call_target+symbol	1	screen_set_window_property_cv
+0x105130	direct_call_target+symbol	7	printf
+0x10513c	direct_call_target+symbol	111	operator new(unsigned int)
+0x105148	direct_call_target+symbol	3	std::_Throw(std::exception const&)
+0x105154	direct_call_target+symbol	5	puts
+0x10516c	direct_call_target+symbol	5	Mutex::~Mutex()
+0x105178	direct_call_target+symbol	1	fscanf
+0x105190	direct_call_target+symbol	1	asctime
+0x10519c	direct_call_target+symbol	1	TimerTimeout
+0x1051a8	direct_call_target+symbol	1	BluetoothEndpoint::requestDelayedPairing()
+0x1051b4	direct_call_target+symbol	3	Mutex::unlock()
+0x1051c0	direct_call_target+symbol	1	pipe
+0x1051cc	direct_call_target+symbol	1	SensorSource::reportGyroscopeData(bool, int, bool, int, bool, int)
+0x1051d8	direct_call_target+symbol	1	screen_create_window
+0x1051f0	direct_call_target+symbol	2	SAL_Init
+0x1051fc	direct_call_target+symbol	1	DTS_System_Init
+0x105208	direct_call_target	1	
+0x105214	direct_call_target+symbol	5	sem_wait
+0x105220	direct_call_target+symbol	1	screen_get_display_property_iv
+0x105340	prologue	0	
+0x1053bc	prologue	0	
+0x105494	direct_call_target	1	
+0x105554	direct_call_target	1	
+0x105614	prologue+direct_call_target	1	
+0x1056a0	direct_call_target	1	
+0x10597c	prologue+symbol	0	main
+0x105a90	direct_call_target	1	
+0x105b40	prologue	0	
+0x105b54	direct_call_target	1	
+0x105b7c	direct_call_target	1	
+0x105b9c	direct_call_target	24	
+0x105c18	direct_call_target	2	
+0x105cd4	direct_call_target	3	
+0x105e70	direct_call_target	1	
+0x105f14	prologue	0	
+0x105f28	direct_call_target	1	
+0x105f50	direct_call_target	11	
+0x105f6c	direct_call_target	2	
+0x105f90	direct_call_target	4	
+0x105fb4	direct_call_target	6	
+0x105fe8	direct_call_target	1	
+0x10601c	direct_call_target	3	
+0x1060e8	direct_call_target	2	
+0x106104	direct_call_target	2	
+0x106154	direct_call_target	4	
+0x1061b4	symbol	0	std::logic_error::~logic_error()
+0x106214	symbol	0	std::logic_error::~logic_error()
+0x106274	symbol	0	std::logic_error::what() const
+0x1062a0	symbol	0	std::logic_error::_Doraise() const
+0x1062c0	direct_call_target+symbol	9	std::length_error::length_error(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+0x106300	direct_call_target+symbol	9	std::length_error::~length_error()
+0x106350	symbol	0	std::length_error::~length_error()
+0x1063a0	symbol	0	std::length_error::_Doraise() const
+0x1063c0	direct_call_target	4	
+0x106400	direct_call_target+symbol	4	std::out_of_range::~out_of_range()
+0x106450	symbol	0	std::out_of_range::~out_of_range()
+0x1064a0	symbol	0	std::out_of_range::_Doraise() const
+0x1064c0	direct_call_target	10	
+0x1064e0	direct_call_target	3	
+0x106504	prologue+direct_call_target	17	
+0x106570	direct_call_target+symbol	96	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::~basic_string()
+0x10659c	direct_call_target	74	
+0x1065c0	prologue+direct_call_target+symbol	56	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string(char const*)
+0x10661c	direct_call_target	1	
+0x106644	direct_call_target	3	
+0x10666c	direct_call_target	3	
+0x106694	direct_call_target	2	
+0x10671c	direct_call_target	3	
+0x1068dc	direct_call_target	2	
+0x1068f4	direct_call_target	2	
+0x106920	direct_call_target	12	
+0x106938	direct_call_target	1	
+0x106960	direct_call_target	4	
+0x10699c	direct_call_target+symbol	161	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Tidy(bool, unsigned int)
+0x106a48	prologue+direct_call_target+symbol	149	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned int, unsigned int)
+0x106b6c	direct_call_target	8	
+0x106ba4	direct_call_target	3	
+0x106bcc	direct_call_target+symbol	4	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign(char const*)
+0x106c08	direct_call_target	8	
+0x106c20	direct_call_target	5	
+0x106c3c	prologue+direct_call_target	1	
+0x106c80	direct_call_target	1	
+0x106ca4	prologue+direct_call_target	1	
+0x106ce8	direct_call_target	1	
+0x106d0c	direct_call_target	1	
+0x106d30	direct_call_target	9	
+0x106d84	prologue+direct_call_target+symbol	21	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::erase(unsigned int, unsigned int)
+0x106e7c	direct_call_target+symbol	5	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Grow(unsigned int, bool)
+0x106f80	direct_call_target	17	
+0x106fb8	prologue+direct_call_target	1	
+0x107068	direct_call_target	2	
+0x107080	direct_call_target	1	
+0x1070a8	prologue+direct_call_target	1	
+0x1070fc	prologue+direct_call_target	1	
+0x1071e8	direct_call_target	2	
+0x107200	direct_call_target	1	
+0x107228	prologue+direct_call_target	1	
+0x10727c	prologue+direct_call_target	1	
+0x107368	direct_call_target	3	
+0x1073b0	prologue+direct_call_target	1	
+0x10750c	direct_call_target	2	
+0x107584	direct_call_target	1	
+0x1075b0	direct_call_target	4	
+0x1075dc	prologue+direct_call_target	1	
+0x10763c	direct_call_target	1	
+0x1076d4	direct_call_target	5	
+0x107710	direct_call_target	9	
+0x107744	direct_call_target	1	
+0x107834	direct_call_target	43	
+0x10784c	direct_call_target	3	
+0x10786c	direct_call_target	64	
+0x107888	direct_call_target	43	
+0x1078a4	direct_call_target	3	
+0x1078c8	direct_call_target	4	
+0x1078f4	prologue+direct_call_target	1	
+0x107954	direct_call_target	1	
+0x1079ec	direct_call_target	4	
+0x107a28	direct_call_target	5	
+0x107a5c	direct_call_target	1	
+0x107b4c	direct_call_target	43	
+0x107b64	direct_call_target	3	
+0x107b84	direct_call_target	64	
+0x107ba0	direct_call_target	41	
+0x107bbc	direct_call_target	3	
+0x107be0	direct_call_target	1	
+0x107c14	direct_call_target	1	
+0x107c3c	prologue+direct_call_target	1	
+0x107c9c	prologue+direct_call_target	1	
+0x107dac	direct_call_target	27	
+0x107dc8	direct_call_target	15	
+0x107df4	direct_call_target	9	
+0x107e20	direct_call_target	8	
+0x107e4c	direct_call_target	5	
+0x107e7c	direct_call_target	10	
+0x107eb4	direct_call_target	1	
+0x107f38	direct_call_target	2	
+0x107f6c	direct_call_target	1	
+0x107fa0	prologue+direct_call_target	1	
+0x108b04	direct_call_target	1	
+0x108b14	prologue+direct_call_target	1	
+0x108b74	prologue+direct_call_target	1	
+0x108c84	direct_call_target	25	
+0x108ca0	direct_call_target	15	
+0x108ccc	direct_call_target	7	
+0x108cf8	direct_call_target	8	
+0x108d24	direct_call_target	5	
+0x108d54	direct_call_target	7	
+0x108d8c	direct_call_target	1	
+0x108e10	direct_call_target	2	
+0x108e44	direct_call_target	1	
+0x108e78	prologue+direct_call_target	1	
+0x1099dc	direct_call_target	1	
+0x1099ec	direct_call_target	1	
+0x109a34	direct_call_target	1	
+0x109a4c	direct_call_target	1	
+0x109a78	direct_call_target	2	
+0x109aa4	direct_call_target	3	
+0x109acc	direct_call_target	46	
+0x109ae8	direct_call_target	1	
+0x109b10	direct_call_target	2	
+0x109b38	direct_call_target	1	
+0x109b70	direct_call_target	2	
+0x109c24	direct_call_target	3	
+0x109c4c	direct_call_target	18	
+0x109c68	direct_call_target	2	
+0x109cd8	direct_call_target	2	
+0x109d48	direct_call_target	4	
+0x109d84	prologue+direct_call_target	5	
+0x109f44	prologue+direct_call_target	5	
+0x10a104	direct_call_target	2	
+0x10a124	direct_call_target	1	
+0x10a16c	direct_call_target	1	
+0x10a184	direct_call_target	1	
+0x10a1b0	direct_call_target	2	
+0x10a1dc	direct_call_target	3	
+0x10a204	direct_call_target	46	
+0x10a220	direct_call_target	1	
+0x10a248	direct_call_target	2	
+0x10a270	direct_call_target	1	
+0x10a2a8	direct_call_target	2	
+0x10a2e0	direct_call_target	2	
+0x10a394	direct_call_target	2	
+0x10a3bc	direct_call_target	6	
+0x10a3d8	direct_call_target	2	
+0x10a448	direct_call_target	2	
+0x10a4b8	prologue+direct_call_target	5	
+0x10a678	prologue+direct_call_target	5	
+0x10a838	direct_call_target	2	
+0x10a858	direct_call_target	1	
+0x10a884	direct_call_target	1	
+0x10a89c	direct_call_target	1	
+0x10a8c8	direct_call_target	1	
+0x10a8f8	direct_call_target	1	
+0x10a938	direct_call_target	1	
+0x10a95c	direct_call_target	2	
+0x10a984	direct_call_target	2	
+0x10a9b0	direct_call_target	1	
+0x10a9dc	direct_call_target	1	
+0x10a9f8	direct_call_target	1	
+0x10aa24	direct_call_target	1	
+0x10aa3c	direct_call_target	1	
+0x10aa68	direct_call_target	1	
+0x10aaa4	direct_call_target	1	
+0x10aae4	direct_call_target	1	
+0x10ab08	direct_call_target	1	
+0x10ab20	direct_call_target	1	
+0x10ab3c	prologue+direct_call_target	1	
+0x10ac78	direct_call_target	1	
+0x10ac9c	prologue+direct_call_target	1	
+0x10add8	prologue+direct_call_target	1	
+0x10aec4	direct_call_target	5	
+0x10af00	direct_call_target	3	
+0x10af34	direct_call_target	2	
+0x10b024	direct_call_target	46	
+0x10b03c	direct_call_target	3	
+0x10b05c	direct_call_target	64	
+0x10b078	direct_call_target	44	
+0x10b094	direct_call_target	3	
+0x10b0b8	direct_call_target	10	
+0x10b0e4	direct_call_target	6	
+0x10b114	direct_call_target	4	
+0x10b14c	direct_call_target	1	
+0x10b1d0	direct_call_target	3	
+0x10b204	direct_call_target	1	
+0x10b238	prologue+direct_call_target	1	
+0x10bd9c	direct_call_target	1	
+0x10bdac	direct_call_target	1	
+0x10bdd4	direct_call_target	1	
+0x10bdfc	direct_call_target	1	
+0x10be34	direct_call_target	2	
+0x10bee8	direct_call_target	19	
+0x10bf14	direct_call_target	9	
+0x10bf40	direct_call_target	4	
+0x10bf68	direct_call_target	29	
+0x10bf84	direct_call_target	4	
+0x10bfa0	direct_call_target	3	
+0x10c010	direct_call_target	3	
+0x10c080	direct_call_target	47	
+0x10c09c	prologue+direct_call_target	5	
+0x10c25c	prologue+direct_call_target	5	
+0x10c41c	direct_call_target	2	
+0x10c43c	direct_call_target	1	
+0x10c460	direct_call_target	1	
+0x10c478	direct_call_target	1	
+0x10c494	prologue+direct_call_target	1	
+0x10c5d0	prologue	0	
+0x10cae0	prologue+direct_call_target	2	
+0x10cb90	direct_call_target	2	
+0x10cbb4	direct_call_target	1	
+0x10cbdc	prologue+direct_call_target	1	
+0x10cc8c	direct_call_target	1	
+0x10ccb0	direct_call_target	2	
+0x10cce8	prologue+direct_call_target	1	
+0x10ce10	prologue+direct_call_target	1	
+0x10d044	direct_call_target	1	
+0x10d0a4	direct_call_target	1	
+0x10d0d8	direct_call_target	2	
+0x10d118	direct_call_target	11	
+0x10d148	direct_call_target	18	
+0x10d184	direct_call_target	2	
+0x10d1ac	direct_call_target	1	
+0x10d1d8	direct_call_target	1	
+0x10d218	direct_call_target	5	
+0x10d248	direct_call_target	1	
+0x10d270	direct_call_target	1	
+0x10d2dc	prologue+direct_call_target	1	
+0x10d320	direct_call_target	2	
+0x10d354	direct_call_target	1	
+0x10d39c	prologue+direct_call_target	1	
+0x10d868	direct_call_target	3	
+0x10d880	direct_call_target	4	
+0x10d8b0	direct_call_target	4	
+0x10d8ec	prologue+direct_call_target	2	
+0x10df74	direct_call_target	3	
+0x10dfb4	direct_call_target	1	
+0x10dfdc	prologue+direct_call_target	1	
+0x10e03c	prologue+direct_call_target	1	
+0x10e078	direct_call_target	2	
+0x10e094	prologue+direct_call_target	1	
+0x10e164	direct_call_target	9	
+0x10e17c	direct_call_target	2	
+0x10e198	direct_call_target	1	
+0x10e1c4	direct_call_target	3	
+0x10e1e0	prologue+direct_call_target	2	
+0x10e2b0	direct_call_target	3	
+0x10e2c8	direct_call_target	2	
+0x10e2e4	direct_call_target	1	
+0x10e310	direct_call_target	3	
+0x10e344	prologue+direct_call_target	1	
+0x10e3f4	direct_call_target	2	
+0x10e40c	direct_call_target	1	
+0x10e434	prologue+direct_call_target	1	
+0x10e488	prologue+direct_call_target	1	
+0x10e4fc	direct_call_target	1	
+0x10e524	direct_call_target	1	
+0x10e540	prologue+direct_call_target	9	
+0x10ebc8	direct_call_target	2	
+0x10ebf0	prologue+direct_call_target	1	
+0x10ee24	direct_call_target	1	
+0x10ee50	direct_call_target	2	
+0x10eecc	direct_call_target	1	
+0x10eef0	direct_call_target	1	
+0x10ef30	direct_call_target	1	
+0x10ef70	direct_call_target	1	
+0x10efb0	direct_call_target	1	
+0x10efc4	direct_call_target	1	
+0x10f028	direct_call_target	1	
+0x10f054	direct_call_target	1	
+0x10f080	direct_call_target	1	
+0x10f0c0	direct_call_target	5	
+0x10f0ec	prologue+direct_call_target	2	
+0x10f14c	direct_call_target	2	
+0x10f1e4	direct_call_target	1	
+0x10f1f8	prologue+direct_call_target	1	
+0x10f230	prologue+direct_call_target	1	
+0x10f360	direct_call_target	1	
+0x10f394	direct_call_target	1	
+0x10f3c0	direct_call_target	1	
+0x10f43c	direct_call_target	1	
+0x10f460	direct_call_target	3	
+0x10f4a0	direct_call_target	1	
+0x10f4d4	direct_call_target	2	
+0x10f500	direct_call_target	1	
+0x10f570	prologue+direct_call_target	1	
+0x10f6fc	prologue+direct_call_target	1	
+0x10f7cc	prologue+direct_call_target	1	
+0x10f89c	prologue+direct_call_target	1	
+0x10f8fc	prologue+direct_call_target	1	
+0x10fa0c	direct_call_target	3	
+0x10fa38	prologue+direct_call_target	3	
+0x10fb88	direct_call_target	1	
+0x10fbbc	direct_call_target	1	
+0x10fc08	direct_call_target	1	
+0x10fc80	prologue+direct_call_target	1	
+0x10fe0c	direct_call_target	1	
+0x10fe48	direct_call_target	1	
+0x10fe90	direct_call_target	1	
+0x10fea8	direct_call_target	1	
+0x10fed4	direct_call_target	3	
+0x10fefc	direct_call_target	1	
+0x10ff28	direct_call_target	1	
+0x10ff40	direct_call_target	1	
+0x10ff6c	direct_call_target	1	
+0x10ffb0	prologue+direct_call_target	1	
+0x110010	prologue	0	
+0x110100	prologue+direct_call_target	1	
+0x1103dc	prologue+direct_call_target	16	
+0x110444	prologue+direct_call_target	1	
+0x1104c8	prologue	0	
+0x11262c	prologue+direct_call_target	1	
+0x1127c0	prologue+direct_call_target	1	
+0x1129bc	prologue+direct_call_target	1	
+0x112bb8	prologue+direct_call_target	1	
+0x112e18	prologue+direct_call_target	1	
+0x112fa4	prologue+direct_call_target	1	
+0x11305c	prologue+direct_call_target	1	
+0x113104	prologue+direct_call_target	1	
+0x113320	prologue+direct_call_target	1	
+0x113470	prologue+direct_call_target	1	
+0x1135d8	prologue+direct_call_target	1	
+0x113674	direct_call_target	1	
+0x1136cc	prologue+direct_call_target	1	
+0x113808	direct_call_target	1	
+0x113848	direct_call_target	1	
+0x113874	direct_call_target	1	
+0x1138a8	direct_call_target	1	
+0x1138d4	direct_call_target	1	
+0x113908	prologue+direct_call_target	1	
+0x1139ec	direct_call_target	2	
+0x113a44	direct_call_target	1	
+0x113a9c	direct_call_target	1	
+0x113af4	direct_call_target	1	
+0x113b4c	direct_call_target	1	
+0x113b7c	direct_call_target	4	
+0x113c20	direct_call_target	6	
+0x113c94	direct_call_target	1	
+0x113cec	prologue+direct_call_target	1	
+0x113db4	prologue	0	
+0x113dc8	direct_call_target	1	
+0x113e04	symbol	0	toupper
+0x113e48	direct_call_target	1	
+0x113e70	direct_call_target	1	
+0x113e98	direct_call_target	1	
+0x113ec0	direct_call_target	1	
+0x113ee8	direct_call_target	1	
+0x113f34	direct_call_target	2	
+0x113f54	direct_call_target	2	
+0x113f74	direct_call_target	24	
+0x113f90	direct_call_target	2	
+0x113fac	direct_call_target	2	
+0x113fc8	direct_call_target	2	
+0x113fe4	direct_call_target	1	
+0x114010	direct_call_target	1	
+0x114050	direct_call_target	1	
+0x11407c	direct_call_target	4	
+0x1140a8	direct_call_target	1	
+0x1140d4	direct_call_target	28	
+0x114100	direct_call_target	35	
+0x11412c	direct_call_target	8	
+0x114158	direct_call_target	2	
+0x114184	direct_call_target	9	
+0x1141b8	direct_call_target	12	
+0x1141e4	direct_call_target	1	
+0x114220	direct_call_target	1	
+0x114278	prologue+direct_call_target	3	
+0x114400	direct_call_target	2	
+0x1145e8	direct_call_target	1	
+0x114604	direct_call_target	2	
+0x114620	direct_call_target	1	
+0x11463c	direct_call_target	1	
+0x114658	direct_call_target	5	
+0x1146b4	prologue+direct_call_target	1	
+0x1146f0	direct_call_target+symbol	2	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+0x114724	prologue+direct_call_target+symbol	17	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string()
+0x114770	direct_call_target	10	
+0x1147f4	direct_call_target	2	
+0x114864	prologue+direct_call_target	2	
+0x1148ac	direct_call_target	3	
+0x1148d0	direct_call_target	3	
+0x1148ec	prologue+direct_call_target	2	
+0x1149a0	direct_call_target	34	
+0x1149cc	prologue+direct_call_target	1	
+0x114a14	direct_call_target	1	
+0x114a38	direct_call_target	1	
+0x114ad4	direct_call_target	14	
+0x114b08	direct_call_target	13	
+0x114b3c	direct_call_target	12	
+0x114b70	direct_call_target	17	
+0x114b98	direct_call_target	12	
+0x114bcc	direct_call_target	4	
+0x114c04	direct_call_target	2	
+0x114c48	prologue+direct_call_target	1	
+0x114cec	prologue+direct_call_target	1	
+0x114d7c	direct_call_target	11	
+0x114dc4	direct_call_target	3	
+0x114e40	direct_call_target	10	
+0x114eb4	direct_call_target	3	
+0x114f0c	prologue+direct_call_target	22	
+0x114f64	prologue+direct_call_target	1	
+0x115000	direct_call_target	2	
+0x115034	direct_call_target	2	
+0x115050	direct_call_target	1	
+0x115088	direct_call_target	2	
+0x1150a0	direct_call_target	1	
+0x1150c8	direct_call_target	1	
+0x1150f4	direct_call_target	1	
+0x115130	direct_call_target	1	
+0x115204	direct_call_target	2	
+0x1152a4	prologue+direct_call_target	1	
+0x1152dc	direct_call_target	1	
+0x115318	prologue+direct_call_target	1	
+0x11554c	direct_call_target	2	
+0x115564	direct_call_target	1	
+0x11558c	direct_call_target	1	
+0x1155b8	direct_call_target	1	
+0x1155f4	direct_call_target	1	
+0x1156d4	direct_call_target	2	
+0x115798	direct_call_target	1	
+0x1157b4	prologue+direct_call_target	1	
+0x11595c	prologue+direct_call_target	1	
+0x1159ec	direct_call_target	2	
+0x115a1c	direct_call_target	1	
+0x115a54	direct_call_target	1	
+0x115a70	direct_call_target	1	
+0x115a9c	direct_call_target	3	
+0x115acc	direct_call_target	2	
+0x115af8	direct_call_target	2	
+0x115b20	direct_call_target	2	
+0x115b68	direct_call_target	3	
+0x115bb0	direct_call_target	1	
+0x115c54	prologue+direct_call_target	1	
+0x115c98	direct_call_target	3	
+0x115cc8	direct_call_target	1	
+0x115cfc	direct_call_target	1	
+0x115d3c	direct_call_target	2	
+0x115d58	direct_call_target	2	
+0x115da0	direct_call_target	1	
+0x115dc8	direct_call_target	2	
+0x115df0	direct_call_target	1	
+0x115e28	direct_call_target	1	
+0x115e60	direct_call_target+symbol	1	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::append(unsigned int, char)
+0x115f24	direct_call_target	3	
+0x115f4c	direct_call_target	2	
+0x115fc0	direct_call_target	2	
+0x115fec	direct_call_target	2	
+0x116010	direct_call_target	1	
+0x116050	prologue+direct_call_target	2	
+0x1166ec	direct_call_target	3	
+0x11672c	direct_call_target	1	
+0x116754	direct_call_target	4	
+0x11677c	direct_call_target	3	
+0x1167f0	direct_call_target	3	
+0x11681c	direct_call_target	3	
+0x11684c	direct_call_target	3	
+0x116870	direct_call_target	3	
+0x1168e4	direct_call_target	3	
+0x116918	direct_call_target	2	
+0x11694c	direct_call_target	1	
+0x116988	direct_call_target	3	
+0x1169dc	direct_call_target	1	
+0x116a80	direct_call_target	1	
+0x116aa8	direct_call_target	1	
+0x116ad0	direct_call_target	1	
+0x116b08	prologue+direct_call_target	1	
+0x116b4c	direct_call_target	1	
+0x116b7c	prologue+direct_call_target	1	
+0x116f68	direct_call_target	1	
+0x116fa8	direct_call_target	5	
+0x116fc0	direct_call_target	1	
+0x117024	prologue+direct_call_target	1	
+0x117060	direct_call_target	1	
+0x117088	direct_call_target	2	
+0x1170b0	direct_call_target	1	
+0x1170e8	direct_call_target	1	
+0x117120	direct_call_target	1	
+0x117164	direct_call_target	1	
+0x117194	direct_call_target	1	
+0x117214	direct_call_target	1	
+0x117248	direct_call_target	1	
+0x117278	direct_call_target	1	
+0x1172a4	direct_call_target	1	
+0x117320	direct_call_target	1	
+0x117344	direct_call_target	1	
+0x11737c	direct_call_target	1	
+0x1173b8	prologue+direct_call_target	1	
+0x117404	direct_call_target	2	
+0x117434	prologue+direct_call_target	1	
+0x11748c	prologue+direct_call_target	1	
+0x1174dc	direct_call_target	1	
+0x11750c	prologue+direct_call_target	1	
+0x1179dc	direct_call_target	1	
+0x117a1c	direct_call_target	1	
+0x117a4c	direct_call_target	1	
+0x117a80	direct_call_target	4	
+0x117abc	direct_call_target	2	
+0x117b14	prologue+direct_call_target	1	
+0x117b58	direct_call_target	1	
+0x117b90	direct_call_target	1	
+0x117bac	direct_call_target	1	
+0x117be0	direct_call_target	1	
+0x117c54	prologue+direct_call_target	1	
+0x117de0	direct_call_target	4	
+0x117df8	direct_call_target	1	
+0x117e54	direct_call_target	1	
+0x117e6c	direct_call_target	1	
+0x117ef8	direct_call_target	1	
+0x117f68	direct_call_target	1	
+0x117fc8	direct_call_target	4	
+0x118004	direct_call_target	2	
+0x11805c	prologue+direct_call_target	1	
+0x1180b0	direct_call_target	1	
+0x1180f4	direct_call_target	1	
+0x118154	prologue+direct_call_target	1	
+0x1181a0	direct_call_target	1	
+0x118208	direct_call_target	1	
+0x118228	direct_call_target	1	
+0x11825c	direct_call_target	1	
+0x118288	direct_call_target	1	
+0x1182b0	direct_call_target	3	
+0x1182d8	prologue+direct_call_target	1	
+0x118334	direct_call_target	1	
+0x1183a4	direct_call_target	1	
+0x118408	direct_call_target	1	
+0x118420	direct_call_target	1	
+0x11843c	direct_call_target	1	
+0x118474	direct_call_target	1	
+0x1184b4	direct_call_target	1	
+0x118530	direct_call_target	2	
+0x1185a0	prologue	0	
+0x1186d0	prologue+direct_call_target	1	
+0x1189e0	prologue+direct_call_target	31	
+0x118a98	prologue	0	
+0x118db8	prologue+direct_call_target	1	
+0x1190e4	prologue+direct_call_target	1	
+0x119384	prologue+direct_call_target	1	
+0x119528	direct_call_target	1	
+0x1195b4	prologue+direct_call_target	1	
+0x119660	direct_call_target	1	
+0x11967c	direct_call_target	2	
+0x119698	prologue+direct_call_target	3	
+0x11976c	prologue+direct_call_target	1	
+0x119840	prologue+direct_call_target	2	
+0x119908	prologue+direct_call_target	4	
+0x1199d0	prologue+direct_call_target	1	
+0x119aa0	prologue+direct_call_target	1	
+0x119b60	prologue+direct_call_target	1	
+0x119c48	prologue+direct_call_target	1	
+0x119d1c	prologue+direct_call_target	1	
+0x119de4	prologue+direct_call_target	1	
+0x119ea4	prologue+direct_call_target	1	
+0x119f64	prologue+direct_call_target	1	
+0x11a024	prologue+direct_call_target	1	
+0x11a104	prologue+direct_call_target	1	
+0x11a1e4	prologue+direct_call_target	2	
+0x11a2ac	prologue+direct_call_target	1	
+0x11a384	prologue+direct_call_target	1	
+0x11a444	prologue+direct_call_target	1	
+0x11a50c	prologue+direct_call_target	2	
+0x11a5c4	prologue+direct_call_target	1	
+0x11a874	prologue+direct_call_target	1	
+0x11a93c	prologue	0	
+0x11a950	direct_call_target	1	
+0x11a97c	direct_call_target	1	
+0x11a9a8	direct_call_target	1	
+0x11a9d4	direct_call_target	1	
+0x11aa08	direct_call_target	4	
+0x11aa3c	direct_call_target	4	
+0x11aa68	direct_call_target	1	
+0x11ac54	direct_call_target+symbol	1	IoBuffer::~IoBuffer()
+0x11acb0	direct_call_target	2	
+0x11ad08	prologue+direct_call_target	1	
+0x11ad78	direct_call_target+symbol	1	Controller::~Controller()
+0x11ae7c	direct_call_target	1	
+0x11b03c	direct_call_target	1	
+0x11b148	direct_call_target	1	
+0x11b220	prologue+direct_call_target	28	
+0x11b2dc	direct_call_target+symbol	2	std::deque<shared_ptr<Frame>, std::allocator<shared_ptr<Frame> > >::~deque()
+0x11b300	direct_call_target	2	
+0x11b330	direct_call_target+symbol	4	shared_ptr<IControllerCallbacks>::~shared_ptr()
+0x11b364	direct_call_target+symbol	1	shared_ptr<Channel>::~shared_ptr()
+0x11b398	direct_call_target	21	
+0x11b3cc	direct_call_target	2	
+0x11b3fc	direct_call_target	5	
+0x11b430	direct_call_target+symbol	2	shared_ptr<IVideoSinkCallbacks>::~shared_ptr()
+0x11b464	direct_call_target	1	
+0x11b4b4	direct_call_target	1	
+0x11b4e0	direct_call_target+symbol	4	shared_ptr<IAudioSinkCallbacks>::~shared_ptr()
+0x11b514	direct_call_target	2	
+0x11b564	direct_call_target	3	
+0x11b5b4	direct_call_target	1	
+0x11b604	direct_call_target	1	
+0x11b654	direct_call_target	2	
+0x11b688	direct_call_target	1	
+0x11b6d8	direct_call_target	1	
+0x11b704	direct_call_target	1	
+0x11b754	prologue+direct_call_target	1	
+0x11b790	direct_call_target	2	
+0x11b7c4	direct_call_target	1	
+0x11b814	direct_call_target	3	
+0x11b848	direct_call_target	1	
+0x11b898	direct_call_target	1	
+0x11b8c8	direct_call_target	1	
+0x11b8ec	direct_call_target	2	
+0x11b924	prologue+direct_call_target	1	
+0x11b960	direct_call_target	1	
+0x11b984	direct_call_target	2	
+0x11b9fc	prologue+direct_call_target	1	
+0x11ba38	direct_call_target	1	
+0x11ba5c	direct_call_target	2	
+0x11bab4	prologue+direct_call_target	1	
+0x11baf0	direct_call_target	1	
+0x11bb14	direct_call_target	2	
+0x11bb6c	prologue+direct_call_target	1	
+0x11bba8	direct_call_target	1	
+0x11bbcc	direct_call_target	2	
+0x11bc44	prologue+direct_call_target	1	
+0x11bc80	direct_call_target	1	
+0x11bca4	direct_call_target	2	
+0x11bcfc	prologue+direct_call_target	1	
+0x11bd38	direct_call_target	1	
+0x11bd5c	direct_call_target	2	
+0x11bda4	prologue+direct_call_target	1	
+0x11bde0	direct_call_target	1	
+0x11be04	prologue+direct_call_target	1	
+0x11be40	prologue+direct_call_target	2	
+0x11be80	direct_call_target	1	
+0x11beb8	direct_call_target	1	
+0x11befc	direct_call_target	1	
+0x11bf30	direct_call_target	1	
+0x11c064	direct_call_target	2	
+0x11c104	direct_call_target	1	
+0x11c160	prologue+direct_call_target+symbol	1	shared_ptr<Channel>::putRef()
+0x11c1ec	direct_call_target	1	
+0x11c228	prologue+direct_call_target	2	
+0x11c2b4	direct_call_target	2	
+0x11c354	direct_call_target	2	
+0x11c3f4	direct_call_target	2	
+0x11c494	direct_call_target	2	
+0x11c534	direct_call_target	2	
+0x11c5d4	direct_call_target	2	
+0x11c674	direct_call_target	2	
+0x11c6ac	direct_call_target	1	
+0x11c6d8	direct_call_target	2	
+0x11c704	direct_call_target	1	
+0x11c800	direct_call_target	1	
+0x11c824	direct_call_target	1	
+0x11c844	direct_call_target	1	
+0x11c868	direct_call_target	1	
+0x11c888	direct_call_target	1	
+0x11c898	direct_call_target	1	
+0x11c8b4	direct_call_target+symbol	1	shared_ptr<Frame>::~shared_ptr()
+0x11c8e8	direct_call_target	1	
+0x11c914	prologue+direct_call_target	1	
+0x11c9a0	direct_call_target+symbol	2	shared_ptr<IoBuffer>::~shared_ptr()
+0x11c9d4	prologue+direct_call_target+symbol	1	shared_ptr<IoBuffer>::putRef()
+0x11ca60	prologue+direct_call_target	1	
+0x11cfb8	prologue+direct_call_target	1	
+0x11d124	prologue+direct_call_target	1	
+0x11d36c	prologue+direct_call_target	1	
+0x11d520	direct_call_target	1	
+0x11d590	prologue+direct_call_target	1	
+0x11d678	prologue+direct_call_target	1	
+0x11d788	direct_call_target	1	
+0x11d908	direct_call_target	1	
+0x11db7c	direct_call_target	1	
+0x11dc08	direct_call_target	1	
+0x11dc94	direct_call_target	1	
+0x11dd20	direct_call_target	1	
+0x11ddac	direct_call_target	1	
+0x11de3c	direct_call_target	1	
+0x11dee4	direct_call_target	1	
+0x11df70	direct_call_target	1	
+0x11df9c	direct_call_target	11	
+0x11dfc8	prologue+direct_call_target	1	
+0x11eb74	direct_call_target	1	
+0x11ec18	prologue+direct_call_target	1	
+0x11effc	prologue+direct_call_target	1	
+0x11f044	prologue+direct_call_target	1	
+0x11f08c	prologue+direct_call_target	1	
+0x11f0d4	prologue	0	
+0x11f11c	prologue	0	
+0x11f164	prologue	0	
+0x11f1ac	direct_call_target	4	
+0x11f1c8	prologue+direct_call_target	1	
+0x11f3e4	prologue+direct_call_target	1	
+0x11f4c0	prologue+direct_call_target	1	
+0x11f620	prologue+direct_call_target	1	
+0x11f7bc	prologue+direct_call_target	1	
+0x11f898	prologue+direct_call_target	1	
+0x11f964	prologue+direct_call_target	1	
+0x11fa58	prologue+direct_call_target	1	
+0x11fb38	prologue+direct_call_target	1	
+0x11fc0c	prologue+direct_call_target	1	
+0x11fcd8	prologue+direct_call_target	1	
+0x11fda4	prologue+direct_call_target	1	
+0x11fe70	prologue+direct_call_target	1	
+0x11ff5c	prologue+direct_call_target	1	
+0x120048	prologue+direct_call_target	1	
+0x12011c	prologue+direct_call_target	1	
+0x1201f0	prologue+direct_call_target	1	
+0x1202bc	prologue+direct_call_target	1	
+0x120390	prologue+direct_call_target	1	
+0x120464	prologue+direct_call_target	1	
+0x120744	prologue+direct_call_target	1	
+0x12080c	prologue	0	
+0x120820	direct_call_target	1	
+0x1208fc	direct_call_target	7	
+0x120984	prologue+direct_call_target	1	
+0x120aa4	direct_call_target	1	
+0x120b14	direct_call_target	1	
+0x120b84	direct_call_target	1	
+0x120ba4	direct_call_target	1	
+0x120bd0	prologue+direct_call_target	1	
+0x120c48	direct_call_target	1	
+0x120c8c	direct_call_target	1	
+0x120cd0	direct_call_target	1	
+0x120d14	direct_call_target	1	
+0x120d40	direct_call_target	1	
+0x120d84	direct_call_target	8	
+0x120d9c	direct_call_target	2	
+0x120dcc	direct_call_target	1	
+0x120e08	direct_call_target	1	
+0x120e34	direct_call_target	5	
+0x120e7c	prologue+direct_call_target	1	
+0x120ed8	prologue+direct_call_target	1	
+0x120f34	direct_call_target+symbol	3	GalReaderThread::~GalReaderThread()
+0x120f98	direct_call_target+symbol	3	GalWriterThread::~GalWriterThread()
+0x120ffc	direct_call_target	1	
+0x121198	direct_call_target	1	
+0x1211b4	direct_call_target	1	
+0x1211d0	prologue+direct_call_target	1	
+0x12122c	prologue+direct_call_target	1	
+0x121480	direct_call_target	1	
+0x1214bc	prologue+direct_call_target	1	
+0x121530	direct_call_target	1	
+0x12155c	prologue+direct_call_target	1	
+0x1215d8	prologue+direct_call_target	2	
+0x12165c	prologue+direct_call_target	1	
+0x1216fc	prologue+direct_call_target	1	
+0x1217e8	prologue+direct_call_target	2	
+0x12186c	prologue+direct_call_target	1	
+0x12196c	prologue+direct_call_target	1	
+0x121ab0	prologue+direct_call_target	1	
+0x121b70	prologue+direct_call_target	1	
+0x121c44	prologue+direct_call_target	1	
+0x121ccc	prologue+direct_call_target	1	
+0x121dcc	prologue+direct_call_target	1	
+0x121e64	prologue+direct_call_target	1	
+0x121f2c	prologue+direct_call_target	1	
+0x121fa4	prologue+direct_call_target	1	
+0x122020	prologue+direct_call_target	1	
+0x1220a8	prologue+direct_call_target	1	
+0x122268	prologue+direct_call_target	1	
+0x12231c	direct_call_target	9	
+0x122348	direct_call_target	2	
+0x1223b0	direct_call_target	1	
+0x1223e0	direct_call_target	13	
+0x122438	direct_call_target	1	
+0x12245c	direct_call_target	2	
+0x1224b4	direct_call_target	2	
+0x1224d0	direct_call_target	3	
+0x122538	direct_call_target	3	
+0x12258c	direct_call_target	3	
+0x1225f4	direct_call_target	2	
+0x122648	prologue+direct_call_target	1	
+0x122690	direct_call_target	2	
+0x1226c0	prologue+direct_call_target	1	
+0x122708	direct_call_target	29	
+0x122724	direct_call_target	1	
+0x12274c	direct_call_target	1	
+0x122770	direct_call_target	3	
+0x1227a0	prologue+direct_call_target	1	
+0x1227e8	direct_call_target	2	
+0x122810	direct_call_target	3	
+0x122834	direct_call_target	1	
+0x122858	prologue+direct_call_target	4	
+0x12289c	prologue+direct_call_target	1	
+0x1228e0	direct_call_target	1	
+0x122910	direct_call_target	1	
+0x122938	direct_call_target	2	
+0x122968	direct_call_target	1	
+0x122990	direct_call_target	1	
+0x1229b4	direct_call_target	1	
+0x1229d8	direct_call_target	1	
+0x1229fc	prologue+direct_call_target	1	
+0x122a40	direct_call_target	2	
+0x122a70	direct_call_target	1	
+0x122a98	direct_call_target	2	
+0x122ac8	direct_call_target	1	
+0x122af0	direct_call_target	1	
+0x122b18	direct_call_target	1	
+0x122b40	direct_call_target	2	
+0x122b94	prologue+direct_call_target	2	
+0x122bd8	direct_call_target	3	
+0x122bf4	prologue+direct_call_target	2	
+0x122c38	direct_call_target	5	
+0x122c54	prologue+direct_call_target	2	
+0x122c98	direct_call_target	2	
+0x122cb4	prologue+direct_call_target	2	
+0x122cf8	direct_call_target	4	
+0x122d14	prologue+direct_call_target	2	
+0x122d58	direct_call_target	2	
+0x122d74	prologue+direct_call_target	2	
+0x122db8	direct_call_target	3	
+0x122dd4	prologue+direct_call_target	2	
+0x122e18	direct_call_target	10	
+0x122e34	prologue+direct_call_target	2	
+0x122e78	direct_call_target	3	
+0x122e94	direct_call_target	11	
+0x122eb0	direct_call_target	1	
+0x122ee4	direct_call_target	1	
+0x122f18	direct_call_target	1	
+0x122f4c	direct_call_target	1	
+0x122f80	direct_call_target	1	
+0x122fb4	direct_call_target	1	
+0x122fe8	direct_call_target	1	
+0x12301c	direct_call_target	1	
+0x123050	direct_call_target	1	
+0x123084	direct_call_target	1	
+0x1230a0	direct_call_target	1	
+0x1230bc	direct_call_target	1	
+0x1230d8	direct_call_target	1	
+0x1230f4	direct_call_target	1	
+0x123110	direct_call_target	1	
+0x12312c	direct_call_target	1	
+0x123148	direct_call_target	1	
+0x123164	direct_call_target	1	
+0x123180	direct_call_target	1	
+0x12319c	direct_call_target	1	
+0x1231b8	direct_call_target	1	
+0x1231e0	direct_call_target	2	
+0x123208	direct_call_target	1	
+0x123230	direct_call_target	2	
+0x123248	direct_call_target	1	
+0x123270	direct_call_target	1	
+0x12329c	direct_call_target	1	
+0x1232d8	direct_call_target	1	
+0x1233ac	direct_call_target	2	
+0x1233c4	direct_call_target	1	
+0x1233ec	direct_call_target	1	
+0x123418	direct_call_target	1	
+0x123454	direct_call_target	1	
+0x123528	direct_call_target	2	
+0x123540	direct_call_target	1	
+0x123568	direct_call_target	1	
+0x123594	direct_call_target	1	
+0x1235d0	direct_call_target	1	
+0x1236a4	direct_call_target	2	
+0x1236bc	direct_call_target	1	
+0x1236e4	prologue+direct_call_target	1	
+0x123738	direct_call_target	2	
+0x123750	direct_call_target	1	
+0x123778	prologue+direct_call_target	1	
+0x1237cc	direct_call_target	2	
+0x1237e4	direct_call_target	1	
+0x12380c	prologue+direct_call_target	1	
+0x123860	direct_call_target	1	
+0x1238d8	direct_call_target	19	
+0x123904	direct_call_target	27	
+0x123920	direct_call_target	42	
+0x12393c	direct_call_target	44	
+0x123954	direct_call_target	1	
+0x12397c	direct_call_target	1	
+0x1239f0	direct_call_target	1	
+0x123a1c	direct_call_target	1	
+0x123a44	direct_call_target	1	
+0x123ab8	direct_call_target	1	
+0x123ae4	direct_call_target	1	
+0x123b0c	direct_call_target	1	
+0x123b80	direct_call_target	1	
+0x123bac	direct_call_target	4	
+0x123bd8	prologue+direct_call_target	1	
+0x123c38	direct_call_target	1	
+0x123cd0	direct_call_target	64	
+0x123cec	direct_call_target	4	
+0x123d18	prologue+direct_call_target	1	
+0x123d78	direct_call_target	1	
+0x123e10	direct_call_target	2	
+0x123e28	direct_call_target	2	
+0x123e44	direct_call_target	2	
+0x123e60	direct_call_target	10	
+0x123e8c	direct_call_target	9	
+0x123eb8	direct_call_target	1	
+0x123ee4	direct_call_target	1	
+0x123f10	direct_call_target	2	
+0x123f2c	direct_call_target	1	
+0x123f58	direct_call_target	4	
+0x123f84	prologue+direct_call_target	1	
+0x123fe4	direct_call_target	1	
+0x12407c	direct_call_target	2	
+0x124094	direct_call_target	2	
+0x1240b0	direct_call_target	2	
+0x1240cc	direct_call_target	1	
+0x1240f8	direct_call_target	47	
+0x124114	direct_call_target	1	
+0x124148	direct_call_target	1	
+0x124178	direct_call_target	1	
+0x1241ac	direct_call_target	1	
+0x1241dc	direct_call_target	1	
+0x124210	direct_call_target	1	
+0x124240	prologue+direct_call_target	1	
+0x1242a0	prologue+direct_call_target	1	
+0x1243b0	prologue+direct_call_target	1	
+0x124410	prologue+direct_call_target	1	
+0x124520	direct_call_target	1	
+0x12453c	prologue+direct_call_target	1	
+0x12459c	prologue+direct_call_target	1	
+0x1246ac	direct_call_target	2	
+0x1246c8	direct_call_target	1	
+0x1246f4	direct_call_target	1	
+0x124720	direct_call_target	1	
+0x12474c	direct_call_target	2	
+0x124778	direct_call_target	1	
+0x1247c0	direct_call_target	1	
+0x1247d8	direct_call_target	1	
+0x124804	direct_call_target	3	
+0x12482c	direct_call_target	1	
+0x124874	direct_call_target	1	
+0x12488c	direct_call_target	1	
+0x1248b8	direct_call_target	1	
+0x1248e4	direct_call_target	3	
+0x12490c	direct_call_target	1	
+0x124954	direct_call_target	1	
+0x12496c	direct_call_target	1	
+0x124998	direct_call_target	1	
+0x1249c4	direct_call_target	3	
+0x1249ec	direct_call_target	1	
+0x124a08	direct_call_target	1	
+0x124a44	direct_call_target	1	
+0x124a70	direct_call_target	1	
+0x124a88	direct_call_target	1	
+0x124ab4	direct_call_target	1	
+0x124af4	direct_call_target	1	
+0x124b20	direct_call_target	1	
+0x124b38	direct_call_target	1	
+0x124b64	direct_call_target	1	
+0x124ba0	direct_call_target	1	
+0x124be0	direct_call_target	1	
+0x124c0c	direct_call_target	1	
+0x124c24	direct_call_target	1	
+0x124c50	direct_call_target	1	
+0x124c8c	direct_call_target	1	
+0x124ccc	prologue+direct_call_target	1	
+0x124e8c	direct_call_target	1	
+0x124ef4	prologue+direct_call_target	1	
+0x125030	prologue+direct_call_target	1	
+0x125168	prologue	0	
+0x125200	prologue	0	
+0x125338	prologue	0	
+0x125420	prologue	0	
+0x1254e4	prologue	0	
+0x1255d0	prologue	0	
+0x1256bc	prologue	0	
+0x125778	prologue	0	
+0x12590c	prologue+direct_call_target	1	
+0x1259d4	prologue	0	
+0x1259e8	direct_call_target	2	
+0x125b3c	direct_call_target	3	
+0x125b5c	direct_call_target	1	
+0x125b88	direct_call_target	1	
+0x125ba8	direct_call_target	1	
+0x125c64	direct_call_target	1	
+0x125ca0	prologue+direct_call_target	1	
+0x125cfc	direct_call_target	2	
+0x125d64	direct_call_target	1	
+0x125db8	direct_call_target	6	
+0x125dd4	direct_call_target	1	
+0x125e08	direct_call_target	2	
+0x125e24	direct_call_target	7	
+0x125e40	direct_call_target	1	
+0x125f30	prologue+symbol	0	Callback_DecoderError(unsigned int, unsigned int, void*)
+0x125fd8	symbol	0	Callback_OutputReady(vp_decodeResponse_t, void*)
+0x125fdc	prologue	0	
+0x126098	prologue+symbol	0	Callback_Log(proxy_traceLevel, char*)
+0x126334	prologue+direct_call_target	1	
+0x1265b8	prologue+direct_call_target	1	
+0x126864	prologue+direct_call_target	2	
+0x126a90	prologue+direct_call_target	1	
+0x126b88	prologue+direct_call_target	1	
+0x126edc	prologue+direct_call_target	2	
+0x127070	prologue+direct_call_target	1	
+0x127498	prologue+direct_call_target	1	
+0x127554	prologue+direct_call_target	8	
+0x12762c	prologue	0	
+0x1276fc	prologue	0	
+0x127970	prologue	0	
+0x127a68	prologue	0	
+0x127b54	prologue	0	
+0x127d00	prologue	0	
+0x127e48	prologue+direct_call_target	1	
+0x127f10	prologue	0	
+0x127f24	direct_call_target	4	
+0x128078	direct_call_target	2	
+0x1280a4	direct_call_target	2	
+0x1280c4	direct_call_target	2	
+0x1280e4	direct_call_target	2	
+0x128120	prologue+direct_call_target	1	
+0x12817c	direct_call_target	3	
+0x1281e4	direct_call_target	2	
+0x128238	direct_call_target	13	
+0x128254	direct_call_target	3	
+0x1282ac	direct_call_target	25	
+0x1282c8	direct_call_target	4	
+0x1282e4	direct_call_target	1	
+0x1283d4	prologue+direct_call_target	1	
+0x12886c	prologue+direct_call_target	1	
+0x1289b8	prologue+direct_call_target	7	
+0x128a90	direct_call_target	1	
+0x128ab4	prologue	0	
+0x128b84	prologue	0	
+0x128e78	prologue	0	
+0x128f70	prologue	0	
+0x12905c	prologue	0	
+0x1293b4	prologue	0	
+0x1296e0	prologue	0	
+0x129a70	prologue+direct_call_target	1	
+0x129b38	prologue	0	
+0x129b4c	prologue+direct_call_target	1	
+0x129ba8	prologue+direct_call_target	1	
+0x129d04	direct_call_target	1	
+0x129d38	direct_call_target	3	
+0x129d54	direct_call_target	3	
+0x129e74	prologue+symbol	0	DSPLogCallBack(proxy_traceLevel, char*)
+0x12a120	symbol	0	DSPElapsedSamplesCallBack(unsigned int, unsigned int, unsigned long long, void*)
+0x12a138	prologue	0	
+0x12a3cc	prologue+direct_call_target	3	
+0x12a660	prologue	0	
+0x12a760	prologue	0	
+0x12a860	prologue	0	
+0x12a960	prologue+direct_call_target	3	
+0x12ab94	prologue+direct_call_target	3	
+0x12ad88	prologue+direct_call_target	3	
+0x12af34	prologue+direct_call_target	5	
+0x12b098	direct_call_target	2	
+0x12b0ec	prologue+direct_call_target	6	
+0x12b3b4	direct_call_target	4	
+0x12b3d0	direct_call_target	3	
+0x12b454	prologue+direct_call_target	1	
+0x12b998	prologue+direct_call_target	1	
+0x12ba38	prologue+direct_call_target	1	
+0x12bbbc	prologue+direct_call_target	1	
+0x12bd9c	prologue+direct_call_target	1	
+0x12bfc4	direct_call_target+symbol	1	std::set<int, std::less<int>, std::allocator<int> >::~set()
+0x12bfec	direct_call_target	1	
+0x12c038	direct_call_target	1	
+0x12c06c	direct_call_target	1	
+0x12c098	direct_call_target	1	
+0x12c0bc	prologue+direct_call_target	1	
+0x12c120	prologue+direct_call_target	24	
+0x12c354	direct_call_target	5	
+0x12c370	direct_call_target	2	
+0x12c38c	prologue+direct_call_target	1	
+0x12c478	direct_call_target	5	
+0x12c4b4	direct_call_target	3	
+0x12c4e8	direct_call_target	2	
+0x12c5d8	prologue+direct_call_target	1	
+0x12c708	direct_call_target	3	
+0x12c720	direct_call_target	2	
+0x12c750	prologue+direct_call_target+symbol	2	std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::_Insert(bool, std::_Tree_nod<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::_Node*, int const&)
+0x12cdec	direct_call_target	3	
+0x12ce2c	direct_call_target	4	
+0x12ce5c	direct_call_target	4	
+0x12ce94	direct_call_target	1	
+0x12cebc	direct_call_target	4	
+0x12ced8	direct_call_target	3	
+0x12cef8	direct_call_target	3	
+0x12cf1c	direct_call_target	1	
+0x12cfa0	direct_call_target	1	
+0x12cfd4	direct_call_target	1	
+0x12d008	prologue+direct_call_target	1	
+0x12db80	direct_call_target	1	
+0x12dbac	prologue+direct_call_target	3	
+0x12dcfc	direct_call_target	1	
+0x12dd18	direct_call_target	3	
+0x12dd88	direct_call_target	3	
+0x12ddf8	direct_call_target	2	
+0x12de14	direct_call_target	1	
+0x12de40	direct_call_target	2	
+0x12debc	prologue+direct_call_target	5	
+0x12e07c	prologue+direct_call_target	5	
+0x12e23c	direct_call_target	1	
+0x12e264	direct_call_target	1	
+0x12e28c	direct_call_target	1	
+0x12e2c4	direct_call_target	1	
+0x12e2e8	direct_call_target	1	
+0x12e2f8	direct_call_target+symbol	2	std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::_Erase(std::_Tree_nod<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::_Node*)
+0x12e3ac	direct_call_target	2	
+0x12e3d4	direct_call_target	2	
+0x12e3f4	direct_call_target	1	
+0x12e428	direct_call_target	1	
+0x12e498	prologue+direct_call_target	1	
+0x12e624	direct_call_target	1	
+0x12e648	direct_call_target	1	
+0x12e660	direct_call_target	1	
+0x12e67c	prologue+direct_call_target	1	
+0x12e7b8	prologue	0	
+0x12e920	prologue+direct_call_target	1	
+0x12ed88	prologue+direct_call_target	1	
+0x12ee90	prologue+direct_call_target	1	
+0x12f074	prologue+direct_call_target	1	
+0x12f1f8	prologue+direct_call_target	1	
+0x12f2c0	prologue	0	
+0x12f2d4	direct_call_target	2	
+0x12f3dc	prologue+direct_call_target	1	
+0x12f414	direct_call_target	1	
+0x12f430	direct_call_target	1	
+0x12f46c	prologue+direct_call_target	1	
+0x12f4b8	direct_call_target	2	
+0x12f4e4	direct_call_target	1	
+0x12f538	direct_call_target	1	
+0x12f5a0	direct_call_target	8	
+0x12f5bc	direct_call_target	1	
+0x12f5e8	direct_call_target	2	
+0x12f604	direct_call_target	1	
+0x12f6f8	prologue+direct_call_target	1	
+0x12fa4c	prologue+direct_call_target	1	
+0x12fb24	direct_call_target	2	
+0x12fb5c	prologue+direct_call_target	1	
+0x12fe88	prologue+direct_call_target	1	
+0x12fffc	prologue+direct_call_target	1	
+0x130118	direct_call_target	1	
+0x13012c	prologue+direct_call_target	1	
+0x130258	prologue+direct_call_target	1	
+0x130338	prologue+direct_call_target	1	
+0x130484	prologue+direct_call_target	1	
+0x1305e8	direct_call_target	2	
+0x13061c	direct_call_target	7	
+0x130654	direct_call_target	2	
+0x1306a4	prologue+direct_call_target	2	
+0x1306f0	direct_call_target	18	
+0x13070c	direct_call_target	2	
+0x130728	direct_call_target	1	
+0x130838	prologue	0	
+0x13094c	prologue	0	
+0x1309f4	prologue+direct_call_target	1	
+0x130bb8	prologue+direct_call_target	1	
+0x130cc0	prologue+direct_call_target	1	
+0x130da8	prologue+direct_call_target	1	
+0x130e70	prologue	0	
+0x130e84	direct_call_target	1	
+0x130eb0	direct_call_target	1	
+0x130ed4	direct_call_target	1	
+0x130f00	direct_call_target	1	
+0x130f24	prologue+direct_call_target	1	
+0x130f84	direct_call_target	1	
+0x130fa8	prologue+direct_call_target	1	
+0x13102c	direct_call_target	2	
+0x131064	direct_call_target	2	
+0x1310bc	symbol	0	IVendorExtensionCallbacks::~IVendorExtensionCallbacks()
+0x131114	symbol	0	IVendorExtensionCallbacks::~IVendorExtensionCallbacks()
+0x13116c	direct_call_target	1	
+0x13118c	symbol	0	ProtocolEndpointBase::routeMessage(unsigned char, unsigned short, shared_ptr<IoBuffer> const&)
+0x1311b4	direct_call_target	1	
+0x1311e0	direct_call_target	2	
+0x131254	direct_call_target	1	
+0x131290	prologue+direct_call_target	1	
+0x1312dc	direct_call_target	1	
+0x131304	direct_call_target	1	
+0x13132c	direct_call_target	2	
+0x131394	direct_call_target	1	
+0x1313e8	direct_call_target	2	
+0x131404	direct_call_target	2	
+0x131420	direct_call_target	1	
+0x131510	direct_call_target	1	
+0x131600	direct_call_target	1	
+0x131628	direct_call_target	1	
+0x131640	prologue+direct_call_target	1	
+0x13166c	direct_call_target	1	
+0x131814	prologue	0	
+0x1318b0	prologue+direct_call_target	1	
+0x131b44	prologue+direct_call_target	1	
+0x131bac	prologue+direct_call_target	1	
+0x131c6c	prologue	0	
+0x132520	prologue+direct_call_target	1	
+0x1325e8	prologue	0	
+0x1325fc	direct_call_target	2	
+0x13261c	direct_call_target	1	
+0x132670	direct_call_target	1	
+0x1326c8	direct_call_target	1	
+0x1326fc	direct_call_target	1	
+0x13273c	direct_call_target	1	
+0x132764	direct_call_target	1	
+0x132794	direct_call_target	1	
+0x1327d4	direct_call_target	1	
+0x1327f0	direct_call_target	1	
+0x132818	direct_call_target	1	
+0x132840	direct_call_target	1	
+0x132878	prologue+direct_call_target	1	
+0x132a60	prologue+direct_call_target	1	
+0x132b5c	direct_call_target	2	
+0x132ba4	prologue	0	
+0x132d10	prologue	0	
+0x133058	direct_call_target	1	
+0x1330e4	prologue	0	
+0x1338cc	direct_call_target	1	
+0x133924	direct_call_target	5	
+0x133950	direct_call_target	2	
+0x133a58	direct_call_target	1	
+0x133a84	direct_call_target	1	
+0x133ac0	prologue+direct_call_target	1	
+0x133b1c	prologue+direct_call_target	1	
+0x133bb4	direct_call_target	2	
+0x133ce4	direct_call_target	1	
+0x133d38	direct_call_target	3	
+0x133d54	prologue+direct_call_target	1	
+0x133d98	direct_call_target	1	
+0x133dcc	direct_call_target	2	
+0x133de8	direct_call_target	1	
+0x133e1c	direct_call_target	3	
+0x133e38	direct_call_target	3	
+0x133e90	direct_call_target	6	
+0x133eac	direct_call_target	1	
+0x133f00	direct_call_target	5	
+0x133f1c	direct_call_target	7	
+0x133f38	direct_call_target	1	
+0x134028	prologue	0	
+0x134154	prologue	0	
+0x13422c	prologue	0	
+0x1342d0	prologue	0	
+0x134374	prologue	0	
+0x134450	prologue	0	
+0x134554	prologue	0	
+0x1345f4	prologue	0	
+0x134700	prologue	0	
+0x134884	prologue+direct_call_target	1	
+0x13494c	prologue	0	
+0x134960	direct_call_target	2	
+0x1349b8	direct_call_target	1	
+0x134ae4	prologue	0	
+0x134bdc	direct_call_target	2	
+0x134c00	direct_call_target	1	
+0x134c1c	direct_call_target	2	
+0x134c38	direct_call_target	3	
+0x134cc4	prologue	0	
+0x134dc4	prologue	0	
+0x135124	direct_call_target	2	
+0x135274	direct_call_target	2	
+0x1352c4	direct_call_target	1	
+0x1353e0	prologue+symbol	0	MicLogCallBack(proxy_traceLevel, char*)
+0x1356c8	direct_call_target	1	
+0x135704	prologue+direct_call_target	1	
+0x135858	direct_call_target	1	
+0x13588c	prologue+direct_call_target	1	
+0x135bdc	prologue+direct_call_target	1	
+0x135da4	prologue+direct_call_target	1	
+0x13605c	prologue+direct_call_target	1	
+0x136520	prologue+direct_call_target	2	
+0x1365cc	prologue	0	
+0x136960	prologue+direct_call_target	7	
+0x136cf4	prologue	0	
+0x137088	prologue+direct_call_target	7	
+0x13741c	prologue	0	
+0x1377b0	prologue+direct_call_target	5	
+0x137814	direct_call_target	1	
+0x137840	direct_call_target	1	
+0x13787c	prologue+direct_call_target	1	
+0x137990	prologue+direct_call_target+symbol	2	std::basic_string<char, std::char_traits<char>, std::allocator<char> >::append(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned int, unsigned int)
+0x137ad8	direct_call_target	19	
+0x137d68	prologue+direct_call_target	1	
+0x13802c	prologue	0	
+0x138070	prologue+direct_call_target	2	
+0x138268	prologue	0	
+0x1382ac	prologue	0	
+0x1382f0	prologue	0	
+0x138334	prologue+direct_call_target	1	
+0x138414	prologue	0	
+0x138458	prologue	0	
+0x138624	prologue	0	
+0x1386b4	prologue	0	
+0x1388f8	prologue	0	
+0x138b8c	direct_call_target	1	
+0x138bcc	prologue+direct_call_target	1	
+0x138c0c	direct_call_target	1	
+0x138c4c	prologue+direct_call_target	1	
+0x138cb0	prologue+direct_call_target	1	
+0x138d1c	prologue+direct_call_target	1	
+0x138e88	direct_call_target	1	
+0x138eb4	direct_call_target	1	
+0x138ee8	prologue+direct_call_target	1	
+0x138fe4	prologue	0	
+0x1390e0	prologue+direct_call_target	1	
+0x1392e8	prologue+direct_call_target	1	
+0x139474	prologue+direct_call_target	1	
+0x139b2c	prologue+direct_call_target	2	
+0x139f8c	prologue+direct_call_target	1	
+0x13a454	prologue+direct_call_target	1	
+0x13a5b0	prologue+direct_call_target	1	
+0x13ab54	direct_call_target	1	
+0x13ac9c	direct_call_target	1	
+0x13ada4	prologue+direct_call_target	2	
+0x13b4b8	prologue+direct_call_target	3	
+0x13b784	prologue+direct_call_target	1	
+0x13ba0c	prologue+direct_call_target	1	
+0x13bd20	prologue	0	
+0x13bfd8	prologue	0	
+0x13c2a0	prologue	0	
+0x13c548	prologue	0	
+0x13c830	prologue+direct_call_target	2	
+0x13ca78	prologue	0	
+0x13cb3c	prologue	0	
+0x13cc04	prologue+direct_call_target	1	
+0x13cd80	prologue+direct_call_target	1	
+0x13cef4	direct_call_target	1	
+0x13cf2c	prologue+direct_call_target	1	
+0x13d104	prologue+direct_call_target	1	
+0x13d254	prologue+direct_call_target	1	
+0x13d5f4	direct_call_target	4	
+0x13d624	prologue+direct_call_target	1	
+0x13d9a8	prologue+symbol	0	MP_MediaPlayerNotificationThread
+0x13da4c	prologue+direct_call_target	1	
+0x13dca4	direct_call_target	1	
+0x13de04	symbol	0	proxy_dummyLog
+0x13de18	direct_call_target	14	
+0x13de7c	prologue+direct_call_target	17	
+0x13e008	prologue+direct_call_target	1	
+0x13e47c	prologue+direct_call_target	2	
+0x13e7f4	prologue+direct_call_target	1	
+0x13eabc	prologue+direct_call_target	1	
+0x13ed00	prologue+direct_call_target	1	
+0x13f128	prologue	0	
+0x13f37c	prologue+direct_call_target	1	
+0x13f4fc	prologue+direct_call_target	1	
+0x13f608	prologue+direct_call_target	1	
+0x13fb90	direct_call_target	3	
+0x13fbc0	prologue+direct_call_target	1	
+0x13fe1c	prologue+symbol	0	VP_VideoPlayerNotificationThread
+0x13fec0	prologue+direct_call_target	1	
+0x140148	prologue+direct_call_target	2	
+0x1406d0	direct_call_target	12	
+0x140724	direct_call_target	7	
+0x140778	prologue+direct_call_target	2	
+0x14092c	direct_call_target	1	
+0x140a30	prologue+direct_call_target	18	
+0x140bd0	prologue+direct_call_target	18	
+0x140d2c	direct_call_target	1	
+0x140e50	direct_call_target	7	
+0x140ffc	prologue+direct_call_target	2	
+0x141234	prologue+direct_call_target	1	
+0x1412d0	prologue+direct_call_target	32	
+0x141530	prologue+direct_call_target	4	
+0x141880	prologue+direct_call_target	3	
+0x141bd0	prologue+direct_call_target	2	
+0x141d00	prologue+direct_call_target	2	
+0x141e58	direct_call_target	1	
+0x141e8c	direct_call_target	2	
+0x141ed0	direct_call_target	4	
+0x141ef4	direct_call_target	1	
+0x141f78	direct_call_target	2	
+0x141fc4	direct_call_target	3	
+0x14204c	direct_call_target	1	
+0x1420a4	prologue+direct_call_target	1	
+0x142208	direct_call_target	34	
+0x1422fc	prologue+direct_call_target	1	
+0x142388	prologue+direct_call_target	2	
+0x142414	prologue	0	
+0x1424a0	prologue+direct_call_target	1	
+0x14252c	prologue	0	
+0x142660	prologue+direct_call_target	2	
+0x142690	prologue	0	
+0x1426e4	prologue+direct_call_target	6	
+0x142738	prologue	0	
+0x142794	prologue	0	
+0x1427c8	prologue+direct_call_target	3	
+0x1427fc	direct_call_target	3	
+0x142844	direct_call_target	1	
+0x142848	prologue	0	
+0x14287c	prologue	0	
+0x1429c8	prologue+direct_call_target	2	
+0x142b14	direct_call_target	5	
+0x142b18	prologue	0	
+0x142b38	prologue	0	
+0x142bb4	prologue	0	
+0x142c68	prologue+direct_call_target	27	
+0x142cf0	prologue	0	
+0x142d78	prologue+direct_call_target	1	
+0x142e00	prologue	0	
+0x142e74	prologue	0	
+0x142ef0	prologue+direct_call_target	4	
+0x142f7c	prologue	0	
+0x143008	prologue+direct_call_target	112	
+0x1430a4	prologue	0	
+0x1430f4	prologue+direct_call_target	2	
+0x143160	prologue+direct_call_target	1	
+0x143194	prologue	0	
+0x1431dc	direct_call_target	25	
+0x1431f8	direct_call_target	1	
+0x143234	prologue	0	
+0x1432ac	prologue	0	
+0x143324	prologue+direct_call_target	2	
+0x14336c	prologue+direct_call_target	147	
+0x1433b0	prologue	0	
+0x143438	prologue	0	
+0x1434b8	direct_call_target	1	
+0x1434c0	prologue	0	
+0x1434d8	prologue+direct_call_target	53	
+0x143508	direct_call_target	6	
+0x143534	prologue+direct_call_target	1	
+0x143580	prologue	0	
+0x1435cc	prologue	0	
+0x143664	prologue	0	
+0x1436fc	prologue	0	
+0x143728	prologue	0	
+0x143754	prologue+direct_call_target	26	
+0x14376c	prologue	0	
+0x1437ac	prologue	0	
+0x1437c4	direct_call_target	4	
+0x143814	direct_call_target	6	
+0x143864	prologue	0	
+0x143898	direct_call_target	3	
+0x1438e0	direct_call_target	1	
+0x1438e8	prologue+symbol	0	sal::Thread::threadFunction(void*)
+0x14392c	prologue	0	
+0x1439b8	prologue+direct_call_target	1	
+0x143a34	prologue	0	
+0x143ac0	direct_call_target	4	
+0x143ad8	prologue	0	
+0x143b84	prologue+direct_call_target	2	
+0x143c1c	direct_call_target	2	
+0x143c2c	direct_call_target	2	
+0x143c58	prologue	0	
+0x143ce0	prologue	0	
+0x143d14	prologue+direct_call_target	2	
+0x143e80	prologue	0	
+0x143fec	direct_call_target	5	
+0x143ffc	prologue	0	
+0x14401c	prologue	0	
+0x14407c	prologue+direct_call_target	1	
+0x1440d4	prologue+direct_call_target	3	
+0x14410c	prologue	0	
+0x144144	prologue+direct_call_target	2	
+0x1441c8	prologue	0	
+0x14424c	direct_call_target	2	
+0x144250	prologue	0	
+0x144260	direct_call_target	2	
+0x144264	direct_call_target	7	
+0x144268	prologue+direct_call_target	8	
+0x144300	prologue	0	
+0x144390	direct_call_target	1	
+0x144394	prologue+direct_call_target	2	
+0x144410	prologue	0	
+0x14448c	prologue+direct_call_target	4	
+0x144508	direct_call_target	2	
+0x144568	direct_call_target	3	
+0x1445b0	prologue	0	
+0x144674	prologue	0	
+0x144708	prologue	0	
+0x14477c	prologue	0	
+0x14480c	prologue	0	
+0x14486c	prologue	0	
+0x1448a4	prologue	0	
+0x1448ec	prologue+direct_call_target	2	
+0x144934	prologue	0	
+0x1452f8	direct_call_target	1	
+0x1453a0	direct_call_target	1	
+0x1453d8	direct_call_target	1	
+0x145538	prologue	0	
+0x145558	prologue	0	
+0x145578	prologue	0	
+0x145598	prologue	0	
+0x1455b8	prologue	0	
+0x1455d8	prologue	0	
+0x1455f8	prologue	0	
+0x145618	prologue	0	
+0x145638	prologue	0	
+0x145658	prologue	0	
+0x1456a8	prologue	0	
+0x1456d4	prologue	0	
+0x145700	prologue	0	
+0x145740	prologue	0	
+0x145780	prologue	0	
+0x1457a8	prologue	0	
+0x1457dc	prologue	0	
+0x145808	prologue	0	
+0x145864	prologue	0	
+0x145890	prologue	0	
+0x1458bc	prologue	0	
+0x1458fc	prologue	0	
+0x14593c	prologue	0	
+0x145964	prologue	0	
+0x145998	prologue	0	
+0x1459c4	prologue	0	
+0x145a20	prologue	0	
+0x145a4c	prologue	0	
+0x145a78	prologue	0	
+0x145ab8	prologue	0	
+0x145af8	prologue	0	
+0x145b20	prologue	0	
+0x145b54	prologue	0	
+0x145b80	prologue	0	
+0x145bdc	prologue+direct_call_target	1	
+0x145c08	prologue	0	
+0x145c34	prologue+direct_call_target	3	
+0x145c74	prologue	0	
+0x145cb4	prologue	0	
+0x145cdc	prologue	0	
+0x145d10	prologue+direct_call_target	4	
+0x145d3c	prologue	0	
+0x145d98	prologue+direct_call_target	1	
+0x145dc4	prologue	0	
+0x145df0	prologue+direct_call_target	3	
+0x145e30	prologue	0	
+0x145e70	prologue	0	
+0x145e98	prologue	0	
+0x145ecc	prologue+direct_call_target	4	
+0x145ef8	prologue	0	
+0x145f54	prologue	0	
+0x145f80	prologue	0	
+0x145fac	prologue	0	
+0x145fec	prologue	0	
+0x14602c	prologue	0	
+0x146054	prologue	0	
+0x146088	prologue	0	
+0x1460b4	prologue	0	
+0x146110	prologue	0	
+0x14613c	prologue	0	
+0x146168	prologue	0	
+0x1461a8	prologue	0	
+0x1461e8	prologue	0	
+0x146210	prologue	0	
+0x146244	prologue	0	
+0x146270	prologue	0	
+0x1462cc	prologue	0	
+0x1462fc	prologue	0	
+0x146330	prologue	0	
+0x146360	prologue	0	
+0x146394	prologue	0	
+0x1463d0	prologue	0	
+0x14640c	prologue	0	
+0x14645c	prologue	0	
+0x1464ac	prologue	0	
+0x1464e0	prologue	0	
+0x146514	prologue	0	
+0x146540	prologue	0	
+0x1465fc	prologue	0	
+0x146620	prologue	0	
+0x146648	prologue	0	
+0x14666c	prologue	0	
+0x146694	prologue	0	
+0x1466c8	prologue	0	
+0x1466fc	prologue	0	
+0x146744	prologue	0	
+0x14678c	prologue	0	
+0x1467b8	prologue	0	
+0x1467ec	prologue	0	
+0x146818	prologue	0	
+0x146844	prologue	0	
+0x146868	prologue	0	
+0x146890	prologue	0	
+0x1468d8	prologue	0	
+0x14693c	prologue	0	
+0x146960	prologue	0	
+0x1469c4	prologue	0	
+0x146d70	prologue	0	
+0x147110	prologue	0	
+0x1474b0	prologue	0	
+0x147690	prologue	0	
+0x14786c	prologue	0	
+0x147a58	prologue	0	
+0x147c3c	prologue	0	
+0x147e1c	prologue	0	
+0x148008	prologue	0	
+0x148384	prologue	0	
+0x1486f8	prologue+direct_call_target	1	
+0x148ad4	prologue	0	
+0x148af8	prologue	0	
+0x148b20	prologue	0	
+0x148b78	prologue	0	
+0x148bc8	prologue	0	
+0x148c18	prologue	0	
+0x148c6c	prologue	0	
+0x148cc0	prologue	0	
+0x148cf4	prologue+direct_call_target	17	
+0x148ef8	prologue	0	
+0x148f24	prologue	0	
+0x148f64	prologue	0	
+0x149020	prologue	0	
+0x149044	prologue	0	
+0x1490d4	prologue	0	
+0x14911c	prologue	0	
+0x149168	prologue+direct_call_target	1	
+0x1491c0	prologue	0	
+0x149218	prologue	0	
+0x149274	prologue	0	
+0x1492d0	prologue	0	
+0x149304	prologue	0	
+0x149344	prologue	0	
+0x149380	prologue	0	
+0x1493a8	prologue	0	
+0x14944c	prologue	0	
+0x1494f0	prologue	0	
+0x149554	prologue	0	
+0x149574	prologue+direct_call_target	48	
+0x1496d0	prologue	0	
+0x149890	prologue+direct_call_target	2	
+0x149a44	prologue	0	
+0x149bd8	prologue+direct_call_target	2	
+0x149d7c	prologue	0	
+0x149f38	prologue	0	
+0x14a0ec	prologue	0	
+0x14a180	prologue+direct_call_target	1	
+0x14a218	prologue+direct_call_target	3	
+0x14aecc	prologue+direct_call_target	1	
+0x14bb60	prologue	0	
+0x14bbfc	prologue	0	
+0x14cf1c	prologue	0	
+0x14e29c	prologue	0	
+0x14f48c	prologue	0	
+0x14f538	prologue+direct_call_target	2	
+0x150648	prologue	0	
+0x1506e0	prologue+direct_call_target	1	
+0x151548	prologue+direct_call_target	2	
+0x151be0	prologue+direct_call_target	1	
+0x151c7c	prologue+direct_call_target	1	
+0x154514	prologue	0	
+0x154df8	prologue+direct_call_target	3	
+0x156380	prologue+direct_call_target	3	
+0x15703c	prologue+direct_call_target	3	
+0x157dc4	prologue+direct_call_target	3	
+0x158a54	prologue+direct_call_target	3	
+0x1598ec	direct_call_target	4	
+0x159920	direct_call_target	3	
+0x159930	direct_call_target	3	
+0x159ac8	direct_call_target	4	
+0x159b00	direct_call_target	3	
+0x159b10	direct_call_target	3	
+0x159ce0	direct_call_target	12	
+0x159d70	direct_call_target	3	
+0x159d98	direct_call_target	13	
+0x15a2ec	direct_call_target	4	
+0x15a32c	direct_call_target	3	
+0x15a33c	direct_call_target	3	
+0x15a6c0	direct_call_target	8	
+0x15a754	direct_call_target	3	
+0x15a770	direct_call_target	8	
+0x15aa08	direct_call_target	8	
+0x15aa74	direct_call_target	3	
+0x15aa90	direct_call_target	8	
+0x15abfc	direct_call_target	4	
+0x15ac2c	direct_call_target	3	
+0x15ac3c	direct_call_target	3	
+0x15aedc	direct_call_target	1	
+0x15af14	direct_call_target	2	
+0x15af24	direct_call_target	64	
+0x15af90	direct_call_target	116	
+0x15afe4	direct_call_target	4	
+0x15b010	direct_call_target	3	
+0x15b020	direct_call_target	3	
+0x15b0fc	direct_call_target	4	
+0x15b1a4	direct_call_target	3	
+0x15b584	direct_call_target	4	
+0x15b660	direct_call_target	3	
+0x15ba1c	direct_call_target	4	
+0x15ba94	direct_call_target	3	
+0x15bc58	prologue	0	
+0x15bc80	prologue+direct_call_target	1	
+0x15bce0	direct_call_target	4	
+0x15bd18	prologue+direct_call_target	64	
+0x15bd4c	prologue	0	
+0x15bd9c	prologue+direct_call_target	116	
+0x15be20	direct_call_target	4	
+0x15be64	direct_call_target	3	
+0x15be74	direct_call_target	3	
+0x15bf84	direct_call_target	4	
+0x15bfc4	direct_call_target	3	
+0x15bfd4	direct_call_target	3	
+0x15c068	direct_call_target	4	
+0x15c0a0	direct_call_target	3	
+0x15c0b0	direct_call_target	3	
+0x15c13c	prologue	0	
+0x15c1f4	prologue+direct_call_target	1	
+0x15c304	direct_call_target	4	
+0x15c35c	prologue+direct_call_target	64	
+0x15c434	prologue	0	
+0x15c5c0	prologue+direct_call_target	116	
+0x15c74c	prologue	0	
+0x15c76c	prologue	0	
+0x15c78c	prologue	0	
+0x15c7ac	prologue	0	
+0x15c7cc	prologue	0	
+0x15c7ec	prologue	0	
+0x15c824	prologue	0	
+0x15c86c	prologue	0	
+0x15c88c	prologue	0	
+0x15c8ac	prologue	0	
+0x15c8cc	prologue	0	
+0x15c8ec	prologue	0	
+0x15c90c	prologue	0	
+0x15c92c	prologue	0	
+0x15c94c	prologue	0	
+0x15c978	prologue	0	
+0x15c998	prologue	0	
+0x15c9c4	prologue	0	
+0x15c9e4	prologue	0	
+0x15ca04	prologue	0	
+0x15ca24	prologue	0	
+0x15ca44	prologue	0	
+0x15ca7c	prologue	0	
+0x15ca9c	prologue	0	
+0x15cabc	prologue	0	
+0x15cadc	prologue	0	
+0x15cb44	prologue+direct_call_target	3	
+0x15cb80	prologue+direct_call_target	3	
+0x15cbd4	prologue	0	
+0x15cc10	prologue+direct_call_target	1	
+0x15cc84	prologue+direct_call_target	3	
+0x15ccd8	prologue	0	
+0x15cd14	prologue+direct_call_target	1	
+0x15cd78	prologue+direct_call_target	1	
+0x15cdc4	prologue+direct_call_target	1	
+0x15ce00	prologue+direct_call_target	1	
+0x15ced8	prologue+direct_call_target	16	
+0x15cefc	prologue+direct_call_target	3	
+0x15cf5c	prologue+direct_call_target	1	
+0x15d0f4	prologue+direct_call_target	1	
+0x15d118	prologue+direct_call_target	1	
+0x15d190	prologue+direct_call_target	1	
+0x15d1f0	prologue+direct_call_target	1	
+0x15d248	prologue+direct_call_target	1	
+0x15d278	prologue+direct_call_target	1	
+0x15d2a8	prologue	0	
+0x15d2d8	prologue	0	
+0x15d308	prologue+direct_call_target	1	
+0x15d338	prologue	0	
+0x15d368	prologue+direct_call_target	1	
+0x15d398	prologue+direct_call_target	3	
+0x15d3d0	prologue+direct_call_target	1	
+0x15d400	prologue+direct_call_target	1	
+0x15d430	prologue+direct_call_target	1	
+0x15d46c	prologue+direct_call_target	1	
+0x15d49c	prologue+direct_call_target	1	
+0x15d4cc	prologue+direct_call_target	1	
+0x15d4fc	prologue+direct_call_target	3	
+0x15d558	prologue	0	
+0x15d588	prologue+direct_call_target	2	
+0x15d5b8	prologue	0	
+0x15d5e8	prologue	0	
+0x15d618	prologue+direct_call_target	14	
+0x15d648	prologue+direct_call_target	3	
+0x15d708	prologue+direct_call_target	2	
+0x15d730	prologue+direct_call_target	2	
+0x15d798	prologue+direct_call_target	2	
+0x15d7f0	prologue+direct_call_target	1	
+0x15d858	prologue+direct_call_target	2	
+0x15d8d8	prologue+direct_call_target	1	
+0x15d91c	prologue+direct_call_target	1	
+0x15d960	prologue+direct_call_target	4	
+0x15d990	prologue+direct_call_target	1	
+0x15d9d8	prologue	0	
+0x15da10	prologue+direct_call_target	1	
+0x15db64	prologue+direct_call_target	2	
+0x15dbdc	prologue+direct_call_target	1	
+0x15dc30	prologue+direct_call_target	1	
+0x15dcd8	prologue	0	
+0x15df50	direct_call_target	4	
+0x15df54	prologue	0	
+0x15e1c4	prologue	0	
+0x15e52c	prologue+direct_call_target	4	
+0x15e6f4	prologue+direct_call_target	2	
+0x15e73c	prologue+direct_call_target	2	
+0x15e7cc	prologue+direct_call_target	2	
+0x15e85c	prologue+direct_call_target	2	
+0x15e92c	prologue+direct_call_target	16	
+0x15e9b4	prologue+direct_call_target	1	
+0x15ea14	prologue+direct_call_target	3	
+0x15eaac	prologue+direct_call_target	3	
+0x15ebe0	prologue	0	
+0x15ec3c	prologue+direct_call_target	2	
+0x15ecfc	prologue+direct_call_target	16	
+0x15ee1c	prologue+direct_call_target	1	
+0x15eec4	direct_call_target	4	
+0x15eee8	prologue+direct_call_target	1	
+0x15ef68	prologue+direct_call_target	1	
+0x15efe0	prologue+direct_call_target	16	
+0x15f034	prologue+direct_call_target	1	
+0x15f0ac	prologue+direct_call_target	1	
+0x15f2d0	prologue+direct_call_target	16	
+0x15f554	prologue	0	
+0x15f5bc	prologue+direct_call_target	6	
+0x15f6c0	prologue	0	
+0x15f7d0	prologue+direct_call_target	3	
+0x15f88c	prologue	0	
+0x15f948	prologue+direct_call_target	50	
+0x15fb14	prologue+direct_call_target	1	
+0x15fc90	prologue	0	
+0x15fe08	prologue	0	
+0x160174	prologue+direct_call_target	116	
+0x1604e4	direct_call_target	4	
+0x160530	prologue	0	
+0x160578	prologue+direct_call_target	3	
+0x16074c	prologue	0	
+0x160a4c	prologue	0	
+0x160ec4	prologue+direct_call_target	1	
+0x160f98	prologue+direct_call_target	2	
+0x16119c	prologue+direct_call_target	3	
+0x161f04	prologue	0	
+0x162f44	prologue	0	
+0x162f64	prologue	0	
+0x162f84	prologue	0	
+0x162fac	prologue+direct_call_target	2	
+0x162fd4	prologue	0	
+0x162ffc	direct_call_target	3	
+0x16307c	prologue+direct_call_target	1	
+0x163684	prologue+direct_call_target	1	
+0x163c8c	prologue+direct_call_target	1	
+0x164650	direct_call_target	3	
+0x1646d4	direct_call_target	1	
+0x164830	direct_call_target	1	
+0x167770	direct_call_target	3	
+0x1677ac	direct_call_target	1	
+0x167888	direct_call_target	1	
+0x167c6c	direct_call_target	1	
+0x167d38	prologue+symbol	0	_fini

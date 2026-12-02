@@ -1,0 +1,16 @@
+ProjectionKeys 0.9 – tatsaechlich ausgefuehrte lokale Pruefungen
+
+92 Assertions des aktiven Routings (PC, simulierte Empfaenger).
+28 kombinierte Shell-Szenarien (Linux dash/bash, simulierte QNX/J9-Befehle).
+ZIP-CRC und Classfile-Version 46 aller gelieferten JARs geprueft.
+Shell-Syntax geprueft (bash -n).
+Neun OEM-Klassen mit versionsgebundenen SHA-256-Pruefungen bearbeitet;
+4 konkrete Key-Dispatch-Aufrufstellen plus OEM-Zustands-Callbacks instrumentiert.
+Kompiliert gegen die originale Foundation-1.1- und DSI-/OEM-Klassenbasis.
+
+NICHT nachgewiesen: aktive Overlay-Klassen in laufender OEM-HMI, OEM-Thread-
+und Zustandsfreigaben, echte DSI-Antworten, sicherer HMI-Neustart, Anruf-/Kamera-
+Prioritaet im Fahrzeug. Der Test aus 0.6.1 auf dem Geraet bestaetigte lediglich
+J9 und das einfache Bootclasspath-Overlay.
+
+Die PC-Pruefungen sind keine Fahrzeugfreigabe. Der Modusmarker ist OFF.

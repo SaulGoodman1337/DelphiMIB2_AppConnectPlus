@@ -1,0 +1,12 @@
+{
+  "status": "BENCH CANDIDATE; NOT DEVICE-TESTED; NO RELEASE",
+  "AndroidAuto.RC10-NavTrace": {
+    "bytes": 488043,
+    "sha256": "cc2726ee77022bfb100efe9324c771bca1dc7a34532dec552fd9bc16b7e2f7c4"
+  },
+  "base": {
+    "AndroidAuto.RC9-Profiler": "91a82a695dc6d55866aa39b4926f817b4a9f354a955581535daa35354ca05779"
+  },
+  "aa_bin_sha256": "0f1cb5409382ede35f81cad83601dfb7ff52cc40bcdd832dd54b27705e7c1781",
+  "config": "mods/aa/aa.cfg (read from /ramdisk/sdmods/aa.cfg, then /sdc1/mods/aa/aa.cfg)"
+}

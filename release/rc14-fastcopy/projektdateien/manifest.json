@@ -1,0 +1,12 @@
+{
+  "status": "BENCH CANDIDATE; NOT DEVICE-TESTED; NO RELEASE",
+  "AndroidAuto.RC14-FastCopy": {
+    "bytes": 490572,
+    "sha256": "d6f38236872fd4d0636e0b568bc0c27a280fd013a4121e0f7607b047aec64301"
+  },
+  "base": {
+    "AndroidAuto.RC13-PhoneTrace": "c6dfca2ffebfd39c9bce7703b3e1f58f609ef35bb15d33a89e5ba363b166f52e"
+  },
+  "aa_bin_sha256": "55e73853583183df22b9f2e8fe47e7ccee5fbf9c21566d4474bee45b90c10400",
+  "config": "mods/aa/aa.cfg (read from /ramdisk/sdmods/aa.cfg, then /sdc1/mods/aa/aa.cfg)"
+}

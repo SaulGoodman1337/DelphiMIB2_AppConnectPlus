@@ -1,0 +1,8 @@
+# aa-crash v1 armed=1 libc=1000000 fd=12 (RC22)
+# rxprio tid=13 old=2/16 new=22 rc=0
+# rxprio tid=14 old=2/16 new=22 rc=0
+# aa-crash v1 armed=1 libc=1000000 fd=13 (RC22)
+# rxprio tid=13 old=2/16 new=22 rc=0
+# aa-crash v1 armed=1 libc=1000000 fd=11 (RC22)
+# aa-crash v1 armed=1 libc=1000000 fd=13 (RC22)
+# rxprio tid=13 old=2/16 new=22 rc=0

@@ -1,0 +1,60 @@
+[mib2ssh] erzeuge Host-Key (einmalig) ...
+Generating 256 bit ed25519 key, this may take a while...
+Public key portion is:
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC7jfbGaCP411B6nFVXUi8AJdb3D6Fa5YtmHFEapas/a root@localhost
+Fingerprint: SHA256:BgZ0MNQ2rp1JvJv6Z75YHZi9PF3HXFJZ7mdz4XTQ4rE
+Fingerprint: SHA256:BgZ0MNQ2rp1JvJv6Z75YHZi9PF3HXFJZ7mdz4XTQ4rE
+[mib2ssh] wlan: SSH laeuft (-p 22), PID 7028849, Log /ramdisk/mib2ssh/dropbear-wlan.log
+[mib2ssh] wlan: Adressen auf dem WLAN/BT-Stack: 127.0.0.1 
+[mib2ssh-fw] SSH-Port 22 in der WLAN-Firewall geoeffnet
+[mib2ssh] Netzwerkdaten: <Karte>/mods/log/net.txt (ohne mods/log: /sdc1/ssh/net.txt)
+[mib2ssh] Stoppen: ksh /sdc1/ssh/stop-ssh.sh
+Fingerprint: SHA256:BgZ0MNQ2rp1JvJv6Z75YHZi9PF3HXFJZ7mdz4XTQ4rE
+[mib2ssh] eth: keine IPv4-Adresse auf dem Standard-Stack (USB-Ethernet-Adapter nicht aktiv?), uebersprungen.
+[mib2ssh] eth: nach dem Einstecken des Adapters das Skript erneut starten.
+[mib2ssh] Netzwerkdaten: <Karte>/mods/log/net.txt (ohne mods/log: /sdc1/ssh/net.txt)
+[mib2ssh] Stoppen: ksh /sdc1/ssh/stop-ssh.sh
+Fingerprint: SHA256:BgZ0MNQ2rp1JvJv6Z75YHZi9PF3HXFJZ7mdz4XTQ4rE
+[mib2ssh] wlan: SSH laeuft (-p 22), PID 6705258, Log /ramdisk/mib2ssh/dropbear-wlan.log
+[mib2ssh] wlan: Adressen auf dem WLAN/BT-Stack: 127.0.0.1 
+[mib2ssh-fw] SSH-Port 22 in der WLAN-Firewall geoeffnet
+[mib2ssh] Netzwerkdaten: <Karte>/mods/log/net.txt (ohne mods/log: /sdc1/ssh/net.txt)
+[mib2ssh] Stoppen: ksh /sdc1/ssh/stop-ssh.sh
+Fingerprint: SHA256:BgZ0MNQ2rp1JvJv6Z75YHZi9PF3HXFJZ7mdz4XTQ4rE
+[mib2ssh] eth: keine IPv4-Adresse auf dem Standard-Stack (USB-Ethernet-Adapter nicht aktiv?), uebersprungen.
+[mib2ssh] eth: nach dem Einstecken des Adapters das Skript erneut starten.
+[mib2ssh] Netzwerkdaten: <Karte>/mods/log/net.txt (ohne mods/log: /sdc1/ssh/net.txt)
+[mib2ssh] Stoppen: ksh /sdc1/ssh/stop-ssh.sh
+Fingerprint: SHA256:BgZ0MNQ2rp1JvJv6Z75YHZi9PF3HXFJZ7mdz4XTQ4rE
+[mib2ssh] wlan: SSH laeuft (-p 22), PID 6402055, Log /ramdisk/mib2ssh/dropbear-wlan.log
+[mib2ssh] wlan: Adressen auf dem WLAN/BT-Stack: 127.0.0.1 
+[mib2ssh-fw] keine aktiven Regeln gelesen, nichts zu tun
+[mib2ssh] Netzwerkdaten: <Karte>/mods/log/net.txt (ohne mods/log: /sdc1/ssh/net.txt)
+[mib2ssh] Stoppen: ksh /sdc1/ssh/stop-ssh.sh
+Fingerprint: SHA256:BgZ0MNQ2rp1JvJv6Z75YHZi9PF3HXFJZ7mdz4XTQ4rE
+[mib2ssh] eth: keine IPv4-Adresse auf dem Standard-Stack (USB-Ethernet-Adapter nicht aktiv?), uebersprungen.
+[mib2ssh] eth: nach dem Einstecken des Adapters das Skript erneut starten.
+[mib2ssh] Netzwerkdaten: <Karte>/mods/log/net.txt (ohne mods/log: /sdc1/ssh/net.txt)
+[mib2ssh] Stoppen: ksh /sdc1/ssh/stop-ssh.sh
+Fingerprint: SHA256:BgZ0MNQ2rp1JvJv6Z75YHZi9PF3HXFJZ7mdz4XTQ4rE
+[mib2ssh] wlan: SSH laeuft (-p 22), PID 6701161, Log /ramdisk/mib2ssh/dropbear-wlan.log
+[mib2ssh] wlan: Adressen auf dem WLAN/BT-Stack: 127.0.0.1 
+[mib2ssh-fw] SSH-Port 22 in der WLAN-Firewall geoeffnet
+[mib2ssh] Netzwerkdaten: <Karte>/mods/log/net.txt (ohne mods/log: /sdc1/ssh/net.txt)
+[mib2ssh] Stoppen: ksh /sdc1/ssh/stop-ssh.sh
+Fingerprint: SHA256:BgZ0MNQ2rp1JvJv6Z75YHZi9PF3HXFJZ7mdz4XTQ4rE
+[mib2ssh] eth: keine IPv4-Adresse auf dem Standard-Stack (USB-Ethernet-Adapter nicht aktiv?), uebersprungen.
+[mib2ssh] eth: nach dem Einstecken des Adapters das Skript erneut starten.
+[mib2ssh] Netzwerkdaten: <Karte>/mods/log/net.txt (ohne mods/log: /sdc1/ssh/net.txt)
+[mib2ssh] Stoppen: ksh /sdc1/ssh/stop-ssh.sh
+Fingerprint: SHA256:BgZ0MNQ2rp1JvJv6Z75YHZi9PF3HXFJZ7mdz4XTQ4rE
+[mib2ssh] wlan: SSH laeuft (-p 22), PID 6742023, Log /ramdisk/mib2ssh/dropbear-wlan.log
+[mib2ssh] wlan: Adressen auf dem WLAN/BT-Stack: 127.0.0.1 
+[mib2ssh-fw] SSH-Port 22 in der WLAN-Firewall geoeffnet
+[mib2ssh] Netzwerkdaten: <Karte>/mods/log/net.txt (ohne mods/log: /sdc1/ssh/net.txt)
+[mib2ssh] Stoppen: ksh /sdc1/ssh/stop-ssh.sh
+Fingerprint: SHA256:BgZ0MNQ2rp1JvJv6Z75YHZi9PF3HXFJZ7mdz4XTQ4rE
+[mib2ssh] eth: keine IPv4-Adresse auf dem Standard-Stack (USB-Ethernet-Adapter nicht aktiv?), uebersprungen.
+[mib2ssh] eth: nach dem Einstecken des Adapters das Skript erneut starten.
+[mib2ssh] Netzwerkdaten: <Karte>/mods/log/net.txt (ohne mods/log: /sdc1/ssh/net.txt)
+[mib2ssh] Stoppen: ksh /sdc1/ssh/stop-ssh.sh

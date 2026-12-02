@@ -1,0 +1,215 @@
+# aa-media v1: s.ms kind fields (RC20 media metadata)
+0.345 B lib=78100000 gal=1ce150
+0.345 R id=11 ok=1
+0.352 S state=0 pos=0 shuffle=0 repeat=0 one=0
+2.737 A req=4 vw=0 ready=1 drop=0
+2.778 O ch=11
+2.946 A vw=3 unsol=0 ready=1
+2.946 A focus=3 unsol=0 sent=3
+276.796 A req=1 vw=3 ready=1 drop=0
+276.998 A vw=1 unsol=0 ready=1
+276.998 A focus=1 unsol=0 sent=1
+277.403 A vw=3 unsol=1 ready=1
+277.403 A focus=3 unsol=1 sent=3
+277.732 P type=8003 len=6564
+277.851 M dur=287 rating=0 art=6485 title=Wolf Like Me
+277.851 S state=2 pos=1 shuffle=0 repeat=0 one=0
+278.381 P type=8003 len=138528
+278.457 M dur=287 rating=0 art=138448 title=Wolf Like Me
+278.662 S state=3 pos=0 shuffle=0 repeat=0 one=0
+283.009 A req=1 vw=3 ready=1 drop=0
+283.106 S state=2 pos=2 shuffle=0 repeat=0 one=0
+283.296 A vw=1 unsol=0 ready=1
+283.296 A focus=1 unsol=0 sent=1
+457.115 A vw=3 unsol=1 ready=1
+457.115 A focus=3 unsol=1 sent=3
+457.748 S state=3 pos=175 shuffle=0 repeat=0 one=0
+457.920 A vw=3 unsol=1 ready=1
+457.920 A focus=3 unsol=1 sent=3
+475.618 A req=1 vw=3 ready=1 drop=0
+475.726 S state=2 pos=176 shuffle=0 repeat=0 one=0
+475.820 A vw=1 unsol=0 ready=1
+475.820 A focus=1 unsol=0 sent=1
+584.996 B lib=78100000 gal=1cf1c0
+584.996 R id=11 ok=1
+587.337 A req=4 vw=1 ready=1 drop=0
+587.357 O ch=11
+587.417 A req=1 vw=1 ready=1 drop=0
+587.839 A req=1 vw=1 ready=1 drop=0
+587.920 A req=1 vw=1 ready=1 drop=0
+588.088 A vw=1 unsol=0 ready=1
+588.088 A focus=1 unsol=0 sent=1
+588.441 A vw=1 unsol=0 ready=1
+588.441 A focus=1 unsol=0 sent=1
+588.546 A req=4 vw=1 ready=1 drop=0
+588.556 A req=4 vw=1 ready=1 drop=0
+588.749 A vw=3 unsol=0 ready=1
+588.749 A focus=3 unsol=0 sent=3
+590.235 S state=3 pos=268 shuffle=0 repeat=0 one=0
+590.248 P type=8003 len=138528
+590.437 M dur=287 rating=0 art=138448 title=Wolf Like Me
+590.968 A req=1 vw=3 ready=1 drop=0
+591.170 A vw=1 unsol=0 ready=1
+591.170 A focus=1 unsol=0 sent=1
+591.247 S state=2 pos=269 shuffle=0 repeat=0 one=0
+591.279 P type=8003 len=138528
+591.449 M dur=287 rating=0 art=138448 title=Wolf Like Me
+591.591 A vw=3 unsol=1 ready=1
+591.591 A focus=3 unsol=1 sent=3
+593.091 S state=3 pos=269 shuffle=0 repeat=0 one=0
+# aa-media v1: s.ms kind fields (RC20 media metadata)
+0.777 B lib=78100000 gal=1ce048
+0.777 R id=11 ok=1
+0.778 S state=0 pos=0 shuffle=0 repeat=0 one=0
+2.870 A req=4 vw=0 ready=1 drop=0
+2.894 O ch=11
+3.093 A vw=3 unsol=0 ready=1
+3.093 A focus=3 unsol=0 sent=3
+5.330 P type=8003 len=138515
+5.365 M dur=287 rating=0 art=138448 title=Wolf Like Me
+5.368 S state=3 pos=269 shuffle=0 repeat=0 one=0
+7.626 A req=1 vw=3 ready=1 drop=0
+7.792 S state=2 pos=271 shuffle=0 repeat=0 one=0
+7.831 A vw=1 unsol=0 ready=1
+7.831 A focus=1 unsol=0 sent=1
+7.947 P type=8003 len=138528
+7.994 M dur=287 rating=0 art=138448 title=Wolf Like Me
+8.015 A req=1 vw=1 ready=1 drop=0
+8.218 A vw=1 unsol=0 ready=1
+8.218 A focus=1 unsol=0 sent=1
+8.576 A req=1 vw=1 ready=1 drop=0
+8.784 A req=1 vw=1 ready=1 drop=0
+8.848 A req=1 vw=1 ready=1 drop=0
+8.896 A req=1 vw=1 ready=1 drop=0
+8.975 A vw=1 unsol=0 ready=1
+8.975 A focus=1 unsol=0 sent=1
+9.183 A vw=1 unsol=0 ready=1
+9.183 A focus=1 unsol=0 sent=1
+18.074 S state=1 pos=0 shuffle=0 repeat=0 one=0
+18.276 S state=2 pos=1 shuffle=0 repeat=0 one=0
+305.492 S state=1 pos=0 shuffle=0 repeat=0 one=0
+305.897 S state=2 pos=1 shuffle=0 repeat=0 one=0
+306.128 P type=8003 len=109275
+306.228 P type=8003 len=109275
+306.301 M dur=135 rating=0 art=109218 title=Fix My Brain
+442.093 S state=1 pos=0 shuffle=0 repeat=0 one=0
+442.304 P type=8003 len=79640
+442.389 P type=8003 len=73375
+442.497 M dur=269 rating=0 art=73317 title=Krieg ft. FOOL
+442.498 S state=2 pos=1 shuffle=0 repeat=0 one=0
+709.697 P type=8003 len=79640
+709.883 M dur=269 rating=0 art=79582 title=Krieg ft. FOOL
+712.538 S state=1 pos=0 shuffle=0 repeat=0 one=0
+712.968 P type=8003 len=102287
+713.163 P type=8003 len=102287
+713.179 M dur=156 rating=0 art=102221 title=DIREKT EIN BAUEN
+713.181 S state=2 pos=1 shuffle=0 repeat=0 one=0
+768.044 B lib=78100000 gal=1cf1c0
+768.044 R id=11 ok=1
+# aa-media v1: s.ms kind fields (RC20 media metadata)
+0.693 B lib=78100000 gal=1cddf8
+0.693 R id=11 ok=1
+0.694 S state=0 pos=0 shuffle=0 repeat=0 one=0
+8.306 A req=4 vw=0 ready=1 drop=0
+8.325 O ch=11
+8.508 A vw=3 unsol=0 ready=1
+8.508 A focus=3 unsol=0 sent=3
+# aa-media v1: s.ms kind fields (RC20 media metadata)
+1.079 B lib=78100000 gal=1ce048
+1.079 R id=11 ok=1
+1.092 S state=0 pos=0 shuffle=0 repeat=0 one=0
+32.287 B lib=78100000 gal=1cf1c0
+32.287 R id=11 ok=1
+35.217 A req=4 vw=0 ready=1 drop=0
+35.419 A vw=3 unsol=0 ready=1
+35.419 A focus=3 unsol=0 sent=3
+36.789 O ch=11
+36.931 A req=1 vw=3 ready=1 drop=0
+37.133 A vw=1 unsol=0 ready=1
+37.133 A focus=1 unsol=0 sent=1
+39.475 S state=3 pos=42 shuffle=0 repeat=0 one=0
+40.697 P type=8003 len=102274
+40.889 M dur=156 rating=0 art=102221 title=DIREKT EIN BAUEN
+41.593 P type=8003 len=102287
+41.699 M dur=156 rating=0 art=102221 title=DIREKT EIN BAUEN
+41.701 S state=2 pos=43 shuffle=0 repeat=0 one=0
+155.646 S state=1 pos=0 shuffle=0 repeat=0 one=0
+156.057 P type=8003 len=66811
+156.081 P type=8003 len=59665
+156.150 P type=8003 len=66811
+156.253 M dur=246 rating=0 art=66698 title=Punkrocker (feat. Iggy Pop) - As featured in Superman
+156.254 S state=2 pos=1 shuffle=0 repeat=0 one=0
+403.048 S state=1 pos=0 shuffle=0 repeat=0 one=0
+403.764 S state=2 pos=1 shuffle=0 repeat=0 one=0
+404.481 P type=8003 len=91196
+404.601 M dur=172 rating=0 art=91097 title=Tut den Song in eure Playlist und macht viele TikToks
+573.507 P type=8003 len=90349
+573.523 M dur=172 rating=0 art=90250 title=Tut den Song in eure Playlist und macht viele TikToks
+576.152 S state=1 pos=0 shuffle=0 repeat=0 one=0
+576.787 S state=2 pos=1 shuffle=0 repeat=0 one=0
+576.954 P type=8003 len=6562
+576.989 M dur=298 rating=0 art=6485 title=Im Hashem Lo Yivneh Bayis
+577.601 P type=8003 len=117254
+577.797 M dur=298 rating=0 art=117176 title=Im Hashem Lo Yivneh Bayis
+709.904 S state=1 pos=0 shuffle=0 repeat=0 one=0
+710.307 P type=8003 len=120029
+710.448 M dur=210 rating=0 art=119977 title=No Regrets
+710.450 S state=2 pos=1 shuffle=0 repeat=0 one=0
+710.488 P type=8003 len=115808
+710.652 M dur=210 rating=0 art=115756 title=No Regrets
+918.485 P type=8003 len=120029
+918.493 M dur=210 rating=0 art=119977 title=No Regrets
+921.353 S state=1 pos=0 shuffle=0 repeat=0 one=0
+921.478 P type=8003 len=115808
+921.552 P type=8003 len=120029
+921.555 M dur=245 rating=0 art=119977 title=Rebel Yell
+921.759 S state=2 pos=1 shuffle=0 repeat=0 one=0
+1166.939 S state=1 pos=0 shuffle=0 repeat=0 one=0
+1167.221 P type=8003 len=10727
+1167.249 P type=8003 len=8158
+1167.322 P type=8003 len=10727
+1167.344 M dur=152 rating=0 art=10661 title=Debonaire
+1167.344 S state=2 pos=1 shuffle=0 repeat=0 one=0
+1320.120 S state=1 pos=0 shuffle=0 repeat=0 one=0
+1320.401 P type=8003 len=136650
+1320.525 M dur=370 rating=0 art=136579 title=New World Order
+1320.558 P type=8003 len=129995
+1320.631 P type=8003 len=136650
+1320.730 M dur=370 rating=0 art=136579 title=New World Order
+1320.732 S state=2 pos=1 shuffle=0 repeat=0 one=0
+1690.995 S state=1 pos=0 shuffle=0 repeat=0 one=0
+1691.155 P type=8003 len=147883
+1691.198 M dur=226 rating=0 art=147817 title=Good Ol Love
+1691.310 P type=8003 len=138720
+1691.389 P type=8003 len=147883
+1691.403 M dur=226 rating=0 art=147817 title=Good Ol Love
+1691.608 S state=2 pos=1 shuffle=0 repeat=0 one=0
+1918.529 S state=1 pos=0 shuffle=0 repeat=0 one=0
+1919.126 P type=8003 len=131065
+1919.165 M dur=195 rating=0 art=130984 title=Everyday Normal Guy 2
+1919.168 S state=2 pos=1 shuffle=0 repeat=0 one=0
+1919.212 P type=8003 len=120803
+1919.370 M dur=195 rating=0 art=120722 title=Everyday Normal Guy 2
+1919.421 P type=8003 len=131065
+1919.622 M dur=195 rating=0 art=130984 title=Everyday Normal Guy 2
+2114.748 S state=1 pos=0 shuffle=0 repeat=0 one=0
+2115.342 P type=8003 len=130385
+2115.355 M dur=238 rating=0 art=130338 title=Ava
+2115.357 S state=2 pos=1 shuffle=0 repeat=0 one=0
+2115.387 P type=8003 len=128186
+2115.559 M dur=238 rating=0 art=128139 title=Ava
+2350.980 P type=8003 len=130385
+2350.987 M dur=238 rating=0 art=130338 title=Ava
+2353.646 S state=1 pos=0 shuffle=0 repeat=0 one=0
+2353.932 P type=8003 len=77671
+2353.942 P type=8003 len=68
+2354.050 M dur=221 rating=0 art=0 title=Cocaine
+2354.050 S state=2 pos=1 shuffle=0 repeat=0 one=0
+2354.075 P type=8003 len=77671
+2354.429 M dur=221 rating=0 art=77599 title=Cocaine
+2576.049 S state=1 pos=0 shuffle=0 repeat=0 one=0
+2576.482 S state=2 pos=1 shuffle=0 repeat=0 one=0
+2576.742 P type=8003 len=99189
+2576.886 M dur=207 rating=0 art=99107 title=Und die Engel singen
+2577.074 P type=8003 len=93444
+2577.090 M dur=207 rating=0 art=93362 title=Und die Engel singen
