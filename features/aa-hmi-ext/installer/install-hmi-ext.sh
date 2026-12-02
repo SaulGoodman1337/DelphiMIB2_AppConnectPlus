@@ -6,9 +6,9 @@
 # runHMI.sh, vwjxe.ifs und alle 11 AP-Pruefdateien bleiben unberuehrt.
 # Die OEM-Originale werden nach .../jar/oem/ und .../config/oem/ gesichert (und auf die Karte).
 # Wirkt ab dem naechsten Radiostart.
-#   ksh <karte>/mods/hmi-ext/install-hmi-ext.sh          pruefen und installieren
-#   ksh <karte>/mods/hmi-ext/install-hmi-ext.sh check    nur pruefen
-# Rueckweg: ksh <karte>/mods/hmi-ext/uninstall-hmi-ext.sh
+#   ksh <karte>/mods/bin/hmi-ext/install-hmi-ext.sh          pruefen und installieren
+#   ksh <karte>/mods/bin/hmi-ext/install-hmi-ext.sh check    nur pruefen
+# Rueckweg: ksh <karte>/mods/bin/hmi-ext/uninstall-hmi-ext.sh
 # Exitcodes: 0 installiert/aktualisiert, 2 schon aktuell, 1 Fehler (nichts geaendert)
 case "$0" in */*) D=${0%/*} ;; *) D=. ;; esac
 case "$D" in /*) ;; *) D=$(pwd)/$D ;; esac
@@ -28,8 +28,8 @@ bad() { FAIL=1; echo "[hmi-ext] FEHLT $*"; }
 
 echo "[hmi-ext] Pruefe Voraussetzungen ($(date 2>/dev/null)), Modus $MODE"
 [ "$SYSTEM_RUNMODE" != "swdl" ] && ok "kein SWDL-Modus" || bad "SWDL-Modus aktiv"
-[ "$(size $D/TestInterface-H29.319.115.jar)" = "$NEW_JAR" ] && ok "neues Jar auf der Karte" || bad "mods/hmi-ext/TestInterface-H29.319.115.jar ($NEW_JAR Bytes)"
-[ "$(size $D/bundles.properties)" = "$NEW_PROPS" ] && ok "neue bundles.properties auf der Karte" || bad "mods/hmi-ext/bundles.properties ($NEW_PROPS Bytes)"
+[ "$(size $D/TestInterface-H29.319.115.jar)" = "$NEW_JAR" ] && ok "neues Jar auf der Karte" || bad "mods/bin/hmi-ext/TestInterface-H29.319.115.jar ($NEW_JAR Bytes)"
+[ "$(size $D/bundles.properties)" = "$NEW_PROPS" ] && ok "neue bundles.properties auf der Karte" || bad "mods/bin/hmi-ext/bundles.properties ($NEW_PROPS Bytes)"
 grep -q "Bundle.Activator.77 = aahmi.Activator" "$D/bundles.properties" 2>/dev/null || bad "Karten-bundles.properties ohne Bundle 77"
 
 if [ "$(size $JAR)" = "$NEW_JAR" ] && [ "$(size $PROPS)" = "$NEW_PROPS" ] && same "$D/TestInterface-H29.319.115.jar" "$JAR" && same "$D/bundles.properties" "$PROPS"; then
@@ -62,7 +62,7 @@ if [ $BACKUP = 1 ]; then
         && cp "$PROPS" "$OPROPS.part" && [ "$(size $OPROPS.part)" = "$OEM_PROPS" ] && mv -f "$OPROPS.part" "$OPROPS"; }; then
         echo "[hmi-ext] FEHLER bei der Sicherung, nichts geaendert"; rm -f "$OJAR.part" "$OPROPS.part" "$OJAR" "$OPROPS"; exit 1
     fi
-    ok "OEM-Dateien gesichert nach jar/oem und config/oem (und mods/hmi-ext/backup)"
+    ok "OEM-Dateien gesichert nach jar/oem und config/oem (und mods/bin/hmi-ext/backup)"
 fi
 # Erst das Jar (neue Klassen allein schaden nicht), dann bundles.properties
 if ! { cp "$D/TestInterface-H29.319.115.jar" "$JAR.new" && [ "$(size $JAR.new)" = "$NEW_JAR" ] && mv -f "$JAR.new" "$JAR"; }; then

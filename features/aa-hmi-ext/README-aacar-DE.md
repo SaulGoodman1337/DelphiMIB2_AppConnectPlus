@@ -32,7 +32,7 @@ Ladedruck ist damit ein **echter Messwert** (`relChargingAirPressure`, `absCharg
 - Weg: `aamedia.ClusterHook`, BAP AudioSD Funktion 21 `CurrentStationInfo`. Sie hat 4 Textfelder, `BAPString` behält davon höchstens 70 Bytes. Bei `show=1` ersetzt die Seite den Audiotext bei **jeder** Quelle. Bei `show=2` wechselt sie sich mit dem normalen Audiotext ab.
 - Wie viele Zeilen und Zeichen die MFA wirklich zeigt, ist offen. `test=1` zeigt ein Lineal, `test=2` einen Zeichentest mit Umlauten und Gradzeichen.
 - Neu berechnet wird höchstens einmal pro Sekunde, und nur, wenn sich der Text ändert. Dafür ruft `aamedia.Component.kick()` auf dem BAP-Thread `CurrentStationInfo.process(-1)` auf.
-- Konfiguration: `mods/aacar.cfg` (Vorlage mit allen Platzhaltern im Paket). Abschalten: `mods/HMI_OFF_aacar.Component`.
+- Konfiguration: `mods/config/aacar.cfg` (Vorlage mit allen Platzhaltern im Paket). Abschalten: `mods/config/schalter/HMI_OFF_aacar.Component`.
 
 ## Werteliste im Telefonmenü (phone=1)
 

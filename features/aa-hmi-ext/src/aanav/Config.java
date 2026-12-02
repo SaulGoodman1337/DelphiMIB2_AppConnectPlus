@@ -1,7 +1,7 @@
 package aanav;
 
 /**
- * Options from <card>/mods/aanav.cfg (key=value, # comments). All optional.
+ * Options from <card>/mods/config/aanav.cfg (key=value, # comments). All optional.
  *   dir_cw=1          direction byte grows clockwise (0 = counter-clockwise)
  *   dir_offset=0      added to the direction byte (calibration)
  *   rht=1             right-hand traffic (roundabout symbols)

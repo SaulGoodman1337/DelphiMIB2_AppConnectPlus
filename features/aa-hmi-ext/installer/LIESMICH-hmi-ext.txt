@@ -9,17 +9,17 @@ Was es macht
 - Ohne Daten, bei Radio/USB/BT/CarPlay bleibt alles wie im Original.
 - aacar (Fahrzeugwerte): protokolliert, welche Fahrzeugwerte das Radio bekommt
   (mods/log/aacar.log) und zeigt sie auf Wunsch statt des Audiotexts in der MFA
-  (mods/aacar.cfg: show=1/2, Testbilder test=1/2). Details: README-aacar-DE.md.
+  (mods/config/aacar.cfg: show=1/2, Testbilder test=1/2). Details: README-aacar-DE.md.
 
 Was geaendert wird (beides NICHT auf der AP-Pruefliste)
 - /extbin/apps/hmi/HMI/jar/TestInterface-H29.319.115.jar  (OEM-Inhalt + eigene Klassen aahmi/aamedia/aanav/aacar)
 - /extbin/apps/hmi/HMI/config/bundles.properties          (+ Bundle 77, in Lateload)
-Originale: .../jar/oem/, .../config/oem/ und mods/hmi-ext/backup/ auf der Karte.
+Originale: .../jar/oem/, .../config/oem/ und mods/bin/hmi-ext/backup/ auf der Karte.
 
-Installieren:   ksh <karte>/mods/hmi-ext/install-hmi-ext.sh   (danach Radio neu starten)
-Pruefen:        ksh <karte>/mods/hmi-ext/install-hmi-ext.sh check
-Entfernen:      ksh <karte>/mods/hmi-ext/uninstall-hmi-ext.sh (danach Radio neu starten)
-Abschalten ohne Deinstallation: leere Datei mods/HMI_OFF_aamedia.Component (bzw. _aanav/_aacar) auf der Karte.
+Installieren:   ksh <karte>/mods/bin/hmi-ext/install-hmi-ext.sh   (danach Radio neu starten)
+Pruefen:        ksh <karte>/mods/bin/hmi-ext/install-hmi-ext.sh check
+Entfernen:      ksh <karte>/mods/bin/hmi-ext/uninstall-hmi-ext.sh (danach Radio neu starten)
+Abschalten ohne Deinstallation: leere Datei mods/config/schalter/HMI_OFF_aamedia.Component (bzw. _aanav/_aacar) auf der Karte.
 Log:            mods/log/hmi-ext.log  ("component started", "cluster hook installed", "now: <Titel>")
 
 Sicherheit
@@ -31,10 +31,10 @@ aareboot (ab 30.11.2026): Liegt /ramdisk/sdmods/hmi_reboot.req vor, benennt
 die Erweiterung sie in hmi_reboot.done um und startet das Radio komplett neu
 (DSIPowerManagement.rebootSystem, wie das VW-Softwareupdate). boot.sh legt die
 Datei nur nach erfolgreicher Installation an, wenn AUTO_REBOOT aktiv ist.
-Abschalten: Datei mods/HMI_OFF_aareboot.Component auf der Karte anlegen.
+Abschalten: Datei mods/config/schalter/HMI_OFF_aareboot.Component auf der Karte anlegen.
 
 aaradio (ab 01.12.2026): Bruecke fuer das AA-Radio (RC34 radio=2). Schreibt die
 FM-Senderliste des VW-Radios nach /ramdisk/sdmods/aa_radio.list und schaltet bei
 einer Senderwahl in AA (/ramdisk/sdmods/aa_radio.req) den VW-Tuner um, ueber
 denselben Weg wie die VW-Sprachbedienung ("Sender 98,4"). Geht nur, wenn das
-VW-Radio auf FM steht. Abschalten: mods/HMI_OFF_aaradio.Component.
+VW-Radio auf FM steht. Abschalten: mods/config/schalter/HMI_OFF_aaradio.Component.

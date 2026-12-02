@@ -1,6 +1,6 @@
 #!/bin/sh
 # Stellt die OEM-Dateien des VW-HMI wieder her (aus jar/oem und config/oem, notfalls von der Karte).
-# Wirkt ab dem naechsten Radiostart.  ksh <karte>/mods/hmi-ext/uninstall-hmi-ext.sh
+# Wirkt ab dem naechsten Radiostart.  ksh <karte>/mods/bin/hmi-ext/uninstall-hmi-ext.sh
 case "$0" in */*) D=${0%/*} ;; *) D=. ;; esac
 case "$D" in /*) ;; *) D=$(pwd)/$D ;; esac
 HMI=${HMI_TEST_ROOT:-}/extbin/apps/hmi/HMI   # HMI_TEST_ROOT only for host tests

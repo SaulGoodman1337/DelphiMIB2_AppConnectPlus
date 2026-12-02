@@ -1,7 +1,7 @@
 package aacar;
 
 /**
- * Options from <card>/mods/aacar.cfg (key=value, # comments). All optional.
+ * Options from <card>/mods/config/aacar.cfg (key=value, # comments). All optional.
  *   log=1          logger: mods/log/aacar.log (raw DSI values, changes only)
  *   log_ms=10000   minimum time between two log lines of the same value
  *   show=0         MFA text: 0 off (log only), 1 always on the audio page,

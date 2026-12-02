@@ -21,7 +21,7 @@ Status: **Prüfstand-Kandidat, nicht am Gerät getestet.** Teil des gemeinsamen 
   - Die VW-Navigation führt keine Route (`ASLNavigationGuidanceAPI.getGuidanceState() == 0`). Fehler zählen als „VW führt“.
 - Übernimmt die VW-Navigation, hört `aanav` sofort auf und fasst nichts mehr an.
 - Endet die AA-Führung, setzt `aanav` die Listen leer und 732 auf 0. Gründe für ein Ende: `S 2`, 10 min Stille, AA-Neustart (neuer Kopf im Log) oder Kanal zu.
-- Abschalten: Datei `<Karte>/mods/HMI_OFF_aanav.Component` anlegen.
+- Abschalten: Datei `<Karte>/mods/config/schalter/HMI_OFF_aanav.Component` anlegen.
 
 ## Kompass statt Pfeil: RG_Status-Filter
 
@@ -86,7 +86,7 @@ GEM: `menu/menu-aanav-resend.patch` (Seite „AA Kombi-Pfeile Anzeige“ mit lea
 
 Die 1.7-Typen folgen der Nummerierung `androidx.car.app Maneuver.TYPE_*`. Belegt ist bisher nur Typ 1 (Losfahren). Ab Typ 30 (Kreisel, Ziel) ist die Zuordnung angenommen.
 
-**Offen:** Die Kodierung von `direction` ist im HMI nicht dokumentiert. Angenommen ist: ein Byte pro Vollkreis, 0 = geradeaus, im Uhrzeigersinn. Prüfen lässt sich das mit `test=1` in `mods/aanav.cfg`: Der Pfeil dreht sich dann alle 4 s um 45 Grad, im Kombi steht „Test dir=…“. Sind links und rechts vertauscht, `dir_cw=0` setzen. Mit `test=2` laufen alle Symbole nacheinander durch.
+**Offen:** Die Kodierung von `direction` ist im HMI nicht dokumentiert. Angenommen ist: ein Byte pro Vollkreis, 0 = geradeaus, im Uhrzeigersinn. Prüfen lässt sich das mit `test=1` in `mods/config/aanav.cfg`: Der Pfeil dreht sich dann alle 4 s um 45 Grad, im Kombi steht „Test dir=…“. Sind links und rechts vertauscht, `dir_cw=0` setzen. Mit `test=2` laufen alle Symbole nacheinander durch.
 
 ## Log
 `<Karte>/mods/log/hmi-ext.log`, Zeilen `aanav …`: Start, „cluster on“, jedes neue Manöver mit `main`, `dir`, Distanz und Straße, „released“ bzw. „OEM navigation active“.

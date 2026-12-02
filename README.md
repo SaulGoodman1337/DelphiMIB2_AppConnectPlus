@@ -14,13 +14,15 @@ Logs, Analysen, Dekompilate, Firmware-Index, alte RC-Stände und das Backlog lie
 
 ```
 app/android/          Android-App AppConnect+ (Gradle, Kotlin/Compose). CI baut die APK -> Release app-v<version>
-release/sd-overlay/   Quelle des SD-Karten-Images: delphi.sh, boot.sh, Menü, Starter, Logger, Profile, CHANGELOG
-release/rc45-aa6p/    aktueller AndroidAuto-Patch (C-Quellen des Blobs, Build-Skript build_rc45.py, Emulator-Tests, aa.cfg)
-release/rc44-aa6n/    Vorgänger-Patch (im Image als Rückfall enthalten)
+release/sd-karte-neu/ Kartenaufbau mit neuer Struktur (mods/bin, mods/config, mods/config/schalter, mods/log), delphi.sh, boot.sh,
+                      Werkzeuge move.py/xform.py. Pfadtabelle: docs/sd-karte-struktur.md
+release/sd-overlay/   bisherige Kartenquelle (Profile, CHANGELOG.txt, LIESMICH) als Basis der neuen Struktur
+release/rc46-aa6q/    aktueller AndroidAuto-Patch (C-Quellen des Blobs, build_rc46.py, Emulator-Tests, aa.cfg)
+release/rc45-aa6p/    Vorgänger-Patch (im Image als Rückfall enthalten)
 features/             übrige Bausteine des Images, je Ordner einer:
                       aa-hmi-ext (Java-Erweiterung der VW-HMI: aacar, aanav, aakeys, aaapp, aareboot),
                       aa-link (App<->Radio-Kanal über den Dongle), aa-flash (Flash über die App + Rollback),
-                      cpupin, dcan2, bt-audio, bt-persist, chipid, full-backup, ssh-dropbear, wlan-no-ignition, aa-carapp (Radioteil)
+                      cpupin, dcan2, bt-audio, bt-persist, chipid, full-backup, ssh-dropbear, wlan-no-ignition
 tools/                QNX-Toolchain-Helfer (qnx_cc.py, stage_qnx_sdk.py, check_qnx_sdk.py)
 releases/<tag>/       Nutzlast für neue Releases (siehe unten)
 ```
@@ -29,11 +31,11 @@ releases/<tag>/       Nutzlast für neue Releases (siehe unten)
 
 Benötigt (nicht im Repo, weil proprietär oder groß; liegt im privaten Repo bzw. auf dem Projekt-PC):
 - QNX 6.5 ARM-Toolchain `qnx650-linux-arm-subset.tgz` (gcc 4.4.2): entpacken, `QNX_HOST`/`QNX_TARGET` setzen, immer `-marm` (Thumb führt zu SIGILL).
-- Original-`AndroidAuto` aus MST2_EU_VW_P0879D (SHA-256 `797264de…`, 482.967 B) als Eingabe für `release/rc45-aa6p/build_rc45.py`.
+- Original-`AndroidAuto` aus MST2_EU_VW_P0879D (SHA-256 `797264de…`, 482.967 B) als Eingabe für `release/rc46-aa6q/build_rc46.py`.
 - `MIBHMI.jar` (jxe2jar-konvertierte HMI H29.319.115) für `features/aa-hmi-ext/tools/package.py`.
 
-Ablauf: AndroidAuto-Blob mit `build_rc45.py` bauen, HMI-Erweiterung mit `package.py`, dann das Kartenverzeichnis aus
-`release/sd-overlay` zusammenstellen (Aufbau und Regeln: `release/sd-overlay/README-DE.md`, Änderungen: `CHANGELOG.txt`).
+Ablauf: AndroidAuto-Blob mit `build_rc46.py` bauen, HMI-Erweiterung mit `package.py`, dann das Kartenverzeichnis nach
+`release/sd-karte-neu` und `docs/sd-karte-struktur.md` zusammenstellen (Änderungen: `release/sd-overlay/CHANGELOG.txt`).
 Jedes Paket braucht `delphi.sh` v2 (features/aa-flash), `mods/boot.sh`, `VERSION.txt`.
 
 ## Releases

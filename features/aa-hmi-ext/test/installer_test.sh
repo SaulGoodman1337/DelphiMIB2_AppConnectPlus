@@ -6,7 +6,7 @@ t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 mkdir -p $t/extbin/apps/hmi/HMI/jar $t/extbin/apps/hmi/HMI/config $t/card/mods
 cp $apps/hmi/HMI/jar/TestInterface-H29.319.115.jar $t/extbin/apps/hmi/HMI/jar/
 cp $apps/hmi/HMI/config/bundles.properties $t/extbin/apps/hmi/HMI/config/
-cp -r $pkg/mods/hmi-ext $t/card/mods/
+cp -r $pkg/mods/bin/hmi-ext $t/card/mods/
 export HMI_TEST_ROOT=$t
 H=$t/extbin/apps/hmi/HMI; S=$t/card/mods/hmi-ext
 fail() { echo "FAILED: $*"; exit 1; }

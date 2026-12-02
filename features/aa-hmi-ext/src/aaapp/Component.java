@@ -15,23 +15,21 @@ import org.dsi.ifc.carcomfort.DSICarComfort;
 /**
  * Radio side of the Android Auto vehicle app ("AA-Fahrzeug", phone APK).
  *
- * The phone app never talks to the car. It talks over WLAN to aaappd, a tiny
- * native HTTP server started from the SD card on the WLAN network stack. The
- * Java HMI cannot open sockets there (separate io-pkt stack), so aaappd and
- * this component exchange plain files in /ramdisk/sdmods/aaapp:
+ * The phone app reaches the radio through the AA tunnel (link=1, AndroidAuto RC +
+ * mib2link hook); the old WLAN/BT-PAN server aaappd is gone (SD layout 03.12.).
+ * The tunnel end and this component exchange plain files in /ramdisk/sdmods/aaapp:
  *
  *   values.txt  written here every second: key=value lines (vehicle values
  *               from aacar, tyre monitor state, sound values seen passively)
- *   cmd.txt     written by aaappd: "<id> <command>"; picked up here within
+ *   cmd.txt     written by the tunnel end: "<id> <command>"; picked up here within
  *               250 ms, renamed to cmd.work, executed
- *   res.txt     written here: "<id> OK|ERR <text>"; aaappd returns it to the app
+ *   res.txt     written here: "<id> OK|ERR <text>", returned to the app
  *
  * Commands (v1): ping, rdk_set (tyre pressure monitor "SET", the same DSI
  * call DSICarComfort.setRDKPressureChanged() the OEM car menu sends; only when
- * rdk=1 in mods/aaapp.cfg). Everything else is answered with ERR.
+ * rdk=1 in mods/config/aaapp.cfg), bt_info. Everything else is answered with ERR.
  *
- * Only active when the SD switch <card>/mods/ENABLE_AAAPP exists or
- * <card>/mods/aaapp.cfg has on=1 (GEM page "AA-Fahrzeug-App"). Reads only
+ * On by default; on=0 in mods/config/aaapp.cfg switches it off. Reads only
  * what the OEM HMI already receives (passive interceptors, no subscriptions).
  */
 public final class Component implements Runnable {
@@ -42,8 +40,6 @@ public final class Component implements Runnable {
         { "org.dsi.ifc.bluetooth.DSIBluetoothListener", "Bluetooth" },
     };
     static final String[] PREFIX = { "car.", "snd.", "bt." };
-    /* DSIBluetooth.SERVICETYPE_PAN_NAP / _PAN_USER */
-    static final int PAN_NAP = 262144, PAN_USER = 1048576;
     static final String[] EXPORT = { "oil", "cool", "out", "gbx", "volt", "gear", "brake", "cons", "range", "tank",
         "tfl", "tfr", "trl", "trr", "rpm", "boost", "kw", "nm", "latg", "longg" };
     static final int[] TARGETS = { 1540002, 1540003 };
@@ -53,11 +49,7 @@ public final class Component implements Runnable {
     private final String[][] names = new String[LISTENERS.length][Tap.MAX];
     private final String[][] logged = new String[LISTENERS.length][Tap.MAX];
     private DSIProxy proxy;
-    private boolean on, log, rdk, pan;
-    private String panAddr = "";
-    private int panRole, panEvery = 60;
-    private long lastPanTry;
-    private String panLast = "-";
+    private boolean on, log, rdk;
     private String lastRdk = "-";
     private long t0 = System.currentTimeMillis();
     private int fails;
@@ -88,10 +80,6 @@ public final class Component implements Runnable {
                     installed = true;
                 }
                 command();
-                if (pan && now - lastPanTry >= panEvery * 1000L) {
-                    lastPanTry = now;
-                    if (!panUp()) panConnect("auto");
-                }
                 if (now - lastValues >= 1000) {
                     values(now);
                     lastValues = now;
@@ -102,16 +90,20 @@ public final class Component implements Runnable {
         }
     }
 
+    /**
+     * SD layout 03.12.: mods/config/aaapp.cfg and mods/config/schalter/ENABLE_AAAPP, old places
+     * mods/aaapp.cfg and mods/ENABLE_AAAPP as fallback. On by default (the app reads values.txt
+     * through the AA tunnel); on=0 switches off. The BT-PAN/WLAN path (aaappd) is gone.
+     */
     private void config() {
         String root = Log.cardRoot();
-        String cfg = root == null ? null : aamedia.Component.read(c(root, "/mods/aaapp.cfg", ""));
-        on = flag(cfg, "on", false) || (root != null && new File(c(root, "/mods/ENABLE_AAAPP", "")).exists());
+        String path = Log.configPath("aaapp.cfg");
+        String cfg = path == null ? null : aamedia.Component.read(path);
+        boolean enable = root != null && (new File(c(root, "/mods/config/schalter/ENABLE_AAAPP", "")).exists()
+            || new File(c(root, "/mods/ENABLE_AAAPP", "")).exists());
+        on = enable || flag(cfg, "on", true);
         log = flag(cfg, "log", true);
         rdk = flag(cfg, "rdk", true);
-        pan = flag(cfg, "pan", false);
-        panAddr = str(cfg, "pan_addr", "");
-        panRole = num(cfg, "pan_role", 0);
-        panEvery = Math.max(20, num(cfg, "pan_every", 60));
     }
 
     /** key=text in a cfg text, def when missing. */
@@ -212,9 +204,6 @@ public final class Component implements Runnable {
         }
         line(s, "rdk.cmd", rdk ? "1" : "0");
         line(s, "rdk.last", lastRdk);
-        line(s, "pan.cfg", pan ? "1" : "0");
-        line(s, "pan.up", panUp() ? "1" : "0");
-        line(s, "pan.last", panLast);
         line(s, "bt.radio", btStateText());
         line(s, "bt.profiles", String.valueOf(btProfiles()));
         String hint = btHint();
@@ -306,7 +295,7 @@ public final class Component implements Runnable {
         return v.replace('\n', ' ').replace('\r', ' ').replace('=', ':');
     }
 
-    /** cmd.txt from aaappd: "<id> <cmd>", answered in res.txt. */
+    /** cmd.txt from the tunnel end: "<id> <cmd>", answered in res.txt. */
     private void command() {
         File cmd = new File(DIR, "cmd.txt");
         if (!cmd.exists()) return;
@@ -322,9 +311,7 @@ public final class Component implements Runnable {
         String res;
         if (what.equals("ping")) res = "OK pong";
         else if (what.equals("rdk_set")) res = rdkSet();
-        else if (what.equals("pan_connect")) res = panConnect("cmd");
         else if (what.equals("bt_info")) res = c("OK ", btInfo(), "");
-        else if (what.equals("bt_reconf")) res = btReconf();
         else res = "ERR unbekannter Befehl";
         Log.i(c("aaapp cmd ", what, c(" -> ", res, "")));
         write("res.txt", c(id, " ", c(res, "\n", "")));
@@ -351,11 +338,6 @@ public final class Component implements Runnable {
         return "ERR kein DSICarComfort";
     }
 
-    /** pan0 has an address (written by aaapp.sh, which watches the WLAN/BT stack). */
-    static boolean panUp() {
-        return new File(DIR, "pan.up").exists();
-    }
-
     /** Trusted devices as seen by the OEM HMI (passive tap), or null. */
     private Object[] trusted() {
         Tap t = taps.length > 2 ? taps[2] : null;
@@ -365,22 +347,6 @@ public final class Component implements Runnable {
                 return (Object[]) t.first[m];
         }
         return null;
-    }
-
-    /** Phone for PAN: pan_addr, else the trusted device with an active service (HFP), else a prio device. */
-    String panTarget() {
-        if (panAddr.length() > 0) return panAddr;
-        Object[] d = trusted();
-        if (d == null) return null;
-        String prio = null;
-        for (int i = 0; i < d.length; i++) {
-            if (!(d[i] instanceof org.dsi.ifc.bluetooth.TrustedDevice)) continue;
-            org.dsi.ifc.bluetooth.TrustedDevice x = (org.dsi.ifc.bluetooth.TrustedDevice) d[i];
-            if (x.deviceAddress == null) continue;
-            if (x.activeServiceTypes != 0) return x.deviceAddress;
-            if (x.deviceRole == 1 && prio == null) prio = x.deviceAddress;
-        }
-        return prio;
     }
 
     /** Radio profile bitmask from updateSupportedBTProfiles (SERVICETYPE_*), -1 = not seen. */
@@ -422,7 +388,7 @@ public final class Component implements Runnable {
         return btStateName(btState());
     }
 
-    /** Plain-language hint for GEM/app when Bluetooth on the radio blocks PAN, else null. */
+    /** Plain-language hint when Bluetooth on the radio is not ready, else null. */
     String btHint() {
         return btHintFor(btState(), trusted() != null);
     }
@@ -443,7 +409,7 @@ public final class Component implements Runnable {
         if (prof != null) {
             int bits = -1;
             try { bits = Integer.parseInt(prof.substring(0, prof.indexOf(' ') < 0 ? prof.length() : prof.indexOf(' '))); } catch (Throwable e) { }
-            s.append("Radio-Profile=").append(prof).append(bits >= 0 && (bits & PAN_USER) == 0 ? " (KEIN PANU im Radio codiert!)" : (bits >= 0 ? " (PANU ok)" : "")).append("; ");
+            s.append("Radio-Profile=").append(prof).append("; ");
         }
         String resp = btLast("responseConnectService");
         if (resp != null) s.append("letzte Verbindungsantwort=").append(resp).append("; ");
@@ -451,103 +417,16 @@ public final class Component implements Runnable {
         if (sreq != null) s.append("ServiceRequest=").append(sreq).append("; ");
         Object[] d = trusted();
         if (d == null) {
-            s.append(panAddr.length() > 0 ? c("keine Geraeteliste, nutze pan_addr=", panAddr, "")
-                : "keine Geraeteliste (pan_addr in mods/aaapp.cfg setzen)");
+            s.append("keine Geraeteliste");
             return s.toString();
         }
         for (int i = 0; i < d.length; i++) {
             if (!(d[i] instanceof org.dsi.ifc.bluetooth.TrustedDevice)) continue;
             org.dsi.ifc.bluetooth.TrustedDevice x = (org.dsi.ifc.bluetooth.TrustedDevice) d[i];
             s.append(x.deviceName).append(' ').append(x.deviceAddress).append(" aktiv=").append(x.activeServiceTypes)
-                .append(" bietet=").append(x.offeredServiceTypes).append((x.offeredServiceTypes & PAN_NAP) != 0 ? " (NAP!)" : "")
-                .append("; ");
-            if (x.activeServiceTypes != 0 && (x.offeredServiceTypes & PAN_NAP) == 0)
-                s.append("kein NAP: am Telefon Bluetooth-Tethering einschalten, dann erneut verbinden; ");
+                .append(" bietet=").append(x.offeredServiceTypes).append("; ");
         }
         return s.toString();
-    }
-
-    /**
-     * Radio as PAN user (PANU) to the phone's Bluetooth tethering (NAP), the
-     * same DSIBluetooth.requestConnectService call the OEM phone HSM uses for
-     * other profiles. IP then appears on pan0 (WLAN/BT io-pkt stack), where
-     * aaappd already listens. Nothing persistent; the phone must have
-     * "Bluetooth tethering" switched on.
-     */
-    String panConnect(String why) {
-        if (proxy == null) return "ERR kein DSIProxy";
-        int st = btState();
-        if (st >= 1) {
-            panLast = c(why, ": Bluetooth ", btStateName(st));
-            return c("ERR ", btHintFor(st, true), "");
-        }
-        int prof = btProfiles();
-        if (prof >= 0 && (prof & (PAN_USER | PAN_NAP)) == 0) {
-            panLast = c(why, ": Radio ohne PAN-Profil (", c(String.valueOf(prof), ")", ""));
-            return c("ERR Radio-Bluetooth bietet kein PAN (Profile=", String.valueOf(prof), ", nur HFP/A2DP) - PAN-Weg so nicht moeglich");
-        }
-        String addr = panTarget();
-        if (addr == null) {
-            panLast = c(why, ": kein Telefon gefunden", "");
-            return "ERR kein gekoppeltes Telefon gefunden (pan_addr setzen)";
-        }
-        for (int i = 0; i < TARGETS.length; i++) {
-            try {
-                Target t = ASLFrameworkFactory.getASLFrameworkAPI().getServices().getGenericEvents()
-                    .getEventDispatcher().getTarget(TARGETS[i]);
-                if (t == null) continue;
-                DSIBase s = proxy.getService(t, Class.forName("org.dsi.ifc.bluetooth.DSIBluetooth"));
-                if (s instanceof org.dsi.ifc.bluetooth.DSIBluetooth) {
-                    ((org.dsi.ifc.bluetooth.DSIBluetooth) s).requestConnectService(addr, PAN_NAP, panRole);
-                    panLast = c(why, c(" ", addr, " "), String.valueOf((System.currentTimeMillis() - t0) / 1000));
-                    write("pan.req", addr);
-                    Log.i(c("aaapp PAN connect ", addr, c(" role ", String.valueOf(panRole), "")));
-                    return c("OK PAN-Verbindung zu ", addr, " angefragt (Antwort in hmi-ext.log)");
-                }
-            } catch (Throwable e) {
-                Log.w("aaapp pan", e);
-            }
-        }
-        return "ERR kein DSIBluetooth";
-    }
-
-    /** DSIBluetooth service of the OEM HMI targets, or null. */
-    private org.dsi.ifc.bluetooth.DSIBluetooth bluetooth() {
-        if (proxy == null) return null;
-        for (int i = 0; i < TARGETS.length; i++) {
-            try {
-                Target t = ASLFrameworkFactory.getASLFrameworkAPI().getServices().getGenericEvents()
-                    .getEventDispatcher().getTarget(TARGETS[i]);
-                if (t == null) continue;
-                DSIBase s = proxy.getService(t, Class.forName("org.dsi.ifc.bluetooth.DSIBluetooth"));
-                if (s instanceof org.dsi.ifc.bluetooth.DSIBluetooth) return (org.dsi.ifc.bluetooth.DSIBluetooth) s;
-            } catch (Throwable e) {
-                Log.w("aaapp bt", e);
-            }
-        }
-        return null;
-    }
-
-    /**
-     * After pspatch (PhoneServer RAM patch): let PhoneServer send its Bluetooth
-     * service configuration again, now including PANU. Same call the OEM
-     * setup menu makes for "Bluetooth audio (A2DP)", with the unchanged current
-     * value, so the user setting stays as it is.
-     */
-    String btReconf() {
-        org.dsi.ifc.bluetooth.DSIBluetooth b = bluetooth();
-        if (b == null) return "ERR kein DSIBluetooth";
-        boolean a2dp = true;
-        String cur = btLast("updateA2DPUserSetting");
-        if (cur != null && cur.startsWith("false")) a2dp = false;
-        try {
-            b.requestSetA2DPUserSetting(a2dp);
-        } catch (Throwable e) {
-            Log.w("aaapp reconf", e);
-            return "ERR requestSetA2DPUserSetting";
-        }
-        Log.i(c("aaapp bt_reconf a2dp=", a2dp ? "true" : "false", ""));
-        return c("OK Bluetooth-Dienste neu angefragt (A2DP bleibt ", a2dp ? "an" : "aus", "), Profile siehe bt_info");
     }
 
     private static void line(StringBuffer s, String k, String v) {
@@ -555,6 +434,7 @@ public final class Component implements Runnable {
     }
 
     private static void write(String name, String text) {
+        new File(DIR).mkdirs();
         File tmp = new File(DIR, c(name, ".tmp", ""));
         FileOutputStream out = null;
         try {
