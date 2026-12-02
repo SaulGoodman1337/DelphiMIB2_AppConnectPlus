@@ -1,3 +1,0 @@
-Nur Compile-Klassenpfad fuer features/aa-hmi-ext/build.sh (privat, nicht veroeffentlichen).
-MIBHMI.jar: jxe2jar-Ausgabe von /ifs1/MIBHMI.jxe (H29.319.115, wie in docs/analysis/aa-cluster-navigation-hmi.md, Abschnitt 8).
-delphi.jar: LEERER Platzhalter (enthaelt nur eine Datei "x"). Fuer aahmi/aamedia/aanav reicht das. Echte delphi-Klassen fehlen.

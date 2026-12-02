@@ -1,8 +1,0 @@
-copy_neon 0000d524
-cp_buffers 0000d000
-cp_copy 0000d32c
-cp_decode 0000d894
-cp_post 0000d544
-key_is 0000d928
-load_cfg 0000d0a4
-now_us 0000d4d8
