@@ -197,6 +197,7 @@ object VzeMx {
         if (obdWasActive) { AppLog.log("VZE: OBD-Verbindung geschlossen, warte 1,5 s auf den Adapter"); Thread.sleep(1500) }
         var sock = first
         var last: IOException? = null
+        // 1: sicheres SPP (SDP-Abfrage), 2: unsicheres SPP, 3/4: direkt Kanal 1 ohne SDP
         for (attempt in 1..4) {
             try {
                 sock.connect()
@@ -207,8 +208,13 @@ object VzeMx {
                 AppLog.log("VZE: Verbinden Versuch $attempt fehlgeschlagen (${e.message})")
                 try { sock.close() } catch (_: Exception) {}
                 if (attempt == 4) break
-                Thread.sleep(1000L * attempt)
-                sock = dev.createRfcommSocketToServiceRecord(SPP)
+                Thread.sleep(600L * attempt)
+                sock = when (attempt) {
+                    1 -> dev.createInsecureRfcommSocketToServiceRecord(SPP)
+                    else -> try {
+                        dev.javaClass.getMethod("createRfcommSocket", Int::class.javaPrimitiveType).invoke(dev, 1) as BluetoothSocket
+                    } catch (_: Exception) { dev.createRfcommSocketToServiceRecord(SPP) }
+                }
             }
         }
         throw IOException("MX+ nicht erreichbar nach 4 Versuchen (${last?.message}). Ist eine andere App (z. B. OBDLink, Torque) mit dem MX+ verbunden?")

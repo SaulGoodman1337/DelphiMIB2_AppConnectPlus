@@ -20,7 +20,9 @@ import java.util.zip.CRC32
  *   [2..5]  Empfangs-CAN-ID auf dem Quellbus (Big Endian, < 0x20000000)
  *   [6]     Zielbus   0x10..0x15, != Quellbus
  *   [7..10] Sende-CAN-ID auf dem Zielbus (Big Endian, < 0x20000000)
- *   [11]    Prüfbyte = oberstes Byte der CRC-32 (zlib) über Byte 1..10
+ *   [11]    Prüfbyte = UNTERSTES Byte der CRC-32 (zlib) über Byte 1..10
+ *           (FUN_000b4718: Ergebnis von FUN_00061020 wird in ein char gekürzt;
+ *           am Auto 03.12. bestätigt: oberes Byte -> NRC 0x31)
  * Wirksam erst nach Gateway-Neustart (Zündung aus/an). Falsche Prüfsumme ->
  * Gateway verwirft die Tabelle (fahrsicher).
  */
@@ -67,7 +69,7 @@ object GatewayRouting {
             dst,
             ((txId shr 24) and 0xFF).toInt(), ((txId shr 16) and 0xFF).toInt(), ((txId shr 8) and 0xFF).toInt(), (txId and 0xFF).toInt(),
         )
-        val chk = (crc32(body) ushr 24) and 0xFF
+        val chk = crc32(body) and 0xFF
         return intArrayOf(if (active) 1 else 0) + body + intArrayOf(chk)
     }
 
