@@ -155,7 +155,8 @@ object VzeMx {
             val src = cur[1]; val dst = cur[6]
             val rx = ((cur[2].toLong()) shl 24) or ((cur[3].toLong()) shl 16) or ((cur[4].toLong()) shl 8) or cur[5].toLong()
             val tx = ((cur[7].toLong()) shl 24) or ((cur[8].toLong()) shl 16) or ((cur[9].toLong()) shl 8) or cur[10].toLong()
-            val off = GatewayRouting.rule(false, src, rx, dst, tx)
+            // Prüfbyte deckt Byte 1..10 ab (nicht das enable-Byte) -> gelesenes übernehmen
+            val off = GatewayRouting.ruleWithCheck(false, src, rx, dst, tx, cur[11])
             writeDid(slot, off)
             log("Regel $slot deaktiviert")
         }
@@ -307,24 +308,39 @@ object VzeMx {
             throw IOException(e.message)
         }
 
-        /** Security Access 0x27: Seed holen, Key senden. */
+        /**
+         * Sitzung + Security Access + Werkstattcode, so wie es der Gateway-Code
+         * fuer DID 0x05F0..0x05F9 verlangt (Dispatcher 0xBB004, Deskriptor
+         * 0xA7788: Zugriff 03, Security-Typ 01, Sitzungsmaske 0C):
+         *  - Sitzungsmaske 0x0C = nur Sitzung 0x40 (EOL) oder 0x4F (Entwicklung).
+         *    In 0x03 antwortet das Gateway mit NRC 0x31, BEVOR der Regel-Handler
+         *    laeuft (darum waren alle 256 Pruefbytes "falsch").
+         *  - Sitzungswechsel loescht die Freischaltung (0xA7564) -> erst 10 40,
+         *    dann 27 03/04.
+         *  - Security-Typ 01 verlangt, dass in dieser Sitzung der Werkstattcode
+         *    DID 0xF198 (6 Byte) geschrieben wurde (0xB0498 setzt das Flag),
+         *    sonst NRC 0x24.
+         */
         fun security() {
-            // Sitzung: erst erweitert 0x03; lehnt das Gateway ab, EOL/Hersteller 0x40
             try {
-                uds(intArrayOf(0x10, 0x03))
-            } catch (e: IOException) {
-                AppLog.log("VZE: Sitzung 0x03 abgelehnt (${e.message}), versuche 0x40")
                 uds(intArrayOf(0x10, 0x40))
+            } catch (e: IOException) {
+                AppLog.log("VZE: Sitzung 0x40 abgelehnt (${e.message}), versuche 0x4F")
+                uds(intArrayOf(0x10, 0x4F))
             }
             val seedResp = uds(intArrayOf(0x27, 0x03))      // 67 03 <seed..>
             val seedData = seedResp.drop(2).toIntArray()
             if (seedData.size < 4) throw IOException("Seed zu kurz")
             val seed = GatewayRouting.seedFromBytes(seedData)
-            if (seed == 0L) { AppLog.log("VZE: Seed 0 -> schon freigeschaltet"); return }
-            val k = GatewayRouting.key(seed)
-            val keyBytes = intArrayOf(0x27, 0x04, ((k shr 24) and 0xFF).toInt(), ((k shr 16) and 0xFF).toInt(), ((k shr 8) and 0xFF).toInt(), (k and 0xFF).toInt())
-            uds(keyBytes)   // 67 04 = ok, sonst NRC
-            AppLog.log("VZE: Security Access ok (Seed %08X)".format(seed))
+            if (seed == 0L) AppLog.log("VZE: Seed 0 -> schon freigeschaltet")
+            else {
+                val k = GatewayRouting.key(seed)
+                val keyBytes = intArrayOf(0x27, 0x04, ((k shr 24) and 0xFF).toInt(), ((k shr 16) and 0xFF).toInt(), ((k shr 8) and 0xFF).toInt(), (k and 0xFF).toInt())
+                uds(keyBytes)   // 67 04 = ok, sonst NRC
+                AppLog.log("VZE: Security Access ok (Seed %08X)".format(seed))
+            }
+            uds(GatewayRouting.workshopCodeRequest())      // 6E F1 98
+            AppLog.log("VZE: Werkstattcode F198 gesetzt")
         }
 
         fun readDid(slot: Int): IntArray? = try {
@@ -334,7 +350,18 @@ object VzeMx {
         }
 
         fun writeDid(slot: Int, data: IntArray) {
-            uds(GatewayRouting.writeRequest(slot, data))   // 6E <DID> = ok
+            try {
+                uds(GatewayRouting.writeRequest(slot, data))   // 6E <DID> = ok
+            } catch (e: IOException) {
+                // Gateway meldet "7F 2E 78" (EEPROM-Schreiben laeuft), die
+                // endgueltige Antwort kam nicht mehr mit -> warten und zuruecklesen.
+                if (e.message?.contains("NRC 78") != true) throw e
+                AppLog.log("VZE: Gateway schreibt noch (NRC 78), lese Regel $slot zur Kontrolle zurück ...")
+                Thread.sleep(2500)
+                val back = readDid(slot)
+                if (back == null || !back.contentEquals(data))
+                    throw IOException("Schreiben nicht bestätigt (Regel $slot liest ${back?.let { GatewayRouting.describe(it) } ?: "nichts"})")
+            }
         }
     }
 }
