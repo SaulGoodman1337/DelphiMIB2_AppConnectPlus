@@ -18,6 +18,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -26,14 +28,49 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import de.mib2mods.aafahrzeug.core.AppLog
 import de.mib2mods.aafahrzeug.core.Prefs
 import de.mib2mods.aafahrzeug.vze.BapSign
 import de.mib2mods.aafahrzeug.vze.GatewayRouting
 import de.mib2mods.aafahrzeug.vze.VzeMx
+
+/**
+ * Zeigt, solange die Bluetooth-Berechtigung (BLUETOOTH_CONNECT, ab Android 12)
+ * fehlt, einen Knopf zum Erteilen; danach verschwindet er. Ohne diese
+ * Berechtigung findet die App keinen gekoppelten MX+ ("permission fehlt").
+ * Gibt true zurück, wenn die Berechtigung vorliegt.
+ */
+@Composable
+fun BluetoothPermissionGate(): Boolean {
+    val ctx = LocalContext.current
+    fun granted() = Build.VERSION.SDK_INT < 31 ||
+        ctx.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+    var ok by remember { mutableStateOf(granted()) }
+    var asked by remember { mutableStateOf(false) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        ok = granted(); asked = true
+    }
+    if (ok) return true
+    Hint("Bluetooth-Berechtigung fehlt – ohne sie findet die App den gekoppelten MX+ nicht.", color = Warn)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = { launcher.launch(Manifest.permission.BLUETOOTH_CONNECT) }) { Text("Bluetooth erlauben") }
+        if (asked) OutlinedButton(onClick = {
+            ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", ctx.packageName, null))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }) { Text("App-Einstellungen") }
+    }
+    return false
+}
 
 /**
  * Werkzeuge > "VZE über MX+": Gateway-Routing (Backup/Einrichten/Zurück) und
@@ -58,6 +95,7 @@ fun VzeSection() {
 
     Section("VZE über MX+ (Tempolimitschild)", Icons.Rounded.Traffic, subtitle = status, collapsible = true, startOpen = false) {
         Hint("Schickt das Tempolimit als VZE-Schild an den Tacho: Gateway-Routing (Diagnose-CAN → Kombi-Bus) einrichten und BAP-Frames über den MX+ senden. Nutzt den OBD-Adapter aus dem Bereich darüber; OBD-Pollen pausiert dabei.")
+        val btOk = BluetoothPermissionGate()
         Hint("Schreibt ins Gateway! Vorher „Backup lesen“. Rückweg: „Routing zurücknehmen“ + Zündung aus/an.", color = Warn)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Scharf schalten", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
@@ -70,18 +108,18 @@ fun VzeSection() {
             isError = rulesErr != null, supportingText = { Text(rulesErr ?: "Busse: diag airbag kombi info eps ext") },
             textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = { VzeMx.backup() }, enabled = armed && !busy) { Text("Backup lesen") }
+            FilledTonalButton(onClick = { VzeMx.backup() }, enabled = armed && btOk && !busy) { Text("Backup lesen") }
             Button(onClick = {
                 val r = GatewayRouting.parseRules(rules)
                 confirm = "${r.size} Regel(n) ins Gateway schreiben?\n" + r.joinToString("\n") {
                     "Regel ${it.slot}: ${GatewayRouting.BUS_NAME[it.src]} %08X → ${GatewayRouting.BUS_NAME[it.dst]} %08X".format(it.rx, it.tx)
                 } to { VzeMx.setupRouting(r) }
-            }, enabled = armed && !busy && rulesErr == null) { Text("Einrichten") }
+            }, enabled = armed && btOk && !busy && rulesErr == null) { Text("Einrichten") }
         }
         OutlinedButton(onClick = {
             val slots = GatewayRouting.parseRules(rules).map { it.slot }
             confirm = "Regeln ${slots.joinToString()} abschalten (enable=0)?" to { VzeMx.clearRouting(slots) }
-        }, enabled = armed && !busy && rulesErr == null) { Text("Routing zurücknehmen") }
+        }, enabled = armed && btOk && !busy && rulesErr == null) { Text("Routing zurücknehmen") }
 
         Text("2. Testschild", style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -94,10 +132,10 @@ fun VzeSection() {
             for (v in listOf(30, 50, 70, 100, 120)) TextButton(onClick = { speed = v.toString(); Prefs.vzeSpeed = v }) { Text("$v") }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = { VzeMx.sendOnce(tpl, spd!!) }, enabled = armed && !busy && spd != null && tplErr == null) { Text("Einmal senden") }
+            FilledTonalButton(onClick = { VzeMx.sendOnce(tpl, spd!!) }, enabled = armed && btOk && !busy && spd != null && tplErr == null) { Text("Einmal senden") }
             Button(onClick = {
                 VzeMx.toggleContinuous(tpl, spd!!, (iv.toLongOrNull() ?: 500L).coerceIn(50, 10000)); signing = !signing
-            }, enabled = armed && spd != null && tplErr == null && (signing || !busy)) { Text(if (signing) "Dauersenden stoppen" else "Dauersenden") }
+            }, enabled = armed && btOk && spd != null && tplErr == null && (signing || !busy)) { Text(if (signing) "Dauersenden stoppen" else "Dauersenden") }
         }
         OutlinedTextField(tpl, { tpl = it; Prefs.vzeTemplate = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp),
             label = { Text("Frame-Vorlage (CAN-ID Daten, {SPD} {SPD5} {SPD10})") }, isError = tplErr != null,

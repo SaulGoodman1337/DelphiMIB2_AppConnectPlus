@@ -240,6 +240,7 @@ private fun ObdSection() {
     val bonded = remember(menu) { ObdSource.bonded() }
     Section("OBD-Adapter (OBDLink MX+)", Icons.Rounded.Bluetooth, subtitle = status, collapsible = true, startOpen = false) {
         Hint("Zweite Datenquelle direkt am Handy, unabhängig vom Radio: ISO 15765-4 CAN 11 Bit 500 kbit/s (ATSP6), nur Lesedienste. Läuft nur, solange Dashboard oder Startseite sichtbar sind.")
+        BluetoothPermissionGate()
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("OBD an", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Switch(on, { on = it; Prefs.obdOn = it; ObdSource.evaluate() })
