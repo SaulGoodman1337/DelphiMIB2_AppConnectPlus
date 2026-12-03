@@ -105,4 +105,19 @@ class PureLogicTest {
         assertNotNull(BapSign.check("17332110 00 00 00 00 00 00 00 00 00"))
         assertEquals("7E0", BapSign.build("7E0 01", 0)[0].idHex())
     }
+
+    // echte Antwort des Gateways (Daniel, 03.12. 21:36): leere Regel, Fuellbytes AA
+    @Test fun udsParse() {
+        val raw = "00F\n0: 62 05 F0 00 00 00\n1: 00 00 00 00 00 00 00\n2: 00 00 AA AA AA AA AA"
+        val r = GatewayRouting.parseUds(raw, 0x22)
+        assertEquals(15, r.size)
+        assertEquals(12, r.drop(3).size)
+        assertTrue(r.drop(3).all { it == 0 })
+        // auch als eine Zeile zusammengefuegt
+        assertEquals(15, GatewayRouting.parseUds(raw.replace('\n', ' '), 0x22).size)
+        assertEquals(listOf(0x6E, 0x05, 0xF0), GatewayRouting.parseUds("6E 05 F0", 0x2E).toList())
+        assertEquals(listOf(0x67, 0x03, 0x12, 0x34, 0x56, 0x78), GatewayRouting.parseUds("67 03 12 34 56 78", 0x27).toList())
+        try { GatewayRouting.parseUds("7F 27 35", 0x27); fail() } catch (e: GatewayRouting.UdsError) { assertTrue(e.message!!.contains("NRC 35")) }
+        try { GatewayRouting.parseUds("NO DATA", 0x22); fail() } catch (e: GatewayRouting.UdsError) { }
+    }
 }
