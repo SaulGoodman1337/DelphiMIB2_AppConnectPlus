@@ -67,7 +67,7 @@ num() { case "$1" in -[0-9]*|[0-9]*) case "${1#-}" in *[!0-9]*) return 1 ;; esac
 case "${1:-status}" in
     start)
         need_sd
-        [ "$(cfg enable 1)" = 1 ] || { echo "aakompakt aus (enable=0)"; exit 0; }
+        [ "$(cfg enable 0)" = 1 ] || { echo "aakompakt aus (enable=0)"; exit 0; }
         [ -n "$(pids_of aakompakt)" ] && { echo "aakompakt laeuft schon [$(pids_of aakompakt)]"; exit 0; }
         [ -f $M/bin/aakompakt/aakompakt ] || { echo "FEHLER: mods/bin/aakompakt/aakompakt fehlt"; exit 1; }
         cp $M/bin/aakompakt/aakompakt $W/aakompakt 2>/dev/null && chmod 755 $W/aakompakt || { echo "FEHLER: Kopie nach $W"; exit 1; }
@@ -82,7 +82,7 @@ case "${1:-status}" in
     show|cal)
         need_sd
         if [ -z "$(pids_of aakompakt)" ]; then
-            [ "$(cfg enable 1)" = 1 ] || { echo "aakompakt aus (enable=0), erst einschalten"; exit 1; }
+            [ "$(cfg enable 0)" = 1 ] || { echo "aakompakt aus (enable=0), erst einschalten"; exit 1; }
             ksh $0 start >/dev/null
         fi
         S=${2:-60}; [ "$1" = cal ] && S=${2:-120}
@@ -140,7 +140,7 @@ case "${1:-status}" in
         [ "$2" = mode ] && [ -n "$(pids_of aakompakt)" ] && { ksh $0 down >/dev/null; sleep 1; ksh $0 start >/dev/null; echo "Dienst neu gestartet"; } ;;
     status)
         A=""; [ -f $RUN/aa_vis ] && A=$(awk '{ printf "%s ", $0 }' < $RUN/aa_vis)
-        echo "Dienst: [$(pids_of aakompakt)] enable=$(cfg enable 1) gate=$(cfg gate 1) mode=$(cfg mode 0)"
+        echo "Dienst: [$(pids_of aakompakt)] enable=$(cfg enable 0) gate=$(cfg gate 1) mode=$(cfg mode 0)"
         echo "Lage: x=$(cfg x 88) y=$(cfg y 300) w=$(cfg w 340) h=$(cfg h 168) (Vorlage $(cfg preset ul)), Felder $(cfg felder a)"
         echo "aa_vis: ${A:-fehlt (AndroidAuto vor RC48: nur GEM-Test sichtbar)}"
         [ -f $NLOG ] && awk '{a[NR%14]=$0} END {for (i=NR+1;i<=NR+14;i++) if ((i%14) in a) print a[i%14]}' < $NLOG ;;
