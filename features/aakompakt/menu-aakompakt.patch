@@ -13,15 +13,15 @@
          fi
  
 +        if [ -f $XBIN/aakompakt/aakompakt.sh ]; then
-+            KE=$(ksh $XBIN/aakompakt/aakompakt.sh get enable 1); KG=$(ksh $XBIN/aakompakt/aakompakt.sh get gate 1)
++            KE=$(ksh $XBIN/aakompakt/aakompakt.sh get enable 0); KG=$(ksh $XBIN/aakompakt/aakompakt.sh get gate 1)
 +            KP=$(ksh $XBIN/aakompakt/aakompakt.sh get preset ul); KF=$(ksh $XBIN/aakompakt/aakompakt.sh get felder a)
 +            scr "AA Kompaktanzeige (Wetterkachel)" "AA Module"
 +            item "Anzeige 60 s zeigen (Test, danach zu AA wechseln)" "kompakt show 60"
 +            item "Rahmen + Koordinaten 120 s (Lage einstellen)" "kompakt cal 120"
 +            item "Bildschirmfoto in 10 s (vorher zu AA wechseln)" "kompakt foto 10"
-+            item "An, nur ueber dem AA-Bild (Standard)$(mark "$KE$KG" 11)" "kompakt set gate 1"
++            item "An, nur ueber dem AA-Bild$(mark "$KE$KG" 11)" "kompakt set gate 1"
 +            item "Dienst an$(mark "$KE" 1)" "kompakt set enable 1"
-+            item "Dienst aus$(mark "$KE" 0)" "kompakt set enable 0"
++            item "Dienst aus (Standard)$(mark "$KE" 0)" "kompakt set enable 0"
 +            item "Erzwungene Anzeige sofort beenden" "kompakt stop"
 +            item "Status und Log anzeigen" "kompakt status"
 +            scr "AA Kompaktanzeige Lage" "AA Module"

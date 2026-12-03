@@ -11,6 +11,7 @@ mkdir -p $T/ram/aaapp $T/log
 printf 'v.oil=87\nv.gbx=--\nv.volt=13.9\nv.out=--\n' > $T/ram/aaapp/values.txt
 printf 'temp_c10=45\n' > $T/ram/aa_car
 cat > $T/aak.cfg <<C
+enable=1
 values_file=$T/ram/aaapp/values.txt
 car_file=$T/ram/aa_car
 vis_file=$T/ram/aa_vis
