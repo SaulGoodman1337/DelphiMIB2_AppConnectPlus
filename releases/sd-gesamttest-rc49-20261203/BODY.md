@@ -13,4 +13,4 @@ gesamttest vom 03.12.2026 20:05 MEZ, Grundlage wie `sd-gesamttest-rc46-20261203`
 - **Auto-Neustart nach HMI-Installation**: reboot.sh stellt die Anforderung auch ohne Startvermerk im hmi-ext.log.
 
 Am Radio bestätigt (Log 03.12. 22:33): automatischer Neustart nach HMI-Installation, wlanhold schreibt die PhoneServer-Daten. Rückfahrlinien und Kompaktanzeige: Fenstername wie OEM-iv (lagen vorher unter dem Kamerabild). Der Rest ist noch nicht am Radio getestet. Per App: delphi.sh tauscht mods/ selbst, Logs bleiben. Per PC: mods/ ersetzen, mods/log behalten.
-ZIP-SHA-256 beginnt mit 00894ac1. Quelle: `release/sd-karte-neu`, CHANGELOG im ZIP.
+ZIP-SHA-256 beginnt mit 9814cc08. Quelle: `release/sd-karte-neu`, CHANGELOG im ZIP.
