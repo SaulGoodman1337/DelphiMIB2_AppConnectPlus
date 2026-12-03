@@ -212,13 +212,16 @@ final class Values {
 
     /** CarBCTemperature.state: DSICarKombi BCTEMPERATURESTATE 0 initial, 1 valid, 2 invalid. */
     /**
-     * Oil temperature: the cluster reports state 2 with value 50 while the oil is at or below
-     * 50 C (aacar.log 03.12.; the cluster itself shows dashes then). Exported as "<50" (App 1.0.2).
+     * Oil temperature. state 1 = valid value. state 2 = the cluster has no displayable value:
+     * while cold it reports 50 (aacar.log 03.12.: "<50" in App 1.0.2), but state 2 also comes
+     * with other numbers (test 03.12. evening: 192, 77), which are not real readings. So only
+     * state 2 with a value of at most 50 becomes "<50"; any other state-2 value stays "--".
      */
     static String oilTemp(Object o) {
         if (o instanceof CarBCTemperature) {
             CarBCTemperature t = (CarBCTemperature) o;
-            if (t.state == 2 && t.temperatureValue > 0) return Str.c("<", String.valueOf(Math.round(t.temperatureValue)), "");
+            if (t.state == 2 && t.temperatureValue > 0 && t.temperatureValue <= 50)
+                return Str.c("<", String.valueOf(Math.round(t.temperatureValue)), "");
         }
         return temp(o);
     }
