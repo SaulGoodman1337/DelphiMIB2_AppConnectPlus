@@ -126,13 +126,26 @@ und rename) mit diesem Inhalt:
     steer_deg10=<wheelAngle*10>
     vis=0|1
 
-`vis` ist vorerst immer 0. Der Thread schreibt nur, wenn die ViewOption für wheelAngle gültig ist.
+`vis` kommt aus dem Rückwärtsgang-Signal `DSIGeneralVehicleStatesListener.updateReverseGear(boolean
+engaged, int validity)`. Diese Meldung sieht der bereits vorhandene passive GeneralVehicleStates-Tap,
+weil die OEM-HMI sie selbst abonniert (`OpsVpsHsmTarget`, `HsmTargetCarViewOption`). Nativ kommt sie
+von CarServices (`CAN_ReverseGearChanged` → `RefSWDispatcher::sendReverseGearChanged`). `vis=1` gilt,
+solange `engaged=true` und `validity==1` (ATTRVALIDFLAG_VALID) ist, sonst `vis=0`. Der Thread prüft
+das alle 40 ms und schreibt die Datei sofort bei einer Änderung. Jede einzelne Rückwärtsgang-Meldung
+steht ungedrosselt mit Millisekunden-Zeitstempel im aacar.log:
+
+    <s> rvc reverse engaged=true v=1 vis=1 t_ms=<ms>
+
+CarServices hält das Kamerabild nach dem Auslegen per Timer noch einige Sekunden. Die Linien
+verschwinden deshalb etwas früher als das Bild.
+
+Der Lenkwinkel wird nur übernommen, wenn die ViewOption für wheelAngle gültig ist. Sonst bleibt der
+letzte Wert stehen (am Anfang 0).
 Alle 10 s steht im aacar.log die Rate der HighFrequent-Meldungen pro Sekunde
-(`rvc HighFrequent rate/s=`).
+(`rvc HighFrequent rate/s= … vis=`).
 
 Zusätzlich hängt aacar an `DSICarParkingSystemListener` („CarParking“) und
 `DSIDisplayManagementListener` („DisplayMgmt“). Jede Änderung dieser beiden wird ohne Drosselung
-geloggt. So zeigt aacar.log, welche Meldung beim Einlegen und Auslegen von R kommt. Daraus wird
-später `vis` abgeleitet.
+geloggt, als zusätzliche Befundquelle (Kamera-/Display-Zustand).
 
 GEM: `menu/menu-aacar-rvc.patch`, Seite „AA Lenkwinkel (Rückfahrlinien)“.

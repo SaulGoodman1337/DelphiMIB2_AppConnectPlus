@@ -33,12 +33,12 @@ public final class Component implements Runnable {
            sends no speed limit (checked 728 nav messages, protocol 1.3 and 1.7). */
         { "org.dsi.ifc.trafficregulation.DSITrafficRegulationListener", "TrafficRegulation" },
         { "org.dsi.ifc.cardriverassistance.DSICarDriverAssistanceListener", "DriverAssistance" },
-        /* reversing camera state for the dynamic lines (rvc): which notification comes when R is
-           engaged/released (VPS display / displayable rear view cam); logged on every change */
+        /* reversing camera state for the dynamic lines (rvc): vis comes from GeneralVehicleStates
+           updateReverseGear; these two are logged on every change for further findings */
         { "org.dsi.ifc.carparkingsystem.DSICarParkingSystemListener", "CarParking" },
         { "org.dsi.ifc.displaymanagement.DSIDisplayManagementListener", "DisplayMgmt" },
     };
-    static final int FIRST_RVC_LISTENER = 5;
+    static final int FIRST_RVC_LISTENER = 5, GENERAL = 2;
     static final long LOG_LIMIT = 4L * 1024 * 1024;
 
     private final Tap[] taps = new Tap[LISTENERS.length];
@@ -166,7 +166,7 @@ public final class Component implements Runnable {
                 values.put(key, v, valid);
                 if (!cfg.log) continue;
                 String text = Str.c("v=", String.valueOf(valid), " ", String.valueOf(v));
-                long min = i >= FIRST_RVC_LISTENER ? 0
+                long min = i >= FIRST_RVC_LISTENER || Rvc.REVERSE.equals(key) ? 0
                     : key.indexOf("HighFrequent") >= 0 ? Math.max(cfg.logMs, 60000) : cfg.logMs;
                 if (text.equals(lastText[i][m]) || now - lastLog[i][m] < min) continue;
                 lastText[i][m] = text;
@@ -424,6 +424,10 @@ public final class Component implements Runnable {
 
     Tap vehicleTap() {
         return taps[0];
+    }
+
+    Tap generalTap() {
+        return taps[GENERAL];
     }
 
     Object rawValue(String method) {
