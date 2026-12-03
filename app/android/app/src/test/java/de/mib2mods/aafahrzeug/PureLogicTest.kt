@@ -83,9 +83,9 @@ class PureLogicTest {
     // Prüfbyte = unterstes CRC-32-Byte (FUN_000b4718), am Auto bestätigt (oberes Byte -> NRC 31)
     @Test fun gatewayRouting() {
         val r0 = GatewayRouting.rule(true, 0x10, 0x17332110, 0x12, 0x17332110)
-        assertEquals("01 10 17 33 21 10 12 17 33 21 10 81", GatewayRouting.hex(r0, " "))
+        assertEquals("01 10 17 33 21 10 12 17 33 21 10 0D", GatewayRouting.hex(r0, " "))
         val r1 = GatewayRouting.rule(true, 0x12, 0x17332101, 0x10, 0x17332101)
-        assertEquals("01 12 17 33 21 01 10 17 33 21 01 10", GatewayRouting.hex(r1, " "))
+        assertEquals("01 12 17 33 21 01 10 17 33 21 01 D1", GatewayRouting.hex(r1, " "))
         assertEquals("2E05F0" + GatewayRouting.hex(r0), GatewayRouting.hex(GatewayRouting.writeRequest(0, r0)))
         assertEquals(0x1234A4FFL, GatewayRouting.key(0x12345678L))
         assertEquals(0x12345678L, GatewayRouting.seedFromBytes(intArrayOf(0x12, 0x34, 0x56, 0x78)))

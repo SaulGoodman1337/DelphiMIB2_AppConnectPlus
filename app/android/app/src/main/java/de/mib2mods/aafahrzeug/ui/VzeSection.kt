@@ -101,6 +101,11 @@ fun VzeSection() {
             Text("Scharf schalten", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Switch(armed, { armed = it; Prefs.vzeArmed = it })
         }
+        var autoChk by remember { mutableStateOf(Prefs.vzeAutoCheck) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Prüfbyte bei Fehler automatisch suchen", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Switch(autoChk, { autoChk = it; Prefs.vzeAutoCheck = it })
+        }
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
 
         Text("1. Gateway-Routing", style = MaterialTheme.typography.titleSmall)
