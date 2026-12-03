@@ -80,7 +80,16 @@ object VzeMx {
                 try { adapter()?.cancelDiscovery() } catch (_: SecurityException) { }   // braucht ab Android 12 BLUETOOTH_SCAN; fuer gekoppelte Geraete unnoetig
                 _status.value = "$name: verbinde ..."
                 sock = dev.createRfcommSocketToServiceRecord(SPP)
-                withContext(Dispatchers.IO) { sock!!.connect() }
+                withContext(Dispatchers.IO) {
+                    try { sock!!.connect() } catch (e: IOException) {
+                        // erster RFCOMM-Versuch scheitert gern ("read failed, socket might closed"): einmal neu
+                        AppLog.log("VZE: Verbinden fehlgeschlagen (${e.message}), zweiter Versuch")
+                        try { sock?.close() } catch (_: Exception) {}
+                        Thread.sleep(800)
+                        sock = dev.createRfcommSocketToServiceRecord(SPP)
+                        sock!!.connect()
+                    }
+                }
                 val s = Session(sock!!)
                 s.init()
                 val r = s.block()
@@ -167,7 +176,16 @@ object VzeMx {
                     ?: throw IOException("Bluetooth aus")
                 try { adapter()?.cancelDiscovery() } catch (_: SecurityException) { }   // braucht ab Android 12 BLUETOOTH_SCAN; fuer gekoppelte Geraete unnoetig
                 sock = dev.createRfcommSocketToServiceRecord(SPP)
-                withContext(Dispatchers.IO) { sock!!.connect() }
+                withContext(Dispatchers.IO) {
+                    try { sock!!.connect() } catch (e: IOException) {
+                        // erster RFCOMM-Versuch scheitert gern ("read failed, socket might closed"): einmal neu
+                        AppLog.log("VZE: Verbinden fehlgeschlagen (${e.message}), zweiter Versuch")
+                        try { sock?.close() } catch (_: Exception) {}
+                        Thread.sleep(800)
+                        sock = dev.createRfcommSocketToServiceRecord(SPP)
+                        sock!!.connect()
+                    }
+                }
                 val s = Session(sock!!)
                 s.init(); s.rawMode()
                 log("Dauersenden $speed km/h alle $intervalMs ms (${frames.size} Frames)")
@@ -194,6 +212,7 @@ object VzeMx {
         private val out: OutputStream = sock.outputStream
         private var header = ""
         private var raw = false
+        var stn = false
 
         fun cmd(c: String, timeoutMs: Long = 4000): String {
             while (inp.available() > 0) inp.read()
@@ -204,7 +223,7 @@ object VzeMx {
                 if (inp.available() > 0) {
                     val ch = inp.read()
                     if (ch < 0) throw IOException("Verbindung zu")
-                    if (ch == '>'.code) { val r = sb.toString().replace("\r", " ").trim(); AppLog.log("VZE  > $c   < $r"); return r }
+                    if (ch == '>'.code) { val r = sb.toString().replace("\r", "\n").trim(); AppLog.log("VZE  > $c   < ${r.replace('\n', ' ')}"); return r }
                     sb.append(ch.toChar())
                 } else Thread.sleep(4)
             }
@@ -215,6 +234,10 @@ object VzeMx {
             cmd("ATZ", 5000)
             // ATH0 + ATCAF1: Adapter macht ISO-TP, Mehrfachantworten kommen als "0: .." "1: .."
             for (i in listOf("ATE0", "ATL0", "ATS1", "ATH0", "ATCAF1", "ATSP6")) cmd(i)
+            // STN-Chip? (OBDLink meldet sich auf ATZ als "ELM327 v1.4b"; STPX gibt es nur beim STN)
+            val sti = try { cmd("STI", 2000) } catch (e: IOException) { "?" }
+            stn = sti.contains("STN", true)
+            AppLog.log(if (stn) "VZE: Adapter $sti" else "VZE: WARNUNG kein STN-Chip ($sti) – Schreiben >7 Byte und Schild-Senden brauchen STPX")
         }
 
         /** UDS-Dienst am Gateway (ISO-TP, 11 Bit, mit Flow Control). */
@@ -238,22 +261,10 @@ object VzeMx {
             cmd(f.stpx(), 1500)
         }
 
-        private fun parse(resp: String, service: Int): IntArray {
-            val up = resp.uppercase()
-            for (e in listOf("NO DATA", "CAN ERROR", "UNABLE TO CONNECT", "BUS INIT", "STOPPED", "BUFFER FULL", "?"))
-                if (up.contains(e)) throw IOException(e)
-            val all = ArrayList<Int>()
-            val multi = Regex("^[0-9A-F]:").containsMatchIn(up.trim())
-            for (l in up.lines()) {
-                var s = l.trim()
-                if (s.isEmpty()) continue
-                if (multi) { val m = Regex("^([0-9A-F]):\\s*(.*)$").find(s) ?: continue; s = m.groupValues[2] }
-                for (t in s.split(Regex("\\s+"))) if (t.length == 2) t.toIntOrNull(16)?.let { all += it }
-            }
-            if (all.size >= 3 && all[0] == 0x7F) throw IOException("negative Antwort NRC %02X auf Dienst %02X".format(all[2], service))
-            val pos = all.indexOf(service + 0x40)
-            if (pos < 0) throw IOException("keine positive Antwort (${all.joinToString(" ") { "%02X".format(it) }})")
-            return all.subList(pos, all.size).toIntArray()
+        private fun parse(resp: String, service: Int): IntArray = try {
+            GatewayRouting.parseUds(resp, service)
+        } catch (e: GatewayRouting.UdsError) {
+            throw IOException(e.message)
         }
 
         /** Security Access 0x27: Seed holen, Key senden. */

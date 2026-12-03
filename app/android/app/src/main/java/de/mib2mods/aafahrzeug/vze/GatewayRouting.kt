@@ -136,4 +136,35 @@ object GatewayRouting {
         require(out.isNotEmpty()) { "keine Regeln" }
         return out
     }
+
+    class UdsError(msg: String) : Exception(msg)
+
+    /**
+     * Antwort des ELM/STN (ATH0, ATCAF1, ATS1) in die UDS-Bytes ab dem
+     * positiven Service-Byte zerlegen. Mehrteilig kommt sie als
+     *   "00F" / "0: 62 05 F0 00 00 00" / "1: .." / "2: .. AA AA"
+     * Die erste Zeile ist die ISO-TP-Länge (hex); alles danach ist Füllbyte
+     * (z. B. AA) und wird abgeschnitten. Zeilen dürfen auch per Leerzeichen
+     * zusammengefügt sein.
+     */
+    fun parseUds(resp: String, service: Int): IntArray {
+        val up = resp.uppercase().replace('\r', '\n')
+        for (e in listOf("NO DATA", "CAN ERROR", "UNABLE TO CONNECT", "BUS INIT", "STOPPED", "BUFFER FULL"))
+            if (up.contains(e)) throw UdsError(e)
+        if (up.trim() == "?") throw UdsError("Adapter kennt den Befehl nicht (?)")
+        val toks = up.split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val all = ArrayList<Int>()
+        var len = -1
+        val multi = toks.any { Regex("^[0-9A-F]:$").matches(it) }
+        for ((i, t) in toks.withIndex()) {
+            if (multi && i == 0 && t.length == 3) { len = t.toIntOrNull(16) ?: -1; continue }
+            if (Regex("^[0-9A-F]:$").matches(t)) continue
+            if (t.length == 2) t.toIntOrNull(16)?.let { all += it }
+        }
+        val data = if (len in 1..all.size) all.subList(0, len) else all
+        if (data.size >= 3 && data[0] == 0x7F) throw UdsError("negative Antwort NRC %02X auf Dienst %02X".format(data[2], data[1]))
+        val pos = data.indexOf(service + 0x40)
+        if (pos < 0) throw UdsError("keine positive Antwort (${data.joinToString(" ") { "%02X".format(it) }})")
+        return data.subList(pos, data.size).toIntArray()
+    }
 }
