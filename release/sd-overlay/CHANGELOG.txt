@@ -3,12 +3,51 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 03.12.2026, 00:05 – aktuelle Pakete
+Stand 03.12.2026, 20:05 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-03 20:05  gesamttest: HMI_LAT-Messung lieferte nie ein Log (Fix + Diagnose)
+  - Befund: boot.log meldete jeden Start "HMI_LAT: Messung startet in 45s", aber am 01.-03.12.
+    gab es weder hmilat.log noch hmilat-live.txt. Der verzoegerte Hintergrundjob selbst ueberlebt
+    (dasselbe Muster schreibt "Nachkontrolle (180 s)" zuverlaessig), alle Ausgaben gingen aber nach
+    /dev/null, und das erste Lebenszeichen kam erst NACH DVFS-Client (bis 10 s) und Schnappschuss.
+  - boot.sh: Ausgaben/Fehler von hmilat.sh jetzt nach mods/log/hmilat.err, in boot.log stehen
+    "HMI_LAT: Messung startet jetzt" und "hmilat.sh beendet (rc=..)".
+  - hmilat.sh: Lebenszeichen in hmilat-live.txt und hmilat.log sofort zu Beginn, Zwischenschritte
+    (DVFS, Schnappschuss) markiert. Feste /sdcN-Suche entfernt (Karte aus card bzw. eigenem Pfad).
+  - Neue sha nach diesem Eintrag; Inhalt sonst wie c5831dbd.
+
+2026-12-03 16:35  gesamttest: Rueckfahrkamera dynamische Linien, Stufe 1 (Test)
+  - Neu mods/bin/rvcdyn/ (rvcdyn.sh + 37 PNG) und mods/config/rvcdyn.cfg (AppConnectPlus
+    b2dyn7 067e703). Laeuft NUR auf Tastendruck im GEM: neue Seite "Rueckfahrkamera Linien
+    (Test)" unter AA Module (Test, Live 60 s, Stopp, Ergebnis, Variante 1-4, Lenkrichtung).
+  - Zeichnet per OEM-iv ueber das Kamerabild, Overlay endet nach 3-6 s selbst.
+    Schreibt nur /ramdisk/rvcdyn und mods/log/rvcdyn.log. Kein boot.sh-Eintrag.
+  - Braucht aacar feed=1 (gesetzt) fuer den Lenkwinkel.
+  - Kartenpfad wird aus dem eigenen Skriptpfad bestimmt (statt fester /sdcN-Suche).
+
+2026-12-03 16:25  gesamttest: WLAN-Direktverbindung zur App + HMI-Jar "Oel <50"
+  - Neu mods/bin/wlan/ (aaappd v3 + wlan.sh, aus DelphiMIB2_AppConnectPlus ab7837b):
+    aaappd laeuft auf dem WLAN-Stack des Radios, Port 7313 (HTTP) und 7315 (Direkt-TCP
+    fuer AppConnect+ ab 1.0.2). Programm-Kopie in /ramdisk, pf-Regeln nur im RAM.
+  - Schalter mods/config/schalter/WLAN_DIREKT (im gesamttest AN), im GEM unter
+    "AA Bluetooth / WLAN" schaltbar. boot.sh startet "wlan.sh --boot", Log mods/log/wlan.log.
+    Kein alter aaapp.sh/aaappd-v2-Start mehr auf der Karte (nur ein aaappd auf 7313).
+  - GEM "AA weitere Logs": wlan.log und aaappd.log anzeigbar.
+  - HMI-Jar ee726f61 (n7xiz0 5b067a3): Oel <= 50 Grad zeigt "<50" statt "--"
+    ({oil} in der MFA, v.oil in values.txt). cfg-Dateien unveraendert (gesamttest-Werte bleiben).
+
+2026-12-03 16:10  gesamttest: HMI-Jar 99fcf94 (Fahrt-Fixes 03.12.)
+  * HMI-Jar 556217 B (sha 5e607d72, n7xiz0 99fcf94 / AppConnectPlus e5773fc).
+  * aanav.cfg: rb_guess=0 (Kreisverkehr ohne Winkel: neutrales Symbol statt geratener
+    Richtung, Fahrt 3.12.: Ausfahrt 2 war links), rb_text=1 ("2. Ausf." vor dem
+    Strassennamen), predict=1 + predict_lead_ms=1000 (Entfernung zum Manoever mit dem
+    GPS-Tempo aus mods/log/gps.log herunterzaehlen; gps=1 bleibt an).
+  * GEM Seite 'AA Kombi-Pfeile Anzeige': predict und rb_guess.
+
 2026-12-03 00:05  gesamttest: NEUE KARTENSTRUKTUR (bin / config / log) + RC46-AA6Q
   * mods/config/: alle Einstellungen (aa.cfg, aacar, aanav, aakeys, aaapp, cp.cfg,
     radio.txt), mods/config/schalter/: alle Schalterdateien, mods/bin/: alle

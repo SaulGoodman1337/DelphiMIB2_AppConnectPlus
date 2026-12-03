@@ -47,6 +47,7 @@
 #   BT_PERSIST        Bluetooth-Kopplung/WLAN-Netze regelmaessig sichern (PersShell -f), Log mods/log/btpers.log
 #   (ohne Schalter)   RC45: mods/log/logio.log Schreibzeiten der Karte (aa.cfg logbuf=1),
 #                     mods/log/cpupin.log Kern-Aufteilung (aa.cfg cpu=, mods/bin/cpupin/cpupin.sh)
+#   WLAN_DIREKT       WLAN-Direktverbindung zur App: aaappd v3 auf dem WLAN-Stack (mods/bin/wlan/wlan.sh --boot), Log mods/log/wlan.log
 #   HIDE_STATUS       OEM-Statusbilder (iv) sofort schliessen, 45 s lang jede Sekunde
 #
 # Rueckbau: Karte entnehmen und Radio neu starten. Niemals rm auf /proc/boot oder /extbin.
@@ -258,6 +259,14 @@ if [ -f $XSW/ENABLE_AA ]; then
     fi
 else
     log "AA: deaktiviert (mods/config/schalter/ENABLE_AA fehlt)"
+fi
+
+# ---------- WLAN-Direktverbindung zur App (aaappd v3, mods/bin/wlan) ----------
+# Ersetzt den alten aaapp.sh/aaappd-v2-Start (der ist entfernt, sonst zwei aaappd auf Port 7313).
+# wlan.sh wartet selbst auf den WLAN-Stack, Programm in /ramdisk, Firewall nur RAM.
+if [ -f $XSW/WLAN_DIREKT ] && [ -f $XBIN/wlan/wlan.sh ]; then
+    ksh $XBIN/wlan/wlan.sh --boot </dev/null >/dev/null 2>&1 &
+    log "WLAN_DIREKT: wlan.sh --boot gestartet (aaappd 3, Ports 7313/7315, Log mods/log/wlan.log)"
 fi
 
 # ---------- Kern-Aufteilung (RC45, aa.cfg cpu=, mods/bin/cpupin) ----------
@@ -479,10 +488,10 @@ if [ -f $XSW/HMI_LAT ] && [ -f $XBIN/hmilat/hmilat.sh ]; then
     case "$HL_WAIT" in *[!0-9]*) HL_WAIT=45 ;; esac
     case "$HL_DUR" in dauer|0)
         log "HMI_LAT: Dauermessung ab ${HL_WAIT}s in Bloecken a 60 s, solange mods/config/schalter/HMI_LAT liegt (Log mods/log/hmilat.log)"
-        ( sleep $HL_WAIT; ksh $XBIN/hmilat/hmilat.sh loop 60 ) </dev/null >/dev/null 2>&1 & ;;
+        ( sleep $HL_WAIT; log "HMI_LAT: Dauermessung startet jetzt" >>$M/log/boot.log; ksh $XBIN/hmilat/hmilat.sh loop 60; log "HMI_LAT: hmilat.sh beendet (rc=$?)" >>$M/log/boot.log ) </dev/null >>$M/log/hmilat.err 2>&1 & ;;
     *)  case "$HL_DUR" in *[!0-9]*) HL_DUR=90 ;; esac
         log "HMI_LAT: Messung startet in ${HL_WAIT}s, Dauer ${HL_DUR}s (Log mods/log/hmilat.log)"
-        ( sleep $HL_WAIT; ksh $XBIN/hmilat/hmilat.sh run $HL_DUR boot-auto ) </dev/null >/dev/null 2>&1 & ;;
+        ( sleep $HL_WAIT; log "HMI_LAT: Messung startet jetzt" >>$M/log/boot.log; ksh $XBIN/hmilat/hmilat.sh run $HL_DUR boot-auto; log "HMI_LAT: hmilat.sh beendet (rc=$?)" >>$M/log/boot.log ) </dev/null >>$M/log/hmilat.err 2>&1 & ;;
     esac
 fi
 

@@ -1,0 +1,2 @@
+f116cb48a4da4bc32bf534e598ed583e42356cfe8bceab2eef9f9e1b3de7531f  hmilat.sh
+1f8a2bc9431193d0a3f50ccb0250a7340c2b9628d58bea35f3b83a5222d12d7a  LIESMICH-hmilat.txt
