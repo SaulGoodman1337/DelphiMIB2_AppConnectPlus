@@ -18,6 +18,9 @@ Stand 03.12.2026, 21:35 – aktuelle Pakete
   - HMI_LAT: Messung blieb zweimal nach "Vorbereitung" haengen, also im DVFS-Client-Teil.
     Der DVFS-Client laeuft nur noch mit Schalter mods/config/schalter/HMI_LAT_DVFS (aus);
     ohne ihn fehlen nur Takt/DVFS-Stufe/Temperatur. Weitere Zwischenschritte in hmilat-live.txt.
+  - WLAN-Direkt: wlan.sh 3000fb2c (App-Thread 8c28ffa). pfctl wurde nur an festen Pfaden gesucht,
+    nicht ueber PATH; wlan.sh brach still ab, Ports 7313/7315 blieben in der WLAN-Firewall zu
+    (NET 5.TXT: vor dem OEM-Block nur Port 22). Jetzt erst "command -v pfctl", Fehler in wlan.log.
 
 2026-12-03 20:05  gesamttest: HMI_LAT-Messung lieferte nie ein Log (Fix + Diagnose)
   - Befund: boot.log meldete jeden Start "HMI_LAT: Messung startet in 45s", aber am 01.-03.12.
