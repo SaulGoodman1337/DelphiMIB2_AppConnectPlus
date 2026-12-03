@@ -1,0 +1,124 @@
+package de.mib2mods.aafahrzeug.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Traffic
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import de.mib2mods.aafahrzeug.core.AppLog
+import de.mib2mods.aafahrzeug.core.Prefs
+import de.mib2mods.aafahrzeug.vze.BapSign
+import de.mib2mods.aafahrzeug.vze.GatewayRouting
+import de.mib2mods.aafahrzeug.vze.VzeMx
+
+/**
+ * Werkzeuge > "VZE über MX+": Gateway-Routing (Backup/Einrichten/Zurück) und
+ * Testschild senden. Alles nur nach "Scharf schalten" und mit Bestätigung.
+ */
+@Composable
+fun VzeSection() {
+    val status by VzeMx.status.collectAsState()
+    val busy by VzeMx.busy.collectAsState()
+    val lines by AppLog.flow.collectAsState()
+    var armed by remember { mutableStateOf(Prefs.vzeArmed) }
+    var rules by remember { mutableStateOf(Prefs.vzeRules.ifBlank { GatewayRouting.DEFAULT_RULES }) }
+    var tpl by remember { mutableStateOf(Prefs.vzeTemplate.ifBlank { BapSign.DEFAULT_TEMPLATE }) }
+    var speed by remember { mutableStateOf(Prefs.vzeSpeed.toString()) }
+    var iv by remember { mutableStateOf(Prefs.vzeIntervalMs.toString()) }
+    var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
+    var signing by remember { mutableStateOf(VzeMx.signing) }
+
+    val rulesErr = try { GatewayRouting.parseRules(rules); null } catch (e: Exception) { e.message }
+    val tplErr = BapSign.check(tpl)
+    val spd = speed.toIntOrNull()?.takeIf { it in 5..250 }
+
+    Section("VZE über MX+ (Tempolimitschild)", Icons.Rounded.Traffic, subtitle = status, collapsible = true, startOpen = false) {
+        Hint("Schickt das Tempolimit als VZE-Schild an den Tacho: Gateway-Routing (Diagnose-CAN → Kombi-Bus) einrichten und BAP-Frames über den MX+ senden. Nutzt den OBD-Adapter aus dem Bereich darüber; OBD-Pollen pausiert dabei.")
+        Hint("Schreibt ins Gateway! Vorher „Backup lesen“. Rückweg: „Routing zurücknehmen“ + Zündung aus/an.", color = Warn)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Scharf schalten", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Switch(armed, { armed = it; Prefs.vzeArmed = it })
+        }
+        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+
+        Text("1. Gateway-Routing", style = MaterialTheme.typography.titleSmall)
+        OutlinedTextField(rules, { rules = it; Prefs.vzeRules = it }, Modifier.fillMaxWidth(), label = { Text("Regeln: slot quelle ziel rx tx") },
+            isError = rulesErr != null, supportingText = { Text(rulesErr ?: "Busse: diag airbag kombi info eps ext") },
+            textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton(onClick = { VzeMx.backup() }, enabled = armed && !busy) { Text("Backup lesen") }
+            Button(onClick = {
+                val r = GatewayRouting.parseRules(rules)
+                confirm = "${r.size} Regel(n) ins Gateway schreiben?\n" + r.joinToString("\n") {
+                    "Regel ${it.slot}: ${GatewayRouting.BUS_NAME[it.src]} %08X → ${GatewayRouting.BUS_NAME[it.dst]} %08X".format(it.rx, it.tx)
+                } to { VzeMx.setupRouting(r) }
+            }, enabled = armed && !busy && rulesErr == null) { Text("Einrichten") }
+        }
+        OutlinedButton(onClick = {
+            val slots = GatewayRouting.parseRules(rules).map { it.slot }
+            confirm = "Regeln ${slots.joinToString()} abschalten (enable=0)?" to { VzeMx.clearRouting(slots) }
+        }, enabled = armed && !busy && rulesErr == null) { Text("Routing zurücknehmen") }
+
+        Text("2. Testschild", style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(speed, { speed = it.filter(Char::isDigit).take(3); it.toIntOrNull()?.let { v -> Prefs.vzeSpeed = v } },
+                Modifier.width(110.dp), label = { Text("km/h") }, singleLine = true, isError = spd == null)
+            OutlinedTextField(iv, { iv = it.filter(Char::isDigit).take(5); it.toIntOrNull()?.let { v -> Prefs.vzeIntervalMs = v.coerceIn(50, 10000) } },
+                Modifier.width(120.dp), label = { Text("alle ms") }, singleLine = true)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (v in listOf(30, 50, 70, 100, 120)) TextButton(onClick = { speed = v.toString(); Prefs.vzeSpeed = v }) { Text("$v") }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton(onClick = { VzeMx.sendOnce(tpl, spd!!) }, enabled = armed && !busy && spd != null && tplErr == null) { Text("Einmal senden") }
+            Button(onClick = {
+                VzeMx.toggleContinuous(tpl, spd!!, (iv.toLongOrNull() ?: 500L).coerceIn(50, 10000)); signing = !signing
+            }, enabled = armed && spd != null && tplErr == null && (signing || !busy)) { Text(if (signing) "Dauersenden stoppen" else "Dauersenden") }
+        }
+        OutlinedTextField(tpl, { tpl = it; Prefs.vzeTemplate = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp),
+            label = { Text("Frame-Vorlage (CAN-ID Daten, {SPD} {SPD5} {SPD10})") }, isError = tplErr != null,
+            supportingText = { Text(tplErr ?: "Belegung ist eine Annahme – mit Mitschnitt eines VZE-Autos abgleichen") },
+            textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
+        spd?.let { s -> if (tplErr == null) Hint(BapSign.build(tpl, s).joinToString("\n") { it.stpx() }) }
+        TextButton(onClick = { tpl = BapSign.DEFAULT_TEMPLATE; Prefs.vzeTemplate = ""; rules = GatewayRouting.DEFAULT_RULES; Prefs.vzeRules = "" }) { Text("Vorbelegung") }
+
+        Text("Debug-Protokoll", style = MaterialTheme.typography.titleSmall)
+        Text(lines.filter { it.contains("VZE") }.takeLast(60).joinToString("\n").ifEmpty { "noch nichts" },
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 10.sp))
+        Hint("Komplett in debug.log (Werkzeuge > Logs > Exportieren).")
+    }
+
+    confirm?.let { (text, action) ->
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text("Bestätigen") },
+            text = { Column { Text(text, fontFamily = FontFamily.Monospace, fontSize = 12.sp) } },
+            confirmButton = { TextButton(onClick = { confirm = null; action() }) { Text("Ausführen") } },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Abbrechen") } },
+        )
+    }
+}

@@ -28,6 +28,7 @@ class App : Application() {
         LimitService.appCtx = this
         PhoneSensors.init(this)
         ObdSource.init(this)
+        de.mib2mods.aafahrzeug.vze.VzeMx.init(this)
         FlashService.channel(this)
         LinkManager.init(this)
         AppLog.log("AppConnect+ ${BuildConfig.VERSION_NAME} gestartet")
