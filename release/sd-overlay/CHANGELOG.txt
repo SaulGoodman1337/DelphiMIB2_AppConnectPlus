@@ -3,12 +3,19 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 03.12.2026, 22:55 – aktuelle Pakete
+Stand 03.12.2026, 23:00 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-03 23:00  gesamttest: RC50-AA6U Standard (Ausgabepuffer pace, aus), RC49 Rueckfall, RC47 entfernt
+  - RC50-AA6U (xrcoa7 ea20b35, sha d6bc6f52): wie RC49 plus aa.cfg-Schluessel pace=0|20..150 ms
+    (Ausgabepuffer gegen Ruckeln). Standard pace=0 = Verhalten exakt wie RC49 (Daniel: "Ja, aber
+    Standard aus"). Kontrollzeilen P in jitter.log.
+  - GEM: "Ausgabepuffer gegen Ruckeln pace (ms, RC50)" mit aus/40/60/80/100 (Seite jetzt 10 Eintraege).
+  - Schalter AA_RC50 (aktiv), AA_RC49 Rueckfall.
+
 2026-12-03 22:55  gesamttest: rvcdyn Binary ef67c686 (b2dyn7 b953c95), win_perm-Fix
   - Wie aakompakt: kein SET VISIBLE/ZORDER mehr; das Fenster entsteht nur bei vis=1/force und
     wird beim Ausblenden zerstoert. cfg, Menue und boot-Zeile unveraendert.
