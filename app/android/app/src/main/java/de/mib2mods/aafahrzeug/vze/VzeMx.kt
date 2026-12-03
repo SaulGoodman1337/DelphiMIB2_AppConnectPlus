@@ -77,7 +77,7 @@ object VzeMx {
                 if (!Prefs.vzeArmed) throw IOException("nicht scharf geschaltet")
                 val dev = adapter()?.getRemoteDevice(Prefs.obdDevice.ifEmpty { throw IOException("kein Adapter gewählt") })
                     ?: throw IOException("Bluetooth aus")
-                adapter()?.cancelDiscovery()
+                try { adapter()?.cancelDiscovery() } catch (_: SecurityException) { }   // braucht ab Android 12 BLUETOOTH_SCAN; fuer gekoppelte Geraete unnoetig
                 _status.value = "$name: verbinde ..."
                 sock = dev.createRfcommSocketToServiceRecord(SPP)
                 withContext(Dispatchers.IO) { sock!!.connect() }
@@ -165,7 +165,7 @@ object VzeMx {
                 val frames = BapSign.build(template, speed)
                 val dev = adapter()?.getRemoteDevice(Prefs.obdDevice.ifEmpty { throw IOException("kein Adapter gewählt") })
                     ?: throw IOException("Bluetooth aus")
-                adapter()?.cancelDiscovery()
+                try { adapter()?.cancelDiscovery() } catch (_: SecurityException) { }   // braucht ab Android 12 BLUETOOTH_SCAN; fuer gekoppelte Geraete unnoetig
                 sock = dev.createRfcommSocketToServiceRecord(SPP)
                 withContext(Dispatchers.IO) { sock!!.connect() }
                 val s = Session(sock!!)
