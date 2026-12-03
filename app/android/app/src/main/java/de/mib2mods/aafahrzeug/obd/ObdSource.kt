@@ -147,7 +147,7 @@ object ObdSource {
             try {
                 val dev: BluetoothDevice = adapter()?.getRemoteDevice(Prefs.obdDevice) ?: throw IOException("Bluetooth aus")
                 _status.value = "verbinde mit ${dev.name ?: dev.address} ..."
-                adapter()?.cancelDiscovery()
+                try { adapter()?.cancelDiscovery() } catch (_: SecurityException) { }   // braucht ab Android 12 BLUETOOTH_SCAN; fuer gekoppelte Geraete unnoetig
                 sock = dev.createRfcommSocketToServiceRecord(SPP)
                 sock.connect()
                 val c = Conn(sock)
