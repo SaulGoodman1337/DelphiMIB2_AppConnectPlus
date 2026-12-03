@@ -1,0 +1,42 @@
+--- a/release/sd-karte-neu/mods/bin/menu/menu.sh	2026-12-03 15:19:07.950658228 +0000
++++ b/release/sd-karte-neu/mods/bin/menu/menu.sh	2026-12-03 15:19:07.967186701 +0000
+@@ -44,6 +44,7 @@
+ #   menu.sh cp restart [force]     CarPlay neu starten (liest mods/bin/cp neu; force: auch mit iPhone)
+ #   menu.sh cp status              CarPlay-Zustand
+ #   menu.sh restart [force]        Android Auto neu starten (force: auch mit Telefon)
++#   menu.sh rvc test|live [s]|stop|status|set <k> <v>   Rueckfahrkamera dynamische Linien, Stufe 1 (mods/bin/rvcdyn)
+ #   menu.sh backup start fs0|voll  Full-Backup auf die Karte (mods/bin/backup, nur lesend): fs0 oder fs0 + eMMC
+ #   menu.sh backup status|verify|list|check   Fortschritt, letztes Backup pruefen, Liste, Platz
+ #   menu.sh reboot                 Radio jetzt neu starten (mods/bin/reboot/reboot.sh, VIPCmd tdev r 4)
+@@ -1414,6 +1415,21 @@
+             cpc profile "Profil-Log" "aus" 0 1
+         fi
+ 
++        if [ -f $XBIN/rvcdyn/rvcdyn.sh ]; then
++            RV=$(ksh $XBIN/rvcdyn/rvcdyn.sh get variant 1); RS=$(ksh $XBIN/rvcdyn/rvcdyn.sh get sign 1)
++            scr "Rueckfahrkamera Linien (Test)" "AA Module"
++            item "Test starten: danach R einlegen (Probe 1-6 + Live)" "rvc test"
++            item "Nur Live-Test 60 s (Lenkrad drehen)" "rvc live 60"
++            item "Overlay sofort beenden" "rvc stop"
++            item "Ergebnis anzeigen (rvcdyn.log)" "rvc status"
++            item "Live mit Variante 1 (Standard)$(mark "$RV" 1)" "rvc set variant 1"
++            item "Live mit Variante 2 (layer 1)$(mark "$RV" 2)" "rvc set variant 2"
++            item "Live mit Variante 3 (layer 2)$(mark "$RV" 3)" "rvc set variant 3"
++            item "Live mit Variante 4 (DPY_OPS)$(mark "$RV" 4)" "rvc set variant 4"
++            item "Lenkrichtung normal$(mark "$RS" 1)" "rvc set sign 1"
++            item "Lenkrichtung gespiegelt$(mark "$RS" -1)" "rvc set sign -1"
++        fi
++
+         if [ -f $XBIN/backup/backup.sh ]; then
+             BS=$(awk 'NR==1 { gsub(/["%]/, ""); print substr($0, 1, 44) }' 2>/dev/null < $M/log/backup.status)
+             scr "Backup: ${BS:-noch keins}" "AA Module"
+@@ -1509,6 +1525,9 @@
+ keys)     do_keys "$1" "$2" "$3"; rc=$? ;;
+ cp)       do_cp "$1" "$2" "$3"; rc=$? ;;
+ app)      do_app "$1" "$2"; rc=$? ;;
++rvc)      [ -n "$SD" ] && [ -f $XBIN/rvcdyn/rvcdyn.sh ] || { echo "FEHLER: mods/bin/rvcdyn fehlt auf der Karte"; exit 1; }
++          log "Rueckfahrkamera-Linien: $*"
++          ksh $XBIN/rvcdyn/rvcdyn.sh "$1" "$2" "$3"; rc=$? ;;
+ hmilat)   need_card
+           [ -f $XBIN/hmilat/hmilat.sh ] || { echo "FEHLER: mods/bin/hmilat fehlt auf der Karte"; exit 1; }
+           case "$1" in
