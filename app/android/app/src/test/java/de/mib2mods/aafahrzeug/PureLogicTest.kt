@@ -119,5 +119,9 @@ class PureLogicTest {
         assertEquals(listOf(0x67, 0x03, 0x12, 0x34, 0x56, 0x78), GatewayRouting.parseUds("67 03 12 34 56 78", 0x27).toList())
         try { GatewayRouting.parseUds("7F 27 35", 0x27); fail() } catch (e: GatewayRouting.UdsError) { assertTrue(e.message!!.contains("NRC 35")) }
         try { GatewayRouting.parseUds("NO DATA", 0x22); fail() } catch (e: GatewayRouting.UdsError) { }
+        // responsePending vor der endgueltigen Antwort
+        assertEquals(listOf(0x6E, 0x05, 0xF0), GatewayRouting.parseUds("7F 2E 78\n6E 05 F0", 0x2E).toList())
+        try { GatewayRouting.parseUds("7F 2E 78", 0x2E); fail() } catch (e: GatewayRouting.UdsError) { assertTrue(e.message!!.contains("NRC 78")) }
+        try { GatewayRouting.parseUds("7F 2E 78 7F 2E 31", 0x2E); fail() } catch (e: GatewayRouting.UdsError) { assertTrue(e.message!!.contains("NRC 31")) }
     }
 }

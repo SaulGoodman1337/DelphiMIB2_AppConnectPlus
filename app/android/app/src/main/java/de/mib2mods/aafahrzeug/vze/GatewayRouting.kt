@@ -97,6 +97,10 @@ object GatewayRouting {
     }
 
     /** UDS-Dienst zum Lesen einer Regel (Backup): 22 <DID hi> <DID lo>. */
+    /** Werkstattcode (DID 0xF198, 6 Byte). Das Gateway prueft den Inhalt nicht. */
+    val WORKSHOP_CODE = intArrayOf(0, 0, 0, 0, 0, 0)
+    fun workshopCodeRequest(): IntArray = intArrayOf(0x2E, 0xF1, 0x98) + WORKSHOP_CODE
+
     fun readRequest(slot: Int): IntArray {
         val did = didOf(slot)
         return intArrayOf(0x22, (did shr 8) and 0xFF, did and 0xFF)
@@ -172,7 +176,13 @@ object GatewayRouting {
             if (Regex("^[0-9A-F]:$").matches(t)) continue
             if (t.length == 2) t.toIntOrNull(16)?.let { all += it }
         }
-        val data = if (len in 1..all.size) all.subList(0, len) else all
+        var data: List<Int> = if (len in 1..all.size) all.subList(0, len) else all
+        // "7F <SID> 78" = responsePending (Gateway schreibt ins EEPROM). Davor
+        // stehende Pending-Meldungen ueberspringen; bleibt nichts, ist die
+        // endgueltige Antwort noch nicht da.
+        var pending = false
+        while (data.size >= 3 && data[0] == 0x7F && data[2] == 0x78) { data = data.drop(3); pending = true }
+        if (pending && data.isEmpty()) throw UdsError("Antwort ausstehend (NRC 78, responsePending)")
         if (data.size >= 3 && data[0] == 0x7F) throw UdsError("negative Antwort NRC %02X auf Dienst %02X".format(data[2], data[1]))
         val pos = data.indexOf(service + 0x40)
         if (pos < 0) throw UdsError("keine positive Antwort (${data.joinToString(" ") { "%02X".format(it) }})")
