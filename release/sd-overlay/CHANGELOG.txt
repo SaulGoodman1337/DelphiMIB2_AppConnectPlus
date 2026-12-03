@@ -3,12 +3,20 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 03.12.2026, 22:40 – aktuelle Pakete
+Stand 03.12.2026, 22:55 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-03 22:55  gesamttest: RC47-AA6R als Standard (Ruckel-Messung), RC46 Rueckfall, RC45 entfernt
+  - RC47-AA6R (xrcoa7 13c7d08, PR #81, sha c3c122bb): wie RC46 plus aa.cfg-Schluessel jitter=1.
+    Schreibt je Videobild Handy-Zeitstempel und Ankunftszeit nach mods/log/jitter.log (ueber den
+    RAM-Puffer, ca. 2-3 KB/s bei 60 Bildern/s). Auswertung: tools/jitter_eval.py (Repo).
+  - Schalter AA_RC47 (aktiv), AA_RC46 als Rueckfall; RC45-AA6P und AA_RC45 entfernt.
+  - aa.cfg: jitter=1 ergaenzt, alle uebrigen gesamttest-Werte unveraendert.
+  - GEM: "Ruckel-Messung jitter (RC47, jitter.log)" auf der Seite "AA 6.x Zusatzmeldungen".
+
 2026-12-03 22:40  gesamttest: WLAN ohne Zuendung, neuer Anlauf (wlanhold, Schalter an)
   - Bisher: Code-Patch wlanign scheiterte am Radio immer mit "Server fault on msg pass"
     (Codeseiten von PhoneServer schreibgeschuetzt), deshalb seit 02.12. nicht mehr im Image.
