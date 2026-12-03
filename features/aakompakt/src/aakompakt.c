@@ -246,18 +246,25 @@ static void read_values(const cfg_t *c, vals_t *vv)
 }
 
 /* aa_vis: 1/0 gueltig gelesen, -1 Datei fehlt, -2 halber Stand (verwerfen) */
+static long g_vis_t = -1; /* t_ms des zuletzt gelesenen vollstaendigen Stands (jeder Schreibvorgang wird geloggt) */
+
 static int read_vis(const cfg_t *c, int *z)
 {
     FILE *f = fopen(c->vis_file, "r");
     char l[64];
     int vis = -2, have_t = 0;
+    long t = -1;
     if (!f) return -1;
     while (fgets(l, sizeof l, f)) {
         if (!strncmp(l, "vis=", 4)) vis = atoi(l + 4) ? 1 : 0;
         else if (!strncmp(l, "z=", 2) && z) *z = atoi(l + 2);
-        else if (!strncmp(l, "t_ms=", 5)) have_t = 1;
+        else if (!strncmp(l, "t_ms=", 5)) { have_t = 1; t = atol(l + 5); }
     }
     fclose(f);
+    if (have_t && vis >= 0 && t != g_vis_t) {
+        lg("aa_vis geschrieben: vis=%d z=%d t_ms=%ld", vis, z ? *z : -1, t);
+        g_vis_t = t;
+    }
     return have_t && vis >= 0 ? vis : -2;
 }
 
