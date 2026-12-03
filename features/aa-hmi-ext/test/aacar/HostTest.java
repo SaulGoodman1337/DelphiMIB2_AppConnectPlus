@@ -44,6 +44,10 @@ public class HostTest {
         check(Rvc.text(-4900, 0).equals("steer_deg10=-4900\nvis=0\n"), "rvc file text");
         check(Config.parse("").rvc && !Config.parse("rvc=0\n").rvc, "rvc default on, rvc=0 off");
         check(Component.LISTENERS[Component.FIRST_RVC_LISTENER][1].equals("CarParking"), "rvc listeners appended");
+        check(Rvc.vis(Boolean.TRUE, 1) == 1, "rvc vis on: engaged + valid");
+        check(Rvc.vis(Boolean.TRUE, 0) == 0 && Rvc.vis(Boolean.TRUE, 2) == 0, "rvc vis off: invalid flag");
+        check(Rvc.vis(Boolean.FALSE, 1) == 0 && Rvc.vis(null, 1) == 0, "rvc vis off: released / never sent");
+        check(Component.LISTENERS[Component.GENERAL][1].equals("GeneralVehicleStates"), "rvc reverse gear from GeneralVehicleStates tap");
 
         /* values */
         Values v = new Values();

@@ -13,7 +13,11 @@ import org.dsi.ifc.carvehiclestates.DynamicVehicleInfoHighFrequentViewOptions;
  * tap saw for updateDynamicVehicleInfoHighFrequent (no subscription, OEM delivery unchanged) and,
  * only when wheelAngle or vis changed, writes /ramdisk/sdmods/rvc (RAM only, .part + rename):
  *   steer_deg10=<wheelAngle*10>
- *   vis=0|1      1 while the reversing camera is shown (not known yet: always 0)
+ *   vis=0|1      1 while reverse gear is engaged with a valid flag
+ * vis comes from DSIGeneralVehicleStatesListener.updateReverseGear(boolean engaged, int validity),
+ * seen by the passive GeneralVehicleStates tap (OEM subscribers: OpsVpsHsmTarget,
+ * HsmTargetCarViewOption). vis=1 only while engaged=true and validity==1 (ATTRVALIDFLAG_VALID).
+ * Every reverse gear notification is logged at once with a millisecond time stamp.
  * Every 10 s it logs the HighFrequent update rate (tap count difference) to aacar.log.
  */
 final class Rvc implements Runnable {
@@ -21,12 +25,11 @@ final class Rvc implements Runnable {
     static final long PERIOD_MS = 40, RATE_MS = 10000;
 
     private final Component owner;
-    private int index = -1;
-    private int lastSteer = Integer.MIN_VALUE, lastVis = -1, lastCount;
+    static final String REVERSE = "updateReverseGear";
+    private int index = -1, revIndex = -1, revCount;
+    private int steer, lastSteer = Integer.MIN_VALUE, lastVis = -1, lastCount;
     private long lastRate;
     volatile boolean on = true;
-    /** Set by a later finding (CarParking/DisplayMgmt state); 0 until then. */
-    static volatile int vis;
 
     Rvc(Component owner) {
         this.owner = owner;
@@ -47,26 +50,26 @@ final class Rvc implements Runnable {
                 Thread.sleep(PERIOD_MS);
                 long now = System.currentTimeMillis();
                 if (!owner.rvcOn()) continue;
+                int vs = reverse(now);
                 Tap t = owner.vehicleTap();
-                if (t == null) continue;
-                if (index < 0) index = owner.methodIndex(0, Values.VS_HIGH);
-                if (index < 0) continue;
-                int count = t.count[index];
-                if (now - lastRate >= RATE_MS) {
-                    if (lastRate != 0) {
-                        long per = ((long) (count - lastCount) * 1000L) / (now - lastRate);
-                        owner.write(Str.c("rvc HighFrequent rate/s=", String.valueOf(per), Str.c(" steer_deg10=", String.valueOf(lastSteer), "")));
+                if (t != null && index < 0) index = owner.methodIndex(0, Values.VS_HIGH);
+                if (t != null && index >= 0) {
+                    int count = t.count[index];
+                    if (now - lastRate >= RATE_MS) {
+                        if (lastRate != 0) {
+                            long per = ((long) (count - lastCount) * 1000L) / (now - lastRate);
+                            owner.write(Str.c("rvc HighFrequent rate/s=", String.valueOf(per), Str.c(" steer_deg10=", String.valueOf(steer), Str.c(" vis=", String.valueOf(vs), ""))));
+                        }
+                        lastRate = now;
+                        lastCount = count;
                     }
-                    lastRate = now;
-                    lastCount = count;
+                    Object v = t.value[index];
+                    Object vo = owner.rawValue(CarFeed.HIGH_VO);
+                    if (v instanceof DynamicVehicleInfoHighFrequent
+                        && !(vo instanceof DynamicVehicleInfoHighFrequentViewOptions
+                             && !CarFeed.ok(((DynamicVehicleInfoHighFrequentViewOptions) vo).wheelAngle)))
+                        steer = ((DynamicVehicleInfoHighFrequent) v).wheelAngle * 10;
                 }
-                Object v = t.value[index];
-                if (!(v instanceof DynamicVehicleInfoHighFrequent)) continue;
-                Object vo = owner.rawValue(CarFeed.HIGH_VO);
-                if (vo instanceof DynamicVehicleInfoHighFrequentViewOptions
-                    && !CarFeed.ok(((DynamicVehicleInfoHighFrequentViewOptions) vo).wheelAngle)) continue;
-                int steer = ((DynamicVehicleInfoHighFrequent) v).wheelAngle * 10;
-                int vs = vis;
                 if (steer == lastSteer && vs == lastVis) continue;
                 lastSteer = steer;
                 lastVis = vs;
@@ -75,6 +78,31 @@ final class Rvc implements Runnable {
                 if (fails++ < 10) aahmi.Log.w("aacar rvc", e);
             }
         }
+    }
+
+    /**
+     * Reverse gear from the GeneralVehicleStates tap: 1 while engaged=true and validity==1.
+     * Logs every new notification (tap count changed) immediately with ms time stamp.
+     */
+    private int reverse(long now) {
+        Tap g = owner.generalTap();
+        if (g == null) return 0;
+        if (revIndex < 0) revIndex = owner.methodIndex(Component.GENERAL, REVERSE);
+        if (revIndex < 0) return 0;
+        int c = g.count[revIndex];
+        Object e = g.value[revIndex];
+        int valid = g.valid[revIndex];
+        int vs = vis(e, valid);
+        if (c != revCount) {
+            revCount = c;
+            owner.write(Str.c("rvc reverse engaged=", String.valueOf(e), Str.c(" v=", String.valueOf(valid),
+                Str.c(" vis=", String.valueOf(vs), Str.c(" t_ms=", String.valueOf(now), "")))));
+        }
+        return vs;
+    }
+
+    static int vis(Object engaged, int valid) {
+        return engaged instanceof Boolean && ((Boolean) engaged).booleanValue() && valid == 1 ? 1 : 0;
     }
 
     static String text(int steer, int vis) {
