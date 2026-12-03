@@ -33,7 +33,9 @@ PFDEV=$WSTACK/dev/pf
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null) [wlan] $*" >> $LOG; }
 
 PFCTL=""
-for p in /usr/sbin/pfctl /sbin/pfctl /proc/boot/pfctl /extbin/apps/usr/sbin/pfctl /extbin/apps/bin/pfctl; do
+# wie ssh-fw.sh: zuerst PATH (Befund 03.12.: ohne "command -v" fand wlan.sh pfctl nicht,
+# die Ports blieben zu und die App erreichte das Radio nicht)
+for p in $(command -v pfctl 2>/dev/null) /usr/sbin/pfctl /sbin/pfctl /proc/boot/pfctl /extbin/apps/usr/sbin/pfctl /extbin/apps/bin/pfctl; do
     [ -x "$p" ] && { PFCTL=$p; break; }
 done
 IFC=/extbin/apps/usr/bin/ifconfig; [ -x $IFC ] || IFC=ifconfig
@@ -43,8 +45,11 @@ running() { [ -f $RUN/aaappd.pid ] && kill -0 $(cat $RUN/aaappd.pid) 2>/dev/null
 fw_rules() { $PFCTL -p $PFDEV -sr 2>/dev/null; }
 # pfctl -sr zeigt "port = 7313"
 fw_has() { fw_rules | grep -q "port = $1 flags S/SA keep state"; }
+FWWARN=""
+fw_warn() { [ "$FWWARN" = "$1" ] || { log "$1"; FWWARN=$1; }; }
 fw_on() {
-    [ -n "$PFCTL" ] && [ -e $PFDEV ] || return 0
+    [ -n "$PFCTL" ] || { fw_warn "FEHLER: pfctl nicht gefunden, Ports $PORT/$RPORT bleiben in der WLAN-Firewall zu"; return 1; }
+    [ -e $PFDEV ] || { fw_warn "$PFDEV fehlt (WLAN-Stack nicht aktiv?)"; return 1; }
     fw_has $PORT && fw_has $RPORT && return 0
     fw_rules | grep -v -e "port = $PORT flags S/SA" -e "port = $RPORT flags S/SA" > $RUN/pf.active
     [ -s $RUN/pf.active ] || return 0
@@ -52,8 +57,8 @@ fw_on() {
         -v b="pass in quick proto tcp from any to any port $RPORT flags S/SA keep state" \
         '!done && $1 != "scrub" { print a; print b; done = 1 } { print } END { if (!done) { print a; print b } }' \
         < $RUN/pf.active > $RUN/pf.app
-    if $PFCTL -p $PFDEV -R -f $RUN/pf.app >$RUN/pf.err 2>&1; then
-        log "Ports $PORT und $RPORT in der WLAN-Firewall geoeffnet (nur RAM)"
+    if $PFCTL -p $PFDEV -R -f $RUN/pf.app >$RUN/pf.err 2>&1 && fw_has $PORT && fw_has $RPORT; then
+        log "Ports $PORT und $RPORT in der WLAN-Firewall geoeffnet (nur RAM, pfctl $PFCTL)"
     else
         log "Firewall-Regeln nicht gesetzt (OEM-Regeln bleiben): $(cat $RUN/pf.err)"
     fi
