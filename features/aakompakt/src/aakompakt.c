@@ -81,7 +81,7 @@ typedef struct {
     unsigned bg, fg, fg2, accent;   /* 0xAARRGGBB */
     int zorder, pipeline, sens, transp;
     int poll_ms, mode;              /* mode 0 nativ (libscreen), 1 OEM-iv mit BMP (Rueckfall) */
-    char values_file[128], car_file[128], vis_file[128], force_file[128], capture_file[128], title[48];
+    char win_name[64], values_file[128], car_file[128], vis_file[128], force_file[128], capture_file[128], title[48];
     char fields_raw[256];
     field_t f[MAXF];
     int nf;
@@ -147,7 +147,8 @@ static void cfg_defaults(cfg_t *c)
     /* Lage unten links (Schaetzung fuer 800x480 Coolwalk geteilt, mit GEM "Rahmen anzeigen" einstellen) */
     c->x = 88; c->y = 300; c->w = 340; c->h = 168; c->radius = 18; c->pad = 12; c->cols = 2;
     c->bg = 0xFF202124u; c->fg = 0xFFFFFFFFu; c->fg2 = 0xFFB4B8BEu; c->accent = 0xFF8AB4F8u;
-    c->zorder = 255; c->pipeline = -1; c->sens = 2; c->transp = -1;
+    c->zorder = -1; c->pipeline = -1;
+    strcpy(c->win_name, "DPY_PUBLIC_SPLASHSCREEN_TOPMOST"); c->sens = 2; c->transp = -1;
     c->poll_ms = 500; c->mode = 0;
     strcpy(c->values_file, "/ramdisk/sdmods/aaapp/values.txt");
     strcpy(c->car_file, "/ramdisk/sdmods/aa_car");
@@ -176,7 +177,7 @@ static void cfg_load(cfg_t *c, const char *path)
         I(enable); I(gate); I(x); I(y); I(w); I(h); I(radius); I(pad); I(cols);
         I(zorder); I(pipeline); I(sens); I(transp); I(poll_ms); I(mode);
         X(bg); X(fg); X(fg2); X(accent);
-        S(values_file); S(car_file); S(vis_file); S(force_file); S(capture_file); S(title);
+        S(win_name); S(values_file); S(car_file); S(vis_file); S(force_file); S(capture_file); S(title);
         else if (!strcmp(k, "fields")) snprintf(c->fields_raw, sizeof c->fields_raw, "%s", v);
 #undef I
 #undef X
@@ -539,7 +540,10 @@ static void scr_close_win(scr_t *s)
 static int scr_open_win(scr_t *s, const cfg_t *c)
 {
     int v, sz[2], i, rc;
-    const char *id = "aakompakt";
+    /* screen-cda ordnet Fenster ueber ID_STRING Ebenen zu. OEM iv setzt bei -z=255 "<wname>_TOPMOST"
+     * (Standard DPY_PUBLIC_SPLASHSCREEN) und KEIN ZORDER; ein eigener Name ("aakompakt", "rvcdyn") landete
+     * unsichtbar unter dem Bild (Befund rvcdyn, Testlog 03.12., ACP b2dyn7 97916d9). */
+    const char *id = c->win_name;
     void *bufs[2] = { 0, 0 };
     if (!s->ctx && s->create_context(&s->ctx, 0)) { lg("screen_create_context errno %d", errno); s->ctx = NULL; return -1; }
     if (s->create_window(&s->win, s->ctx)) { lg("screen_create_window errno %d", errno); s->win = NULL; return -1; }
@@ -566,7 +570,7 @@ static int scr_open_win(scr_t *s, const cfg_t *c)
         }
         memset(s->ptr[i], 0, (size_t)s->stride[i] * c->h);
     }
-    lg("Fenster %dx%d+%d+%d, stride %d, zorder %d, pipeline %d, sens %d", c->w, c->h, c->x, c->y, s->stride[0], c->zorder, c->pipeline, c->sens);
+    lg("Fenster %s %dx%d+%d+%d, stride %d, zorder %d, pipeline %d, sens %d", c->win_name, c->w, c->h, c->x, c->y, s->stride[0], c->zorder, c->pipeline, c->sens);
     return 0;
 }
 

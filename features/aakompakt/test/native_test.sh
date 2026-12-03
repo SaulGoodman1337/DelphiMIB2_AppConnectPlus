@@ -23,7 +23,8 @@ P=$!
 sleep 0.6
 grep -q "SET 51 0" $T/err || fail "Fenster nicht unsichtbar angelegt"
 grep -q "SET 57 2" $T/err || fail "Sensitivity NEVER fehlt"
-grep -q "SET 54 255" $T/err || fail "ZOrder 255 fehlt"
+grep -q "SETCV 20 DPY_PUBLIC_SPLASHSCREEN_TOPMOST" $T/err || fail "Fenstername TOPMOST fehlt"
+grep -q "SET 54 " $T/err && fail "ZOrder gesetzt (iv setzt keine)"
 grep -q "POST" $T/err && fail "ohne aa_vis gezeichnet"
 printf 'vis=1\nz=5\n' > $T/ram/aa_vis          # halber Stand (kein t_ms): verwerfen
 sleep 0.4
