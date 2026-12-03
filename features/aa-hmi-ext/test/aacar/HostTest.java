@@ -50,6 +50,9 @@ public class HostTest {
         check(v.get("out").equals("--"), "temperature state invalid");
         v.put(Values.KOMBI_COOL, temp(1, 89.6f), 2);
         check(v.get("cool").equals("--"), "dsi validity invalid");
+        v.put(Values.KOMBI_OIL, temp(2, 50f), 1);
+        check(v.get("oil").equals("<50") && v.render("Oel {oil}").equals("Oel <50"), "oil state 2 -> <50 (03.12.)");
+        v.put(Values.KOMBI_OIL, temp(1, 95.4f), 1);
         BCTankLevel tank = new BCTankLevel();
         tank.state = 1;
         tank.tankLevelValue = 37;
