@@ -33,7 +33,12 @@ public final class Component implements Runnable {
            sends no speed limit (checked 728 nav messages, protocol 1.3 and 1.7). */
         { "org.dsi.ifc.trafficregulation.DSITrafficRegulationListener", "TrafficRegulation" },
         { "org.dsi.ifc.cardriverassistance.DSICarDriverAssistanceListener", "DriverAssistance" },
+        /* reversing camera state for the dynamic lines (rvc): which notification comes when R is
+           engaged/released (VPS display / displayable rear view cam); logged on every change */
+        { "org.dsi.ifc.carparkingsystem.DSICarParkingSystemListener", "CarParking" },
+        { "org.dsi.ifc.displaymanagement.DSIDisplayManagementListener", "DisplayMgmt" },
     };
+    static final int FIRST_RVC_LISTENER = 5;
     static final long LOG_LIMIT = 4L * 1024 * 1024;
 
     private final Tap[] taps = new Tap[LISTENERS.length];
@@ -81,6 +86,7 @@ public final class Component implements Runnable {
         Log.i("aacar v1 running");
         for (int i = 0; i < typeIdx.length; i++) typeIdx[i] = -1;
         install();
+        Rvc.start(this);
         long t0 = System.currentTimeMillis(), lastCfg = 0, lastSummary = t0;
         for (;;) {
             try {
@@ -160,7 +166,8 @@ public final class Component implements Runnable {
                 values.put(key, v, valid);
                 if (!cfg.log) continue;
                 String text = Str.c("v=", String.valueOf(valid), " ", String.valueOf(v));
-                long min = key.indexOf("HighFrequent") >= 0 ? Math.max(cfg.logMs, 60000) : cfg.logMs;
+                long min = i >= FIRST_RVC_LISTENER ? 0
+                    : key.indexOf("HighFrequent") >= 0 ? Math.max(cfg.logMs, 60000) : cfg.logMs;
                 if (text.equals(lastText[i][m]) || now - lastLog[i][m] < min) continue;
                 lastText[i][m] = text;
                 lastLog[i][m] = now;
@@ -399,12 +406,35 @@ public final class Component implements Runnable {
     private final StringBuffer logBuf = new StringBuffer();
     private long logFlushed;
 
-    private void write(String msg) {
+    /** Also called from the rvc thread, hence one synchronized append per line. */
+    void write(String msg) {
         if (logSize > LOG_LIMIT) return;
-        logBuf.append(System.currentTimeMillis() / 1000);
-        logBuf.append(' ');
-        logBuf.append(msg);
-        logBuf.append('\n');
+        StringBuffer l = new StringBuffer();
+        l.append(System.currentTimeMillis() / 1000);
+        l.append(' ');
+        l.append(msg);
+        l.append('\n');
+        logBuf.append(l.toString());
+    }
+
+    /* accessors for the rvc thread (Rvc) */
+    boolean rvcOn() {
+        return cfg.rvc;
+    }
+
+    Tap vehicleTap() {
+        return taps[0];
+    }
+
+    Object rawValue(String method) {
+        return values.valid(method);
+    }
+
+    /** Method index of a listener method by name once collect() has resolved it, else -1. */
+    int methodIndex(int listener, String method) {
+        String[] n = names[listener];
+        for (int m = 0; m < n.length; m++) if (method.equals(n[m])) return m;
+        return -1;
     }
 
     /** Called once per loop: writes the collected lines when due. */
@@ -413,8 +443,11 @@ public final class Component implements Runnable {
         if (logBuf.length() < LOG_FLUSH_BYTES && now - logFlushed < LOG_FLUSH_MS) return;
         logFlushed = now;
         String p = path("/mods/log/aacar.log");
-        String chunk = logBuf.toString();
-        logBuf.setLength(0);
+        String chunk;
+        synchronized (logBuf) {
+            chunk = logBuf.toString();
+            logBuf.setLength(0);
+        }
         if (p == null) return;
         if (logSize < 0) logSize = new File(p).length();
         if (logSize > LOG_LIMIT) return;

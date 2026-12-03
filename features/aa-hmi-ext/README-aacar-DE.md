@@ -111,3 +111,28 @@ Die Standardseite zeigt deshalb nur Werte, die ankommen: `Oel {oil}  Wasser {coo
 - Seiten, Wechsel und Testbilder
 - `Tap` (gibt immer `true` zurück, Grenzen)
 - `ClusterHook.overrideAll` und die 70-Byte-Kürzung
+
+## Lenkwinkel für dynamische Rückfahrlinien (rvc=1, 03.12.2026)
+
+Anfrage aus dem Thread „Dynamische Rückfahrlinien per Lenkwinkel“. aa_car wird nur einmal pro Sekunde
+geschrieben, damit ruckelt das Overlay. Neu ist ein eigener Daemon-Thread `aacar-rvc` mit Priorität
+MIN_PRIORITY+1. Er liest alle 40 ms den letzten Wert, den der passive VehicleStates-Tap für
+`updateDynamicVehicleInfoHighFrequent` gesehen hat. Es gibt kein Abo, und die OEM-Zustellung bleibt
+unverändert.
+
+Ändert sich `wheelAngle` oder `vis`, schreibt der Thread `/ramdisk/sdmods/rvc` (nur RAM, über .part
+und rename) mit diesem Inhalt:
+
+    steer_deg10=<wheelAngle*10>
+    vis=0|1
+
+`vis` ist vorerst immer 0. Der Thread schreibt nur, wenn die ViewOption für wheelAngle gültig ist.
+Alle 10 s steht im aacar.log die Rate der HighFrequent-Meldungen pro Sekunde
+(`rvc HighFrequent rate/s=`).
+
+Zusätzlich hängt aacar an `DSICarParkingSystemListener` („CarParking“) und
+`DSIDisplayManagementListener` („DisplayMgmt“). Jede Änderung dieser beiden wird ohne Drosselung
+geloggt. So zeigt aacar.log, welche Meldung beim Einlegen und Auslegen von R kommt. Daraus wird
+später `vis` abgeleitet.
+
+GEM: `menu/menu-aacar-rvc.patch`, Seite „AA Lenkwinkel (Rückfahrlinien)“.

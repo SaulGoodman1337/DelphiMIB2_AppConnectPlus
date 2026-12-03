@@ -40,6 +40,11 @@ public class HostTest {
         check(t.before("x", 0, 9999, args) && t.overflow == 1, "tap out of range");
         check(t.before("x", 0, 3, null) && t.count[3] == 1, "tap null args");
 
+        /* rvc (dynamic reversing lines) */
+        check(Rvc.text(-4900, 0).equals("steer_deg10=-4900\nvis=0\n"), "rvc file text");
+        check(Config.parse("").rvc && !Config.parse("rvc=0\n").rvc, "rvc default on, rvc=0 off");
+        check(Component.LISTENERS[Component.FIRST_RVC_LISTENER][1].equals("CarParking"), "rvc listeners appended");
+
         /* values */
         Values v = new Values();
         check(v.get("oil").equals("--") && v.render("Oel {oil}").equals("Oel --"), "empty");
