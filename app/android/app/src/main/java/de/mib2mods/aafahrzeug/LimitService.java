@@ -47,7 +47,20 @@ import org.json.JSONObject;
  * Data © OpenStreetMap contributors, ODbL.
  */
 public final class LimitService extends Service implements LocationListener {
-    static final String OVERPASS = "https://overpass-api.de/api/interpreter";
+    /**
+     * Overpass servers, tried in turn: overpass-api.de is often overloaded in the
+     * morning (HTTP 429/504 or a 25 s read timeout, test 03.12. "keine OSM-Daten"),
+     * then the next mirror answers. The last working one is tried first next time.
+     */
+    static final String[] OVERPASS = {
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    };
+    static volatile int server = 0;
+    /** Last error of a load, shown instead of "keine OSM-Daten" until a load succeeds. */
+    volatile String lastErr = null;
     static final String CHANNEL = "limit";
     static final int RADIUS = 400, RELOAD = 250;
 
@@ -203,7 +216,7 @@ public final class LimitService extends Service implements LocationListener {
         OsmLimit.Match m = OsmLimit.match(ways, l.getLatitude(), l.getLongitude(),
             l.hasBearing() ? l.getBearing() : -1, l.hasSpeed() ? l.getSpeed() : 0);
         String v = m == null ? null : OsmLimit.text(m.limit);
-        if (m == null) status = ways.isEmpty() ? (loading ? "lade OSM" : "keine OSM-Daten") : "keine Strasse in der Naehe";
+        if (m == null) status = ways.isEmpty() ? (loading ? "lade OSM" : lastErr != null ? lastErr : "keine Strassen im Umkreis (OSM leer)") : "keine Strasse in der Naehe";
         else if (v == null) status = "Strasse ohne maxspeed (" + m.way.highway + ")";
         else status = "OSM " + m.way.highway + ", " + Math.round(m.dist) + " m";
         if (v == null ? current == null : v.equals(current)) {
@@ -262,14 +275,16 @@ public final class LimitService extends Service implements LocationListener {
         loading = true;
         net.execute(() -> {
             try {
-                List<OsmLimit.Way> w = fetch(lat, lon);
+                List<OsmLimit.Way> w = fetchAny(lat, lon);
                 ways = w;
+                lastErr = null;
                 cLat = lat;
                 cLon = lon;
                 cTime = System.currentTimeMillis();
             } catch (Exception e) {
                 failUntil = System.currentTimeMillis() + 30_000;
-                status = "OSM nicht erreichbar (" + e.getClass().getSimpleName() + ": " + e.getMessage() + ")";
+                lastErr = "OSM nicht erreichbar (" + e.getMessage() + ")";
+                status = lastErr;
             } finally {
                 loading = false;
             }
@@ -297,11 +312,42 @@ public final class LimitService extends Service implements LocationListener {
         return u.openConnection();
     }
 
-    static List<OsmLimit.Way> fetch(double lat, double lon) throws Exception {
-        String q = "[out:json][timeout:20];way(around:" + RADIUS + "," + lat + "," + lon + ")[highway~\"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|road)$\"];out tags geom;";
-        HttpURLConnection c = de.mib2mods.aafahrzeug.core.Net.open(OVERPASS);
-        c.setConnectTimeout(10000);
-        c.setReadTimeout(25000);
+    /** Tries every Overpass server once, starting with the last one that worked. */
+    static List<OsmLimit.Way> fetchAny(double lat, double lon) throws Exception {
+        StringBuilder errs = new StringBuilder();
+        for (int i = 0; i < OVERPASS.length; i++) {
+            int k = (server + i) % OVERPASS.length;
+            long t0 = System.currentTimeMillis();
+            try {
+                List<OsmLimit.Way> w = fetch(OVERPASS[k], lat, lon);
+                if (k != server) de.mib2mods.aafahrzeug.core.AppLog.log("OSM: Server " + host(OVERPASS[k]) + " antwortet (" + w.size() + " Strassen, " + (System.currentTimeMillis() - t0) + " ms)");
+                server = k;
+                return w;
+            } catch (Exception e) {
+                String m = host(OVERPASS[k]) + ": " + e.getClass().getSimpleName() + (e.getMessage() == null ? "" : " " + e.getMessage())
+                    + " nach " + (System.currentTimeMillis() - t0) + " ms";
+                de.mib2mods.aafahrzeug.core.AppLog.log("OSM-Fehler " + m);
+                if (errs.length() > 0) errs.append("; ");
+                errs.append(m);
+            }
+        }
+        throw new java.io.IOException(de.mib2mods.aafahrzeug.core.Net.internet() == null
+            ? "kein Mobilfunk-Internet: " + errs : errs.toString());
+    }
+
+    static String host(String url) {
+        try {
+            return new URL(url).getHost();
+        } catch (Exception e) {
+            return url;
+        }
+    }
+
+    static List<OsmLimit.Way> fetch(String overpass, double lat, double lon) throws Exception {
+        String q = "[out:json][timeout:12];way(around:" + RADIUS + "," + lat + "," + lon + ")[highway~\"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|road)$\"];out tags geom;";
+        HttpURLConnection c = de.mib2mods.aafahrzeug.core.Net.open(overpass);
+        c.setConnectTimeout(8000);
+        c.setReadTimeout(15000);
         c.setDoOutput(true);
         c.setRequestProperty("User-Agent", "AppConnectPlus/" + BuildConfig.VERSION_NAME + " (Android Auto car app)");
         c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");

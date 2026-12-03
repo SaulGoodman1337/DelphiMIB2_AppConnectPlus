@@ -72,7 +72,7 @@ public final class RadioFiles {
     private final List<Answer> writeErrors = new ArrayList<>();
     private int seq = (int) (System.nanoTime() & 0x7fff);
     int timeoutMs = 4000;
-    int pollMs = 40;
+    public int pollMs = 40;
     /** Bytes per WRITE; falls back to 4000 when 8000-byte frames do not get through. */
     int writeChunk = 8000;
     public volatile String lastStatus = "";

@@ -4,6 +4,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -72,14 +74,16 @@ import de.mib2mods.aafahrzeug.obd.ObdSource
  * Seitenverhaeltnis 800x480 wie das Radio). Aenderungen gelten sofort auch im
  * Auto.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun DashboardTab() {
     val pages by DashConfig.pages.collectAsState()
+    val compact by DashConfig.compact.collectAsState()
     var sel by remember { mutableIntStateOf(0) }
     var rename by remember { mutableStateOf<Int?>(null) }
     val density = LocalDensity.current.density
     val renderer = remember { DashRenderer(density * 0.75f) }
+    val compactRenderer = remember { DashRenderer(density * 0.75f) }
     var frame by remember { mutableLongStateOf(0L) }
     DisposableEffect(Unit) {
         LinkManager.acquire(); ObdSource.acquire(); PhoneSensors.acquire()
@@ -97,7 +101,7 @@ fun DashboardTab() {
         item {
             Column(Modifier.padding(start = 4.dp, top = 8.dp)) {
                 Text("Dashboard", style = MaterialTheme.typography.headlineMedium)
-                Hint("Zweite App in Android Auto: „AC+ Dashboard“. Tippen auf die Vorschau oder die Pfeile im Auto blättern die Seiten.")
+                Hint("Zweite App in Android Auto: „AC+ Dashboard“. Wischen, Tippen oder die Pfeile im Auto blättern die Seiten. Im geteilten Bildschirm (Kachel) zeigt es automatisch die Kompaktansicht.")
             }
         }
         item {
@@ -147,6 +151,36 @@ fun DashboardTab() {
                         Icon(Icons.Rounded.RestartAlt, null); Spacer(Modifier.width(6.dp)); Text("Standard")
                     }
                 }
+            }
+        }
+
+        item {
+            Column(Modifier.padding(start = 4.dp, top = 12.dp)) {
+                Text("Kompaktansicht (geteilter Bildschirm)", style = MaterialTheme.typography.titleMedium)
+                Hint("Bis zu ${DashConfig.MAX_COMPACT} Werte als große Zahlen mit Balken. Erscheint, wenn das Dashboard in Android Auto nur eine Kachel hat. Reihenfolge = Reihenfolge der Auswahl.")
+            }
+        }
+        item {
+            Box(Modifier.fillMaxWidth().aspectRatio(2.1f).clip(RoundedCornerShape(20.dp))) {
+                Canvas(Modifier.fillMaxSize()) {
+                    if (frame < 0) return@Canvas
+                    drawIntoCanvas { c -> compactRenderer.drawCompact(c.nativeCanvas, 0f, 0f, size.width, size.height, compact) }
+                }
+            }
+        }
+        item {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (d in Signals.all()) {
+                    val on = d.key in compact
+                    FilterChip(selected = on, onClick = {
+                        DashConfig.saveCompact(if (on) compact - d.key else compact + d.key)
+                    }, enabled = on || compact.size < DashConfig.MAX_COMPACT, label = { Text(d.label) })
+                }
+            }
+        }
+        item {
+            OutlinedButton(onClick = { DashConfig.saveCompact(DashConfig.COMPACT_DEFAULT) }) {
+                Icon(Icons.Rounded.RestartAlt, null); Spacer(Modifier.width(6.dp)); Text("Kompakt: Standard")
             }
         }
     }

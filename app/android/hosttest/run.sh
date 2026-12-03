@@ -3,7 +3,12 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd); src=$here/../app/src/main/java/de/mib2mods/aafahrzeug
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
-javac -d "$t" "$src/OsmLimit.java" "$here/OsmLimitTest.java" "$src/WsLink.java" "$here/WsLinkTest.java" "$src/RadioFiles.java" "$here/RadioFilesTest.java"
+javac -d "$t" "$src/OsmLimit.java" "$here/OsmLimitTest.java" "$src/WsLink.java" "$here/WsLinkTest.java" "$src/RadioFiles.java" "$here/RadioFilesTest.java" \
+  "$src/DirectTransport.java" "$here/DirectTransportTest.java"
 java -cp "$t" de.mib2mods.aafahrzeug.OsmLimitTest
 java -cp "$t" de.mib2mods.aafahrzeug.WsLinkTest
 java -cp "$t" de.mib2mods.aafahrzeug.RadioFilesTest
+# WLAN-Direktverbindung gegen das echte aaappd v3 (fuer den Host gebaut)
+gcc -O2 -w -o "$t/aaappd" "$here/../../radio/aaappd/aaappd.c"
+mkdir "$t/d"
+java -cp "$t" de.mib2mods.aafahrzeug.DirectTransportTest "$t/aaappd" "$t/d"

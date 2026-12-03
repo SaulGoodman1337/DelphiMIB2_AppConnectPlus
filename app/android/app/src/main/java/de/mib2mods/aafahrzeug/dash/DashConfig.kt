@@ -34,6 +34,27 @@ object DashConfig {
     private val _pages = MutableStateFlow(load())
     val pages: StateFlow<List<DashPage>> = _pages
 
+    /**
+     * Kompaktansicht fuer kleine Flaechen (geteilter AA-Bildschirm, Karte als
+     * Kachel): bis zu 8 Werte als Zahlenkacheln. Eigene Auswahl, unabhaengig von
+     * den Seiten. Reihenfolge = Anzeige.
+     */
+    const val MAX_COMPACT = 8
+    val COMPACT_DEFAULT = listOf("gps.speed", "limit", "v.oil", "v.gbx", "v.volt", "v.out", "v.range", "obd.coolant")
+    private val _compact = MutableStateFlow(loadCompact())
+    val compact: StateFlow<List<String>> = _compact
+
+    private fun loadCompact(): List<String> {
+        val t = Prefs.sp.getString("dash_compact", "") ?: ""
+        return if (t.isBlank()) COMPACT_DEFAULT else t.split(',').filter { it.isNotBlank() }.take(MAX_COMPACT)
+    }
+
+    fun saveCompact(keys: List<String>) {
+        val k = keys.take(MAX_COMPACT)
+        Prefs.sp.edit().putString("dash_compact", k.joinToString(",")).apply()
+        _compact.value = k
+    }
+
     private fun load(): List<DashPage> = try {
         val t = Prefs.dashConfig
         if (t.isBlank()) DEFAULT else parse(t).ifEmpty { DEFAULT }

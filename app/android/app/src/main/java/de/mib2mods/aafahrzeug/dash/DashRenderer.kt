@@ -159,7 +159,7 @@ class DashRenderer(private val density: Float = 1f) {
         val shown = step(a, target, lo, hi, now, dt)
         val frac = ((shown - lo) / (hi - lo)).coerceIn(0.0, 1.0).toFloat()
         val warn = def.warn != null && target != null && target >= def.warn
-        val text = if (target == null) "--" else fmt(target, def.decimals)
+        val text = valueText(s, target, def)
         val pad = min(w, h) * 0.06f
         val ix = x + pad; val iy = y + pad; val iw = w - 2 * pad; val ih = h - 2 * pad
         card(c, ix, iy, iw, ih, warn)
@@ -168,6 +168,98 @@ class DashRenderer(private val density: Float = 1f) {
             GaugeStyle.NEEDLE -> needle(c, ix, iy, iw, ih, frac, text, def, lo, hi, warn, target == null)
             GaugeStyle.BAR -> bar(c, ix, iy, iw, ih, frac, text, def, warn, target == null)
             GaugeStyle.DIGITAL -> digital(c, ix, iy, iw, ih, a, text, def, lo, hi, warn, target == null)
+        }
+    }
+
+    /** "--" ohne Wert; Texte wie "<50" (Oel unter Anzeigegrenze) unveraendert, sonst Zahl. */
+    private fun valueText(s: de.mib2mods.aafahrzeug.data.Sample?, target: Double?, def: SignalDef): String = when {
+        target == null -> "--"
+        s != null && (s.text.startsWith("<") || s.text.startsWith(">")) -> s.text.trim()
+        else -> fmt(target, def.decimals)
+    }
+
+    /**
+     * Kompaktansicht: Zahlenkacheln fuer kleine Flaechen (geteilter Bildschirm).
+     * Jede Kachel: Name oben, grosse Zahl mit Einheit, unten ein duenner
+     * animierter Balken (Skala des Signals), rot ab Warnschwelle.
+     */
+    fun drawCompact(c: Canvas, x0: Float, y0: Float, w: Float, h: Float, keys: List<String>, now: Long = System.currentTimeMillis()) {
+        val dt = if (lastFrame == 0L) 0.016 else min(0.2, (now - lastFrame) / 1000.0)
+        lastFrame = now
+        val key = "compact:" + keys.joinToString()
+        if (key != pageKey) { pageKey = key; pageStart = now }
+        background(c, x0, y0, w, h)
+        val n = keys.size
+        if (n == 0) { center(c, "Keine Werte gewählt (Handy-App, Dashboard)", x0 + w / 2, y0 + h / 2, 14f * density, textDim); return }
+        val wide = w / h > 1.3f
+        val cols = when {
+            n <= 2 -> n
+            n <= 4 -> if (wide) n else 2
+            n <= 6 -> 3
+            else -> 4
+        }
+        val rows = (n + cols - 1) / cols
+        val cw = w / cols
+        val ch = h / rows
+        for (i in 0 until n) {
+            val r = i / cols
+            val inRow = if (r == rows - 1) n - r * cols else cols
+            val off = (cols - inRow) * cw / 2
+            tile(c, keys[i], i, x0 + off + (i % cols) * cw, y0 + r * ch, cw, ch, now, dt)
+        }
+    }
+
+    private fun tile(c: Canvas, k: String, i: Int, x: Float, y: Float, w: Float, h: Float, now: Long, dt: Double) {
+        val def = Signals.def(k) ?: SignalDef(k, k, "", 0.0, 100.0)
+        val lo = def.min
+        val hi = if (def.max <= lo) lo + 1 else def.max
+        val s = DataHub.get(k)
+        val target = s?.value
+        val a = anims.getOrPut("c$i:$k") { Anim() }
+        val shown = step(a, target, lo, hi, now, dt)
+        val frac = ((shown - lo) / (hi - lo)).coerceIn(0.0, 1.0).toFloat()
+        val warn = def.warn != null && target != null && target >= def.warn
+        val dim = target == null
+        val pad = min(w, h) * 0.05f
+        val ix = x + pad; val iy = y + pad; val iw = w - 2 * pad; val ih = h - 2 * pad
+        card(c, ix, iy, iw, ih, warn)
+        // Name
+        lp.textAlign = Paint.Align.LEFT
+        lp.color = textDim
+        lp.textSize = min(ih * 0.17f, 15f * density * 1.4f)
+        val lx = ix + iw * 0.08f
+        var label = def.label
+        while (label.length > 3 && lp.measureText(label) > iw * 0.84f) label = label.dropLast(2) + "…"
+        c.drawText(label, lx, iy + ih * 0.24f, lp)
+        // Zahl + Einheit
+        val text = valueText(s, target, def)
+        tp.textAlign = Paint.Align.LEFT
+        tp.textSize = ih * 0.44f
+        val unitSize = ih * 0.17f
+        lp.textSize = unitSize
+        val unitW = if (def.unit.isEmpty()) 0f else lp.measureText(" " + def.unit)
+        while (tp.textSize > 8f && tp.measureText(text) + unitW > iw * 0.86f) tp.textSize *= 0.92f
+        tp.color = if (dim) textDim else if (warn) warnC else textMain
+        val by = iy + ih * 0.72f
+        c.drawText(text, lx, by, tp)
+        if (def.unit.isNotEmpty()) {
+            lp.color = textDim
+            c.drawText(" " + def.unit, lx + tp.measureText(text), by, lp)
+        }
+        // Balken
+        val bh = max(3f * density, ih * 0.05f)
+        val bx = lx; val bw = iw * 0.84f; val bt = iy + ih * 0.84f
+        rect.set(bx, bt, bx + bw, bt + bh)
+        p.style = Paint.Style.FILL
+        p.shader = null
+        p.color = track
+        c.drawRoundRect(rect, bh / 2, bh / 2, p)
+        if (!dim) {
+            rect.set(bx, bt, bx + max(bh, bw * frac), bt + bh)
+            p.shader = if (warn) null else LinearGradient(bx, 0f, bx + bw, 0f, accentA, accentB, Shader.TileMode.CLAMP)
+            p.color = warnC
+            c.drawRoundRect(rect, bh / 2, bh / 2, p)
+            p.shader = null
         }
     }
 

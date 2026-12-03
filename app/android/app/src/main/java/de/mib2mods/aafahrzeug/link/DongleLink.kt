@@ -6,16 +6,27 @@ import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.Build
+import de.mib2mods.aafahrzeug.DirectTransport
 import de.mib2mods.aafahrzeug.RadioFiles
 import de.mib2mods.aafahrzeug.WsLink
 import de.mib2mods.aafahrzeug.core.AppLog
 import de.mib2mods.aafahrzeug.core.Prefs
+import java.io.FileNotFoundException
 import java.io.IOException
 import java.net.Inet4Address
 import java.net.SocketTimeoutException
 
 /**
- * Einziger Weg zum Radio: der Tunnel im Android-Auto-Datenstrom ueber den
+ * Wege zum Radio (ab 1.0.2 zwei, automatische Auswahl):
+ *
+ * 1. WLAN direkt (bevorzugt): Ist das Radio Client im aa-proxy-WLAN (gleiches
+ *    Netz wie das Handy) und laeuft dort aaappd v3 (Karte: Schalter
+ *    WLAN_DIREKT), liest die App ueber den Tunnel ram/aaapp/wlan.txt mit der
+ *    Radio-Adresse, prueft per TCP 7315 ("P"-Ping -> "aaappd 3") und schickt
+ *    danach alle Anfragen direkt (DirectTransport, gleiches Dateiprotokoll).
+ *    Jeder Fehler auf dem Direktweg schaltet sofort auf den Tunnel zurueck;
+ *    alle 30 s wird der Direktweg erneut versucht.
+ * 2. Tunnel (Rueckfall, immer vorhanden): im Android-Auto-Datenstrom ueber den
  * Wireless-AA-Dongle (aa-proxy-rs mit WASM-Hook mib2link, Radio AndroidAuto
  * RC43+ mit link=1). Der fruehere Direktweg zu aaappd ueber Bluetooth-PAN
  * oder ein gemeinsames WLAN ist seit 1.0 entfernt.
@@ -152,9 +163,92 @@ class DongleLink private constructor(private val app: Context) {
      * Eine rohe Anfrage an den Hook ("?", "get", "b:<base64>" oder
      * "key=value"), fuer RadioFiles. Wirft bei Netzfehlern und Timeouts.
      */
+    @Volatile private var direct: DirectTransport? = null
+    @Volatile var directStatus = "noch nicht versucht"
+        private set
+
+    /** True, solange der Direktweg ueber WLAN offen ist. */
+    fun isDirect(): Boolean = direct?.isOpen() == true
+
+    /** Kurzname des aktiven Wegs fuer die Oberflaeche. */
+    fun way(): String = direct?.takeIf { it.isOpen() }?.let { "WLAN direkt ${it.host}" } ?: "Tunnel"
+
+    @Synchronized
+    private fun fallback(reason: String) {
+        val d = direct ?: return
+        direct = null
+        d.close(reason)
+        files?.pollMs = 40
+        directStatus = "getrennt: $reason"
+        AppLog.log("WLAN direkt ${d.host} getrennt ($reason), weiter ueber den Tunnel")
+    }
+
+    /** Direktweg schliessen (Android Auto getrennt, Schalter aus). */
+    fun dropDirect(reason: String) = fallback(reason)
+
+    /**
+     * Versucht den Direktweg: Adresse aus ram/aaapp/wlan.txt (ueber den Tunnel),
+     * dann TCP-Verbindung ueber das WLAN des Handys. Gibt den Stand als Text zurueck.
+     */
+    fun tryDirect(): String {
+        if (!Prefs.wlanDirect) { dropDirect("in der App ausgeschaltet"); return "aus (Werkzeuge)" }
+        if (isDirect()) return "aktiv"
+        val n = wifi() ?: return "kein WLAN am Handy".also { directStatus = it }
+        val txt = try {
+            files().readText(RadioPaths.WLAN)
+        } catch (e: FileNotFoundException) {
+            return setDirect("Radio meldet keine WLAN-Adresse (Schalter WLAN_DIREKT aus oder Radio nicht im aa-proxy-WLAN)")
+        } catch (e: IOException) {
+            return setDirect("wlan.txt nicht lesbar: ${e.message}")
+        }
+        val info = DirectTransport.WlanInfo.parse(txt)
+            ?: return setDirect("Radio hat keine WLAN-Adresse (${txt.trim()})")
+        // Adressen im eigenen Netz zuerst (Radio und Handy im selben aa-proxy-WLAN)
+        val cm = app.getSystemService(ConnectivityManager::class.java)
+        val mine = cm?.getLinkProperties(n)?.linkAddresses?.mapNotNull { (it.address as? Inet4Address)?.address }.orEmpty()
+        fun same(ip: String) = mine.any { m ->
+            val p = ip.split('.'); p.size == 4 && (0..2).all { i -> (m[i].toInt() and 255).toString() == p[i] }
+        }
+        val order = info.ips.sortedBy { if (same(it)) 0 else 1 }
+        var last = ""
+        for (ip in order) {
+            try {
+                val dt = DirectTransport(ip, info.rport, 1500) { s -> n.bindSocket(s) }
+                synchronized(this) {
+                    direct = dt
+                    files?.pollMs = 3
+                }
+                AppLog.log("WLAN direkt aktiv: $ip:${info.rport} (${dt.hello})")
+                return setDirect("aktiv: $ip:${info.rport}", quiet = true)
+            } catch (e: IOException) {
+                last = "$ip: ${e.message}"
+            }
+        }
+        return setDirect("Radio-WLAN ${order.joinToString(",")} nicht erreichbar ($last), Tunnel bleibt")
+    }
+
+    private fun setDirect(s: String, quiet: Boolean = false): String {
+        if (!quiet && s != directStatus) AppLog.log("WLAN direkt: $s")
+        directStatus = s
+        return s
+    }
+
     @Synchronized
     @Throws(IOException::class)
     fun raw(payload: String): String {
+        direct?.let { dt ->
+            if (!LinkManager.aaConnected) { fallback("Android Auto getrennt"); throw IOException("Android Auto ist nicht verbunden: keine Verbindung zum Radio") }
+            if (dt.isOpen()) {
+                try {
+                    val r = dt.request(payload)
+                    lastOk = System.currentTimeMillis()
+                    lastAa = true
+                    return r
+                } catch (e: IOException) {
+                    fallback(e.message ?: dt.closeReason())
+                }
+            } else fallback(dt.closeReason())
+        }
         try {
             val r = conn().request(TOPIC, payload, 4000)
             lastOk = System.currentTimeMillis()
@@ -183,6 +277,7 @@ class DongleLink private constructor(private val app: Context) {
         val r = raw("?")
         hookInfo = r
         status = when {
+            r.contains(" direct") -> "WLAN direkt aktiv (${direct?.host ?: "?"})"
             r.contains(" aa=1") -> "Tunnel aktiv"
             r.startsWith("ok") -> "Dongle bereit, Android Auto laeuft nicht ueber den Dongle"
             else -> "Dongle meldet: $r"
@@ -201,7 +296,7 @@ class DongleLink private constructor(private val app: Context) {
         val r = raw(message)
         if (r.startsWith("ok")) {
             sent++
-            status = if (r.contains(" aa=1")) "Tunnel aktiv" else "Dongle bereit, Android Auto laeuft nicht ueber den Dongle"
+            status = if (r.contains(" direct")) "WLAN direkt aktiv (${direct?.host ?: "?"})" else if (r.contains(" aa=1")) "Tunnel aktiv" else "Dongle bereit, Android Auto laeuft nicht ueber den Dongle"
             r.contains(" aa=1")
         } else {
             failed++; status = "Dongle lehnt ab: $r"; false

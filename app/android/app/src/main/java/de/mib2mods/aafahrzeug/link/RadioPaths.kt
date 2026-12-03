@@ -36,4 +36,9 @@ object RadioPaths {
     /** Befehle an die HMI-Komponente aaapp (z. B. rdk_set), Antwort in res.txt. */
     const val CMD = "ram/aaapp/cmd.txt"
     const val RES = "ram/aaapp/res.txt"
+    /**
+     * WLAN-Adressen des Radios von aaappd v3 (alle 5 s): "ip=<a>[,<b>] rport=7315 ...".
+     * Nur vorhanden, wenn auf der Karte mods/config/schalter/WLAN_DIREKT an ist.
+     */
+    const val WLAN = "ram/aaapp/wlan.txt"
 }
