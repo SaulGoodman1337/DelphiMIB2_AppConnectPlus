@@ -46,7 +46,7 @@
 #   menu.sh cp restart [force]     CarPlay neu starten (liest mods/bin/cp neu; force: auch mit iPhone)
 #   menu.sh cp status              CarPlay-Zustand
 #   menu.sh restart [force]        Android Auto neu starten (force: auch mit Telefon)
-#   menu.sh rvc test|live [s]|stop|status|set <k> <v>   Rueckfahrkamera dynamische Linien, Stufe 1 (mods/bin/rvcdyn)
+#   menu.sh rvc show [s]|start|down|stop|status|set <k> <v>|test   Rueckfahrkamera dynamische Linien (mods/bin/rvcdyn, Stufe 2 nativ)
 #   menu.sh backup start fs0|voll  Full-Backup auf die Karte (mods/bin/backup, nur lesend): fs0 oder fs0 + eMMC
 #   menu.sh backup status|verify|list|check   Fortschritt, letztes Backup pruefen, Liste, Platz
 #   menu.sh reboot                 Radio jetzt neu starten (mods/bin/reboot/reboot.sh, VIPCmd tdev r 4)
@@ -625,7 +625,7 @@ CARCFG_REL=config/aacar.cfg
 car_get() { O=$CFG; CFG=$M/$CARCFG_REL; cfg_get "$1"; CFG=$O; }
 do_car() {
     need_card
-    case "$1=$2" in show=[012]|test=[012]|log=[01]|phone=[01]) ;; *) say "FEHLER: car show 0|1|2, car test 0|1|2, car log 0|1 oder car phone 0|1"; return 1 ;; esac
+    case "$1=$2" in show=[012]|test=[012]|log=[01]|phone=[01]|rvc=[01]) ;; *) say "FEHLER: car show 0|1|2, car test 0|1|2, car log 0|1, car phone 0|1 oder car rvc 0|1"; return 1 ;; esac
     [ -f $M/$CARCFG_REL ] || { say "FEHLER: mods/config/aacar.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
     O=$CFG; CFG=$M/$CARCFG_REL; NORAM=1
     cfg_edit "$1" "$2" set; r=$?
@@ -642,6 +642,8 @@ do_car() {
     log=1) say "Fahrzeugwerte-Logger an: mods/log/aacar.log (Seite AA Logs)." ;;
     phone=0) say "Telefonmenue im Kombi zeigt wieder die normalen Favoriten." ;;
     phone=1) say "Telefonmenue im Kombi zeigt die Werteliste (list1..list6 in mods/config/aacar.cfg). Auswahl ruft nie an; bei Anruf echte Anzeige." ;;
+    rvc=1) say "Lenkwinkel fuer die Rueckfahrlinien: alle 40 ms nach /ramdisk/sdmods/rvc (nur RAM)." ;;
+    rvc=0) say "Lenkwinkel fuer die Rueckfahrlinien aus (rvcdyn nimmt dann aa_car, 1 x pro Sekunde)." ;;
     esac
     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
     hmi_on || say "HINWEIS: die HMI-Erweiterung ist noch nicht installiert (Seite AA Schalter)."
@@ -1347,6 +1349,10 @@ do_gen() {
             item "Logger an (log=1)$(mark "$CL" 1)" "car log 1"
             item "Logger aus (log=0)$(mark "$CL" 0)" "car log 0"
             item "aacar.log anzeigen (letzte 60 Zeilen)" "log car"
+            CR=$(car_get rvc); CR=${CR:-1}
+            scr "AA Lenkwinkel (Rueckfahrlinien)" "AA Module"
+            item "Lenkwinkel schnell, alle 40 ms (rvc=1)$(mark "$CR" 1)" "car rvc 1"
+            item "Lenkwinkel aus (rvc=0)$(mark "$CR" 0)" "car rvc 0"
         fi
 
         if [ -f $M/$KEYCFG_REL ]; then
@@ -1428,18 +1434,16 @@ do_gen() {
         fi
 
         if [ -f $XBIN/rvcdyn/rvcdyn.sh ]; then
-            RV=$(ksh $XBIN/rvcdyn/rvcdyn.sh get variant 1); RS=$(ksh $XBIN/rvcdyn/rvcdyn.sh get sign 1)
-            scr "Rueckfahrkamera Linien (Test)" "AA Module"
-            item "Test starten: danach R einlegen (Probe 1-6 + Live)" "rvc test"
-            item "Nur Live-Test 60 s (Lenkrad drehen)" "rvc live 60"
-            item "Overlay sofort beenden" "rvc stop"
-            item "Ergebnis anzeigen (rvcdyn.log)" "rvc status"
-            item "Live mit Variante 1 (Standard)$(mark "$RV" 1)" "rvc set variant 1"
-            item "Live mit Variante 2 (layer 1)$(mark "$RV" 2)" "rvc set variant 2"
-            item "Live mit Variante 3 (layer 2)$(mark "$RV" 3)" "rvc set variant 3"
-            item "Live mit Variante 4 (DPY_OPS)$(mark "$RV" 4)" "rvc set variant 4"
+            RE=$(ksh $XBIN/rvcdyn/rvcdyn.sh get enable 1); RS=$(ksh $XBIN/rvcdyn/rvcdyn.sh get sign 1)
+            scr "Rueckfahrkamera Linien" "AA Module"
+            item "Linien 90 s anzeigen: danach R einlegen, lenken" "rvc show 90"
+            item "Dienst an (Standard, ab Start bereit)$(mark "$RE" 1)" "rvc set enable 1"
+            item "Dienst aus$(mark "$RE" 0)" "rvc set enable 0"
             item "Lenkrichtung normal$(mark "$RS" 1)" "rvc set sign 1"
             item "Lenkrichtung gespiegelt$(mark "$RS" -1)" "rvc set sign -1"
+            item "Linien sofort ausblenden" "rvc stop"
+            item "Status und Log anzeigen" "rvc status"
+            item "Alter Test Stufe 1 (iv, Varianten 1-6)" "rvc test"
         fi
 
         if [ -f $XBIN/backup/backup.sh ]; then
