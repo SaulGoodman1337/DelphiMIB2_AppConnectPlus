@@ -555,7 +555,8 @@ static int scr_open_win(scr_t *s, const cfg_t *c)
     sz[0] = c->x; sz[1] = c->y; s->set_win_iv(s->win, SP_POSITION, sz);
     sz[0] = c->w; sz[1] = c->h; s->set_win_iv(s->win, SP_SIZE, sz);
     s->set_win_iv(s->win, SP_BUFFER_SIZE, sz);
-    v = 0; s->set_win_iv(s->win, SP_VISIBLE, &v);
+    /* KEIN SCREEN_PROPERTY_VISIBLE: das darf nur der Window-Manager (HMI). sloginfo 03.12.: "win_perm: unauthorized
+     * window request ... unauthorized set property pname 51/54". Sichtbarkeit = Fenster anlegen bzw. zerstoeren. */
     if (c->sens >= 0) { /* Beruehrungen an AA durchreichen (2 = SCREEN_SENSITIVITY_NEVER) */
         v = c->sens; rc = s->set_win_iv(s->win, SP_SENSITIVITY, &v);
         if (rc) lg("SENSITIVITY %d rc %d errno %d (Beruehrung wird ggf. vom Overlay geschluckt)", c->sens, rc, errno);
@@ -696,6 +697,7 @@ int main(int argc, char **argv)
         lg("libscreen-Fenster nicht moeglich -> Rueckfall mode=1 (OEM-iv)");
         c.mode = 1;
     }
+    if (scr.win) scr_close_win(&scr);   /* Probe ok; das Fenster existiert nur, solange es sichtbar sein soll */
     memset(&last, 0, sizeof last);
     while (!g_quit) {
         long now = now_ms();
@@ -715,10 +717,8 @@ int main(int argc, char **argv)
                 lg("cfg neu: %d Felder, %dx%d+%d+%d, gate %d", c.nf, c.w, c.h, c.x, c.y, c.gate);
                 if (!c.enable) { lg("enable=0, Ende"); break; }
                 if (oldmode == 1 && c.mode == 0) c.mode = 1; /* einmal gescheitert: bleibt beim Rueckfall */
-                if (c.mode == 0) {
-                    scr_close_win(&scr);
-                    if (scr_open_win(&scr, &c)) { lg("Fenster neu fehlgeschlagen -> mode=1"); c.mode = 1; }
-                } else iv_kill();
+                if (c.mode == 0) scr_close_win(&scr);   /* wird beim naechsten Zeichnen mit neuer Lage angelegt */
+                else iv_kill();
                 shown = -1; dirty = 1; memset(&last, 0, sizeof last);
             }
         }
@@ -735,6 +735,11 @@ int main(int argc, char **argv)
             read_values(&c, &vv);
             if (memcmp(&vv, &last, sizeof vv) || cal != last_cal) dirty = 1;
         }
+        if (c.mode == 0 && vis && !scr.win) {
+            if (scr_open_win(&scr, &c)) { lg("Fenster anlegen fehlgeschlagen -> mode=1"); c.mode = 1; }
+            cur = 0; dirty = 1;
+        }
+        if (c.mode == 0 && !vis && scr.win) scr_close_win(&scr);
         if (vis && dirty) {
             canvas_t cv;
             if (c.mode == 0) {
@@ -751,24 +756,18 @@ int main(int argc, char **argv)
             last = vv; last_cal = cal; dirty = 0; frames++;
         }
         if (vis != shown) {
-            if (c.mode == 0) {
-                int v = vis;
-                scr.set_win_iv(scr.win, SP_VISIBLE, &v);
-                scr.flush(scr.ctx, 0);
-            } else if (!vis) iv_kill();
+            if (c.mode == 1 && !vis) iv_kill();
             lg("sichtbar=%d (aa_vis=%d z=%d force=%d cal=%d gate=%d) frames=%d", vis, aavis, z, f, cal, c.gate, frames);
             if (!vis) dirty = 1; /* beim naechsten Einblenden frisch zeichnen */
             shown = vis;
         }
         /* Bildschirmfoto auf Anforderung (GEM) */
         if (!access(c.capture_file, F_OK)) {
-            int v = 0;
             unlink(c.capture_file);
             if (c.mode == 0 && scr.lib) {
-                if (shown == 1) { scr.set_win_iv(scr.win, SP_VISIBLE, &v); scr.flush(scr.ctx, 0); usleep(150000); }
+                if (scr.win) { scr_close_win(&scr); usleep(150000); dirty = 1; }   /* eigene Kachel nicht mitfotografieren */
                 ncap++;
                 if (capture(&scr, &c, 0, ncap) && capture(&scr, &c, 8, ncap)) lg("capture: kein Bildschirmfoto moeglich");
-                if (shown == 1) { v = 1; scr.set_win_iv(scr.win, SP_VISIBLE, &v); scr.flush(scr.ctx, 0); }
             } else lg("capture: nur im nativen Modus");
         }
         usleep(100000);
