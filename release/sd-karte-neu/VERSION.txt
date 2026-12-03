@@ -1,1 +1,1 @@
-gesamttest 2026-12-03 RC47-AA6R (Ruckel-Messung) neue Kartenstruktur, WLAN-Direkt, WLAN ohne Zuendung, HMI-Jar d2b6a3d0, rvcdyn Stufe 2
+gesamttest 2026-12-03 RC48-AA6S neue Kartenstruktur, WLAN-Direkt, WLAN ohne Zuendung, HMI-Jar d2b6a3d0, rvcdyn Stufe 2, aakompakt
