@@ -85,7 +85,11 @@ do_run() {
 
     # eigener DVFS-Client (nur Statusabfrage), registriert sich als /dev/dvfs_client_N
     DEV=""; DPID=""
-    if [ -x "$DVC" ]; then
+    # Befund 03.12.2026: zweimal blieb die Messung genau hier haengen (Lebenszeichen "Vorbereitung",
+    # danach nichts, hmilat.err leer). Der DVFS-Client ist darum nur noch mit Schalter
+    # mods/config/schalter/HMI_LAT_DVFS dabei; ohne ihn fehlen nur Takt/DVFS-Stufe/Temperatur.
+    if [ -x "$DVC" ] && [ -f $XSW/HMI_LAT_DVFS ]; then
+        echo "$(ts) DVFS-Client startet ($DVC)" >> $LIVE
         ls /dev 2>/dev/null | awk '/^dvfs_client_/' > $W/dev.before
         DCB=" $(pids_of dvfs_client)"   # Client des ThermalManager nie beenden
         $DVC >$W/dvfs.err 2>&1 &
@@ -104,6 +108,7 @@ do_run() {
     echo "$(ts) Schnappschuss fertig" >> $LIVE
     J9P=$(pids_of j9); J9P=${J9P%% *}
     SL0=$(sloginfo 2>/dev/null | awk 'END{print NR}')
+    echo "$(ts) j9 ${J9P:-?}, sloginfo ${SL0:-?} Zeilen, starte Messschleife" >> $LIVE
 
     # hogs parallel, eine Tabelle je Sekunde
     HPID=""

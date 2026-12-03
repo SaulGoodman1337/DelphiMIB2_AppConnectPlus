@@ -5,7 +5,8 @@ gesamttest vom 03.12.2026 20:05 MEZ, Grundlage wie `sd-gesamttest-rc46-20261203`
 - **WLAN-Direktverbindung zur App** (`mods/bin/wlan`, aaappd v3 + wlan.sh): Schalter `mods/config/schalter/WLAN_DIREKT` (an, im GEM unter „AA Bluetooth / WLAN“ schaltbar). Ports 7313 (HTTP) und 7315 (Direkt-TCP für AppConnect+ ab 1.0.2), Firewall-Regeln nur im RAM, Log `mods/log/wlan.log`.
 - **HMI-Jar ee726f61**: kaltes Öl (≤ 50 °C) zeigt „<50“ statt „--“ ({oil} in der MFA, v.oil für die App). Davor: Jar 5e607d72 mit Fahrt-Fixes, aanav rb_guess=0, rb_text=1, predict=1.
 - **Rückfahrkamera dynamische Linien, Stufe 1 (Test)** (`mods/bin/rvcdyn`, `mods/config/rvcdyn.cfg`): nur auf Tastendruck im GEM, Seite „Rueckfahrkamera Linien (Test)“ unter AA Module.
-- **HMI_LAT-Fix**: Messung schreibt jetzt sofort ein Lebenszeichen, Fehler nach `mods/log/hmilat.err`, Start/Ende in boot.log.
+- **HMI_LAT-Fix**: Messung ohne DVFS-Client (nur mit Schalter HMI_LAT_DVFS), Lebenszeichen und Zwischenschritte in hmilat-live.txt, Fehler nach `mods/log/hmilat.err`.
+- **Auto-Neustart nach HMI-Installation**: reboot.sh stellt die Anforderung auch ohne Startvermerk im hmi-ext.log.
 
 Noch nicht am Radio getestet. Per App: delphi.sh tauscht mods/ selbst, Logs bleiben. Per PC: mods/ ersetzen, mods/log behalten.
-ZIP-SHA-256 beginnt mit 64d8289a. Quelle: `release/sd-karte-neu`, CHANGELOG im ZIP.
+ZIP-SHA-256 beginnt mit 93a12d6f. Quelle: `release/sd-karte-neu`, CHANGELOG im ZIP.
