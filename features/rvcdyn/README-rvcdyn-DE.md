@@ -58,6 +58,9 @@ Ergebnis Stufe 1 (Daniel, 03.12.): Varianten 1–5 sichtbar, Lenken ±490° ok, 
   libscreen per `dlopen` (kein Link gegen VW-Bibliotheken). Property-Nummern aus OEM-AndroidAuto/iv belegt.
 - Fenster nur über dem Linienbereich (`win_x=0 win_y=170 win_w=740 win_h=262`): das X der Kamera oben rechts und
   das Einstell-Symbol unten rechts liegen außerhalb und bleiben bedienbar (Stufe 1 deckte das ganze Display ab).
+- Fenstername `DPY_PUBLIC_SPLASHSCREEN_TOPMOST` (`win_name`), keine Z-Order: screen-cda ordnet Fenster über den
+  Namen einer Ebene zu, OEM-iv hängt bei `-z=255` `_TOPMOST` an den Namen und setzt selbst keine Z-Order. Mit dem
+  Namen „rvcdyn“ (Karte ae25e525) war das Fenster trotz VISIBLE=1 unter dem Kamerabild (Log 03.12. 22:33).
 - Eingabe alle 40 ms: `/ramdisk/sdmods/rvc` (`steer_deg10=`, `vis=`), sonst `aa_car` (1 Hz). Die schnelle
   Datei schreibt aacar mit `rvc=1` (beim HMI-Thread angefragt).
 - Sichtbar nur bei `vis=1` (HMI meldet Kameraansicht, kommt mit aacar) oder per GEM „Linien 90 s anzeigen“
