@@ -143,7 +143,7 @@ static void parse_fields(cfg_t *c)
 static void cfg_defaults(cfg_t *c)
 {
     memset(c, 0, sizeof *c);
-    c->enable = 1; c->gate = 1;
+    c->enable = 0; c->gate = 1;
     /* Lage unten links (Schaetzung fuer 800x480 Coolwalk geteilt, mit GEM "Rahmen anzeigen" einstellen) */
     c->x = 88; c->y = 300; c->w = 340; c->h = 168; c->radius = 18; c->pad = 12; c->cols = 2;
     c->bg = 0xFF202124u; c->fg = 0xFFFFFFFFu; c->fg2 = 0xFFB4B8BEu; c->accent = 0xFF8AB4F8u;
