@@ -8,6 +8,7 @@ import android.content.Context
 import de.mib2mods.aafahrzeug.core.AppLog
 import de.mib2mods.aafahrzeug.core.Prefs
 import de.mib2mods.aafahrzeug.obd.ObdSource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -61,6 +62,49 @@ object VzeMx {
 
     private fun log(t: String) = AppLog.log("VZE: $t")
 
+    // --- Verbindung: bleibt zwischen Aktionen offen ---------------------------
+    // Der MX+ nimmt nur eine Bluetooth-Verbindung an und braucht nach dem
+    // Trennen einige Sekunden, bis er wieder annimmt ("read failed, socket might
+    // closed"). Darum bleibt die Verbindung nach einer Aktion IDLE_MS offen und
+    // die nächste Aktion nutzt sie weiter; erst danach geht der Adapter ans
+    // OBD-Pollen zurück.
+    private const val IDLE_MS = 90_000L
+    private var link: Pair<BluetoothSocket, Session>? = null
+    private var idleJob: Job? = null
+
+    private suspend fun session(name: String): Session {
+        idleJob?.cancel(); idleJob = null
+        link?.let { return it.second }
+        val resumeObd = ObdSource.hardStop()
+        val dev = adapter()?.getRemoteDevice(Prefs.obdDevice.ifEmpty { throw IOException("kein Adapter gewählt") })
+            ?: throw IOException("Bluetooth aus")
+        try { adapter()?.cancelDiscovery() } catch (_: SecurityException) { }   // braucht ab Android 12 BLUETOOTH_SCAN; fuer gekoppelte Geraete unnoetig
+        _status.value = "$name: verbinde ..."
+        val sock = withContext(Dispatchers.IO) { connectWithRetry(dev, dev.createRfcommSocketToServiceRecord(SPP), resumeObd) }
+        val s = Session(sock)
+        try { s.init() } catch (e: Exception) { try { sock.close() } catch (_: Exception) {}; throw e }
+        link = sock to s
+        return s
+    }
+
+    private fun closeLink(why: String) {
+        idleJob?.cancel(); idleJob = null
+        link?.let { (sock, _) ->
+            try { sock.close() } catch (_: Exception) {}
+            log("MX+-Verbindung getrennt ($why)")
+        }
+        link = null
+        ObdSource.resume()
+    }
+
+    private fun scheduleIdleClose() {
+        idleJob?.cancel()
+        idleJob = scope.launch {
+            delay(IDLE_MS)
+            mutex.withLock { closeLink("${IDLE_MS / 1000} s ohne Aktion") }
+        }
+    }
+
     /** Ein Vorgang mit exklusivem Adapter; pausiert OBD, meldet Fortschritt. */
     private fun op(name: String, block: suspend Session.() -> String) {
         scope.launch {
@@ -71,33 +115,30 @@ object VzeMx {
             _busy.value = true
             _status.value = "$name ..."
             log("== $name ==")
-            val resumeObd = ObdSource.hardStop()
-            var sock: BluetoothSocket? = null
+            var ok = false
             try {
                 if (!Prefs.vzeArmed) throw IOException("nicht scharf geschaltet")
-                val dev = adapter()?.getRemoteDevice(Prefs.obdDevice.ifEmpty { throw IOException("kein Adapter gewählt") })
-                    ?: throw IOException("Bluetooth aus")
-                try { adapter()?.cancelDiscovery() } catch (_: SecurityException) { }   // braucht ab Android 12 BLUETOOTH_SCAN; fuer gekoppelte Geraete unnoetig
-                _status.value = "$name: verbinde ..."
-                sock = dev.createRfcommSocketToServiceRecord(SPP)
-                withContext(Dispatchers.IO) { sock = connectWithRetry(dev, sock!!, resumeObd) }
-                val s = Session(sock!!)
-                s.init()
-                val r = s.block()
+                val r = session(name).block()
                 _status.value = r
                 log("fertig: $r")
+                ok = true
+            } catch (e: CancellationException) {
+                log("$name abgebrochen")
             } catch (e: Exception) {
                 val m = "$name: ${e.message}"
                 _status.value = m
                 log("FEHLER $m")
             } finally {
-                try { sock?.close() } catch (_: Exception) {}
+                // Nach einem Fehler ist der Adapterzustand unklar -> neu verbinden.
+                if (ok) scheduleIdleClose() else closeLink("nach Fehler")
                 _busy.value = false
-                ObdSource.resume()
                 mutex.unlock()
             }
         }
     }
+
+    /** MX+ sofort freigeben (z. B. für OBD oder eine andere App). */
+    fun disconnect() = scope.launch { mutex.withLock { closeLink("auf Wunsch") } }
 
     /** Alle 10 Routing-Regeln lesen und ins Log + Status schreiben. */
     fun backup() = op("Backup lesen") {
@@ -172,39 +213,46 @@ object VzeMx {
     }
 
     /** Dauersenden starten/stoppen (Heartbeat). */
-    @SuppressLint("MissingPermission")
     fun toggleContinuous(template: String, speed: Int, intervalMs: Long) {
         signJob?.let { it.cancel(); signJob = null; _status.value = "Dauersenden gestoppt"; log("Dauersenden gestoppt"); return }
         signJob = scope.launch {
             if (!mutex.tryLock()) { _status.value = "noch beschäftigt"; return@launch }
             _busy.value = true
-            val resumeObd = ObdSource.hardStop()
-            var sock: BluetoothSocket? = null
+            var ok = false
             try {
                 if (!Prefs.vzeArmed) throw IOException("nicht scharf geschaltet")
                 val frames = BapSign.build(template, speed)
-                val dev = adapter()?.getRemoteDevice(Prefs.obdDevice.ifEmpty { throw IOException("kein Adapter gewählt") })
-                    ?: throw IOException("Bluetooth aus")
-                try { adapter()?.cancelDiscovery() } catch (_: SecurityException) { }   // braucht ab Android 12 BLUETOOTH_SCAN; fuer gekoppelte Geraete unnoetig
-                sock = dev.createRfcommSocketToServiceRecord(SPP)
-                withContext(Dispatchers.IO) { sock = connectWithRetry(dev, sock!!, resumeObd) }
-                val s = Session(sock!!)
-                s.init(); s.rawMode()
+                val s = session("Dauersenden")
+                s.rawMode()
                 log("Dauersenden $speed km/h alle $intervalMs ms (${frames.size} Frames)")
                 _status.value = "sende $speed km/h (dauerhaft)"
                 while (currentCoroutineContext().isActive) {
                     for (f in frames) s.sendRaw(f)
                     delay(intervalMs)
                 }
+                ok = true
+            } catch (e: CancellationException) {
+                ok = true   // Stopp-Knopf: normales Ende, kein Fehler
             } catch (e: Exception) {
                 _status.value = "Dauersenden: ${e.message}"; log("FEHLER Dauersenden: ${e.message}")
             } finally {
-                try { sock?.close() } catch (_: Exception) {}
+                if (ok) scheduleIdleClose() else closeLink("nach Fehler")
                 _busy.value = false
-                ObdSource.resume()
                 mutex.unlock()
             }
         }
+    }
+
+    /**
+     * Mithören, was über Regel 1 vom Kombi kommt (0x17332100..0x1733210F, 29 Bit).
+     * Ist VZE im Kombi codiert, fragt er als BAP-ASG beim Start und zyklisch nach
+     * dem Kamera-Steuergerät (GetAll/Heartbeat). Sieht man hier nichts, ist VZE im
+     * Kombi nicht aktiv oder Regel 1 nicht wirksam. Nur Lesen, sendet nichts.
+     */
+    fun listenKombi(seconds: Int) = op("Kombi mithören ($seconds s)") {
+        val n = monitor("17332100", "1FFFFFF0", seconds * 1000L)
+        if (n == 0) "nichts vom Kombi empfangen ($seconds s) – VZE im Kombi codiert? Zündung an?"
+        else "$n Frame(s) vom Kombi empfangen – siehe Protokoll"
     }
 
     /**
@@ -218,7 +266,7 @@ object VzeMx {
         var sock = first
         var last: IOException? = null
         // 1: sicheres SPP (SDP-Abfrage), 2: unsicheres SPP, 3/4: direkt Kanal 1 ohne SDP
-        for (attempt in 1..4) {
+        for (attempt in 1..6) {
             try {
                 sock.connect()
                 if (attempt > 1) AppLog.log("VZE: verbunden im $attempt. Versuch")
@@ -227,8 +275,8 @@ object VzeMx {
                 last = e
                 AppLog.log("VZE: Verbinden Versuch $attempt fehlgeschlagen (${e.message})")
                 try { sock.close() } catch (_: Exception) {}
-                if (attempt == 4) break
-                Thread.sleep(600L * attempt)
+                if (attempt == 6) break
+                Thread.sleep(1000L + 800L * attempt)
                 sock = when (attempt) {
                     1 -> dev.createInsecureRfcommSocketToServiceRecord(SPP)
                     else -> try {
@@ -237,7 +285,7 @@ object VzeMx {
                 }
             }
         }
-        throw IOException("MX+ nicht erreichbar nach 4 Versuchen (${last?.message}). Ist eine andere App (z. B. OBDLink, Torque) mit dem MX+ verbunden?")
+        throw IOException("MX+ nicht erreichbar nach 6 Versuchen (${last?.message}). Ist eine andere App (z. B. OBDLink, Torque) mit dem MX+ verbunden?")
     }
 
     // --- Session: eine offene MX+-Verbindung mit UDS/Raw-Hilfen ---------------
@@ -277,7 +325,7 @@ object VzeMx {
 
         /** UDS-Dienst am Gateway (ISO-TP, 11 Bit, mit Flow Control). */
         fun uds(req: IntArray, timeoutMs: Long = 4000): IntArray {
-            if (raw) { cmd("ATCAF1"); cmd("ATSP6"); raw = false }
+            if (raw) { cmd("ATH0"); cmd("ATCAF1"); cmd("ATSP6"); raw = false; header = "" }
             if (header != GW_REQ) {
                 cmd("ATSH $GW_REQ"); cmd("ATCRA $GW_RESP"); cmd("ATFCSH $GW_REQ"); cmd("ATFCSD 30 00 00"); cmd("ATFCSM1")
                 // Senden mehrteiliger Anfragen (STPX): der STN kennt das Flow-Control-
@@ -296,6 +344,47 @@ object VzeMx {
 
         fun rawMode() {
             if (!raw) { cmd("ATCAF0"); raw = true }
+        }
+
+        /**
+         * Rohe 29-Bit-Frames mitlesen (ATSP7, Header an, Filter id/mask), jede
+         * Zeile ins Protokoll. Stoppt nach ms mit einem Zeichen (ELM: beliebige
+         * Taste beendet ATMA). Gibt die Anzahl empfangener Frames zurück.
+         */
+        fun monitor(id: String, mask: String, ms: Long): Int {
+            rawMode()
+            cmd("ATSP7"); cmd("ATH1"); cmd("ATCF $id"); cmd("ATCM $mask")
+            while (inp.available() > 0) inp.read()
+            out.write("ATMA\r".toByteArray(Charsets.US_ASCII)); out.flush()
+            AppLog.log("VZE  > ATMA (Filter $id/$mask, ${ms / 1000} s)")
+            var n = 0
+            val line = StringBuilder()
+            val end = System.currentTimeMillis() + ms
+            fun flush() {
+                val l = line.toString().trim(); line.setLength(0)
+                if (l.isNotEmpty() && l != ">") { AppLog.log("VZE  RX $l"); if (l.length > 8 && l.none { it == '?' }) n++ }
+            }
+            while (System.currentTimeMillis() < end) {
+                if (inp.available() > 0) {
+                    val ch = inp.read()
+                    if (ch < 0) throw IOException("Verbindung zu")
+                    if (ch == '\r'.code || ch == '\n'.code) flush() else line.append(ch.toChar())
+                } else Thread.sleep(3)
+            }
+            out.write("x".toByteArray(Charsets.US_ASCII)); out.flush()
+            val stop = System.currentTimeMillis() + 2000
+            while (System.currentTimeMillis() < stop) {
+                if (inp.available() > 0) {
+                    val ch = inp.read()
+                    if (ch == '>'.code) break
+                    if (ch == '\r'.code || ch == '\n'.code) flush() else line.append(ch.toChar())
+                } else Thread.sleep(3)
+            }
+            flush()
+            // Filter zurücksetzen, sonst sieht der nächste UDS-Aufruf nichts
+            cmd("ATCRA"); cmd("ATH0"); cmd("ATSP6")
+            raw = true   // nächster uds() stellt ATCAF1/Header wieder her
+            return n
         }
 
         fun sendRaw(f: BapSign.Frame) {
