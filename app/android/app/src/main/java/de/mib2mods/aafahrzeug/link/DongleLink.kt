@@ -193,7 +193,7 @@ class DongleLink private constructor(private val app: Context) {
     fun tryDirect(): String {
         if (!Prefs.wlanDirect) { dropDirect("in der App ausgeschaltet"); return "aus (Werkzeuge)" }
         if (isDirect()) return "aktiv"
-        val n = wifi() ?: return "kein WLAN am Handy".also { directStatus = it }
+        val n = wifi() ?: return setDirect("kein WLAN am Handy")
         val txt = try {
             files().readText(RadioPaths.WLAN)
         } catch (e: FileNotFoundException) {
@@ -213,7 +213,12 @@ class DongleLink private constructor(private val app: Context) {
         var last = ""
         for (ip in order) {
             try {
-                val dt = DirectTransport(ip, info.rport, 1500) { s -> n.bindSocket(s) }
+                // Im Dongle-WLAN: Socket an dieses Netz binden. Sonst (Radio am
+                // Handy-Hotspot, 2,4 GHz, waehrend das Handy-WLAN am Dongle auf 5 GHz
+                // haengt) ungebunden: Android routet Hotspot-Clients ueber die
+                // lokale Route des Hotspot-Netzes (Tabelle local_network).
+                val dt = if (same(ip)) DirectTransport(ip, info.rport, 1500) { s -> n.bindSocket(s) }
+                         else DirectTransport(ip, info.rport, 1500, null)
                 synchronized(this) {
                     direct = dt
                     files?.pollMs = 3
