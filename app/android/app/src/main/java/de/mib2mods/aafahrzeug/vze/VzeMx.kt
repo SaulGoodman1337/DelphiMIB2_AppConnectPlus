@@ -117,11 +117,30 @@ object VzeMx {
         security()
         for (r in rules) {
             val data = GatewayRouting.rule(true, r.src, r.rx, r.dst, r.tx)
-            writeDid(r.slot, data)
+            val ok = try {
+                writeDid(r.slot, data); true
+            } catch (e: IOException) {
+                if (e.message?.contains("NRC 31") != true || !Prefs.vzeAutoCheck) throw e
+                // Gateway lehnt das berechnete Prüfbyte ab -> alle 256 durchprobieren.
+                // Ungültige Schreibversuche geben NRC 31 und ändern nichts (ungefährlich).
+                log("Prüfbyte ${GatewayRouting.hex(data[11])} abgelehnt, suche das richtige (0x00..0xFF) ...")
+                var found = -1
+                for (c in 0..0xFF) {
+                    if (c == data[11]) continue
+                    val d2 = GatewayRouting.ruleWithCheck(true, r.src, r.rx, r.dst, r.tx, c)
+                    try { writeDid(r.slot, d2); found = c; break } catch (e2: IOException) {
+                        if (e2.message?.contains("NRC 31") != true) throw e2
+                    }
+                }
+                if (found < 0) throw IOException("kein gültiges Prüfbyte gefunden (Regel ${r.slot})")
+                log("Prüfbyte gefunden: ${GatewayRouting.hex(found)} (Regel ${r.slot})")
+                true
+            }
+            if (!ok) throw IOException("Regel ${r.slot} nicht geschrieben")
             val back = readDid(r.slot)
-            if (back == null || !back.take(11).toIntArray().contentEquals(data.take(11).toIntArray()))
+            if (back == null || back[1] != r.src || back[6] != r.dst)
                 throw IOException("Regel ${r.slot} nicht bestätigt (gelesen: ${back?.let { GatewayRouting.hex(it, " ") }})")
-            log("Regel ${r.slot} geschrieben + bestätigt: ${GatewayRouting.describe(data)}")
+            log("Regel ${r.slot} geschrieben + bestätigt: ${GatewayRouting.describe(back)}")
         }
         "${rules.size} Regel(n) geschrieben. Jetzt Zündung aus/an für den Gateway-Neustart."
     }

@@ -87,4 +87,9 @@ object Prefs {
     var vzeIntervalMs: Int
         get() = sp.getInt("vze_iv", 500)
         set(v) = sp.edit().putInt("vze_iv", v).apply()
+
+    /** Bei NRC 0x31 das Routing-Prüfbyte automatisch suchen (0x00..0xFF). */
+    var vzeAutoCheck: Boolean
+        get() = sp.getBoolean("vze_autochk", true)
+        set(v) = sp.edit().putBoolean("vze_autochk", v).apply()
 }
