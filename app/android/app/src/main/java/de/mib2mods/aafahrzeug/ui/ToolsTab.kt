@@ -216,14 +216,14 @@ private fun LogSection(online: Boolean) {
         }
         Button(onClick = {
             job.run("Export") {
-                val (uri, text) = RadioTools.exportLogs(ctx, cores) { p -> job.msg = p }
+                val (uri, text) = RadioTools.exportLogs(ctx, cores, radio = online) { p -> job.msg = p }
                 if (uri != null) withContext(Dispatchers.Main) {
                     ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Logs teilen").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
                 text
             }
-        }, enabled = online && !job.busy) { Icon(Icons.Rounded.Share, null); Spacer(Modifier.width(8.dp)); Text("Exportieren und teilen") }
+        }, enabled = !job.busy) { Icon(Icons.Rounded.Share, null); Spacer(Modifier.width(8.dp)); Text(if (online) "Exportieren und teilen" else "Nur Handy-Logs exportieren (Radio nicht verbunden)") }
         if (job.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         job.msg?.let { Hint(it) }
     }

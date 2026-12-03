@@ -69,11 +69,19 @@ object RadioTools {
         }
     }
 
-    /** Alle Radio-Logs (mods/log) + App-Logs als ZIP nach Downloads; Rueckgabe Uri + Text. */
-    fun exportLogs(c: Context, cores: Boolean, progress: (String) -> Unit): Pair<Uri?, String> {
-        val files = f(c)
+    /**
+     * Logs als ZIP in Downloads. Ohne Radio-Verbindung ([radio] = false) nur die
+     * Handy-Logs (debug.log, handy-gps.log), damit der Export nie gesperrt ist.
+     */
+    fun exportLogs(c: Context, cores: Boolean, radio: Boolean = true, progress: (String) -> Unit): Pair<Uri?, String> {
+        val files = if (radio) f(c) else null
         val names = ArrayList<String>()
-        collect(files, RadioPaths.logDir, cores, names, 0)
+        val radioErr = StringBuilder()
+        if (files != null) try {
+            collect(files, RadioPaths.logDir, cores, names, 0)
+        } catch (e: IOException) {
+            radioErr.append("Radio-Logs nicht lesbar: ").append(e.message).append('\n')
+        }
         val name = "mib2-logs-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.GERMANY).format(Date()) + ".zip"
         val uri: Uri?
         val os = if (Build.VERSION.SDK_INT >= 29) {
@@ -87,11 +95,11 @@ object RadioTools {
             File(c.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS), name).outputStream()
         }
         var total = 0L
-        val errors = StringBuilder()
+        val errors = StringBuilder(radioErr)
         ZipOutputStream(os).use { z ->
             for ((k, n) in names.withIndex()) {
                 val d = try {
-                    files.read(n) { done, _ -> progress("Datei ${k + 1} von ${names.size}: $n (${(total + done) / 1024} KB)") }
+                    files!!.read(n) { done, _ -> progress("Datei ${k + 1} von ${names.size}: $n (${(total + done) / 1024} KB)") }
                 } catch (e: IOException) {
                     errors.append(n).append(": ").append(e.message).append('\n'); continue
                 }
