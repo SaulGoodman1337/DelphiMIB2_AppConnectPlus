@@ -254,14 +254,17 @@ object VzeMx {
             if (raw) { cmd("ATCAF1"); cmd("ATSP6"); raw = false }
             if (header != GW_REQ) {
                 cmd("ATSH $GW_REQ"); cmd("ATCRA $GW_RESP"); cmd("ATFCSH $GW_REQ"); cmd("ATFCSD 30 00 00"); cmd("ATFCSM1")
+                // Senden mehrteiliger Anfragen (STPX): der STN kennt das Flow-Control-
+                // Paar nur fuer 7E0/7E8. Fuer das Gateway 710/77A eigenes Paar, sonst
+                // "FC RX TIMEOUT" (FRPM Kap. 9 / STCFCPA).
+                try { cmd("STCFCPC"); cmd("STCFCPA $GW_REQ, $GW_RESP") } catch (e: IOException) { AppLog.log("VZE: STCFCPA nicht moeglich: ${e.message}") }
                 header = GW_REQ
             }
             val hex = req.joinToString("") { "%02X".format(it and 0xFF) }
-            // ISO-TP macht der Adapter selbst (ATCAF1): kurze Anfrage als eine Zeile,
-            // lange (>7 Byte, Multi-Frame) ebenso – der STN schickt First Frame,
-            // wartet auf das Flow-Control des Gateways und sendet die Consecutive
-            // Frames. STPX dafür brachte beim Schreiben "FC RX TIMEOUT".
-            val resp = cmd(hex, if (req.size > 7) maxOf(timeoutMs, 6000) else timeoutMs)
+            // Bis 7 Byte: normale Zeile (Single Frame). Laenger: STPX, der STN
+            // segmentiert (First Frame, wartet auf Flow Control 77A, Consecutive
+            // Frames). Eine normale Zeile >7 Byte lehnt der Adapter mit "?" ab.
+            val resp = if (req.size > 7) cmd("STPX h:$GW_REQ, d:$hex, r:1", maxOf(timeoutMs, 6000)) else cmd(hex, timeoutMs)
             return parse(resp, req[0])
         }
 
