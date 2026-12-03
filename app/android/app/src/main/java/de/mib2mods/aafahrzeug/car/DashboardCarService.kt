@@ -37,8 +37,14 @@ import de.mib2mods.aafahrzeug.obd.ObdSource
  * also weiter, man wechselt nur die Anzeige.
  *
  * Zeichnen: eigener Render-Thread, 30 Bilder/s, Hardware-Canvas der Surface.
- * Bedienung: Pfeile in der Aktionsleiste oder Tippen auf die Flaeche = naechste
- * Seite. Die Seiten stellt man in der Handy-App ein (Tab Dashboard).
+ * Bedienung: Wischen nach links/rechts (onScroll/onFling, ab 1.0.2), Pfeile in
+ * der Aktionsleiste oder Tippen auf die Flaeche = naechste Seite. Die Seiten
+ * stellt man in der Handy-App ein (Tab Dashboard).
+ *
+ * Kompaktansicht (ab 1.0.2): Ist die sichtbare Flaeche klein (geteilter
+ * Bildschirm, Karte als Kachel: Hoehe unter 400 dp oder Breite unter 520 dp),
+ * zeichnet der Renderer statt der Instrumente bis zu 8 Zahlenkacheln
+ * (DashConfig.compact, in der Handy-App waehlbar).
  */
 class DashboardCarService : CarAppService() {
     override fun createHostValidator(): HostValidator = HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
@@ -57,6 +63,11 @@ class DashCarScreen(c: CarContext) : Screen(c), SurfaceCallback, DefaultLifecycl
     @Volatile private var height = 0
     private var renderer = DashRenderer(c.resources.displayMetrics.density)
     @Volatile private var page = 0
+    @Volatile private var dens = c.resources.displayMetrics.density
+    @Volatile private var compactShown: Boolean? = null
+    private var scrollX = 0f
+    private var lastScroll = 0L
+    private var lastFlip = 0L
     @Volatile private var running = false
     private var hw = true
 
@@ -90,7 +101,8 @@ class DashCarScreen(c: CarContext) : Screen(c), SurfaceCallback, DefaultLifecycl
         width = c.width
         height = c.height
         if (area.isEmpty) area = Rect(0, 0, width, height)
-        renderer = DashRenderer(c.dpi / 160f)
+        dens = c.dpi / 160f
+        renderer = DashRenderer(dens)
         AppLog.log("Dashboard: Surface ${c.width}x${c.height} dpi ${c.dpi}")
     }
 
@@ -108,7 +120,27 @@ class DashCarScreen(c: CarContext) : Screen(c), SurfaceCallback, DefaultLifecycl
 
     override fun onClick(x: Float, y: Float) = flip(1)
 
+    /** Wischen: Strecke sammeln, ab 18 % der Breite eine Seite weiter (links = naechste). */
+    override fun onScroll(distanceX: Float, distanceY: Float) {
+        val now = System.currentTimeMillis()
+        if (now - lastScroll > 300) scrollX = 0f
+        lastScroll = now
+        scrollX += distanceX
+        val w = (if (area.isEmpty) width else area.width()).coerceAtLeast(1)
+        if (kotlin.math.abs(scrollX) > w * 0.18f && now - lastFlip > 400) {
+            flip(if (scrollX > 0) 1 else -1)
+            scrollX = 0f
+        }
+    }
+
+    override fun onFling(velocityX: Float, velocityY: Float) {
+        val now = System.currentTimeMillis()
+        if (kotlin.math.abs(velocityX) > 600 && kotlin.math.abs(velocityX) > kotlin.math.abs(velocityY) && now - lastFlip > 400)
+            flip(if (velocityX < 0) 1 else -1)
+    }
+
     private fun flip(d: Int) {
+        lastFlip = System.currentTimeMillis()
         val n = DashConfig.pages.value.size
         if (n == 0) return
         page = ((page + d) % n + n) % n
@@ -126,7 +158,15 @@ class DashCarScreen(c: CarContext) : Screen(c), SurfaceCallback, DefaultLifecycl
                         val pages = DashConfig.pages.value
                         val a = if (area.isEmpty) Rect(0, 0, width, height) else area
                         canvas.drawColor(android.graphics.Color.BLACK)
-                        if (pages.isNotEmpty()) {
+                        val compact = a.height() / dens < 400f || a.width() / dens < 520f
+                        if (compact != compactShown) {
+                            compactShown = compact
+                            AppLog.log("Dashboard: ${if (compact) "Kompaktansicht" else "Instrumente"} (Flaeche ${a.width()}x${a.height()})")
+                            renderer.restart()
+                        }
+                        if (compact) {
+                            renderer.drawCompact(canvas, a.left.toFloat(), a.top.toFloat(), a.width().toFloat(), a.height().toFloat(), DashConfig.compact.value)
+                        } else if (pages.isNotEmpty()) {
                             if (page >= pages.size) page = 0
                             renderer.draw(canvas, a.left.toFloat(), a.top.toFloat(), a.width().toFloat(), a.height().toFloat(), pages[page], page, pages.size)
                         }
@@ -148,6 +188,16 @@ class DashCarScreen(c: CarContext) : Screen(c), SurfaceCallback, DefaultLifecycl
             .addAction(Action.Builder().setIcon(icon(R.drawable.ic_prev)).setOnClickListener { flip(-1) }.build())
             .addAction(Action.Builder().setIcon(icon(R.drawable.ic_next)).setOnClickListener { flip(1) }.build())
             .build()
-        return NavigationTemplate.Builder().setActionStrip(strip).build()
+        // PAN in der Kartenleiste: Hosts, die Wischgesten nur im Verschiebemodus
+        // melden, schicken onScroll/onFling dann nach Druck auf diese Taste.
+        return try {
+            val mapStrip = ActionStrip.Builder().addAction(Action.PAN).build()
+            NavigationTemplate.Builder().setActionStrip(strip).setMapActionStrip(mapStrip)
+                .setPanModeListener { on -> AppLog.log("Dashboard: Verschiebemodus ${if (on) "an" else "aus"}") }
+                .build()
+        } catch (e: Exception) {
+            AppLog.log("Dashboard: Kartenleiste mit PAN abgelehnt (${e.message}), ohne")
+            NavigationTemplate.Builder().setActionStrip(strip).build()
+        }
     }
 }

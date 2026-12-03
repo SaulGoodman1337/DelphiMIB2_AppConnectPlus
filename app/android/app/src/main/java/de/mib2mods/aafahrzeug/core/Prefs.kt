@@ -53,6 +53,14 @@ object Prefs {
         get() = sp.getString("gh_token", "") ?: ""
         set(v) = sp.edit().putString("gh_token", v.trim()).apply()
 
+    /**
+     * WLAN-Direktverbindung zum Radio (aaappd v3), wenn das Radio im aa-proxy-WLAN
+     * ist. Standard an; ohne erreichbares Radio-WLAN bleibt alles beim Tunnel.
+     */
+    var wlanDirect: Boolean
+        get() = sp.getBoolean("wlan_direct", true)
+        set(v) = sp.edit().putBoolean("wlan_direct", v).apply()
+
     var dashConfig: String
         get() = sp.getString("dash_cfg", "") ?: ""
         set(v) = sp.edit().putString("dash_cfg", v).apply()

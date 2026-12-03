@@ -69,7 +69,7 @@ fun HomeTab(onOpenPackages: () -> Unit) {
     LaunchedEffect(Unit) { while (true) { delay(2000); tick++ } }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { Hero(st.aa, st.tunnel, st.searching, st.status, st.dongle, st.card) }
+        item { Hero(st.aa, st.tunnel, st.searching, st.status, st.dongle, st.card, st.way) }
         if (fp.running || fp.done || fp.error != null) item {
             Card(onClick = onOpenPackages, shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -112,14 +112,14 @@ fun HomeTab(onOpenPackages: () -> Unit) {
 }
 
 @Composable
-private fun Hero(aa: Boolean, tunnel: Boolean, searching: Boolean, status: String, dongle: String, card: String) {
+private fun Hero(aa: Boolean, tunnel: Boolean, searching: Boolean, status: String, dongle: String, card: String, way: String) {
     Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Cyan.copy(alpha = 0.18f), Violet.copy(alpha = 0.22f)))).padding(20.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("AppConnect+", fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                        Text(if (tunnel) "Verbunden mit dem Radio" else if (aa) "Suche Radio ..." else "Android Auto nicht verbunden",
+                        Text(if (tunnel) "Verbunden mit dem Radio ($way)" else if (aa) "Suche Radio ..." else "Android Auto nicht verbunden",
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick = { LinkManager.refresh() }) { Icon(Icons.Rounded.Refresh, "Neu prüfen") }
@@ -129,7 +129,7 @@ private fun Hero(aa: Boolean, tunnel: Boolean, searching: Boolean, status: Strin
                     Line(aa)
                     Stage("Android Auto", aa, false)
                     Line(aa && tunnel)
-                    Stage("Dongle", aa && dongle != "-", aa && searching)
+                    Stage(if (way.startsWith("WLAN")) "WLAN" else "Dongle", aa && (dongle != "-" || way.startsWith("WLAN")), aa && searching)
                     Line(tunnel)
                     Stage("Radio", tunnel, aa && searching)
                 }

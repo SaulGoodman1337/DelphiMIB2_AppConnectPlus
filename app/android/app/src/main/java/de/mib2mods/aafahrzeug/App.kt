@@ -14,6 +14,16 @@ class App : Application() {
         super.onCreate()
         Prefs.init(this)
         AppLog.init(this)
+        // Abstuerze landen mit Stack in debug.log (geht beim Log-Export als handy/debug.log mit)
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            try {
+                val st = e.stackTrace.take(18).joinToString("\n    at ")
+                AppLog.log("ABSTURZ in ${t.name}: $e\n    at $st" + (e.cause?.let { "\n  Ursache: $it" } ?: ""))
+            } catch (_: Throwable) {
+            }
+            prev?.uncaughtException(t, e)
+        }
         Net.app = this
         LimitService.appCtx = this
         PhoneSensors.init(this)

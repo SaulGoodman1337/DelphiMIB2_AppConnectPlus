@@ -253,3 +253,79 @@ Am Auto, in dieser Reihenfolge:
    wechseln und Display ausschalten: Benachrichtigung zählt weiter, am Ende „fertig“.
 6. Einstellungen laden/ändern/speichern (neues Layout: mods/config/…), `.bak` entsteht.
 7. OBD: MX+ koppeln, auswählen, „OBD an“: Status „verbunden: STN…“, Drehzahl im Dashboard.
+
+### 9. Version 1.0.2 (Testfahrt 03.12.2026)
+
+**Befunde aus dem Log-Export 03.12. 08:06** (`mib2-logs-20261203-080620.zip`):
+
+- *App stürzt nach dem Dashboard ab und startet nicht mehr*: Auf dem Handy lief noch **1.0.0**
+  (`debug.log`: „AppConnect+ 1.0.0 gestartet“, danach im Takt von 33 ms „Dashboard: Zeichnen
+  fehlgeschlagen: … Collection.isEmpty() on a null object reference“). Ursache war die
+  Initialisierungsreihenfolge in `DashConfig` (DEFAULT nach `_pages`), behoben in 1.0.1. 1.0.2
+  schreibt zusätzlich jeden Absturz mit Stack in `debug.log` (Handler in `App.kt`), damit ein
+  Absturz der Handy-Oberfläche im nächsten Export sichtbar ist.
+- *Keine OSM-Daten*: „lade OSM“ 08:04:29.9, „keine OSM-Daten“ 08:04:54.9, also genau nach dem
+  Lese-Timeout von 25 s. Die eigentliche Fehlermeldung (Timeout bzw. HTTP 429/504 von
+  overpass-api.de) wurde von `evaluate()` sofort mit „keine OSM-Daten“ überschrieben. 1.0.2:
+  Fehlertext bleibt stehen und steht mit Server und Dauer im Log („OSM-Fehler …“); vier
+  Overpass-Server werden der Reihe nach versucht (overpass-api.de, overpass.private.coffee,
+  overpass.kumi.systems, maps.mail.ru), der zuletzt erfolgreiche zuerst; Zeitlimits 8 s
+  Verbindung / 15 s Lesen, Server-Timeout 12 s. Aus der Cloud nicht prüfbar (Hosts gesperrt).
+- *Motoröl „--“*: Das Radio bekommt den Wert (`aacar.log`: `updateBCOilTemperatureValue`
+  50 bis 52 °C). Der Kombi meldet ihn mit `state: 2` bei 50 °C und darunter (Anzeigegrenze, wie
+  „--- °C“ im Kombi), `aacar.Values.temp()` gibt bei state ≠ 1 „--“ aus. Bei kaltem Motor ist
+  „--“ also korrekt. Vorschlag an den HMI-Thread: bei state 2 „<50“ exportieren; die App zeigt
+  Texte mit „<“ oder „>“ unverändert an (Renderer `valueText`).
+- *Kühlmittel „--“*: Dieses Auto sendet die Kühlmitteltemperatur nicht an das Radio
+  (`BCConfiguration.fisAdditionalConfiguration coolantTemp=false`, kein
+  `updateBCCoolantTemperature` im Log, analoges Kombi mit Zeiger). Quelle dafür ist nur OBD
+  (MX+, Mode 01 PID 05, Signal `obd.coolant`).
+
+**WLAN-Direktverbindung (Wunsch Daniel 03.12.)**
+
+Daniel verbindet das Radio als Client mit dem WLAN des aa-proxy-Dongles. Handy und Radio sind
+dann im selben Netz (10.0.0.x), und die App kann am Tunnel vorbei direkt mit dem Radio reden.
+
+- Radio: `aaappd` v3 (`app/radio/aaappd/`, Start über `mods/bin/wlan/wlan.sh`, Schalter
+  `mods/config/schalter/WLAN_DIREKT`, im gesamttest an). Neuer TCP-Port 7315 mit dem
+  **gleichen Dateiprotokoll wie der Tunnel** (RC43 `link_bin`: INFO, READ, OPENW, WRITE, CLOSE,
+  REMOVE, LIST, MKDIR, gleiche Pfadregeln) plus `key=value`-Nachrichten (limit, nav, ram,
+  sonst aalink). Alle 5 s schreibt aaappd `/ramdisk/sdmods/aaapp/wlan.txt`
+  (`ip=<adressen> rport=7315 http=7313 v=3 t=<zeit>`). `wlan.sh` öffnet die Ports 7313 und 7315
+  in der WLAN-Firewall (pfctl -R, nur RAM, PhoneServer-Regel blockt sonst alles außer
+  192.168.1.0/24) und prüft das alle 30 s. AP-Protection: keine der geschützten Dateien wird
+  berührt (nur SD-Karte und /ramdisk).
+- App (`DirectTransport.java`, `DongleLink.tryDirect()`): Sobald der Tunnel steht, liest die
+  App `ram/aaapp/wlan.txt` über den Tunnel, sortiert Adressen im eigenen WLAN-Netz nach vorn,
+  verbindet sich per TCP (an das WLAN-Netz gebunden, 1,5 s Timeout) und prüft mit einem
+  Ping „aaappd 3“. Danach laufen alle Anfragen direkt; `DirectTransport` verhält sich nach
+  außen wie der Dongle-Hook („b:“, „get“, „?“, „key=value“), deshalb funktionieren Werte,
+  Tempolimit, Dateien, Logs und Flash unverändert. Abfrage-Pause 3 ms statt 40 ms.
+- Rückfall: Jeder Fehler auf dem Direktweg (Abbruch, Timeout 2,5 s, Senden schlägt fehl)
+  schließt ihn sofort, die laufende Anfrage geht über den Tunnel weiter, alle 30 s wird der
+  Direktweg neu versucht. Ohne wlan.txt (Schalter aus, Radio nicht im aa-proxy-WLAN) bleibt
+  alles beim Tunnel. Ein Flash, der mitten im Wechsel abbricht, meldet einen Fehler und
+  aktiviert nichts (Karte ohne READY); einfach erneut starten.
+- Voraussetzungen: Das Radio-WLAN kann nur 2,4 GHz (Befund PR #56), der aa-proxy-Access-Point
+  muss also im 2,4-GHz-Band laufen oder ein zweites 2,4-GHz-Netz anbieten; keine
+  Client-Isolation am Access Point.
+- Schalter in der App: Werkzeuge > Verbindung > „WLAN direkt“ (Standard an). Startseite und
+  Werkzeuge zeigen den aktiven Weg („WLAN direkt 10.0.0.x“ oder „Tunnel“).
+- Test ohne Auto: `sh app/android/hosttest/run.sh` baut aaappd für Linux und prüft
+  RadioFiles über DirectTransport (300 kB schreiben und lesen, Liste, Tempolimit, Abbruch
+  erkannt); `python3 app/radio/aaappd/test/rf_test.py` prüft jede Operation einzeln.
+
+**AA-Dashboard**
+
+- Wischen: links = nächste Seite, rechts = vorherige (`onScroll` sammelt 18 % der Breite,
+  `onFling` ab 600 px/s). Zusätzlich steht `Action.PAN` in der Kartenleiste, falls der Host
+  Gesten nur im Verschiebemodus meldet; Tippen und Pfeile bleiben.
+- Kompaktansicht für den geteilten Bildschirm: Wird die sichtbare Fläche kleiner als
+  400 dp hoch oder 520 dp breit, zeichnet das Dashboard bis zu 8 Zahlenkacheln (Name, große
+  Zahl mit Einheit, animierter Balken, rot ab Warnschwelle). Auswahl in der Handy-App, Tab
+  Dashboard, Abschnitt „Kompaktansicht“ (mit Live-Vorschau).
+- Grenze: Die kleine Kachel unten links (Wetter, Vorschläge) gehört Google; Fremd-Apps
+  können dort nichts anzeigen. Im geteilten Bildschirm bekommt nur die **Navigations-Kachel**
+  (große Karte) eine App-Zeichenfläche. Das AC+ Dashboard erscheint dort, wenn es die zuletzt
+  geöffnete Navigations-App ist; läuft eine Zielführung in Waze/Maps, belegt diese die Kachel.
+

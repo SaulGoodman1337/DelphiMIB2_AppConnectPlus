@@ -334,8 +334,11 @@ private fun LinkSection() {
     val st by LinkManager.state.collectAsState()
     var manual by remember { mutableStateOf(Prefs.dongle) }
     var force by remember { mutableStateOf(LinkManager.force) }
-    Section("Verbindung", Icons.Rounded.Link, subtitle = if (st.tunnel) "Tunnel aktiv" else st.status, collapsible = true, startOpen = false) {
+    var direct by remember { mutableStateOf(Prefs.wlanDirect) }
+    Section("Verbindung", Icons.Rounded.Link, subtitle = if (st.tunnel) st.way else st.status, collapsible = true, startOpen = false) {
         KeyValue("Android Auto", if (st.aa) "verbunden" else "getrennt")
+        KeyValue("Weg zum Radio", if (st.tunnel) st.way else "-")
+        KeyValue("WLAN direkt", st.direct.ifEmpty { "-" })
         KeyValue("Dongle", st.dongle)
         KeyValue("Hook", st.hook.ifEmpty { "-" })
         KeyValue("Radio", st.radio.ifEmpty { "-" })
@@ -349,6 +352,11 @@ private fun LinkSection() {
             Text("Auch ohne erkannte AA-Verbindung versuchen", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Switch(force, { force = it; LinkManager.force = it })
         }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("WLAN direkt zum Radio, wenn es im aa-proxy-WLAN ist (sonst Tunnel)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Switch(direct, { direct = it; Prefs.wlanDirect = it; LinkManager.retryDirect() })
+        }
+        Hint("Das Radio meldet seine WLAN-Adresse über den Tunnel (Karte: Schalter WLAN_DIREKT, aaappd 3). Fällt das WLAN aus, schaltet die App sofort auf den Tunnel zurück und versucht es alle 30 s erneut.")
         FilledTonalButton(onClick = { LinkManager.refresh() }) { Text("Jetzt prüfen") }
         var tok by remember { mutableStateOf(Prefs.githubToken) }
         Hint("GitHub-Token nur nötig, wenn das Release-Repo privat ist (Fine-grained Token, nur Lesen: Contents).")

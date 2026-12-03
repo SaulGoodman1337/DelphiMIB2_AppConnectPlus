@@ -36,6 +36,10 @@ data class LinkState(
     val radio: String = "",
     val card: String = "",
     val lastValues: Long = 0,
+    /** Aktiver Weg zum Radio: "Tunnel" oder "WLAN direkt <ip>". */
+    val way: String = "Tunnel",
+    /** Stand der WLAN-Direktverbindung (Text fuer Werkzeuge). */
+    val direct: String = "",
 )
 
 /**
@@ -94,6 +98,7 @@ object LinkManager {
         } else if (!on) {
             loop?.cancel(); loop = null
             infoRead = false
+            if (::app.isInitialized) DongleLink.get(app).dropDirect("Android Auto getrennt")
             _state.update { it.copy(tunnel = false, searching = false, status = "Warte auf Android Auto") }
         }
     }
@@ -117,8 +122,20 @@ object LinkManager {
         val d = DongleLink.get(app)
         _state.update { it.copy(searching = !it.tunnel) }
         val ok = d.probe()
-        _state.update { it.copy(tunnel = ok, searching = false, dongle = d.host(), status = d.status(), hook = d.hookInfo) }
+        _state.update { it.copy(tunnel = ok, searching = false, dongle = d.host(), status = d.status(), hook = d.hookInfo, way = d.way(), direct = d.directStatus) }
         if (ok && !infoRead) readInfo(d)
+    }
+
+    private fun tryDirect() {
+        val d = DongleLink.get(app)
+        if (d.isDirect() && Prefs.wlanDirect) return
+        d.tryDirect()
+        _state.update { it.copy(way = d.way(), direct = d.directStatus, status = d.status()) }
+    }
+
+    /** Sofort neu versuchen (Schalter in Werkzeuge). */
+    fun retryDirect() {
+        scope.launch { tryDirect() }
     }
 
     private fun readInfo(d: DongleLink) {
@@ -140,6 +157,8 @@ object LinkManager {
         while (currentCoroutineContext().isActive && aaConnected) {
             if (!FlashState.busy) {
                 if (tick % 5 == 0) probeOnce()
+                // WLAN direkt: beim ersten Tunnel sofort, danach alle 30 s, solange nicht aktiv
+                if (_state.value.tunnel && tick % 30 == 3) tryDirect()
                 if (users.get() > 0 && _state.value.tunnel && tick % 2 == 0) pollValues()
             }
             tick++
