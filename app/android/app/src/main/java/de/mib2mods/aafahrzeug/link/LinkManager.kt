@@ -1,0 +1,205 @@
+package de.mib2mods.aafahrzeug.link
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import androidx.car.app.connection.CarConnection
+import de.mib2mods.aafahrzeug.core.AppLog
+import de.mib2mods.aafahrzeug.core.Prefs
+import de.mib2mods.aafahrzeug.data.DataHub
+import de.mib2mods.aafahrzeug.data.RadioValues
+import de.mib2mods.aafahrzeug.flash.FlashState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.launch
+import java.io.FileNotFoundException
+import java.util.concurrent.atomic.AtomicInteger
+
+/** Zustand der Verbindung zum Radio, fuer UI und Android-Auto-Seiten. */
+data class LinkState(
+    /** Android Auto ist verbunden (CarConnection: PROJECTION). */
+    val aa: Boolean = false,
+    val searching: Boolean = false,
+    /** Hook antwortet und meldet aa=1: Daten zum Radio moeglich. */
+    val tunnel: Boolean = false,
+    val dongle: String = "-",
+    val status: String = "Warte auf Android Auto",
+    val hook: String = "",
+    val radio: String = "",
+    val card: String = "",
+    val lastValues: Long = 0,
+    /** Aktiver Weg zum Radio: "Tunnel" oder "WLAN direkt <ip>". */
+    val way: String = "Tunnel",
+    /** Stand der WLAN-Direktverbindung (Text fuer Werkzeuge). */
+    val direct: String = "",
+)
+
+/**
+ * Verbindungsverwaltung. Grundsatz (Daniel, 2026-12-02): die App baut die
+ * Verbindung nur auf, solange Android Auto verbunden ist. CarConnection meldet
+ * das (Typ PROJECTION, auch bei Wireless AA ueber den Dongle). Dann:
+ *   - alle 5 s Statusfrage an den Hook (DongleLink.probe), die Dongle-Suche
+ *     laeuft dabei automatisch;
+ *   - beim ersten aktiven Tunnel einmal Radio-Info und VERSION.txt lesen;
+ *   - solange jemand Werte braucht (Dashboard, Werte-Seite: [acquire]),
+ *     alle 2 s die Wertedateien im RAM des Radios lesen.
+ * Waehrend ein Paket auf die Karte geht, ruhen Statusfrage und Werte, damit
+ * der Flash die ganze Tunnel-Bandbreite bekommt.
+ */
+object LinkManager {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val _state = MutableStateFlow(LinkState())
+    val state: StateFlow<LinkState> = _state
+    private val users = AtomicInteger(0)
+    private var loop: Job? = null
+    private lateinit var app: Context
+    @Volatile private var infoRead = false
+
+    /** Verbindung auch ohne erkannte Android-Auto-Verbindung versuchen (Werkzeuge > Verbindung). */
+    var force: Boolean
+        get() = Prefs.sp.getBoolean("link_force", false)
+        set(v) {
+            Prefs.sp.edit().putBoolean("link_force", v).apply(); evaluate()
+        }
+
+    @Volatile private var aaType = CarConnection.CONNECTION_TYPE_NOT_CONNECTED
+
+    fun init(c: Context) {
+        app = c.applicationContext
+        Handler(Looper.getMainLooper()).post {
+            CarConnection(app).type.observeForever { t ->
+                aaType = t ?: CarConnection.CONNECTION_TYPE_NOT_CONNECTED
+                AppLog.log("Android Auto: " + when (aaType) {
+                    CarConnection.CONNECTION_TYPE_PROJECTION -> "verbunden"
+                    CarConnection.CONNECTION_TYPE_NATIVE -> "Automotive"
+                    else -> "getrennt"
+                })
+                evaluate()
+            }
+        }
+    }
+
+    val aaConnected: Boolean get() = aaType == CarConnection.CONNECTION_TYPE_PROJECTION || force
+
+    @Synchronized
+    private fun evaluate() {
+        val on = aaConnected
+        _state.update { it.copy(aa = aaType == CarConnection.CONNECTION_TYPE_PROJECTION) }
+        if (on && loop?.isActive != true) {
+            loop = scope.launch { run() }
+        } else if (!on) {
+            loop?.cancel(); loop = null
+            infoRead = false
+            if (::app.isInitialized) DongleLink.get(app).dropDirect("Android Auto getrennt")
+            _state.update { it.copy(tunnel = false, searching = false, status = "Warte auf Android Auto") }
+        }
+    }
+
+    /** Werte-Abruf an (Zaehler); jeder acquire braucht ein release. */
+    fun acquire() {
+        users.incrementAndGet()
+    }
+
+    fun release() {
+        if (users.decrementAndGet() < 0) users.set(0)
+    }
+
+    /** Sofort neu pruefen (Knopf "Verbindung pruefen"). */
+    fun refresh() {
+        infoRead = false
+        scope.launch { probeOnce() }
+    }
+
+    private fun probeOnce() {
+        val d = DongleLink.get(app)
+        _state.update { it.copy(searching = !it.tunnel) }
+        val ok = d.probe()
+        _state.update { it.copy(tunnel = ok, searching = false, dongle = d.host(), status = d.status(), hook = d.hookInfo, way = d.way(), direct = d.directStatus) }
+        if (ok && !infoRead) readInfo(d)
+    }
+
+    private fun tryDirect() {
+        val d = DongleLink.get(app)
+        if (d.isDirect() && Prefs.wlanDirect) return
+        d.tryDirect()
+        _state.update { it.copy(way = d.way(), direct = d.directStatus, status = d.status()) }
+    }
+
+    /** Sofort neu versuchen (Schalter in Werkzeuge). */
+    fun retryDirect() {
+        scope.launch { tryDirect() }
+    }
+
+    private fun readInfo(d: DongleLink) {
+        try {
+            val f = d.files()
+            val info = f.info()
+            val ver = try { f.readText(RadioPaths.VERSION).trim().lineSequence().firstOrNull() ?: "" } catch (e: FileNotFoundException) { "keine VERSION.txt" }
+            RadioPaths.layoutV2 = try { f.exists(RadioPaths.PROBE_V2) } catch (e: Exception) { true }
+            infoRead = true
+            _state.update { it.copy(radio = info, card = ver) }
+            AppLog.log("Radio: $info, Karte: $ver, Layout ${if (RadioPaths.layoutV2) 2 else 1}")
+        } catch (e: Exception) {
+            AppLog.log("Radio-Info nicht lesbar: ${e.message}")
+        }
+    }
+
+    private suspend fun run() {
+        var tick = 0
+        while (currentCoroutineContext().isActive && aaConnected) {
+            if (!FlashState.busy) {
+                if (tick % 5 == 0) probeOnce()
+                // WLAN direkt: beim ersten Tunnel sofort, danach alle 30 s, solange nicht aktiv
+                if (_state.value.tunnel && tick % 30 == 3) tryDirect()
+                if (users.get() > 0 && _state.value.tunnel && tick % 2 == 0) pollValues()
+            }
+            tick++
+            delay(1000)
+        }
+    }
+
+    private fun pollValues() {
+        val f = DongleLink.get(app).files()
+        val m = HashMap<String, String>()
+        for (p in listOf(RadioPaths.VALUES, RadioPaths.AA_CAR, RadioPaths.AA_BATTERY)) {
+            try {
+                m.putAll(RadioValues.parse(p, f.readText(p)))
+            } catch (_: FileNotFoundException) {
+            } catch (e: Exception) {
+                _state.update { it.copy(status = "Werte: ${e.message}") }
+                return
+            }
+        }
+        DataHub.putRadio(m)
+        _state.update { it.copy(lastValues = System.currentTimeMillis()) }
+    }
+
+    /**
+     * Befehl an die HMI-Komponente aaapp (cmd.txt -> res.txt, z. B. "rdk_set").
+     * Blockiert bis 6 s. Rueckgabe "OK ..." oder "ERR ...".
+     */
+    fun command(cmd: String): String {
+        val f = DongleLink.get(app).files()
+        val id = (System.currentTimeMillis() % 100000).toString()
+        return try {
+            f.write(RadioPaths.CMD, "$id $cmd\n".toByteArray())
+            val end = System.currentTimeMillis() + 6000
+            while (System.currentTimeMillis() < end) {
+                Thread.sleep(700)
+                val r = try { f.readText(RadioPaths.RES).trim() } catch (e: FileNotFoundException) { "" }
+                if (r.startsWith("$id ")) return r.substring(id.length + 1)
+            }
+            "ERR keine Antwort der HMI-Komponente aaapp (im HMI-Jar aktiv?)"
+        } catch (e: Exception) {
+            "ERR ${e.message}"
+        }
+    }
+}

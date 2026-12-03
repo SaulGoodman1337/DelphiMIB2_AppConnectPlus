@@ -1,0 +1,67 @@
+package de.mib2mods.aafahrzeug.core
+
+import android.content.Context
+import android.content.SharedPreferences
+
+/** Einstellungen der App (eine Datei "app"). */
+object Prefs {
+    lateinit var sp: SharedPreferences
+
+    fun init(c: Context) {
+        sp = c.getSharedPreferences("app", Context.MODE_PRIVATE)
+    }
+
+    /** Manuelle Dongle-Adresse ("host" oder "host:port"), leer = automatisch suchen. */
+    var dongle: String
+        get() = sp.getString("dongle", "") ?: ""
+        set(v) = sp.edit().putString("dongle", v.trim()).apply()
+
+    /** Zuletzt gefundene Dongle-Adresse (beschleunigt die naechste Suche). */
+    var lastDongle: String
+        get() = sp.getString("last_dongle", "") ?: ""
+        set(v) = sp.edit().putString("last_dongle", v).apply()
+
+    @JvmStatic
+    var limitOn: Boolean
+        get() = sp.getBoolean("limit_on", true)
+        set(v) = sp.edit().putBoolean("limit_on", v).apply()
+
+    /** Auch Test-Pakete (Kanal: test) in der Paketliste zeigen. */
+    var showTest: Boolean
+        get() = sp.getBoolean("show_test", true)
+        set(v) = sp.edit().putBoolean("show_test", v).apply()
+
+    /** Nach erfolgreichem Flash das Radio automatisch neu starten. */
+    var autoReboot: Boolean
+        get() = sp.getBoolean("auto_reboot", false)
+        set(v) = sp.edit().putBoolean("auto_reboot", v).apply()
+
+    var obdDevice: String
+        get() = sp.getString("obd_device", "") ?: ""
+        set(v) = sp.edit().putString("obd_device", v).apply()
+
+    var obdOn: Boolean
+        get() = sp.getBoolean("obd_on", false)
+        set(v) = sp.edit().putBoolean("obd_on", v).apply()
+
+    var obdCommands: String
+        get() = sp.getString("obd_cmds", "") ?: ""
+        set(v) = sp.edit().putString("obd_cmds", v).apply()
+
+    /** GitHub-Token (nur Lesen), nur noetig, falls das Release-Repo privat ist. */
+    var githubToken: String
+        get() = sp.getString("gh_token", "") ?: ""
+        set(v) = sp.edit().putString("gh_token", v.trim()).apply()
+
+    /**
+     * WLAN-Direktverbindung zum Radio (aaappd v3), wenn das Radio im aa-proxy-WLAN
+     * ist. Standard an; ohne erreichbares Radio-WLAN bleibt alles beim Tunnel.
+     */
+    var wlanDirect: Boolean
+        get() = sp.getBoolean("wlan_direct", true)
+        set(v) = sp.edit().putBoolean("wlan_direct", v).apply()
+
+    var dashConfig: String
+        get() = sp.getString("dash_cfg", "") ?: ""
+        set(v) = sp.edit().putString("dash_cfg", v).apply()
+}

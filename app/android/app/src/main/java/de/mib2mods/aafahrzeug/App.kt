@@ -1,0 +1,35 @@
+package de.mib2mods.aafahrzeug
+
+import android.app.Application
+import de.mib2mods.aafahrzeug.core.AppLog
+import de.mib2mods.aafahrzeug.core.Net
+import de.mib2mods.aafahrzeug.core.Prefs
+import de.mib2mods.aafahrzeug.data.PhoneSensors
+import de.mib2mods.aafahrzeug.flash.FlashService
+import de.mib2mods.aafahrzeug.link.LinkManager
+import de.mib2mods.aafahrzeug.obd.ObdSource
+
+class App : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Prefs.init(this)
+        AppLog.init(this)
+        // Abstuerze landen mit Stack in debug.log (geht beim Log-Export als handy/debug.log mit)
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            try {
+                val st = e.stackTrace.take(18).joinToString("\n    at ")
+                AppLog.log("ABSTURZ in ${t.name}: $e\n    at $st" + (e.cause?.let { "\n  Ursache: $it" } ?: ""))
+            } catch (_: Throwable) {
+            }
+            prev?.uncaughtException(t, e)
+        }
+        Net.app = this
+        LimitService.appCtx = this
+        PhoneSensors.init(this)
+        ObdSource.init(this)
+        FlashService.channel(this)
+        LinkManager.init(this)
+        AppLog.log("AppConnect+ ${BuildConfig.VERSION_NAME} gestartet")
+    }
+}
