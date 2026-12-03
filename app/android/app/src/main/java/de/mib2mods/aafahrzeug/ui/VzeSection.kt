@@ -83,7 +83,8 @@ fun VzeSection() {
     val lines by AppLog.flow.collectAsState()
     var armed by remember { mutableStateOf(Prefs.vzeArmed) }
     var rules by remember { mutableStateOf(Prefs.vzeRules.ifBlank { GatewayRouting.DEFAULT_RULES }) }
-    var tpl by remember { mutableStateOf(Prefs.vzeTemplate.ifBlank { BapSign.DEFAULT_TEMPLATE }) }
+    // alte Vorbelegung bis 1.0.14 (kein gültiges BAP) automatisch ersetzen
+    var tpl by remember { mutableStateOf(Prefs.vzeTemplate.takeUnless { it.isBlank() || it.contains("7F 0F 01") } ?: BapSign.DEFAULT_TEMPLATE) }
     var speed by remember { mutableStateOf(Prefs.vzeSpeed.toString()) }
     var iv by remember { mutableStateOf(Prefs.vzeIntervalMs.toString()) }
     var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
@@ -126,7 +127,15 @@ fun VzeSection() {
             confirm = "Regeln ${slots.joinToString()} abschalten (enable=0)?" to { VzeMx.clearRouting(slots) }
         }, enabled = armed && btOk && !busy && rulesErr == null) { Text("Routing zurücknehmen") }
 
-        Text("2. Testschild", style = MaterialTheme.typography.titleSmall)
+        Text("2. Kombi mithören", style = MaterialTheme.typography.titleSmall)
+        Hint("Liest 0x17332100–0x1733210F (Regel 1, Kombi → MX+). Nach der VCDS-Codierung: Zündung aus/an, dann sofort mithören. Sendet nichts.")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton(onClick = { VzeMx.listenKombi(15) }, enabled = armed && btOk && !busy) { Text("15 s mithören") }
+            FilledTonalButton(onClick = { VzeMx.listenKombi(60) }, enabled = armed && btOk && !busy) { Text("60 s") }
+            OutlinedButton(onClick = { VzeMx.disconnect() }, enabled = !busy) { Text("MX+ trennen") }
+        }
+
+        Text("3. Testschild", style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(speed, { speed = it.filter(Char::isDigit).take(3); it.toIntOrNull()?.let { v -> Prefs.vzeSpeed = v } },
                 Modifier.width(110.dp), label = { Text("km/h") }, singleLine = true, isError = spd == null)
@@ -143,7 +152,7 @@ fun VzeSection() {
             }, enabled = armed && btOk && spd != null && tplErr == null && (signing || !busy)) { Text(if (signing) "Dauersenden stoppen" else "Dauersenden") }
         }
         OutlinedTextField(tpl, { tpl = it; Prefs.vzeTemplate = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp),
-            label = { Text("Frame-Vorlage (CAN-ID Daten, {SPD} {SPD5} {SPD10})") }, isError = tplErr != null,
+            label = { Text("Vorlage: BAP <Op> <Fkt> <Daten> oder <CAN-ID> <Daten>; {SPD} {SPD5} {SPD10}") }, isError = tplErr != null,
             supportingText = { Text(tplErr ?: "Belegung ist eine Annahme – mit Mitschnitt eines VZE-Autos abgleichen") },
             textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
         spd?.let { s -> if (tplErr == null) Hint(BapSign.build(tpl, s).joinToString("\n") { it.stpx() }) }

@@ -98,8 +98,15 @@ class PureLogicTest {
 
     @Test fun bapSign() {
         val f = BapSign.build(BapSign.DEFAULT_TEMPLATE, 50)
-        assertEquals(2, f.size)
-        assertEquals("STPX h:17332110, d:0404010A00000000, r:0", f[1].stpx())
+        assertEquals(3, f.size)
+        assertEquals("STPX h:17332110, d:484F00, r:0", f[0].stpx())      // Status, LSG 0x21, Fkt 0x0F
+        assertEquals("STPX h:17332110, d:38440A, r:0", f[1].stpx())      // HeartbeatStatus, Fkt 0x04
+        assertEquals("48 50 32 00", f[2].dataHex())
+        // Mehrteiler: 10 Nutzbytes -> Start (Laenge, Header, 4 Daten) + 1 Folgeframe (6 Daten)
+        val m = BapSign.bapFrames(BapSign.VZA_FSG, 4, 0x21, 0x10, IntArray(10) { it })
+        assertEquals(2, m.size)
+        assertEquals("80 0A 48 50 00 01 02 03", m[0].dataHex())
+        assertEquals("C0 04 05 06 07 08 09", m[1].dataHex())
         assertNull(BapSign.check(BapSign.DEFAULT_TEMPLATE))
         assertNotNull(BapSign.check("17332110 ZZ"))
         assertNotNull(BapSign.check("17332110 00 00 00 00 00 00 00 00 00"))
