@@ -1,0 +1,60 @@
+--- a/release/sd-overlay/menu/menu.sh	2026-12-03 07:13:35.247731657 +0000
++++ b/release/sd-overlay/menu/menu.sh	2026-12-03 07:13:35.248967712 +0000
+@@ -19,6 +19,8 @@
+ #   menu.sh nav dir_cw 0|1         Pfeilrichtung im Kombi spiegeln
+ #   menu.sh nav leave 0|1          nach Zielfuehrungsende Navi-Seite im Kombi verlassen (Test)
+ #   menu.sh nav resend 0|1         Kombi-Pfeil alle 3 s erneut senden (sonst nur bei Aenderung)
++#   menu.sh nav predict 0|1        Entfernung zwischen AA-Meldungen mit GPS-Tempo herunterzaehlen
++#   menu.sh nav rb_guess 0|1       Kreisverkehr ohne Winkel: 0 neutrales Symbol + Ausfahrtnummer, 1 Richtung raten
+ #   menu.sh nav dest 0|1           Entfernung/Restzeit zum Ziel im Kombi (AA 1.7)
+ #   menu.sh nav force_rg 0|1       Kombi-Zielfuehrung "aktiv" melden ohne Navi-Kartendaten (sonst Kompass)
+ #   menu.sh wlanign on|off|status  WLAN ohne Zuendung (mods/wlanign, Schalter WLAN_NO_IGNITION)
+@@ -582,7 +584,7 @@
+ nav_get() { O=$CFG; CFG=$M/$NAVCFG_REL; cfg_get "$1"; CFG=$O; }
+ do_nav() {
+     need_card
+-    case "$1=$2" in test=[012]|dir_cw=[01]|dest=[01]|force_rg=[01]|bargraph=[01]|leave=[01]|resend=[01]) ;; *) say "FEHLER: nav test 0|1|2, nav dir_cw|dest|force_rg|bargraph|leave|resend 0|1"; return 1 ;; esac
++    case "$1=$2" in test=[012]|dir_cw=[01]|dest=[01]|force_rg=[01]|bargraph=[01]|leave=[01]|resend=[01]|predict=[01]|rb_guess=[01]) ;; *) say "FEHLER: nav test 0|1|2, nav dir_cw|dest|force_rg|bargraph|leave|resend|predict|rb_guess 0|1"; return 1 ;; esac
+     [ -f $M/$NAVCFG_REL ] || { say "FEHLER: mods/aanav.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
+     O=$CFG; CFG=$M/$NAVCFG_REL; NORAM=1
+     cfg_edit "$1" "$2" set; r=$?
+@@ -604,6 +606,10 @@
+     leave=0) say "Kombi: Navi-Seite bleibt nach der Zielfuehrung stehen." ;;
+     resend=1) say "Kombi: Pfeil, Entfernung und Zielfuehrungszustand werden alle 3 s erneut gesendet." ;;
+     resend=0) say "Kombi: Pfeil wird nur bei einer Aenderung gesendet." ;;
++    predict=1) say "Kombi: Entfernung wird zwischen den AA-Meldungen mit dem GPS-Tempo heruntergezaehlt." ;;
++    predict=0) say "Kombi: Entfernung nur so, wie AA sie meldet." ;;
++    rb_guess=0) say "Kombi: Kreisverkehr ohne Winkel zeigt das neutrale Kreisverkehr-Symbol und die Ausfahrtnummer vor dem Strassennamen." ;;
++    rb_guess=1) say "Kombi: Kreisverkehr ohne Winkel: Richtung wird aus der Ausfahrtnummer geraten (1 rechts, 2 geradeaus, 3 links)." ;;
+     esac
+     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
+     [ "$1" = test ] && [ "$2" != 0 ] && say "Der Test laeuft nur, wenn die VW-Navigation keine Route fuehrt."
+@@ -971,7 +977,7 @@
+ ctitle() {
+     case "$1" in
+     "nav test") echo "Pfeiltest" ;; "nav dir_cw") echo "Pfeilrichtung" ;; "nav force_rg") echo "Pfeile oder Kompass" ;;
+-    "nav dest") echo "Ziel-Entfernung + Restzeit" ;; "nav bargraph") echo "Annaeherungsbalken" ;; "nav leave") echo "Nach Zielende Navi-Seite verlassen" ;; "nav resend") echo "Pfeil nachsenden" ;;
++    "nav dest") echo "Ziel-Entfernung + Restzeit" ;; "nav bargraph") echo "Annaeherungsbalken" ;; "nav leave") echo "Nach Zielende Navi-Seite verlassen" ;; "nav resend") echo "Pfeil nachsenden" ;; "nav predict") echo "Entfernung mitzaehlen" ;; "nav rb_guess") echo "Kreisverkehr ohne Winkel" ;;
+     "app pan") echo "Verbindung" ;; "app pan_patch") echo "PAN-Patch beim Start" ;; "app rdk") echo "Reifendruck-SET aus der App" ;;
+     *) echo "$1" | awk '{ print $NF }' ;;
+     esac
+@@ -1300,7 +1306,7 @@
+         hub "AA Module" "AA-Mods"
+         if [ -f $M/$NAVCFG_REL ]; then
+             NT=$(nav_get test); NT=${NT:-0}; ND=$(nav_get dir_cw); ND=${ND:-1}
+-            NE=$(nav_get dest); NE=${NE:-1}; NF=$(nav_get force_rg); NF=${NF:-1}; NB=$(nav_get bargraph); NB=${NB:-1}; NL=$(nav_get leave); NL=${NL:-1}; NR=$(nav_get resend); NR=${NR:-1}
++            NE=$(nav_get dest); NE=${NE:-1}; NF=$(nav_get force_rg); NF=${NF:-1}; NB=$(nav_get bargraph); NB=${NB:-1}; NL=$(nav_get leave); NL=${NL:-1}; NR=$(nav_get resend); NR=${NR:-1}; NP=$(nav_get predict); NP=${NP:-1}; NG=$(nav_get rb_guess); NG=${NG:-0}
+             scr "AA Kombi-Pfeile (HMI-Erweiterung)" "AA Module"
+             item "Normalbetrieb (test=0)$(mark "$NT" 0)" "nav test 0"
+             item "Pfeiltest: dreht alle 4 s um 45 Grad (test=1)$(mark "$NT" 1)" "nav test 1"
+@@ -1316,6 +1322,10 @@
+             scr "AA Kombi-Pfeile Anzeige" "AA Module"
+             item "Pfeil alle 3 s nachsenden (resend=1)$(mark "$NR" 1)" "nav resend 1"
+             item "Pfeil nur bei Aenderung senden (resend=0)$(mark "$NR" 0)" "nav resend 0"
++            item "Entfernung mit GPS-Tempo mitzaehlen (predict=1)$(mark "$NP" 1)" "nav predict 1"
++            item "Entfernung nur wie AA meldet (predict=0)$(mark "$NP" 0)" "nav predict 0"
++            item "Kreisverkehr: Symbol + Ausfahrtnummer (rb_guess=0)$(mark "$NG" 0)" "nav rb_guess 0"
++            item "Kreisverkehr: Richtung raten (rb_guess=1)$(mark "$NG" 1)" "nav rb_guess 1"
+             item "Nach Zielende Navi-Seite verlassen (leave=1)$(mark "$NL" 1)" "nav leave 1"
+             item "Navi-Seite nach Zielende stehen lassen (leave=0)$(mark "$NL" 0)" "nav leave 0"
+         fi
