@@ -77,7 +77,7 @@ final class Values {
 
     String get(String key) {
         try {
-            if (key.equals("oil")) return temp(raw(KOMBI_OIL));
+            if (key.equals("oil")) return oilTemp(raw(KOMBI_OIL));
             if (key.equals("cool")) return temp(raw(KOMBI_COOL));
             if (key.equals("out")) return temp(raw(KOMBI_OUT));
             if (key.equals("range")) {
@@ -211,6 +211,18 @@ final class Values {
     }
 
     /** CarBCTemperature.state: DSICarKombi BCTEMPERATURESTATE 0 initial, 1 valid, 2 invalid. */
+    /**
+     * Oil temperature: the cluster reports state 2 with value 50 while the oil is at or below
+     * 50 C (aacar.log 03.12.; the cluster itself shows dashes then). Exported as "<50" (App 1.0.2).
+     */
+    static String oilTemp(Object o) {
+        if (o instanceof CarBCTemperature) {
+            CarBCTemperature t = (CarBCTemperature) o;
+            if (t.state == 2 && t.temperatureValue > 0) return Str.c("<", String.valueOf(Math.round(t.temperatureValue)), "");
+        }
+        return temp(o);
+    }
+
     static String temp(Object o) {
         if (!(o instanceof CarBCTemperature)) return NA;
         CarBCTemperature t = (CarBCTemperature) o;
