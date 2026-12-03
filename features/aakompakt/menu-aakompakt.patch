@@ -1,0 +1,57 @@
+--- a/mods/bin/menu/menu.sh
++++ b/mods/bin/menu/menu.sh
+@@ -47,6 +47,7 @@
+ #   menu.sh cp status              CarPlay-Zustand
+ #   menu.sh restart [force]        Android Auto neu starten (force: auch mit Telefon)
+ #   menu.sh rvc show [s]|start|down|stop|status|set <k> <v>|test   Rueckfahrkamera dynamische Linien (mods/bin/rvcdyn, Stufe 2 nativ)
++#   menu.sh kompakt show|cal|stop|foto|preset|move|size|felder|set|status   Kompaktanzeige ueber der AA-Wetterkachel (mods/bin/aakompakt)
+ #   menu.sh backup start fs0|voll  Full-Backup auf die Karte (mods/bin/backup, nur lesend): fs0 oder fs0 + eMMC
+ #   menu.sh backup status|verify|list|check   Fortschritt, letztes Backup pruefen, Liste, Platz
+ #   menu.sh reboot                 Radio jetzt neu starten (mods/bin/reboot/reboot.sh, VIPCmd tdev r 4)
+@@ -1447,6 +1448,36 @@
+             item "Alter Test Stufe 1 (iv, Varianten 1-6)" "rvc test"
+         fi
+ 
++        if [ -f $XBIN/aakompakt/aakompakt.sh ]; then
++            KE=$(ksh $XBIN/aakompakt/aakompakt.sh get enable 1); KG=$(ksh $XBIN/aakompakt/aakompakt.sh get gate 1)
++            KP=$(ksh $XBIN/aakompakt/aakompakt.sh get preset ul); KF=$(ksh $XBIN/aakompakt/aakompakt.sh get felder a)
++            scr "AA Kompaktanzeige (Wetterkachel)" "AA Module"
++            item "Anzeige 60 s zeigen (Test, danach zu AA wechseln)" "kompakt show 60"
++            item "Rahmen + Koordinaten 120 s (Lage einstellen)" "kompakt cal 120"
++            item "Bildschirmfoto in 10 s (vorher zu AA wechseln)" "kompakt foto 10"
++            item "An, nur ueber dem AA-Bild (Standard)$(mark "$KE$KG" 11)" "kompakt set gate 1"
++            item "Dienst an$(mark "$KE" 1)" "kompakt set enable 1"
++            item "Dienst aus$(mark "$KE" 0)" "kompakt set enable 0"
++            item "Erzwungene Anzeige sofort beenden" "kompakt stop"
++            item "Status und Log anzeigen" "kompakt status"
++            scr "AA Kompaktanzeige Lage" "AA Module"
++            item "Vorlage unten links$(mark "$KP" ul)" "kompakt preset ul"
++            item "Vorlage unten rechts$(mark "$KP" ur)" "kompakt preset ur"
++            item "Vorlage rechts oben$(mark "$KP" ro)" "kompakt preset ro"
++            item "Vorlage rechts unten$(mark "$KP" ru)" "kompakt preset ru"
++            item "10 px nach links" "kompakt move -10 0"
++            item "10 px nach rechts" "kompakt move 10 0"
++            item "10 px nach oben" "kompakt move 0 -10"
++            item "10 px nach unten" "kompakt move 0 10"
++            item "Groesser (+10 px breit/hoch)" "kompakt size 10 10"
++            item "Kleiner (-10 px breit/hoch)" "kompakt size -10 -10"
++            scr "AA Kompaktanzeige Werte" "AA Module"
++            item "Oel, Getriebe, Batterie, Aussen (Standard)$(mark "$KF" a)" "kompakt felder a"
++            item "Oel, Aussen, Verbrauch, Reichweite$(mark "$KF" b)" "kompakt felder b"
++            item "Nur Oel und Batterie (gross)$(mark "$KF" c)" "kompakt felder c"
++            item "6 Werte: + Verbrauch, Bremsdruck$(mark "$KF" d)" "kompakt felder d"
++        fi
++
+         if [ -f $XBIN/backup/backup.sh ]; then
+             BS=$(awk 'NR==1 { gsub(/["%]/, ""); print substr($0, 1, 44) }' 2>/dev/null < $M/log/backup.status)
+             scr "Backup: ${BS:-noch keins}" "AA Module"
+@@ -1543,6 +1574,9 @@
+ keys)     do_keys "$1" "$2" "$3"; rc=$? ;;
+ cp)       do_cp "$1" "$2" "$3"; rc=$? ;;
+ app)      do_app "$1" "$2"; rc=$? ;;
++kompakt)  [ -n "$SD" ] && [ -f $XBIN/aakompakt/aakompakt.sh ] || { echo "FEHLER: mods/bin/aakompakt fehlt auf der Karte"; exit 1; }
++          log "Kompaktanzeige: $*"
++          ksh $XBIN/aakompakt/aakompakt.sh "$1" "$2" "$3"; rc=$? ;;
+ rvc)      [ -n "$SD" ] && [ -f $XBIN/rvcdyn/rvcdyn.sh ] || { echo "FEHLER: mods/bin/rvcdyn fehlt auf der Karte"; exit 1; }
+           log "Rueckfahrkamera-Linien: $*"
+           ksh $XBIN/rvcdyn/rvcdyn.sh "$1" "$2" "$3"; rc=$? ;;
