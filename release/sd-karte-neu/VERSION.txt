@@ -1,1 +1,1 @@
-gesamttest 2026-12-03 RC46-AA6Q neue Kartenstruktur, WLAN-Direkt, HMI-Jar Oel <50, rvcdyn, Fix Auto-Neustart + HMI_LAT
+gesamttest 2026-12-03 RC46-AA6Q neue Kartenstruktur, WLAN-Direkt, HMI-Jar 3e39f869, rvcdyn Stufe 2, Fix Auto-Neustart + HMI_LAT

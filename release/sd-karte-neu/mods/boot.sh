@@ -261,6 +261,11 @@ else
     log "AA: deaktiviert (mods/config/schalter/ENABLE_AA fehlt)"
 fi
 
+# ---------- Rueckfahrkamera dynamische Linien (rvcdyn Stufe 2, nativer Dienst, mods/bin/rvcdyn) ----------
+# Startet nur, wenn mods/config/rvcdyn.cfg enable=1; rvcdyn.sh start kehrt sofort zurueck.
+# Schreibt nur /ramdisk/rvcdyn und mods/log/rvcdyn-native.log.
+[ -f $XBIN/rvcdyn/rvcdyn.sh ] && ksh $XBIN/rvcdyn/rvcdyn.sh start </dev/null >> $M/log/boot.log 2>&1
+
 # ---------- WLAN-Direktverbindung zur App (aaappd v3, mods/bin/wlan) ----------
 # Ersetzt den alten aaapp.sh/aaappd-v2-Start (der ist entfernt, sonst zwei aaappd auf Port 7313).
 # wlan.sh wartet selbst auf den WLAN-Stack, Programm in /ramdisk, Firewall nur RAM.
