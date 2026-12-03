@@ -1,0 +1,38 @@
+--- a/release/sd-karte-neu/mods/bin/menu/menu.sh
++++ b/release/sd-karte-neu/mods/bin/menu/menu.sh
+@@ -46,7 +46,7 @@
+ #   menu.sh cp restart [force]     CarPlay neu starten (liest mods/bin/cp neu; force: auch mit iPhone)
+ #   menu.sh cp status              CarPlay-Zustand
+ #   menu.sh restart [force]        Android Auto neu starten (force: auch mit Telefon)
+-#   menu.sh rvc test|live [s]|stop|status|set <k> <v>   Rueckfahrkamera dynamische Linien, Stufe 1 (mods/bin/rvcdyn)
++#   menu.sh rvc show [s]|start|down|stop|status|set <k> <v>|test   Rueckfahrkamera dynamische Linien (mods/bin/rvcdyn, Stufe 2 nativ)
+ #   menu.sh backup start fs0|voll  Full-Backup auf die Karte (mods/bin/backup, nur lesend): fs0 oder fs0 + eMMC
+ #   menu.sh backup status|verify|list|check   Fortschritt, letztes Backup pruefen, Liste, Platz
+ #   menu.sh reboot                 Radio jetzt neu starten (mods/bin/reboot/reboot.sh, VIPCmd tdev r 4)
+@@ -1428,18 +1428,16 @@
+         fi
+ 
+         if [ -f $XBIN/rvcdyn/rvcdyn.sh ]; then
+-            RV=$(ksh $XBIN/rvcdyn/rvcdyn.sh get variant 1); RS=$(ksh $XBIN/rvcdyn/rvcdyn.sh get sign 1)
+-            scr "Rueckfahrkamera Linien (Test)" "AA Module"
+-            item "Test starten: danach R einlegen (Probe 1-6 + Live)" "rvc test"
+-            item "Nur Live-Test 60 s (Lenkrad drehen)" "rvc live 60"
+-            item "Overlay sofort beenden" "rvc stop"
+-            item "Ergebnis anzeigen (rvcdyn.log)" "rvc status"
+-            item "Live mit Variante 1 (Standard)$(mark "$RV" 1)" "rvc set variant 1"
+-            item "Live mit Variante 2 (layer 1)$(mark "$RV" 2)" "rvc set variant 2"
+-            item "Live mit Variante 3 (layer 2)$(mark "$RV" 3)" "rvc set variant 3"
+-            item "Live mit Variante 4 (DPY_OPS)$(mark "$RV" 4)" "rvc set variant 4"
++            RE=$(ksh $XBIN/rvcdyn/rvcdyn.sh get enable 1); RS=$(ksh $XBIN/rvcdyn/rvcdyn.sh get sign 1)
++            scr "Rueckfahrkamera Linien" "AA Module"
++            item "Linien 90 s anzeigen: danach R einlegen, lenken" "rvc show 90"
++            item "Dienst an (Standard, ab Start bereit)$(mark "$RE" 1)" "rvc set enable 1"
++            item "Dienst aus$(mark "$RE" 0)" "rvc set enable 0"
+             item "Lenkrichtung normal$(mark "$RS" 1)" "rvc set sign 1"
+             item "Lenkrichtung gespiegelt$(mark "$RS" -1)" "rvc set sign -1"
++            item "Linien sofort ausblenden" "rvc stop"
++            item "Status und Log anzeigen" "rvc status"
++            item "Alter Test Stufe 1 (iv, Varianten 1-6)" "rvc test"
+         fi
+ 
+         if [ -f $XBIN/backup/backup.sh ]; then
