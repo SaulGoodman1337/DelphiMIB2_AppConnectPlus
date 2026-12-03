@@ -1,0 +1,289 @@
+package de.mib2mods.aafahrzeug.vze
+
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothSocket
+import android.content.Context
+import de.mib2mods.aafahrzeug.core.AppLog
+import de.mib2mods.aafahrzeug.core.Prefs
+import de.mib2mods.aafahrzeug.obd.ObdSource
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import java.util.UUID
+
+/**
+ * VZE-Weg über den OBDLink MX+: Gateway-Routing lesen/schreiben/zurücknehmen
+ * und BAP-Schilder testweise senden. Nutzt denselben Adapter wie [ObdSource]
+ * (Bluetooth SPP); solange eine VZE-Aktion läuft, wird das OBD-Pollen pausiert.
+ *
+ * SICHERHEIT: Keine Aktion läuft von selbst. Alles nur auf ausdrückliches
+ * Auslösen und nur, wenn [Prefs.vzeArmed] ("scharf") gesetzt ist. Vor dem
+ * Schreiben liest [backup] die 10 Regeln; [clearRouting] nimmt sie zurück
+ * (enable=0). Jede Zeile an den MX+ und jede Antwort geht mit Zeitstempel ins
+ * App-Protokoll (AppLog -> debug.log, Export über Werkzeuge > Logs).
+ */
+object VzeMx {
+    private val SPP: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val mutex = Mutex()
+    private lateinit var app: Context
+
+    const val GW_REQ = "710"          // Diagnose-ID Gateway (Anfrage)
+    const val GW_RESP = "77A"         // Antwort
+
+    private val _status = MutableStateFlow("bereit")
+    val status: StateFlow<String> = _status
+    private val _busy = MutableStateFlow(false)
+    val busy: StateFlow<Boolean> = _busy
+    @Volatile private var signJob: Job? = null
+    val signing: Boolean get() = signJob?.isActive == true
+
+    fun init(c: Context) {
+        app = c.applicationContext
+    }
+
+    private fun adapter(): BluetoothAdapter? = app.getSystemService(BluetoothManager::class.java)?.adapter
+
+    private fun log(t: String) = AppLog.log("VZE: $t")
+
+    /** Ein Vorgang mit exklusivem Adapter; pausiert OBD, meldet Fortschritt. */
+    private fun op(name: String, block: suspend Session.() -> String) {
+        scope.launch {
+            if (!mutex.tryLock()) {
+                _status.value = "noch beschäftigt"
+                return@launch
+            }
+            _busy.value = true
+            _status.value = "$name ..."
+            log("== $name ==")
+            val resumeObd = ObdSource.hardStop()
+            var sock: BluetoothSocket? = null
+            try {
+                if (!Prefs.vzeArmed) throw IOException("nicht scharf geschaltet")
+                val dev = adapter()?.getRemoteDevice(Prefs.obdDevice.ifEmpty { throw IOException("kein Adapter gewählt") })
+                    ?: throw IOException("Bluetooth aus")
+                adapter()?.cancelDiscovery()
+                _status.value = "$name: verbinde ..."
+                sock = dev.createRfcommSocketToServiceRecord(SPP)
+                withContext(Dispatchers.IO) { sock!!.connect() }
+                val s = Session(sock!!)
+                s.init()
+                val r = s.block()
+                _status.value = r
+                log("fertig: $r")
+            } catch (e: Exception) {
+                val m = "$name: ${e.message}"
+                _status.value = m
+                log("FEHLER $m")
+            } finally {
+                try { sock?.close() } catch (_: Exception) {}
+                _busy.value = false
+                if (resumeObd) ObdSource.evaluate()
+                mutex.unlock()
+            }
+        }
+    }
+
+    /** Alle 10 Routing-Regeln lesen und ins Log + Status schreiben. */
+    fun backup() = op("Backup lesen") {
+        val out = StringBuilder()
+        for (slot in 0 until GatewayRouting.RULE_COUNT) {
+            val data = readDid(slot)
+            val line = "Regel $slot (DID %04X): ".format(GatewayRouting.didOf(slot)) +
+                if (data == null) "— (nicht gesetzt)" else GatewayRouting.hex(data, " ") + "  = " + GatewayRouting.describe(data)
+            log(line)
+            out.append(line).append('\n')
+        }
+        "Backup gelesen – siehe Protokoll (geht beim Log-Export mit)"
+    }
+
+    /** Regeln schreiben: Session, Security Access, 2E je Regel, gegenlesen. */
+    fun setupRouting(rules: List<GatewayRouting.RuleSpec>) = op("Routing einrichten") {
+        security()
+        for (r in rules) {
+            val data = GatewayRouting.rule(true, r.src, r.rx, r.dst, r.tx)
+            writeDid(r.slot, data)
+            val back = readDid(r.slot)
+            if (back == null || !back.take(11).toIntArray().contentEquals(data.take(11).toIntArray()))
+                throw IOException("Regel ${r.slot} nicht bestätigt (gelesen: ${back?.let { GatewayRouting.hex(it, " ") }})")
+            log("Regel ${r.slot} geschrieben + bestätigt: ${GatewayRouting.describe(data)}")
+        }
+        "${rules.size} Regel(n) geschrieben. Jetzt Zündung aus/an für den Gateway-Neustart."
+    }
+
+    /** Die genutzten Slots wieder abschalten (enable=0) – Rückweg. */
+    fun clearRouting(slots: List<Int>) = op("Routing zurücknehmen") {
+        security()
+        for (slot in slots) {
+            val cur = readDid(slot)
+            if (cur == null) { log("Regel $slot war nicht gesetzt"); continue }
+            // enable-Byte auf 0, Rest inkl. Prüfbyte neu über denselben Inhalt
+            val src = cur[1]; val dst = cur[6]
+            val rx = ((cur[2].toLong()) shl 24) or ((cur[3].toLong()) shl 16) or ((cur[4].toLong()) shl 8) or cur[5].toLong()
+            val tx = ((cur[7].toLong()) shl 24) or ((cur[8].toLong()) shl 16) or ((cur[9].toLong()) shl 8) or cur[10].toLong()
+            val off = GatewayRouting.rule(false, src, rx, dst, tx)
+            writeDid(slot, off)
+            log("Regel $slot deaktiviert")
+        }
+        "${slots.size} Regel(n) abgeschaltet. Zündung aus/an, dann ist der Originalzustand wieder aktiv."
+    }
+
+    /** Ein Schild einmal senden. */
+    fun sendOnce(template: String, speed: Int) = op("Schild senden ($speed)") {
+        val frames = BapSign.build(template, speed)
+        rawMode()
+        for (f in frames) { sendRaw(f); delay(20) }
+        "${frames.size} Frame(s) für $speed km/h gesendet"
+    }
+
+    /** Dauersenden starten/stoppen (Heartbeat). */
+    @SuppressLint("MissingPermission")
+    fun toggleContinuous(template: String, speed: Int, intervalMs: Long) {
+        signJob?.let { it.cancel(); signJob = null; _status.value = "Dauersenden gestoppt"; log("Dauersenden gestoppt"); return }
+        signJob = scope.launch {
+            if (!mutex.tryLock()) { _status.value = "noch beschäftigt"; return@launch }
+            _busy.value = true
+            val resumeObd = ObdSource.hardStop()
+            var sock: BluetoothSocket? = null
+            try {
+                if (!Prefs.vzeArmed) throw IOException("nicht scharf geschaltet")
+                val frames = BapSign.build(template, speed)
+                val dev = adapter()?.getRemoteDevice(Prefs.obdDevice.ifEmpty { throw IOException("kein Adapter gewählt") })
+                    ?: throw IOException("Bluetooth aus")
+                adapter()?.cancelDiscovery()
+                sock = dev.createRfcommSocketToServiceRecord(SPP)
+                withContext(Dispatchers.IO) { sock!!.connect() }
+                val s = Session(sock!!)
+                s.init(); s.rawMode()
+                log("Dauersenden $speed km/h alle $intervalMs ms (${frames.size} Frames)")
+                _status.value = "sende $speed km/h (dauerhaft)"
+                while (currentCoroutineContext().isActive) {
+                    for (f in frames) s.sendRaw(f)
+                    delay(intervalMs)
+                }
+            } catch (e: Exception) {
+                _status.value = "Dauersenden: ${e.message}"; log("FEHLER Dauersenden: ${e.message}")
+            } finally {
+                try { sock?.close() } catch (_: Exception) {}
+                _busy.value = false
+                if (resumeObd) ObdSource.evaluate()
+                mutex.unlock()
+            }
+        }
+    }
+
+    // --- Session: eine offene MX+-Verbindung mit UDS/Raw-Hilfen ---------------
+
+    private class Session(sock: BluetoothSocket) {
+        private val inp: InputStream = sock.inputStream
+        private val out: OutputStream = sock.outputStream
+        private var header = ""
+        private var raw = false
+
+        fun cmd(c: String, timeoutMs: Long = 4000): String {
+            while (inp.available() > 0) inp.read()
+            out.write((c + "\r").toByteArray(Charsets.US_ASCII)); out.flush()
+            val sb = StringBuilder()
+            val end = System.currentTimeMillis() + timeoutMs
+            while (System.currentTimeMillis() < end) {
+                if (inp.available() > 0) {
+                    val ch = inp.read()
+                    if (ch < 0) throw IOException("Verbindung zu")
+                    if (ch == '>'.code) { val r = sb.toString().replace("\r", " ").trim(); AppLog.log("VZE  > $c   < $r"); return r }
+                    sb.append(ch.toChar())
+                } else Thread.sleep(4)
+            }
+            throw IOException("Zeitüberschreitung bei $c")
+        }
+
+        fun init() {
+            cmd("ATZ", 5000)
+            // ATH0 + ATCAF1: Adapter macht ISO-TP, Mehrfachantworten kommen als "0: .." "1: .."
+            for (i in listOf("ATE0", "ATL0", "ATS1", "ATH0", "ATCAF1", "ATSP6")) cmd(i)
+        }
+
+        /** UDS-Dienst am Gateway (ISO-TP, 11 Bit, mit Flow Control). */
+        fun uds(req: IntArray, timeoutMs: Long = 4000): IntArray {
+            if (raw) { cmd("ATCAF1"); cmd("ATSP6"); raw = false }
+            if (header != GW_REQ) {
+                cmd("ATSH $GW_REQ"); cmd("ATCRA $GW_RESP"); cmd("ATFCSH $GW_REQ"); cmd("ATFCSD 30 00 00"); cmd("ATFCSM1")
+                header = GW_REQ
+            }
+            val hex = req.joinToString("") { "%02X".format(it and 0xFF) }
+            // mehr als 7 Bytes -> STPX (ISO-TP), sonst normale Zeile
+            val resp = if (req.size > 7) cmd("STPX h:$GW_REQ, d:$hex, r:1", timeoutMs) else cmd(hex, timeoutMs)
+            return parse(resp, req[0])
+        }
+
+        fun rawMode() {
+            if (!raw) { cmd("ATCAF0"); raw = true }
+        }
+
+        fun sendRaw(f: BapSign.Frame) {
+            cmd(f.stpx(), 1500)
+        }
+
+        private fun parse(resp: String, service: Int): IntArray {
+            val up = resp.uppercase()
+            for (e in listOf("NO DATA", "CAN ERROR", "UNABLE TO CONNECT", "BUS INIT", "STOPPED", "BUFFER FULL", "?"))
+                if (up.contains(e)) throw IOException(e)
+            val all = ArrayList<Int>()
+            val multi = Regex("^[0-9A-F]:").containsMatchIn(up.trim())
+            for (l in up.lines()) {
+                var s = l.trim()
+                if (s.isEmpty()) continue
+                if (multi) { val m = Regex("^([0-9A-F]):\\s*(.*)$").find(s) ?: continue; s = m.groupValues[2] }
+                for (t in s.split(Regex("\\s+"))) if (t.length == 2) t.toIntOrNull(16)?.let { all += it }
+            }
+            if (all.size >= 3 && all[0] == 0x7F) throw IOException("negative Antwort NRC %02X auf Dienst %02X".format(all[2], service))
+            val pos = all.indexOf(service + 0x40)
+            if (pos < 0) throw IOException("keine positive Antwort (${all.joinToString(" ") { "%02X".format(it) }})")
+            return all.subList(pos, all.size).toIntArray()
+        }
+
+        /** Security Access 0x27: Seed holen, Key senden. */
+        fun security() {
+            // Sitzung: erst erweitert 0x03; lehnt das Gateway ab, EOL/Hersteller 0x40
+            try {
+                uds(intArrayOf(0x10, 0x03))
+            } catch (e: IOException) {
+                AppLog.log("VZE: Sitzung 0x03 abgelehnt (${e.message}), versuche 0x40")
+                uds(intArrayOf(0x10, 0x40))
+            }
+            val seedResp = uds(intArrayOf(0x27, 0x03))      // 67 03 <seed..>
+            val seedData = seedResp.drop(2).toIntArray()
+            if (seedData.size < 4) throw IOException("Seed zu kurz")
+            val seed = GatewayRouting.seedFromBytes(seedData)
+            if (seed == 0L) { AppLog.log("VZE: Seed 0 -> schon freigeschaltet"); return }
+            val k = GatewayRouting.key(seed)
+            val keyBytes = intArrayOf(0x27, 0x04, ((k shr 24) and 0xFF).toInt(), ((k shr 16) and 0xFF).toInt(), ((k shr 8) and 0xFF).toInt(), (k and 0xFF).toInt())
+            uds(keyBytes)   // 67 04 = ok, sonst NRC
+            AppLog.log("VZE: Security Access ok (Seed %08X)".format(seed))
+        }
+
+        fun readDid(slot: Int): IntArray? = try {
+            uds(GatewayRouting.readRequest(slot)).drop(3).toIntArray().takeIf { it.isNotEmpty() }
+        } catch (e: IOException) {
+            if (e.message?.contains("NRC 31") == true || e.message?.contains("NRC 22") == true) null else throw e
+        }
+
+        fun writeDid(slot: Int, data: IntArray) {
+            uds(GatewayRouting.writeRequest(slot, data))   // 6E <DID> = ok
+        }
+    }
+}

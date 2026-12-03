@@ -64,4 +64,27 @@ object Prefs {
     var dashConfig: String
         get() = sp.getString("dash_cfg", "") ?: ""
         set(v) = sp.edit().putString("dash_cfg", v).apply()
+
+    /** VZE-Aktionen (Gateway schreiben, Schilder senden) erlaubt. Standard aus. */
+    var vzeArmed: Boolean
+        get() = sp.getBoolean("vze_armed", false)
+        set(v) = sp.edit().putBoolean("vze_armed", v).apply()
+
+    /** Frame-Vorlage fuer das Testschild (leer = Vorbelegung). */
+    var vzeTemplate: String
+        get() = sp.getString("vze_tpl", "") ?: ""
+        set(v) = sp.edit().putString("vze_tpl", v).apply()
+
+    /** Routing-Regeln, eine je Zeile: slot src dst rx tx (leer = Vorbelegung). */
+    var vzeRules: String
+        get() = sp.getString("vze_rules", "") ?: ""
+        set(v) = sp.edit().putString("vze_rules", v).apply()
+
+    var vzeSpeed: Int
+        get() = sp.getInt("vze_speed", 50)
+        set(v) = sp.edit().putInt("vze_speed", v).apply()
+
+    var vzeIntervalMs: Int
+        get() = sp.getInt("vze_iv", 500)
+        set(v) = sp.edit().putInt("vze_iv", v).apply()
 }

@@ -5,6 +5,8 @@ import de.mib2mods.aafahrzeug.obd.ElmParser
 import de.mib2mods.aafahrzeug.obd.Formula
 import de.mib2mods.aafahrzeug.obd.ObdCommand
 import de.mib2mods.aafahrzeug.tools.CfgFile
+import de.mib2mods.aafahrzeug.vze.BapSign
+import de.mib2mods.aafahrzeug.vze.GatewayRouting
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -76,5 +78,31 @@ class PureLogicTest {
         val n = c.with(mapOf("copy" to "4", "log" to "0"))
         assertEquals("# Kopf\n\n# Bildrate\n#  30 oder 60\nfps=60\n#copy=4\ncopy=4 # stabil\nlog=0\n", n)
         assertEquals(t, c.with(emptyMap()))
+    }
+
+    // Werte mit tools/gw-routing/gwroute.py gegengeprüft
+    @Test fun gatewayRouting() {
+        val r0 = GatewayRouting.rule(true, 0x10, 0x17332110, 0x12, 0x17332110)
+        assertEquals("01 10 17 33 21 10 12 17 33 21 10 0D", GatewayRouting.hex(r0, " "))
+        val r1 = GatewayRouting.rule(true, 0x12, 0x17332101, 0x10, 0x17332101)
+        assertEquals("01 12 17 33 21 01 10 17 33 21 01 D1", GatewayRouting.hex(r1, " "))
+        assertEquals("2E05F0" + GatewayRouting.hex(r0), GatewayRouting.hex(GatewayRouting.writeRequest(0, r0)))
+        assertEquals(0x1234A4FFL, GatewayRouting.key(0x12345678L))
+        assertEquals(0x12345678L, GatewayRouting.seedFromBytes(intArrayOf(0x12, 0x34, 0x56, 0x78)))
+        val rules = GatewayRouting.parseRules(GatewayRouting.DEFAULT_RULES)
+        assertEquals(2, rules.size)
+        assertEquals(0x12, rules[0].dst)
+        assertTrue(GatewayRouting.describe(r0).startsWith("aktiv: diag 0x17332110 -> kombi"))
+        try { GatewayRouting.rule(true, 0x10, 1, 0x10, 1); fail() } catch (e: IllegalArgumentException) { }
+    }
+
+    @Test fun bapSign() {
+        val f = BapSign.build(BapSign.DEFAULT_TEMPLATE, 50)
+        assertEquals(2, f.size)
+        assertEquals("STPX h:17332110, d:0404010A00000000, r:0", f[1].stpx())
+        assertNull(BapSign.check(BapSign.DEFAULT_TEMPLATE))
+        assertNotNull(BapSign.check("17332110 ZZ"))
+        assertNotNull(BapSign.check("17332110 00 00 00 00 00 00 00 00 00"))
+        assertEquals("7E0", BapSign.build("7E0 01", 0)[0].idHex())
     }
 }

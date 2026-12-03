@@ -105,6 +105,7 @@ fun ToolsTab() {
         item { SwitchSection(st.tunnel) }
         item { LogSection(st.tunnel) }
         item { ObdSection() }
+        item { VzeSection() }
         item { LinkSection() }
         item { LookSection() }
         item { DiagSection() }

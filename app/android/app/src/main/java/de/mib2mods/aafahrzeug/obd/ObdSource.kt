@@ -97,6 +97,18 @@ object ObdSource {
         }
     }
 
+    /**
+     * Pollen sofort beenden, damit ein anderer Teil (VZE) den Adapter exklusiv
+     * nutzen kann. Rueckgabe true = lief vorher; danach [evaluate] aufrufen.
+     */
+    @Synchronized
+    fun hardStop(): Boolean {
+        val was = job?.isActive == true
+        job?.cancel(); job = null
+        if (was) _status.value = "pausiert (VZE nutzt den Adapter)"
+        return was
+    }
+
     @SuppressLint("MissingPermission")
     fun bonded(): List<Pair<String, String>> = try {
         adapter()?.bondedDevices?.map { (it.name ?: it.address) to it.address }?.sortedBy { !it.first.contains("OBD", true) } ?: emptyList()
