@@ -36,7 +36,20 @@ M=$SD/mods; XCFG=$M/config; XSW=$M/config/schalter; XBIN=$M/bin
 LOG=$M/log/hmilat.log
 
 ts() { date '+%Y-%m-%d %H:%M:%S' 2>/dev/null; }
-pids_of() { pidin ar 2>/dev/null | awk -v n="$1" '{ p=$2; sub(".*/", "", p); if (p == n) printf "%s ", $1 }'; }
+# pidin mit Zeitlimit (Befund 03.12.: Messung blieb zweimal bei einem pidin-Aufruf haengen,
+# erst im DVFS-Teil, dann im Schnappschuss). Haengt pidin laenger als 8 s, wird es beendet und
+# die Stelle in hmilat-live.txt vermerkt; die Messung laeuft weiter.
+pt() {
+    mkdir -p $W 2>/dev/null
+    pidin "$@" > $W/pt.out 2>/dev/null &
+    ptp=$!
+    ( sleep 8; kill -9 $ptp 2>/dev/null && echo "$(ts) pidin $* haengt (8 s), abgebrochen" >> $M/log/hmilat-live.txt ) </dev/null >/dev/null 2>&1 &
+    ptw=$!
+    wait $ptp 2>/dev/null
+    kill $ptw 2>/dev/null
+    cat $W/pt.out 2>/dev/null
+}
+pids_of() { pt ar | awk -v n="$1" '{ p=$2; sub(".*/", "", p); if (p == n) printf "%s ", $1 }'; }
 aoa_active() {
     lsusb 2>/dev/null | awk '$1=="Vendor"{v=tolower($3)} $1=="Product"{p=tolower($3); if (v=="0x18d1" && p ~ /^0x2d0[0-5]$/) f=1} END{exit f?0:1}'
 }
@@ -47,21 +60,21 @@ aoa_active() {
 threads() {
     for p in $(pids_of $1); do
         echo "--- $1 (PID $p):"
-        pidin -p $p 2>/dev/null | awk 'NR==1 || NF>=4'
+        pt -p $p | awk 'NR==1 || NF>=4'
     done
 }
 
 snapshot() {
     echo "== Prozesse/Threads ($1, $(ts)) =="
-    for n in j9 SysServices AndroidAuto AndroidAutoServices CarPlay ThermalManager PrioWatchdog; do threads $n; done
+    for n in j9 SysServices AndroidAuto AndroidAutoServices CarPlay ThermalManager PrioWatchdog; do echo "$(ts) Schnappschuss $1: $n" >> $M/log/hmilat-live.txt; threads $n; done
     echo "--- Grafik/Eingabe (Name enthaelt screen/display/devi/devc/io-hid/vip):"
-    pidin ar 2>/dev/null | awk 'tolower($0) ~ /screen|display|devi-|io-hid|devc-|vip/ && !/awk/'
+    pt ar | awk 'tolower($0) ~ /screen|display|devi-|io-hid|devc-|vip/ && !/awk/'
     if command -v aps >/dev/null 2>&1; then
         echo "--- APS (aps show -l):"; aps show -l 2>&1 | awk 'NR<=40'
     fi
     if command -v pidin >/dev/null 2>&1; then
         echo "--- Scheduler-Partitionen (pidin -F '%a %b %N %p %H'):"
-        pidin -F "%a %b %N %p %H" 2>/dev/null | awk 'NR==1 || tolower($0) ~ /j9|sysservices|androidauto|carplay/' | awk 'NR<=60'
+        pt -F "%a %b %N %p %H" | awk 'NR==1 || tolower($0) ~ /j9|sysservices|androidauto|carplay/' | awk 'NR<=60'
     fi
 }
 
@@ -148,7 +161,7 @@ do_run() {
         fi
         # j9 (VW-HMI): Threads, die laufen (RUNNING) oder auf CPU warten (READY) = Rechenstau
         if [ -n "$J9P" ]; then
-            pidin -p $J9P 2>/dev/null | awk -v t=$t '$0 ~ /RUNNING/ {r++} $0 ~ /READY/ {q++; n=n (n?",":"") $3}
+            pt -p $J9P | awk -v t=$t '$0 ~ /RUNNING/ {r++} $0 ~ /READY/ {q++; n=n (n?",":"") $3}
                 END { printf "t=%d j9run=%d j9ready=%d %s\n", t, r, q, (q ? "wartend=" n : "") }' >> $W/j9
         fi
         # alle 10 s Zwischenstand auf die Karte
