@@ -32,9 +32,6 @@ SD=""
 if [ -z "$SD" ] || [ ! -d "$SD/mods" ]; then
     case "$0" in */mods/bin/hmilat/hmilat.sh) SD=${0%/mods/bin/hmilat/hmilat.sh} ;; esac
 fi
-if [ -z "$SD" ] || [ ! -d "$SD/mods" ]; then
-    for c in /sdc0 /sdc1 /sdc2 /sdc3; do [ -f $c/mods/bin/hmilat/hmilat.sh ] && { SD=$c; break; }; done
-fi
 M=$SD/mods; XCFG=$M/config; XSW=$M/config/schalter; XBIN=$M/bin
 LOG=$M/log/hmilat.log
 
@@ -74,6 +71,12 @@ do_run() {
     [ "$DUR" -lt 10 ] && DUR=10; [ "$DUR" -gt 600 ] && DUR=600
     [ -n "$SD" ] && [ -d "$M" ] || { echo "FEHLER: SD-Karte nicht gefunden"; return 1; }
     mkdir -p $M/log $W 2>/dev/null
+    LIVE=$M/log/hmilat-live.txt
+    # Lebenszeichen VOR allen Vorbereitungen (DVFS-Client, Schnappschuss): bleibt die Messung
+    # irgendwo haengen, zeigt die letzte Zeile in hmilat-live.txt, wo.
+    echo "hmilat $(ts) do_run ${DUR}s ${NOTE:--}, Karte $SD, Vorbereitung" > $LIVE
+    echo "$(ts) hmilat do_run ${DUR}s ${NOTE:--}: Vorbereitung (DVFS-Client, Schnappschuss)" >> $LOG
+    sync 2>/dev/null
     if [ -f $W/run.pid ] && kill -0 $(cat $W/run.pid) 2>/dev/null; then
         echo "Messung laeuft schon (PID $(cat $W/run.pid))."; return 0
     fi
@@ -96,7 +99,9 @@ do_run() {
         [ -n "$DEV" ] && DEV=/dev/$DEV
     fi
 
+    echo "$(ts) DVFS ${DEV:-keins}, Schnappschuss Start" >> $LIVE
     snapshot "Start" > $W/snap0 2>&1
+    echo "$(ts) Schnappschuss fertig" >> $LIVE
     J9P=$(pids_of j9); J9P=${J9P%% *}
     SL0=$(sloginfo 2>/dev/null | awk 'END{print NR}')
 
@@ -108,8 +113,7 @@ do_run() {
     fi
 
     # Sofort ein Lebenszeichen auf die Karte: auch abgebrochene Messungen hinterlassen Daten
-    LIVE=$M/log/hmilat-live.txt
-    echo "hmilat $(ts) Start, Dauer ${DUR}s, Notiz ${NOTE:--}, DVFS ${DEV:-keins}, j9 ${J9P:-?}" > $LIVE
+    echo "hmilat $(ts) Start, Dauer ${DUR}s, Notiz ${NOTE:--}, DVFS ${DEV:-keins}, j9 ${J9P:-?}" >> $LIVE
     echo "$(ts) hmilat gestartet (${DUR}s, ${NOTE:--}), Zwischenstand in mods/log/hmilat-live.txt" >> $LOG
     sync 2>/dev/null
     t=0; aa=0

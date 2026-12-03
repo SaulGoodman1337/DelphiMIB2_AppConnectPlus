@@ -19,6 +19,8 @@
 #   menu.sh nav dir_cw 0|1         Pfeilrichtung im Kombi spiegeln
 #   menu.sh nav leave 0|1          nach Zielfuehrungsende Navi-Seite im Kombi verlassen (Test)
 #   menu.sh nav resend 0|1         Kombi-Pfeil alle 3 s erneut senden (sonst nur bei Aenderung)
+#   menu.sh nav predict 0|1        Entfernung zwischen AA-Meldungen mit GPS-Tempo herunterzaehlen
+#   menu.sh nav rb_guess 0|1       Kreisverkehr ohne Winkel: 0 neutrales Symbol + Ausfahrtnummer, 1 Richtung raten
 #   menu.sh nav dest 0|1           Entfernung/Restzeit zum Ziel im Kombi (AA 1.7)
 #   menu.sh nav force_rg 0|1       Kombi-Zielfuehrung "aktiv" melden ohne Navi-Kartendaten (sonst Kompass)
 #   menu.sh wlanign on|off|status  WLAN ohne Zuendung (mods/wlanign, Schalter WLAN_NO_IGNITION)
@@ -44,6 +46,7 @@
 #   menu.sh cp restart [force]     CarPlay neu starten (liest mods/bin/cp neu; force: auch mit iPhone)
 #   menu.sh cp status              CarPlay-Zustand
 #   menu.sh restart [force]        Android Auto neu starten (force: auch mit Telefon)
+#   menu.sh rvc test|live [s]|stop|status|set <k> <v>   Rueckfahrkamera dynamische Linien, Stufe 1 (mods/bin/rvcdyn)
 #   menu.sh backup start fs0|voll  Full-Backup auf die Karte (mods/bin/backup, nur lesend): fs0 oder fs0 + eMMC
 #   menu.sh backup status|verify|list|check   Fortschritt, letztes Backup pruefen, Liste, Platz
 #   menu.sh reboot                 Radio jetzt neu starten (mods/bin/reboot/reboot.sh, VIPCmd tdev r 4)
@@ -505,6 +508,7 @@ do_log() {
     cp)    F=$M/log/cp-profile.log ;;
     cpstart) F=$M/log/cp-starter.log ;;
     app)   F=$RUN/aaapp/aaappd.log ;;
+    wlan)  F=$M/log/wlan.log ;;
     hmi)   F=$M/log/hmi-ext.log ;;
     backup) F=$M/log/backup.log ;;
     chipid) F=$M/log/chipid.log ;;
@@ -582,7 +586,7 @@ NAVCFG_REL=config/aanav.cfg
 nav_get() { O=$CFG; CFG=$M/$NAVCFG_REL; cfg_get "$1"; CFG=$O; }
 do_nav() {
     need_card
-    case "$1=$2" in test=[012]|dir_cw=[01]|dest=[01]|force_rg=[01]|bargraph=[01]|leave=[01]|resend=[01]) ;; *) say "FEHLER: nav test 0|1|2, nav dir_cw|dest|force_rg|bargraph|leave|resend 0|1"; return 1 ;; esac
+    case "$1=$2" in test=[012]|dir_cw=[01]|dest=[01]|force_rg=[01]|bargraph=[01]|leave=[01]|resend=[01]|predict=[01]|rb_guess=[01]) ;; *) say "FEHLER: nav test 0|1|2, nav dir_cw|dest|force_rg|bargraph|leave|resend|predict|rb_guess 0|1"; return 1 ;; esac
     [ -f $M/$NAVCFG_REL ] || { say "FEHLER: mods/config/aanav.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
     O=$CFG; CFG=$M/$NAVCFG_REL; NORAM=1
     cfg_edit "$1" "$2" set; r=$?
@@ -604,6 +608,10 @@ do_nav() {
     leave=0) say "Kombi: Navi-Seite bleibt nach der Zielfuehrung stehen." ;;
     resend=1) say "Kombi: Pfeil, Entfernung und Zielfuehrungszustand werden alle 3 s erneut gesendet." ;;
     resend=0) say "Kombi: Pfeil wird nur bei einer Aenderung gesendet." ;;
+    predict=1) say "Kombi: Entfernung wird zwischen den AA-Meldungen mit dem GPS-Tempo heruntergezaehlt." ;;
+    predict=0) say "Kombi: Entfernung nur so, wie AA sie meldet." ;;
+    rb_guess=0) say "Kombi: Kreisverkehr ohne Winkel zeigt das neutrale Kreisverkehr-Symbol und die Ausfahrtnummer vor dem Strassennamen." ;;
+    rb_guess=1) say "Kombi: Kreisverkehr ohne Winkel: Richtung wird aus der Ausfahrtnummer geraten (1 rechts, 2 geradeaus, 3 links)." ;;
     esac
     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
     [ "$1" = test ] && [ "$2" != 0 ] && say "Der Test laeuft nur, wenn die VW-Navigation keine Route fuehrt."
@@ -971,7 +979,7 @@ cat_flush() {
 ctitle() {
     case "$1" in
     "nav test") echo "Pfeiltest" ;; "nav dir_cw") echo "Pfeilrichtung" ;; "nav force_rg") echo "Pfeile oder Kompass" ;;
-    "nav dest") echo "Ziel-Entfernung + Restzeit" ;; "nav bargraph") echo "Annaeherungsbalken" ;; "nav leave") echo "Nach Zielende Navi-Seite verlassen" ;; "nav resend") echo "Pfeil nachsenden" ;;
+    "nav dest") echo "Ziel-Entfernung + Restzeit" ;; "nav bargraph") echo "Annaeherungsbalken" ;; "nav leave") echo "Nach Zielende Navi-Seite verlassen" ;; "nav resend") echo "Pfeil nachsenden" ;; "nav predict") echo "Entfernung mitzaehlen" ;; "nav rb_guess") echo "Kreisverkehr ohne Winkel" ;;
     "app pan") echo "Verbindung" ;; "app pan_patch") echo "PAN-Patch beim Start" ;; "app rdk") echo "Reifendruck-SET aus der App" ;;
     *) echo "$1" | awk '{ print $NF }' ;;
     esac
@@ -1232,8 +1240,9 @@ do_gen() {
 
         hub "AA Schalter" "AA-Mods"
 
-        if [ -f $XBIN/btpers/btpers.sh ] || [ -f $M/wlanign/wlanign.sh ] || [ -f $XBIN/btaudio/btaudio.sh ]; then
+        if [ -f $XBIN/btpers/btpers.sh ] || [ -f $M/wlanign/wlanign.sh ] || [ -f $XBIN/btaudio/btaudio.sh ] || [ -f $XBIN/wlan/wlan.sh ]; then
             scr "AA Bluetooth / WLAN" "AA Schalter"
+            [ -f $XBIN/wlan/wlan.sh ] && tog WLAN_DIREKT "WLAN-Direktverbindung zur App (aaappd 3, wlan.log, Neustart)"
             [ -f $XBIN/btpers/btpers.sh ] && item "Bluetooth-Kopplung jetzt sichern" "btflush"
             [ -f $XBIN/btpers/btpers.sh ] && tog BT_PERSIST "Bluetooth-Kopplung/WLAN-Netze sichern (PersShell, btpers.log)"
         fi
@@ -1300,7 +1309,7 @@ do_gen() {
         hub "AA Module" "AA-Mods"
         if [ -f $M/$NAVCFG_REL ]; then
             NT=$(nav_get test); NT=${NT:-0}; ND=$(nav_get dir_cw); ND=${ND:-1}
-            NE=$(nav_get dest); NE=${NE:-1}; NF=$(nav_get force_rg); NF=${NF:-1}; NB=$(nav_get bargraph); NB=${NB:-1}; NL=$(nav_get leave); NL=${NL:-1}; NR=$(nav_get resend); NR=${NR:-1}
+            NE=$(nav_get dest); NE=${NE:-1}; NF=$(nav_get force_rg); NF=${NF:-1}; NB=$(nav_get bargraph); NB=${NB:-1}; NL=$(nav_get leave); NL=${NL:-1}; NR=$(nav_get resend); NR=${NR:-1}; NP=$(nav_get predict); NP=${NP:-1}; NG=$(nav_get rb_guess); NG=${NG:-0}
             scr "AA Kombi-Pfeile (HMI-Erweiterung)" "AA Module"
             item "Normalbetrieb (test=0)$(mark "$NT" 0)" "nav test 0"
             item "Pfeiltest: dreht alle 4 s um 45 Grad (test=1)$(mark "$NT" 1)" "nav test 1"
@@ -1316,6 +1325,10 @@ do_gen() {
             scr "AA Kombi-Pfeile Anzeige" "AA Module"
             item "Pfeil alle 3 s nachsenden (resend=1)$(mark "$NR" 1)" "nav resend 1"
             item "Pfeil nur bei Aenderung senden (resend=0)$(mark "$NR" 0)" "nav resend 0"
+            item "Entfernung mit GPS-Tempo mitzaehlen (predict=1)$(mark "$NP" 1)" "nav predict 1"
+            item "Entfernung nur wie AA meldet (predict=0)$(mark "$NP" 0)" "nav predict 0"
+            item "Kreisverkehr: Symbol + Ausfahrtnummer (rb_guess=0)$(mark "$NG" 0)" "nav rb_guess 0"
+            item "Kreisverkehr: Richtung raten (rb_guess=1)$(mark "$NG" 1)" "nav rb_guess 1"
             item "Nach Zielende Navi-Seite verlassen (leave=1)$(mark "$NL" 1)" "nav leave 1"
             item "Navi-Seite nach Zielende stehen lassen (leave=0)$(mark "$NL" 0)" "nav leave 0"
         fi
@@ -1414,6 +1427,21 @@ do_gen() {
             cpc profile "Profil-Log" "aus" 0 1
         fi
 
+        if [ -f $XBIN/rvcdyn/rvcdyn.sh ]; then
+            RV=$(ksh $XBIN/rvcdyn/rvcdyn.sh get variant 1); RS=$(ksh $XBIN/rvcdyn/rvcdyn.sh get sign 1)
+            scr "Rueckfahrkamera Linien (Test)" "AA Module"
+            item "Test starten: danach R einlegen (Probe 1-6 + Live)" "rvc test"
+            item "Nur Live-Test 60 s (Lenkrad drehen)" "rvc live 60"
+            item "Overlay sofort beenden" "rvc stop"
+            item "Ergebnis anzeigen (rvcdyn.log)" "rvc status"
+            item "Live mit Variante 1 (Standard)$(mark "$RV" 1)" "rvc set variant 1"
+            item "Live mit Variante 2 (layer 1)$(mark "$RV" 2)" "rvc set variant 2"
+            item "Live mit Variante 3 (layer 2)$(mark "$RV" 3)" "rvc set variant 3"
+            item "Live mit Variante 4 (DPY_OPS)$(mark "$RV" 4)" "rvc set variant 4"
+            item "Lenkrichtung normal$(mark "$RS" 1)" "rvc set sign 1"
+            item "Lenkrichtung gespiegelt$(mark "$RS" -1)" "rvc set sign -1"
+        fi
+
         if [ -f $XBIN/backup/backup.sh ]; then
             BS=$(awk 'NR==1 { gsub(/["%]/, ""); print substr($0, 1, 44) }' 2>/dev/null < $M/log/backup.status)
             scr "Backup: ${BS:-noch keins}" "AA Module"
@@ -1440,7 +1468,8 @@ do_gen() {
         [ -f $M/log/hmi-ext.log ] && item "hmi-ext.log (HMI-Erweiterung)" "log hmi"
         [ -f $M/log/aacar.log ] && item "aacar.log (Fahrzeugwerte)" "log car"
         [ -f $M/log/aakeys.log ] && item "aakeys.log (Tasten)" "log keys"
-        [ -f $M/aaapp/aaapp.sh ] && item "aaappd.log (Fahrzeug-App)" "log app"
+        [ -f $M/log/wlan.log ] && item "wlan.log (WLAN-Direktverbindung)" "log wlan"
+        [ -f $XBIN/wlan/wlan.sh ] && item "aaappd.log (WLAN-Direkt, RAM)" "log app"
         [ -f $M/log/cp-profile.log ] && item "cp-profile.log (CarPlay)" "log cp"
         [ -f $M/log/cp-starter.log ] && item "cp-starter.log (CarPlay-Starter)" "log cpstart"
         [ -f $M/log/backup.log ] && item "backup.log (Full-Backup)" "log backup"
@@ -1509,6 +1538,9 @@ car)      do_car "$1" "$2"; rc=$? ;;
 keys)     do_keys "$1" "$2" "$3"; rc=$? ;;
 cp)       do_cp "$1" "$2" "$3"; rc=$? ;;
 app)      do_app "$1" "$2"; rc=$? ;;
+rvc)      [ -n "$SD" ] && [ -f $XBIN/rvcdyn/rvcdyn.sh ] || { echo "FEHLER: mods/bin/rvcdyn fehlt auf der Karte"; exit 1; }
+          log "Rueckfahrkamera-Linien: $*"
+          ksh $XBIN/rvcdyn/rvcdyn.sh "$1" "$2" "$3"; rc=$? ;;
 hmilat)   need_card
           [ -f $XBIN/hmilat/hmilat.sh ] || { echo "FEHLER: mods/bin/hmilat fehlt auf der Karte"; exit 1; }
           case "$1" in
