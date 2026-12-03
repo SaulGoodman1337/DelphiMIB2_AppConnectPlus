@@ -3,12 +3,20 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 03.12.2026, 22:55 – aktuelle Pakete
+Stand 03.12.2026, 23:15 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-03 23:15  gesamttest: Kompaktanzeige ueber der AA-Wetterkachel (aakompakt) + RC48-AA6S Standard
+  - Neu mods/bin/aakompakt/ (nativer libscreen-Dienst + aakompakt.sh) und mods/config/aakompakt.cfg
+    (enable=1, gate=1). boot.sh startet "aakompakt.sh start" direkt nach rvcdyn. Schreibt nur
+    /ramdisk/aakompakt, mods/config/aakompakt.cfg und mods/log/aakompakt*. GEM: 3 Seiten unter AA Module.
+  - RC48-AA6S (xrcoa7 cd1a56d, sha cd1cfaf5): wie RC47, schreibt zusaetzlich /ramdisk/sdmods/aa_vis
+    (vis=, z=, t_ms=), damit aakompakt nur bei sichtbarer AA-Oberflaeche zeichnet. aa.cfg unveraendert.
+  - Schalter AA_RC48 (aktiv), AA_RC47 Rueckfall (Ruckel-Messung jitter bleibt in beiden), RC46 entfernt.
+
 2026-12-03 22:55  gesamttest: RC47-AA6R als Standard (Ruckel-Messung), RC46 Rueckfall, RC45 entfernt
   - RC47-AA6R (xrcoa7 13c7d08, PR #81, sha c3c122bb): wie RC46 plus aa.cfg-Schluessel jitter=1.
     Schreibt je Videobild Handy-Zeitstempel und Ankunftszeit nach mods/log/jitter.log (ueber den
