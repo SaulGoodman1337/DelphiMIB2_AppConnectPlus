@@ -56,6 +56,8 @@ Ergebnis Stufe 1 (Daniel, 03.12.): Varianten 1–5 sichtbar, Lenken ±490° ok, 
   ein Prozess, ein screen-Fenster (RGBA8888, Z-Order 255, wie iv Variante 1), zwei Puffer. Linien werden
   **stufenlos** mit Kantenglättung direkt in den Puffer gezeichnet, nur wenn sich der Lenkwinkel ändert.
   libscreen per `dlopen` (kein Link gegen VW-Bibliotheken). Property-Nummern aus OEM-AndroidAuto/iv belegt.
+- Fenster nur über dem Linienbereich (`win_x=0 win_y=170 win_w=740 win_h=262`): das X der Kamera oben rechts und
+  das Einstell-Symbol unten rechts liegen außerhalb und bleiben bedienbar (Stufe 1 deckte das ganze Display ab).
 - Eingabe alle 40 ms: `/ramdisk/sdmods/rvc` (`steer_deg10=`, `vis=`), sonst `aa_car` (1 Hz). Die schnelle
   Datei schreibt aacar mit `rvc=1` (beim HMI-Thread angefragt).
 - Sichtbar nur bei `vis=1` (HMI meldet Kameraansicht, kommt mit aacar) oder per GEM „Linien 90 s anzeigen“
