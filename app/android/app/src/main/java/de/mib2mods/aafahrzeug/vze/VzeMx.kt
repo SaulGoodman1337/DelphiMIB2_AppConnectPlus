@@ -257,8 +257,11 @@ object VzeMx {
                 header = GW_REQ
             }
             val hex = req.joinToString("") { "%02X".format(it and 0xFF) }
-            // mehr als 7 Bytes -> STPX (ISO-TP), sonst normale Zeile
-            val resp = if (req.size > 7) cmd("STPX h:$GW_REQ, d:$hex, r:1", timeoutMs) else cmd(hex, timeoutMs)
+            // ISO-TP macht der Adapter selbst (ATCAF1): kurze Anfrage als eine Zeile,
+            // lange (>7 Byte, Multi-Frame) ebenso – der STN schickt First Frame,
+            // wartet auf das Flow-Control des Gateways und sendet die Consecutive
+            // Frames. STPX dafür brachte beim Schreiben "FC RX TIMEOUT".
+            val resp = cmd(hex, if (req.size > 7) maxOf(timeoutMs, 6000) else timeoutMs)
             return parse(resp, req[0])
         }
 
