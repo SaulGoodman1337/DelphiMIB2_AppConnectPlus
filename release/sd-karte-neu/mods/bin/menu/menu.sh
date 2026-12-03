@@ -23,7 +23,7 @@
 #   menu.sh nav rb_guess 0|1       Kreisverkehr ohne Winkel: 0 neutrales Symbol + Ausfahrtnummer, 1 Richtung raten
 #   menu.sh nav dest 0|1           Entfernung/Restzeit zum Ziel im Kombi (AA 1.7)
 #   menu.sh nav force_rg 0|1       Kombi-Zielfuehrung "aktiv" melden ohne Navi-Kartendaten (sonst Kompass)
-#   menu.sh wlanign on|off|status  WLAN ohne Zuendung (mods/wlanign, Schalter WLAN_NO_IGNITION)
+#   menu.sh wlanign on|off|status  WLAN ohne Zuendung (mods/bin/wlanign, Schalter WLAN_NO_IGNITION)
 #   menu.sh btwb on|off|status     Bluetooth-Telefonie Breitband WBS/mSBC (mods/bin/btaudio, Schalter BT_WIDEBAND)
 #   menu.sh car show 0|1|2         Fahrzeugwerte in der MFA (mods/config/aacar.cfg): aus|immer|abwechselnd
 #   menu.sh car test 0|1|2         MFA-Testbild: aus|Lineal|Zeichentest
@@ -792,23 +792,23 @@ do_btwb() {
     esac
 }
 
-# ---------- WLAN ohne Zuendung (mods/wlanign) ----------
+# ---------- WLAN ohne Zuendung (mods/bin/wlanign) ----------
 # wlanign.sh status: Ausgabe "on (pid N)" / "off (pid N)" / Fehlertext, Exit 0 an, 1 aus, 2 Fehler
 wlanign_state() {
-    [ -f $M/wlanign/wlanign.sh ] || { echo "fehlt"; return 2; }
-    ksh $M/wlanign/wlanign.sh status 2>&1 | awk 'NR==1 { gsub(/["]/, ""); print substr($0, 1, 40) }'
+    [ -f $XBIN/wlanign/wlanign.sh ] || { echo "fehlt"; return 2; }
+    ksh $XBIN/wlanign/wlanign.sh status 2>&1 | awk 'NR==1 { gsub(/["]/, ""); print substr($0, 1, 40) }'
 }
 do_wlanign() {
     need_card
-    [ -f $M/wlanign/wlanign.sh ] || { say "FEHLER: mods/wlanign fehlt auf der Karte"; return 1; }
+    [ -f $XBIN/wlanign/wlanign.sh ] || { say "FEHLER: mods/bin/wlanign fehlt auf der Karte"; return 1; }
     case "$1" in
     on)
         sw_set WLAN_NO_IGNITION on
-        ksh $M/wlanign/wlanign.sh on 2>&1
+        ksh $XBIN/wlanign/wlanign.sh on 2>&1
         say "WLAN ohne Zuendung: an (Schalter WLAN_NO_IGNITION, auch nach Neustart)." ;;
     off)
         sw_set WLAN_NO_IGNITION off
-        ksh $M/wlanign/wlanign.sh off 2>&1
+        ksh $XBIN/wlanign/wlanign.sh off 2>&1
         say "WLAN ohne Zuendung: aus." ;;
     status)
         echo "WLAN ohne Zuendung: $(wlanign_state)"
@@ -1242,13 +1242,13 @@ do_gen() {
 
         hub "AA Schalter" "AA-Mods"
 
-        if [ -f $XBIN/btpers/btpers.sh ] || [ -f $M/wlanign/wlanign.sh ] || [ -f $XBIN/btaudio/btaudio.sh ] || [ -f $XBIN/wlan/wlan.sh ]; then
+        if [ -f $XBIN/btpers/btpers.sh ] || [ -f $XBIN/wlanign/wlanign.sh ] || [ -f $XBIN/btaudio/btaudio.sh ] || [ -f $XBIN/wlan/wlan.sh ]; then
             scr "AA Bluetooth / WLAN" "AA Schalter"
             [ -f $XBIN/wlan/wlan.sh ] && tog WLAN_DIREKT "WLAN-Direktverbindung zur App (aaappd 3, wlan.log, Neustart)"
             [ -f $XBIN/btpers/btpers.sh ] && item "Bluetooth-Kopplung jetzt sichern" "btflush"
             [ -f $XBIN/btpers/btpers.sh ] && tog BT_PERSIST "Bluetooth-Kopplung/WLAN-Netze sichern (PersShell, btpers.log)"
         fi
-        if [ -f $M/wlanign/wlanign.sh ]; then
+        if [ -f $XBIN/wlanign/wlanign.sh ]; then
             WS=$(wlanign_state)
             case "$WS" in
             on*) item "WLAN ohne Zuendung: AN   (waehlen = aus)" "wlanign off" ;;
