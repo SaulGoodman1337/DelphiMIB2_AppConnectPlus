@@ -10,7 +10,7 @@
  *   steer   (Standard /ramdisk/sdmods/rvc, sonst /ramdisk/sdmods/aa_car): steer_deg10 = Lenkradwinkel*10
  *   sichtbar: vis=1 in derselben Datei (HMI-Erweiterung meldet die Kameraansicht), oder Datei
  *            /ramdisk/rvcdyn/force (GEM-Test, enthaelt Sekunden bis zum Ende) -> Overlay an.
- * Ohne vis=1 und ohne force ist das Fenster unsichtbar (SCREEN_PROPERTY_VISIBLE 0).
+ * Ohne vis=1 und ohne force gibt es kein Fenster (VISIBLE/ZORDER darf nur der Fenstermanager setzen).
  *
  * Geometrie: Einspurmodell, Radwinkel = Lenkradwinkel / ratio (Test: Anschlag +-490 Grad, ~15:1),
  * Drehpunkt auf der Hinterachse; Projektion Boden -> Bild per Homographie aus 4 Kalibrierpunkten
@@ -378,7 +378,10 @@ static int scr_open(scr_t *s, const cfg_t *c)
      * Name ("rvcdyn", Karte ae25e525) landete unter dem Kamerabild: unsichtbar trotz VISIBLE=1. */
     const char *id = c->win_name;
     void *bufs[2] = { 0, 0 };
-    if (s->create_context(&s->ctx, 0)) { lg("screen_create_context errno %d", errno); return -1; }
+    /* VISIBLE (51) und ZORDER (54) darf nur der Fenstermanager setzen: slog 03.12. "screen: win_perm:
+     * unauthorized set property ... pname 51/54". Daher kein VISIBLE: das Fenster existiert nur,
+     * solange die Linien sichtbar sein sollen (anlegen beim Einblenden, zerstoeren beim Ausblenden). */
+    if (!s->ctx && s->create_context(&s->ctx, 0)) { s->ctx = 0; lg("screen_create_context errno %d", errno); return -1; }
     if (s->create_window(&s->win, s->ctx)) { lg("screen_create_window errno %d", errno); return -1; }
     s->set_win_cv(s->win, SP_ID_STRING, (int)strlen(id), id);
     v = SF_RGBA8888; s->set_win_iv(s->win, SP_FORMAT, &v);
@@ -387,7 +390,6 @@ static int scr_open(scr_t *s, const cfg_t *c)
     sz[0] = c->win_x; sz[1] = c->win_y; s->set_win_iv(s->win, SP_POSITION, sz);
     sz[0] = c->win_w; sz[1] = c->win_h; s->set_win_iv(s->win, SP_SIZE, sz);
     s->set_win_iv(s->win, SP_BUFFER_SIZE, sz);
-    v = 0; s->set_win_iv(s->win, SP_VISIBLE, &v);
     if (s->create_buffers(s->win, 2)) { lg("screen_create_window_buffers errno %d", errno); return -1; }
     if (c->zorder >= 0 && c->zorder < 256) { v = c->zorder; s->set_win_iv(s->win, SP_ZORDER, &v); }
     if (s->get_win_pv(s->win, SP_RENDER_BUFFERS, bufs)) { lg("RENDER_BUFFERS errno %d", errno); return -1; }
@@ -400,6 +402,12 @@ static int scr_open(scr_t *s, const cfg_t *c)
     }
     lg("Fenster %s %dx%d+%d+%d, stride %d/%d, zorder %d, pipeline %d", c->win_name, c->win_w, c->win_h, c->win_x, c->win_y, s->stride[0], s->stride[1], c->zorder, c->pipeline);
     return 0;
+}
+
+static void scr_close(scr_t *s)
+{
+    if (s->win) { s->destroy_window(s->win); s->win = 0; }
+    if (s->ctx) s->flush(s->ctx, 0);
 }
 #endif
 
@@ -446,14 +454,23 @@ int rvcdyn_main(int argc, char **argv)
         return segs > 0 ? 0 : 1;
     }
 #else
-    if (scr_load(&scr) || scr_open(&scr, &c)) { lg("screen nicht verfuegbar, Ende"); return 1; }
-    memset(prev_box, 0, sizeof prev_box);
-    prev_box[0][2] = prev_box[1][2] = -1;
+    if (scr_load(&scr)) { lg("screen nicht verfuegbar, Ende"); return 1; }
     while (!g_quit) {
         int vis;
         read_input(&c, &in);
         vis = (in.vis || forced(&c)) ? 1 : 0;
-        if (vis && in.have_steer && in.steer10 != last_steer) {
+        if (vis != last_vis) {
+            if (vis) {
+                if (scr_open(&scr, &c)) { scr_close(&scr); vis = 0; lg("Fenster anlegen fehlgeschlagen"); }
+                memset(prev_box, 0, sizeof prev_box);
+                prev_box[0][2] = prev_box[1][2] = -1;
+                cur = 0;
+            } else scr_close(&scr);
+            lg("sichtbar=%d (vis=%d force=%d) steer_deg10=%d", vis, in.vis, vis && !in.vis, in.have_steer ? in.steer10 : -1);
+            last_vis = vis;
+            last_steer = 99999;   /* neues Fenster: sofort zeichnen */
+        }
+        if (vis && scr.win && in.have_steer && in.steer10 != last_steer) {
             /* in den hinteren Puffer zeichnen: alte Linien dieses Puffers loeschen, neue zeichnen, posten */
             canvas_t cv;
             int dirtyr[4], nb = cur ^ 1;
@@ -469,14 +486,6 @@ int rvcdyn_main(int argc, char **argv)
             last_steer = in.steer10;
             frames++;
         }
-        if (vis != last_vis) {
-            int v = vis;
-            scr.set_win_iv(scr.win, SP_VISIBLE, &v);
-            scr.flush(scr.ctx, 0);
-            lg("sichtbar=%d (vis=%d force=%d) steer_deg10=%d", vis, in.vis, vis && !in.vis, in.have_steer ? in.steer10 : -1);
-            last_vis = vis;
-            if (!vis) last_steer = 99999;   /* beim naechsten Einblenden sofort neu zeichnen */
-        }
         if (vis && now_ms() - t_log >= c.log_ms) {
             lg("steer_deg10=%d frames=%d", in.steer10, frames);
             t_log = now_ms();
@@ -484,8 +493,8 @@ int rvcdyn_main(int argc, char **argv)
         usleep((useconds_t)(vis ? c.poll_ms : 200) * 1000);
     }
     lg("Ende (Signal), frames=%d", frames);
-    scr.destroy_window(scr.win);
-    scr.destroy_context(scr.ctx);
+    scr_close(&scr);
+    if (scr.ctx) scr.destroy_context(scr.ctx);
     return 0;
 #endif
 }
