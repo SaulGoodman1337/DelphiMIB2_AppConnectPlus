@@ -3,12 +3,18 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 03.12.2026, 21:35 – aktuelle Pakete
+Stand 03.12.2026, 21:45 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-03 21:45  gesamttest: HMI-Jar b48951be (n7xiz0 b286719), Oeltemperatur
+  - "<50" nur noch, wenn das Kombi state 2 mit Wert <= 50 meldet; andere state-2-Werte (192, 77)
+    sind keine Messwerte und bleiben "--". Gestern "Oel <192" in der MFA.
+  - Wasser: dieses Kombi sendet kein Kuehlmittel (coolantTemp=false), bleibt "--" (nur per OBD).
+  - cfg-Dateien unveraendert.
+
 2026-12-03 21:35  gesamttest: Auto-Neustart und HMI_LAT nach Daniels Logs vom 03.12. abends
   - AUTO_REBOOT: reboot.log meldete "laufende HMI hat noch kein aareboot", obwohl das laufende
     Jar aareboot hat. Ursache: hmi-ext.log war nach dem Kartenwechsel neu angelegt, der
