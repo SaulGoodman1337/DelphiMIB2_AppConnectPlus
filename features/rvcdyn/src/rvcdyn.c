@@ -45,6 +45,8 @@
 #define SP_BUFFER_SIZE 5
 #define SP_FORMAT 14
 #define SP_PIPELINE 17
+#define SP_POSITION 35
+#define SP_SIZE 40
 #define SP_ID_STRING 20
 #define SP_POINTER 34
 #define SP_RENDER_BUFFERS 37
@@ -61,6 +63,7 @@ typedef struct {
     char steer_file[128], force_file[128];
     double ratio, sign, wheelbase, overhang, half_w, y_near, y_far, path_len, max_road_deg;
     double cal[8];          /* Bildpunkte: l_near x,y  l_far x,y  r_near x,y  r_far x,y */
+    int win_x, win_y, win_w, win_h; /* Fensterausschnitt: X oben rechts und Symbol unten rechts frei lassen */
     int width, height, line_w, zorder, pipeline, poll_ms, ticks, log_ms;
     unsigned color;         /* 0xAARRGGBB */
     int enable;
@@ -108,7 +111,7 @@ static void cfg_defaults(cfg_t *c)
     c->ratio = 15.0; c->sign = 1; c->wheelbase = 2.637; c->overhang = 0.77;
     c->half_w = 0.90; c->y_near = 0.30; c->y_far = 2.00; c->path_len = 2.5; c->max_road_deg = 40;
     memcpy(c->cal, cal, sizeof cal);
-    c->width = W_DEF; c->height = H_DEF; c->line_w = 5; c->zorder = 255; c->pipeline = -1;
+    c->width = W_DEF; c->height = H_DEF; c->win_x = 0; c->win_y = 170; c->win_w = 740; c->win_h = 262; c->line_w = 5; c->zorder = 255; c->pipeline = -1;
     c->poll_ms = 40; c->ticks = 1; c->log_ms = 5000; c->color = 0xE6FFD200u; c->enable = 1;
 }
 
@@ -134,7 +137,7 @@ static void cfg_load(cfg_t *c, const char *path)
                 memcpy(c->cal, t, sizeof t);
         }
         D(ratio); D(sign); D(wheelbase); D(overhang); D(half_w); D(y_near); D(y_far); D(path_len); D(max_road_deg);
-        I(line_w); I(zorder); I(pipeline); I(poll_ms); I(ticks); I(log_ms); I(enable);
+        I(win_x); I(win_y); I(win_w); I(win_h); I(line_w); I(zorder); I(pipeline); I(poll_ms); I(ticks); I(log_ms); I(enable);
 #undef D
 #undef I
     }
@@ -142,6 +145,10 @@ static void cfg_load(cfg_t *c, const char *path)
     if (c->ratio < 5) c->ratio = 5;
     if (c->poll_ms < 10) c->poll_ms = 10;
     if (c->line_w < 1 || c->line_w > 20) c->line_w = 5;
+    if (c->win_x < 0 || c->win_x >= c->width) c->win_x = 0;
+    if (c->win_y < 0 || c->win_y >= c->height) c->win_y = 0;
+    if (c->win_w <= 0 || c->win_x + c->win_w > c->width) c->win_w = c->width - c->win_x;
+    if (c->win_h <= 0 || c->win_y + c->win_h > c->height) c->win_h = c->height - c->win_y;
 }
 
 /* ---------- Geometrie ---------- */
@@ -215,7 +222,7 @@ static int side_path(const cfg_t *c, double sw_deg, double x0, double *px, doubl
 }
 
 /* ---------- Zeichnen (RGBA8888, Bytefolge im Speicher B,G,R,A wie bei QNX RGBA8888 little endian) ---------- */
-typedef struct { unsigned char *p; int stride, w, h; int x0, y0, x1, y1; } canvas_t; /* x0..: Schmutzrechteck */
+typedef struct { unsigned char *p; int stride, w, h; int x0, y0, x1, y1; int ox, oy; } canvas_t; /* x0..: Schmutzrechteck; ox/oy: Fensterursprung */
 
 static void dirty(canvas_t *cv, int x, int y)
 {
@@ -227,6 +234,7 @@ static void plot(canvas_t *cv, int x, int y, unsigned col, double cov)
 {
     unsigned a;
     unsigned char *q;
+    x -= cv->ox; y -= cv->oy;
     if (x < 0 || y < 0 || x >= cv->w || y >= cv->h || cov <= 0) return;
     if (cov > 1) cov = 1;
     a = (unsigned)(((col >> 24) & 0xff) * cov + 0.5);
@@ -242,7 +250,8 @@ static void seg(canvas_t *cv, double ax, double ay, double bx, double by, double
     double hw = wdt / 2.0, dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
     int x, y, xa = (int)floor((ax < bx ? ax : bx) - hw - 1), xb = (int)ceil((ax > bx ? ax : bx) + hw + 1);
     int ya = (int)floor((ay < by ? ay : by) - hw - 1), yb = (int)ceil((ay > by ? ay : by) + hw + 1);
-    if (xa < 0) xa = 0; if (ya < 0) ya = 0; if (xb >= cv->w) xb = cv->w - 1; if (yb >= cv->h) yb = cv->h - 1;
+    if (xa < cv->ox) xa = cv->ox; if (ya < cv->oy) ya = cv->oy;
+    if (xb >= cv->ox + cv->w) xb = cv->ox + cv->w - 1; if (yb >= cv->oy + cv->h) yb = cv->oy + cv->h - 1;
     for (y = ya; y <= yb; y++) for (x = xa; x <= xb; x++) {
         double t = l2 > 0 ? ((x + .5 - ax) * dx + (y + .5 - ay) * dy) / l2 : 0, qx, qy, dd;
         if (t < 0) t = 0; if (t > 1) t = 1;
@@ -271,7 +280,7 @@ static int draw_paths(canvas_t *cv, const cfg_t *c, const hom_t *h, double sw)
         for (i = 0; i < n[s]; i++) {
             double u, v;
             /* nur Bodennaehe: abbrechen, wenn die Spur im Bild wieder nach unten laeuft oder es verlaesst */
-            if (hom_apply(h, gx[s][i], gy[s][i], &u, &v) || u < -50 || u > cv->w + 50 || v < 0 || v > cv->h
+            if (hom_apply(h, gx[s][i], gy[s][i], &u, &v) || u < -50 || u > c->width + 50 || v < 0 || v > c->height
                 || (m[s] && v > sy[s][m[s] - 1])) break;
             sx[s][m[s]] = u; sy[s][m[s]] = v; m[s]++;
         }
@@ -299,7 +308,7 @@ static void read_input(const cfg_t *c, input_t *in)
     static const char *fallback = "/ramdisk/sdmods/aa_car";
     FILE *f = fopen(c->steer_file, "r");
     char l[128];
-    in->have_steer = 0; in->vis = 0;
+    in->have_steer = 0; in->vis = 0; in->steer10 = 0;
     if (!f) f = fopen(fallback, "r");
     if (!f) return;
     while (fgets(l, sizeof l, f)) {
@@ -370,7 +379,9 @@ static int scr_open(scr_t *s, const cfg_t *c)
     v = SF_RGBA8888; s->set_win_iv(s->win, SP_FORMAT, &v);
     v = SU_WRITE | SU_NATIVE; s->set_win_iv(s->win, SP_USAGE, &v);
     if (c->pipeline >= 0) { v = c->pipeline; s->set_win_iv(s->win, SP_PIPELINE, &v); }
-    sz[0] = c->width; sz[1] = c->height; s->set_win_iv(s->win, SP_BUFFER_SIZE, sz);
+    sz[0] = c->win_x; sz[1] = c->win_y; s->set_win_iv(s->win, SP_POSITION, sz);
+    sz[0] = c->win_w; sz[1] = c->win_h; s->set_win_iv(s->win, SP_SIZE, sz);
+    s->set_win_iv(s->win, SP_BUFFER_SIZE, sz);
     v = 0; s->set_win_iv(s->win, SP_VISIBLE, &v);
     if (s->create_buffers(s->win, 2)) { lg("screen_create_window_buffers errno %d", errno); return -1; }
     if (c->zorder >= 0 && c->zorder < 256) { v = c->zorder; s->set_win_iv(s->win, SP_ZORDER, &v); }
@@ -380,9 +391,9 @@ static int scr_open(scr_t *s, const cfg_t *c)
         if (!bufs[i] || s->get_buf_pv(bufs[i], SP_POINTER, (void **)&s->ptr[i]) || s->get_buf_iv(bufs[i], SP_STRIDE, &s->stride[i])) {
             lg("Puffer %d: POINTER/STRIDE fehlt", i); return -1;
         }
-        memset(s->ptr[i], 0, (size_t)s->stride[i] * c->height);
+        memset(s->ptr[i], 0, (size_t)s->stride[i] * c->win_h);
     }
-    lg("Fenster %dx%d, stride %d/%d, zorder %d, pipeline %d", c->width, c->height, s->stride[0], s->stride[1], c->zorder, c->pipeline);
+    lg("Fenster %dx%d+%d+%d, stride %d/%d, zorder %d, pipeline %d", c->win_w, c->win_h, c->win_x, c->win_y, s->stride[0], s->stride[1], c->zorder, c->pipeline);
     return 0;
 }
 #endif
@@ -392,7 +403,7 @@ int rvcdyn_main(int argc, char **argv)
 {
     cfg_t c;
     hom_t h;
-    input_t in;
+    input_t in = {0, 0, 0};
     double ground[8];
     int last_steer = 99999, last_vis = -1, frames = 0, cur = 0, prev_box[2][4];
     long t_log = 0;
@@ -413,7 +424,7 @@ int rvcdyn_main(int argc, char **argv)
 #ifdef HOST_TEST
     {   /* Host: in eine PPM-Datei rendern, Lenkwinkel aus argv[3] */
         static unsigned char img[H_DEF][W_DEF * 4];
-        canvas_t cv = { &img[0][0], W_DEF * 4, W_DEF, H_DEF, W_DEF, H_DEF, -1, -1 };
+        canvas_t cv = { &img[0][0], W_DEF * 4, W_DEF, H_DEF, W_DEF, H_DEF, -1, -1, 0, 0 };
         FILE *o;
         int x, y, sw = argc > 3 ? atoi(argv[3]) : 0;
         int segs = draw_paths(&cv, &c, &h, sw);
@@ -441,13 +452,13 @@ int rvcdyn_main(int argc, char **argv)
             /* in den hinteren Puffer zeichnen: alte Linien dieses Puffers loeschen, neue zeichnen, posten */
             canvas_t cv;
             int dirtyr[4], nb = cur ^ 1;
-            cv.p = scr.ptr[nb]; cv.stride = scr.stride[nb]; cv.w = c.width; cv.h = c.height;
+            cv.p = scr.ptr[nb]; cv.stride = scr.stride[nb]; cv.w = c.win_w; cv.h = c.win_h; cv.ox = c.win_x; cv.oy = c.win_y;
             clear_rect(&cv, prev_box[nb][0], prev_box[nb][1], prev_box[nb][2], prev_box[nb][3]);
-            cv.x0 = c.width; cv.y0 = c.height; cv.x1 = -1; cv.y1 = -1;
+            cv.x0 = c.win_w; cv.y0 = c.win_h; cv.x1 = -1; cv.y1 = -1;
             draw_paths(&cv, &c, &h, in.steer10 / 10.0);
             prev_box[nb][0] = cv.x0; prev_box[nb][1] = cv.y0; prev_box[nb][2] = cv.x1; prev_box[nb][3] = cv.y1;
             /* ganzer Puffer als Schmutzbereich: der Compositor uebernimmt den Puffer komplett */
-            dirtyr[0] = 0; dirtyr[1] = 0; dirtyr[2] = c.width; dirtyr[3] = c.height;
+            dirtyr[0] = 0; dirtyr[1] = 0; dirtyr[2] = c.win_w; dirtyr[3] = c.win_h;
             scr.post(scr.win, scr.buf[nb], 1, dirtyr, 0);
             cur = nb;
             last_steer = in.steer10;
