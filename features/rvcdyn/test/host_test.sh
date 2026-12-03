@@ -10,6 +10,7 @@ mkdir -p $T/ramdisk/sdmods $T/extbin/apps/bin $T/sdc0/mods/bin/rvcdyn/png $T/sdc
 cp $H/mods/config/rvcdyn.cfg $T/sdc0/mods/config/
 for f in var1 var2 var3 var4 var5 var6 s_p0 s_p30 s_m30 s_m450 s_p450; do : > $T/sdc0/mods/bin/rvcdyn/png/$f.png; done
 echo $T/sdc0 > $T/ramdisk/sdmods/card
+cp $H/mods/bin/rvcdyn/rvcdyn.sh $T/sdc0/mods/bin/rvcdyn/rvcdyn.sh
 cat > $T/extbin/apps/bin/iv <<'X'
 #!/bin/bash
 echo "IV $*" >> $IVLOG

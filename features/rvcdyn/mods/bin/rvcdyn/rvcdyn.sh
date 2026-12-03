@@ -31,8 +31,10 @@ D=${0%/*}; [ "$D" = "$0" ] && D=.
 SD=""
 [ -f $RUN/card ] && read SD < $RUN/card
 if [ -z "$SD" ] || [ ! -d "$SD/mods" ]; then
-    SD=""
-    for c in /sdc0 /sdc1 /sdc2 /sdc3; do [ -f $c/mods/bin/rvcdyn/rvcdyn.sh ] && { SD=$c; break; }; done
+    # Projektregel: keine festen /sdcN-Pfade; Kartenwurzel aus dem eigenen Skriptpfad
+    case "$D" in /*) ;; *) D=$(cd "$D" 2>/dev/null && pwd) ;; esac
+    SD=${D%/mods/bin/rvcdyn}
+    [ "$SD" = "$D" ] || [ ! -d "$SD/mods" ] && SD=""
 fi
 M=$SD/mods
 PNG=$M/bin/rvcdyn/png
