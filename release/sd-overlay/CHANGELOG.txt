@@ -3,12 +3,24 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 03.12.2026, 23:15 – aktuelle Pakete
+Stand 03.12.2026, 22:45 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-03 22:45  gesamttest: nach Daniels Logs 22:33 (Auto-Neustart klappt, WLAN-Daten-Schreiben klappt)
+  - Befund: AUTO_REBOOT hat diesmal selbst neu gestartet (reboot.log "Neustart erfolgt").
+  - Befund: wlanhold schreibt die PhoneServer-Daten (Klemme S 0 -> 1, gate-Schutz aktiv).
+    Ein Test mit Zuendung aus war in diesem Log noch nicht dabei.
+  - RC49-AA6T Standard (xrcoa7 5d47ca4, sha 775f05c7): Fehlerkorrektur, aa_vis wurde mit RC48 nie 1.
+    RC47 Rueckfall, RC48 entfernt. aa.cfg unveraendert.
+  - rvcdyn (b2dyn7 97916d9, Binary ad35c85c) und aakompakt (6b39342, Binary 013f837d): Fenstername
+    DPY_PUBLIC_SPLASHSCREEN_TOPMOST wie OEM-iv, keine ZORDER (vorher lag das Fenster unter dem
+    Kamerabild). rvcdyn.cfg/aakompakt.cfg mit win_name und zorder=-1 ersetzt.
+  - HMI_LAT: Messung hing jetzt im Schnappschuss, also wieder bei einem pidin-Aufruf. Alle pidin-
+    Aufrufe laufen jetzt mit 8-s-Zeitlimit; haengt einer, steht es in hmilat-live.txt.
+
 2026-12-03 23:15  gesamttest: Kompaktanzeige ueber der AA-Wetterkachel (aakompakt) + RC48-AA6S Standard
   - Neu mods/bin/aakompakt/ (nativer libscreen-Dienst + aakompakt.sh) und mods/config/aakompakt.cfg
     (enable=1, gate=1). boot.sh startet "aakompakt.sh start" direkt nach rvcdyn. Schreibt nur
