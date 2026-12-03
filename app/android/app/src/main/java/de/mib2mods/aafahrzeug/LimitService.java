@@ -331,7 +331,7 @@ public final class LimitService extends Service implements LocationListener {
                 errs.append(m);
             }
         }
-        throw new java.io.IOException(de.mib2mods.aafahrzeug.core.Net.internet() == null
+        throw new java.io.IOException(de.mib2mods.aafahrzeug.core.Net.INSTANCE.internet() == null
             ? "kein Mobilfunk-Internet: " + errs : errs.toString());
     }
 
