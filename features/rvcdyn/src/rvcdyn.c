@@ -60,7 +60,7 @@
 #define SU_NATIVE 8
 
 typedef struct {
-    char steer_file[128], force_file[128];
+    char steer_file[128], force_file[128], win_name[64];
     double ratio, sign, wheelbase, overhang, half_w, y_near, y_far, path_len, max_road_deg;
     double cal[8];          /* Bildpunkte: l_near x,y  l_far x,y  r_near x,y  r_far x,y */
     int win_x, win_y, win_w, win_h; /* Fensterausschnitt: X oben rechts und Symbol unten rechts frei lassen */
@@ -111,7 +111,8 @@ static void cfg_defaults(cfg_t *c)
     c->ratio = 15.0; c->sign = 1; c->wheelbase = 2.637; c->overhang = 0.77;
     c->half_w = 0.90; c->y_near = 0.30; c->y_far = 2.00; c->path_len = 2.5; c->max_road_deg = 40;
     memcpy(c->cal, cal, sizeof cal);
-    c->width = W_DEF; c->height = H_DEF; c->win_x = 0; c->win_y = 170; c->win_w = 740; c->win_h = 262; c->line_w = 5; c->zorder = 255; c->pipeline = -1;
+    c->width = W_DEF; c->height = H_DEF; c->win_x = 0; c->win_y = 170; c->win_w = 740; c->win_h = 262; c->line_w = 5; c->zorder = -1; c->pipeline = -1;
+    snprintf(c->win_name, sizeof c->win_name, "%s", "DPY_PUBLIC_SPLASHSCREEN_TOPMOST");
     c->poll_ms = 40; c->ticks = 1; c->log_ms = 5000; c->color = 0xE6FFD200u; c->enable = 1;
 }
 
@@ -129,6 +130,7 @@ static void cfg_load(cfg_t *c, const char *path)
 #define D(n) else if (!strcmp(k, #n)) c->n = atof(v)
 #define I(n) else if (!strcmp(k, #n)) c->n = atoi(v)
         if (!strcmp(k, "steer_file")) snprintf(c->steer_file, sizeof c->steer_file, "%s", v);
+        else if (!strcmp(k, "win_name")) snprintf(c->win_name, sizeof c->win_name, "%s", v);
         else if (!strcmp(k, "force_file")) snprintf(c->force_file, sizeof c->force_file, "%s", v);
         else if (!strcmp(k, "color")) c->color = (unsigned)strtoul(v, NULL, 16);
         else if (!strcmp(k, "cal")) {
@@ -371,7 +373,10 @@ static int scr_load(scr_t *s)
 static int scr_open(scr_t *s, const cfg_t *c)
 {
     int v, sz[2], i;
-    const char *id = "rvcdyn";
+    /* screen-cda ordnet Fenster ueber den Namen (ID_STRING) Ebenen zu. OEM iv setzt bei -z=255
+     * "<wname>_TOPMOST" (Default-wname DPY_PUBLIC_SPLASHSCREEN) und KEIN ZORDER. Ein unbekannter
+     * Name ("rvcdyn", Karte ae25e525) landete unter dem Kamerabild: unsichtbar trotz VISIBLE=1. */
+    const char *id = c->win_name;
     void *bufs[2] = { 0, 0 };
     if (s->create_context(&s->ctx, 0)) { lg("screen_create_context errno %d", errno); return -1; }
     if (s->create_window(&s->win, s->ctx)) { lg("screen_create_window errno %d", errno); return -1; }
@@ -393,7 +398,7 @@ static int scr_open(scr_t *s, const cfg_t *c)
         }
         memset(s->ptr[i], 0, (size_t)s->stride[i] * c->win_h);
     }
-    lg("Fenster %dx%d+%d+%d, stride %d/%d, zorder %d, pipeline %d", c->win_w, c->win_h, c->win_x, c->win_y, s->stride[0], s->stride[1], c->zorder, c->pipeline);
+    lg("Fenster %s %dx%d+%d+%d, stride %d/%d, zorder %d, pipeline %d", c->win_name, c->win_w, c->win_h, c->win_x, c->win_y, s->stride[0], s->stride[1], c->zorder, c->pipeline);
     return 0;
 }
 #endif

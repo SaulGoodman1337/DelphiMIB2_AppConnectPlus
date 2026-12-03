@@ -13,7 +13,8 @@ printf 'steer_deg10=0\nvis=0\n' > $T/rvc
 LD_LIBRARY_PATH=$T $T/rvcdyn $T/cfg $T/log 2>$T/err & P=$!
 sleep 0.6
 grep -q "SET 14 8" $T/err || fail "FORMAT RGBA8888 nicht gesetzt"
-grep -q "SET 54 255" $T/err || fail "ZORDER nicht gesetzt"
+grep -q "SETCV 20 DPY_PUBLIC_SPLASHSCREEN_TOPMOST" $T/err || fail "Fenstername _TOPMOST fehlt"
+grep -q "SET 54 " $T/err && fail "ZORDER gesetzt (iv setzt keine)"
 grep -q "POST" $T/err && fail "gezeichnet obwohl unsichtbar"
 printf 'steer_deg10=0\nvis=1\n' > $T/rvc; sleep 0.6
 grep -q "SET 51 1" $T/err || fail "nicht sichtbar geschaltet bei vis=1"
