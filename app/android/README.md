@@ -347,3 +347,8 @@ gleichzeitig WLAN-Client am Dongle (5 GHz) und Hotspot (2,4 GHz, „Kompatibilit
   über Shizuku (Shell-Rechte ohne Root, nach jedem Handy-Neustart neu freigeben), offen.
 - Einmalig am Pixel: Hotspot mit festem Namen/Passwort, „Kompatibilität erweitern“ an,
   „Hotspot automatisch deaktivieren“ aus; das Radio speichert das Netz.
+
+Entscheidung Daniel 03.12.2026 18:14: **Dongle auf 2,4 GHz** (statt Handy-Hotspot). Handy und
+Radio hängen dann beide im Dongle-WLAN; die App verbindet gebunden an dieses WLAN (1.0.2/1.0.3,
+keine Änderung nötig). Zu beobachten: Ruckeln im AA-Video (weniger Durchsatz als 5 GHz) und
+Bluetooth-Störungen (gleiches Band). Der Hotspot-Weg bleibt in der App als Alternative erhalten.
