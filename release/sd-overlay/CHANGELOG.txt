@@ -3,12 +3,17 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 03.12.2026, 22:05 – aktuelle Pakete
+Stand 03.12.2026, 22:15 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-03 22:15  gesamttest: HMI-Jar d2b6a3d0 (n7xiz0 da175a2), Rueckwaertsgang -> Linien sichtbar
+  - aacar setzt in /ramdisk/sdmods/rvc vis=1, solange der Rueckwaertsgang eingelegt ist
+    (updateReverseGear engaged und validity==1); damit zeigt rvcdyn die Linien beim Rueckwaertsfahren.
+  - Jede Gangmeldung ungedrosselt mit ms in aacar.log. aacar.cfg und GEM unveraendert.
+
 2026-12-03 22:05  gesamttest: rvcdyn Stufe 2 (nativer Dienst, Standard an)
   - mods/bin/rvcdyn komplett ersetzt (b2dyn7 f70d2f3): neues Binary rvcdyn (37f46f11), rvcdyn.sh,
     mods/config/rvcdyn.cfg mit enable=1. boot.sh startet "rvcdyn.sh start" (kehrt sofort zurueck).
