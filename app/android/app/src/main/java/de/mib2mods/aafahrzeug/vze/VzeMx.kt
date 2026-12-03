@@ -80,16 +80,7 @@ object VzeMx {
                 try { adapter()?.cancelDiscovery() } catch (_: SecurityException) { }   // braucht ab Android 12 BLUETOOTH_SCAN; fuer gekoppelte Geraete unnoetig
                 _status.value = "$name: verbinde ..."
                 sock = dev.createRfcommSocketToServiceRecord(SPP)
-                withContext(Dispatchers.IO) {
-                    try { sock!!.connect() } catch (e: IOException) {
-                        // erster RFCOMM-Versuch scheitert gern ("read failed, socket might closed"): einmal neu
-                        AppLog.log("VZE: Verbinden fehlgeschlagen (${e.message}), zweiter Versuch")
-                        try { sock?.close() } catch (_: Exception) {}
-                        Thread.sleep(800)
-                        sock = dev.createRfcommSocketToServiceRecord(SPP)
-                        sock!!.connect()
-                    }
-                }
+                withContext(Dispatchers.IO) { sock = connectWithRetry(dev, sock!!, resumeObd) }
                 val s = Session(sock!!)
                 s.init()
                 val r = s.block()
@@ -102,7 +93,7 @@ object VzeMx {
             } finally {
                 try { sock?.close() } catch (_: Exception) {}
                 _busy.value = false
-                if (resumeObd) ObdSource.evaluate()
+                ObdSource.resume()
                 mutex.unlock()
             }
         }
@@ -176,16 +167,7 @@ object VzeMx {
                     ?: throw IOException("Bluetooth aus")
                 try { adapter()?.cancelDiscovery() } catch (_: SecurityException) { }   // braucht ab Android 12 BLUETOOTH_SCAN; fuer gekoppelte Geraete unnoetig
                 sock = dev.createRfcommSocketToServiceRecord(SPP)
-                withContext(Dispatchers.IO) {
-                    try { sock!!.connect() } catch (e: IOException) {
-                        // erster RFCOMM-Versuch scheitert gern ("read failed, socket might closed"): einmal neu
-                        AppLog.log("VZE: Verbinden fehlgeschlagen (${e.message}), zweiter Versuch")
-                        try { sock?.close() } catch (_: Exception) {}
-                        Thread.sleep(800)
-                        sock = dev.createRfcommSocketToServiceRecord(SPP)
-                        sock!!.connect()
-                    }
-                }
+                withContext(Dispatchers.IO) { sock = connectWithRetry(dev, sock!!, resumeObd) }
                 val s = Session(sock!!)
                 s.init(); s.rawMode()
                 log("Dauersenden $speed km/h alle $intervalMs ms (${frames.size} Frames)")
@@ -199,10 +181,37 @@ object VzeMx {
             } finally {
                 try { sock?.close() } catch (_: Exception) {}
                 _busy.value = false
-                if (resumeObd) ObdSource.evaluate()
+                ObdSource.resume()
                 mutex.unlock()
             }
         }
+    }
+
+    /**
+     * Der MX+ nimmt nur EINE Bluetooth-Verbindung an. Hatte das OBD-Pollen (z. B.
+     * AA-Dashboard bei Zündung an) sie gerade, braucht der Adapter einen Moment,
+     * bis er wieder frei ist. Darum: kurz warten und bis zu 4 Versuche.
+     */
+    @SuppressLint("MissingPermission")
+    private fun connectWithRetry(dev: android.bluetooth.BluetoothDevice, first: BluetoothSocket, obdWasActive: Boolean): BluetoothSocket {
+        if (obdWasActive) { AppLog.log("VZE: OBD-Verbindung geschlossen, warte 1,5 s auf den Adapter"); Thread.sleep(1500) }
+        var sock = first
+        var last: IOException? = null
+        for (attempt in 1..4) {
+            try {
+                sock.connect()
+                if (attempt > 1) AppLog.log("VZE: verbunden im $attempt. Versuch")
+                return sock
+            } catch (e: IOException) {
+                last = e
+                AppLog.log("VZE: Verbinden Versuch $attempt fehlgeschlagen (${e.message})")
+                try { sock.close() } catch (_: Exception) {}
+                if (attempt == 4) break
+                Thread.sleep(1000L * attempt)
+                sock = dev.createRfcommSocketToServiceRecord(SPP)
+            }
+        }
+        throw IOException("MX+ nicht erreichbar nach 4 Versuchen (${last?.message}). Ist eine andere App (z. B. OBDLink, Torque) mit dem MX+ verbunden?")
     }
 
     // --- Session: eine offene MX+-Verbindung mit UDS/Raw-Hilfen ---------------
