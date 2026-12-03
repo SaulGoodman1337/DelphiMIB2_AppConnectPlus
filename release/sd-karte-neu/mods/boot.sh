@@ -7,7 +7,7 @@
 #                     Standard: RC7-Pipeline (am Geraet bestaetigt 30.11.2026)
 #   DUMPER            Core-Dumps abgestuerzter Programme nach mods/log (dumper aus der Firmware, nur RAM)
 #   AUTO_REBOOT       nach einer HMI-Installation automatisch neu starten (mods/bin/reboot, VIPCmd, einmalig)
-#   WLAN_NO_IGNITION  WLAN auch ohne Klemme S (PhoneServer nur im RAM gepatcht, siehe mods/wlanign/)
+#   WLAN_NO_IGNITION  WLAN/BT auch ohne Zuendung (Klemme S in PhoneServer-Daten gehalten, mods/bin/wlanign/), Log mods/log/wlanign.log
 #   BT_WIDEBAND       Bluetooth-Telefonie in Breitband (HFP WBS/mSBC 16 kHz, PhoneServer nur RAM/Register, mods/bin/btaudio/), Log mods/log/btaudio.log
 #   DIAG              Diagnose-Logger: Start-Schnappschuss, sloginfo alle 5 s, Monitor alle 10 s, PID-Ereignisse -> mods/log/
 #   WATCH             Hintergrund-Waechter: alle 30 s neue AA-Fehler/PID-Wechsel/Cores -> mods/log/watch.log
@@ -545,13 +545,13 @@ else
 fi
 
 # ---------- WLAN ohne Zuendung (mods/config/schalter/WLAN_NO_IGNITION) ----------
-# Patcht PhoneServer nur im RAM (siehe mods/wlanign/), sobald er laeuft.
+# Haelt Klemme S in den Daten von PhoneServer auf 1 (wlanhold, mods/bin/wlanign), nur RAM.
 if [ -f $XSW/WLAN_NO_IGNITION ]; then
-    if [ -f $M/wlanign/wlanign.sh ]; then
-        ksh $M/wlanign/wlanign.sh --boot >>$M/log/wlanign.log 2>&1 &
+    if [ -f $XBIN/wlanign/wlanign.sh ]; then
+        ksh $XBIN/wlanign/wlanign.sh --boot </dev/null >>$M/log/wlanign.log 2>&1
         log "WLAN ohne Zuendung: wird gesetzt, sobald PhoneServer laeuft (mods/log/wlanign.log)"
     else
-        log "WLAN ohne Zuendung: FEHLER $M/wlanign/wlanign.sh fehlt"
+        log "WLAN ohne Zuendung: FEHLER $XBIN/wlanign/wlanign.sh fehlt"
         RC=1
     fi
 else

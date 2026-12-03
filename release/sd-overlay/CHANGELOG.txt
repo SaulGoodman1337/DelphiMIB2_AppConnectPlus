@@ -3,12 +3,21 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 03.12.2026, 22:15 – aktuelle Pakete
+Stand 03.12.2026, 22:40 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-03 22:40  gesamttest: WLAN ohne Zuendung, neuer Anlauf (wlanhold, Schalter an)
+  - Bisher: Code-Patch wlanign scheiterte am Radio immer mit "Server fault on msg pass"
+    (Codeseiten von PhoneServer schreibgeschuetzt), deshalb seit 02.12. nicht mehr im Image.
+  - Neu mods/bin/wlanign/ (wlanhold + wlanign.sh): haelt Klemme S in den DATEN von PhoneServer
+    auf 1 und verhindert das WLAN-Aus-Ereignis beim Abziehen der Zuendung (gate-Byte 0x503046).
+    Nur RAM, keine Datei geaendert, Neustart = OEM-Zustand. Vorher Versionspruefung im Code.
+  - Schalter mods/config/schalter/WLAN_NO_IGNITION AN, GEM "AA Bluetooth / WLAN" schaltbar.
+    Log mods/log/wlanign.log (nur bei Aenderungen).
+
 2026-12-03 22:15  gesamttest: HMI-Jar d2b6a3d0 (n7xiz0 da175a2), Rueckwaertsgang -> Linien sichtbar
   - aacar setzt in /ramdisk/sdmods/rvc vis=1, solange der Rueckwaertsgang eingelegt ist
     (updateReverseGear engaged und validity==1); damit zeigt rvcdyn die Linien beim Rueckwaertsfahren.
