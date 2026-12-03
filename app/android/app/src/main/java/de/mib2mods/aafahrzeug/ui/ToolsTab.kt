@@ -357,6 +357,9 @@ private fun LinkSection() {
             Switch(direct, { direct = it; Prefs.wlanDirect = it; LinkManager.retryDirect() })
         }
         Hint("Das Radio meldet seine WLAN-Adresse über den Tunnel (Karte: Schalter WLAN_DIREKT, aaappd 3). Fällt das WLAN aus, schaltet die App sofort auf den Tunnel zurück und versucht es alle 30 s erneut.")
+        Hint("Radio-WLAN kann nur 2,4 GHz. Empfohlen: Radio mit dem Handy-Hotspot verbinden (fester Name/Passwort, „Kompatibilität erweitern“ an, automatisches Abschalten aus). Apps dürfen den Hotspot nicht selbst einschalten, der Knopf öffnet die Einstellung.")
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        OutlinedButton(onClick = { openHotspotSettings(ctx) }) { Text("Hotspot-Einstellungen öffnen") }
         FilledTonalButton(onClick = { LinkManager.refresh() }) { Text("Jetzt prüfen") }
         var tok by remember { mutableStateOf(Prefs.githubToken) }
         Hint("GitHub-Token nur nötig, wenn das Release-Repo privat ist (Fine-grained Token, nur Lesen: Contents).")
@@ -384,5 +387,21 @@ private fun DiagSection() {
     val lines by AppLog.flow.collectAsState()
     Section("Diagnose", Icons.Rounded.BugReport, subtitle = "App-Protokoll (geht beim Log-Export mit)", collapsible = true, startOpen = false) {
         Text(lines.takeLast(80).joinToString("\n").ifEmpty { "leer" }, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 11.sp))
+    }
+}
+
+
+/** Hotspot-Seite der Einstellungen (nicht oeffentlich, darum mit Rueckfaellen). */
+fun openHotspotSettings(c: android.content.Context) {
+    val tries = listOf(
+        Intent().setClassName("com.android.settings", "com.android.settings.TetherSettings"),
+        Intent("android.settings.TETHER_SETTINGS"),
+        Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS),
+    )
+    for (i in tries) {
+        try {
+            c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return
+        } catch (_: Exception) {
+        }
     }
 }

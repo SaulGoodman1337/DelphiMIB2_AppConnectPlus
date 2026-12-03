@@ -329,3 +329,21 @@ dann im selben Netz (10.0.0.x), und die App kann am Tunnel vorbei direkt mit dem
   (große Karte) eine App-Zeichenfläche. Das AC+ Dashboard erscheint dort, wenn es die zuletzt
   geöffnete Navigations-App ist; läuft eine Zielführung in Waze/Maps, belegt diese die Kachel.
 
+
+### 10. Version 1.0.3: Radio am Handy-Hotspot
+
+Der aa-proxy-Dongle (AAWireless 1) hat einen WLAN-Chip und betreibt einen Access Point auf
+einem Band (5 GHz fürs AA-Video); das Radio kann nur 2,4 GHz. Empfohlener Weg (Vorschlag an
+Daniel 03.12.): Das Radio verbindet sich mit dem Hotspot des Pixel 8 Pro. Das Handy ist
+gleichzeitig WLAN-Client am Dongle (5 GHz) und Hotspot (2,4 GHz, „Kompatibilität erweitern“).
+
+- App: Adressen aus wlan.txt, die nicht im Dongle-WLAN liegen, werden **ungebunden**
+  verbunden. Android routet Hotspot-Clients über die lokale Route des Hotspot-Netzes
+  (Routing-Tabelle local_network), eine Bindung ans Dongle-WLAN würde sie unerreichbar machen.
+- Hotspot einschalten kann eine normale App nicht (Tethering braucht System-Rechte;
+  der „Local-only Hotspot“ hat wechselnde Zugangsdaten, kein Internet, oft 5 GHz). Darum:
+  Knopf „Hotspot-Einstellungen öffnen“ (Werkzeuge > Verbindung) und auf der Startseite ein
+  Hinweis mit Knopf, wenn der Tunnel läuft, WLAN direkt aber nicht. Voll automatisch ginge nur
+  über Shizuku (Shell-Rechte ohne Root, nach jedem Handy-Neustart neu freigeben), offen.
+- Einmalig am Pixel: Hotspot mit festem Namen/Passwort, „Kompatibilität erweitern“ an,
+  „Hotspot automatisch deaktivieren“ aus; das Radio speichert das Netz.

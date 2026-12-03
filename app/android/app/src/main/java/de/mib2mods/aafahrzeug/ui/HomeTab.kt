@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -69,7 +70,7 @@ fun HomeTab(onOpenPackages: () -> Unit) {
     LaunchedEffect(Unit) { while (true) { delay(2000); tick++ } }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { Hero(st.aa, st.tunnel, st.searching, st.status, st.dongle, st.card, st.way) }
+        item { Hero(st.aa, st.tunnel, st.searching, st.status, st.dongle, st.card, st.way, st.direct) }
         if (fp.running || fp.done || fp.error != null) item {
             Card(onClick = onOpenPackages, shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -112,7 +113,7 @@ fun HomeTab(onOpenPackages: () -> Unit) {
 }
 
 @Composable
-private fun Hero(aa: Boolean, tunnel: Boolean, searching: Boolean, status: String, dongle: String, card: String, way: String) {
+private fun Hero(aa: Boolean, tunnel: Boolean, searching: Boolean, status: String, dongle: String, card: String, way: String, direct: String) {
     Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Cyan.copy(alpha = 0.18f), Violet.copy(alpha = 0.22f)))).padding(20.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -134,6 +135,13 @@ private fun Hero(aa: Boolean, tunnel: Boolean, searching: Boolean, status: Strin
                     Stage("Radio", tunnel, aa && searching)
                 }
                 AnimatedVisibility(aa && !tunnel) { Hint(status) }
+                val ctx = LocalContext.current
+                AnimatedVisibility(aa && tunnel && !way.startsWith("WLAN") && de.mib2mods.aafahrzeug.core.Prefs.wlanDirect && direct.isNotEmpty() && direct != "noch nicht versucht") {
+                    Column {
+                        Hint("WLAN direkt nicht aktiv: $direct")
+                        TextButton(onClick = { openHotspotSettings(ctx) }) { Text("Hotspot einschalten") }
+                    }
+                }
                 if (card.isNotEmpty()) Hint("Karte: $card")
             }
         }
