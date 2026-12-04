@@ -98,10 +98,12 @@ class PureLogicTest {
 
     @Test fun bapSign() {
         val f = BapSign.build(BapSign.DEFAULT_TEMPLATE, 50)
-        assertEquals(3, f.size)   // ANTWORT-Zeilen erzeugen keine Frames
+        assertEquals(2 + 1 + 17, f.size)   // ANTWORT-Zeilen erzeugen keine Frames; 0x10 = 120 Byte -> 18 Frames
         assertEquals("STPX h:17332110, d:484F00, r:0", f[0].stpx())      // Status, LSG 0x21, Fkt 0x0F
         assertEquals("STPX h:17332110, d:38440A, r:0", f[1].stpx())      // HeartbeatStatus, Fkt 0x04
-        assertEquals("48 50 32 00", f[2].dataHex())
+        assertEquals("80 78 48 50 01 32 00 00", f[2].dataHex())   // RoadSigns 120 Byte, Schild 1 = Tempo 50
+        assertEquals("CF 00 00 00 00 00 00 00", f[18].dataHex())
+        assertEquals("C0 00 00 00 00", f[19].dataHex())               // Folgezaehler laeuft ueber; 116 = 16*7 + 4
         // Mehrteiler: 10 Nutzbytes -> Start (Laenge, Header, 4 Daten) + 1 Folgeframe (6 Daten)
         val m = BapSign.bapFrames(BapSign.VZA_FSG, 4, 0x21, 0x10, IntArray(10) { it })
         assertEquals(2, m.size)
@@ -111,12 +113,19 @@ class PureLogicTest {
         val rx = BapSign.parseRx("17 33 21 01 18 42")!!
         assertEquals(0x17332101L, rx.first)
         assertEquals(1, rx.second.op); assertEquals(0x21, rx.second.lsg); assertEquals(0x02, rx.second.fct)
-        assertEquals("78 03 80 00 00 00 00 00", BapSign.functionList(BapSign.SUPPORTED_FCTS).joinToString(" ") { "%02X".format(it) })
+        assertEquals("78 07 F0 00 00 00 00 00", BapSign.functionList(BapSign.SUPPORTED_FCTS).joinToString(" ") { "%02X".format(it) })
         assertEquals("48 42 03 00 21 00 03 04", BapSign.bapFrames(BapSign.VZA_FSG, 4, 0x21, 2, BapSign.CONFIG_CANDIDATES[0])[0].dataHex())
         assertEquals(43, BapSign.CONFIG_CANDIDATES.size)
-        val ans = BapSign.answers(BapSign.DEFAULT_TEMPLATE + "\nANTWORT 11 {SPD} 02", 50)
-        assertEquals(listOf(0x0F, 0x10, 0x11), ans.keys.toList())
-        assertEquals("00 01 32 02", BapSign.statusAll(ans).joinToString(" ") { "%02X".format(it) })
+        val ans = BapSign.answers(BapSign.DEFAULT_TEMPLATE, 60)
+        assertEquals(listOf(0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13), BapSign.props(ans))
+        assertEquals(120, ans.getValue(0x10).size)
+        assertEquals(0x3C, ans.getValue(0x10)[1])
+        assertEquals(127, BapSign.statusAll(ans).size)
+        assertEquals(141, BapSign.getAllVariant(1, ans)!!.size)
+        assertEquals(128, BapSign.getAllVariant(2, ans)!!.size)
+        assertEquals(144, BapSign.getAllVariant(3, ans)!!.size)
+        assertNull(BapSign.getAllVariant(4, ans))
+        assertEquals("0D 01 01 0E 01 00", BapSign.getAllVariant(1, ans)!!.copyOfRange(0, 6).joinToString(" ") { "%02X".format(it) })
         assertNull(BapSign.check(BapSign.DEFAULT_TEMPLATE))
         assertNotNull(BapSign.check("17332110 ZZ"))
         assertNotNull(BapSign.check("17332110 00 00 00 00 00 00 00 00 00"))

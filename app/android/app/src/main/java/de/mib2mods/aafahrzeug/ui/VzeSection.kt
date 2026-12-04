@@ -84,7 +84,7 @@ fun VzeSection() {
     var armed by remember { mutableStateOf(Prefs.vzeArmed) }
     var rules by remember { mutableStateOf(Prefs.vzeRules.ifBlank { GatewayRouting.DEFAULT_RULES }) }
     // alte Vorbelegung bis 1.0.14 (kein gültiges BAP) automatisch ersetzen
-    var tpl by remember { mutableStateOf(Prefs.vzeTemplate.takeUnless { it.isBlank() || it.contains("7F 0F 01") || !it.contains("ANTWORT") } ?: BapSign.DEFAULT_TEMPLATE) }
+    var tpl by remember { mutableStateOf(Prefs.vzeTemplate.takeUnless { it.isBlank() || it.contains("7F 0F 01") || !it.contains("ANTWORT 0D") } ?: BapSign.DEFAULT_TEMPLATE) }
     var speed by remember { mutableStateOf(Prefs.vzeSpeed.toString()) }
     var iv by remember { mutableStateOf(Prefs.vzeIntervalMs.toString()) }
     var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }

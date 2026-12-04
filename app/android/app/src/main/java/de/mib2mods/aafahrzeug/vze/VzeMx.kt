@@ -424,7 +424,9 @@ object VzeMx {
             val end = System.currentTimeMillis() + ms
             while (System.currentTimeMillis() < end) {
                 // Mehrteiler: alle Frames ausser dem letzten ohne Warten senden
+                val tMf = System.currentTimeMillis()
                 for (f in pending.dropLast(1)) cmd(f.stpx(), 1500)
+                if (pending.size > 2) AppLog.log("VZE: ${pending.size} Frames, Senden ${System.currentTimeMillis() - tMf} ms")
                 // Antwort senden und im SELBEN Befehl auf die nächste Anfrage warten:
                 // so geht die nächste Antwort ohne Verzug nach der Anfrage raus.
                 val tSend = System.currentTimeMillis()
@@ -460,18 +462,21 @@ object VzeMx {
                             0x03 -> st(0x03, BapSign.functionList(fctList))
                             0x04 -> st(0x04, intArrayOf(0x0A))
                             0x01 -> {
-                                // GetAll: abwechselnd StatusAll (Fkt 01, alle Daten am Stück)
-                                // und einzelne Status-Nachrichten je Eigenschaft
-                                getAllCount++
-                                if (getAllCount % 2 == 1) {
-                                    AppLog.log("VZE: GetAll -> StatusAll " + GatewayRouting.hex(BapSign.statusAll(ans), " "))
-                                    st(0x01, BapSign.statusAll(ans))
+                                // GetAll: Format unbekannt -> je Wiederholung eine andere Variante
+                                val v = getAllCount++ % 5
+                                val d = BapSign.getAllVariant(v, ans)
+                                if (d != null) {
+                                    AppLog.log("VZE: GetAll -> Variante $v, StatusAll ${d.size} Byte: " + GatewayRouting.hex(d.copyOfRange(0, minOf(12, d.size)), " ") + if (d.size > 12) " .." else "")
+                                    st(0x01, d)
                                 } else {
-                                    AppLog.log("VZE: GetAll -> einzelne Status " + ans.keys.filter { it >= 0x0F }.sorted().joinToString { "%02X".format(it) })
-                                    ans.keys.filter { it >= 0x0F }.sorted().flatMap { st(it, ans.getValue(it)) }
+                                    AppLog.log("VZE: GetAll -> Variante $v, einzelne Status " + BapSign.props(ans).joinToString { "%02X".format(it) })
+                                    BapSign.props(ans).flatMap { st(it, ans.getValue(it)) }
                                 }
                             }
-                            else -> ans[nextGet]?.let { st(nextGet!!, it) } ?: run {
+                            else -> ans[nextGet]?.let {
+                                if (it.size > 6) AppLog.log("VZE: Fkt %02X -> Status %d Byte: %s ..".format(nextGet, it.size, GatewayRouting.hex(it.copyOfRange(0, 6), " ")))
+                                st(nextGet!!, it)
+                            } ?: run {
                                 AppLog.log("VZE: keine ANTWORT-Zeile für Fkt %02X".format(nextGet)); emptyList()
                             }
                         }
