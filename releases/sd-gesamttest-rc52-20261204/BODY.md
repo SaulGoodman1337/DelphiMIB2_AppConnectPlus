@@ -2,7 +2,7 @@ Kanal: test
 
 gesamttest vom 03.12.2026 20:05 MEZ, Grundlage wie `sd-gesamttest-rc46-20261203` (neue Kartenstruktur). Neu seitdem:
 
-- **RC51-AA6V Standard** (RC50-AA6U Rückfall): Radio-Schnittstelle v2 für Android Auto ab 16.2 (`radio=3`: UKW-Bandgruppe, Senderliste, Favoriten, aktueller Sender). Seit RC50:  Ausgabepuffer gegen Ruckeln `pace` (Standard 0 = aus, im GEM 40/60/80/100 ms).: Ruckel-Messung `jitter=1` → `mods/log/jitter.log` (seit RC47).
+- **RC52-AA6W Standard** (RC51-AA6V Rückfall): AA-Radio mit Mittelwelle, Favoriten = VW-Speichertasten, direkte Frequenzeingabe (voll erst mit HMI-Jar aaradio v3). Seit RC51: Radio-Schnittstelle v2 für Android Auto ab 16.2 (`radio=3`: UKW-Bandgruppe, Senderliste, Favoriten, aktueller Sender). Seit RC50:  Ausgabepuffer gegen Ruckeln `pace` (Standard 0 = aus, im GEM 40/60/80/100 ms).: Ruckel-Messung `jitter=1` → `mods/log/jitter.log` (seit RC47).
 
 - **aaradio v2** (HMI-Jar 4d06575a): Ton fürs AA-Radio. Beim Sendertipp schaltet das Radio zuerst wie die UKW-Taste auf den VW-Tuner, dann kommt der Ton vom Tuner.
 - **Thermik-Logger therm** (`mods/bin/therm`, Schalter `THERM_LOG` und `HKP_HILFE` an, nur lesend): Chiptemperatur je Minute und Drossel-Ereignisse nach `mods/log/therm.log`, einmal `HKPCmd help` nach `mods/log/hkp.log`. GEM-Fix: WLAN_DIREKT und NET_TEST lassen sich jetzt umschalten.
@@ -15,4 +15,4 @@ gesamttest vom 03.12.2026 20:05 MEZ, Grundlage wie `sd-gesamttest-rc46-20261203`
 - **Auto-Neustart nach HMI-Installation**: reboot.sh stellt die Anforderung auch ohne Startvermerk im hmi-ext.log.
 
 Am Radio bestätigt (Log 03.12. 22:33): automatischer Neustart nach HMI-Installation, wlanhold schreibt die PhoneServer-Daten. Rückfahrlinien: Fenstername wie OEM-iv (lagen vorher unter dem Kamerabild). Der Rest ist noch nicht am Radio getestet. Per App: delphi.sh tauscht mods/ selbst, Logs bleiben. Per PC: mods/ ersetzen, mods/log behalten.
-ZIP-SHA-256 beginnt mit b3373756. Quelle: `release/sd-karte-neu`, CHANGELOG im ZIP.
+ZIP-SHA-256 beginnt mit bb753437. Quelle: `release/sd-karte-neu`, CHANGELOG im ZIP.

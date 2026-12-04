@@ -3,12 +3,19 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 04.12.2026, 08:34 – aktuelle Pakete
+Stand 04.12.2026, 08:46 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-04 08:46  gesamttest: RC52-AA6W neuer Standard, RC51-AA6V Rueckfall, RC50 entfernt
+  - AA: mods/bin/aa/AndroidAuto.RC52-AA6W (sha e9722f58...71b7), Schalter AA_RC52.
+    RC52 = RC51 + AA-Radio mit Mittelwelle, Favoriten = VW-Speichertasten, direkte Frequenzeingabe.
+  - mods/config/radio.txt: bis 40 Sender, auch MW/LW (kHz). aa.cfg unveraendert (radio=3).
+  - GEM: radio=3 heisst jetzt "v2 UKW+MW+Favoriten".
+  - Ohne das kommende HMI-Jar aaradio v3 gelten MW/Favoriten nur innerhalb der Sitzung, MW ohne Ton.
+  - Rueckfall: mods/config/schalter/AA_RC52 loeschen -> RC51.
 2026-12-04 08:34  gesamttest: Thermik-Logger therm (nur lesend) + GEM-Schalterfix
   - mods/bin/therm (therm.sh, thermrd sha eb38b52e): MPU-Chiptemperatur je Minute
     (Register 0x4A00232C wie dvfsmgr, kein DVFS-Client), Drossel-Ereignisse aus sloginfo,
