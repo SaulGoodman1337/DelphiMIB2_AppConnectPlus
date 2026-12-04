@@ -2,9 +2,9 @@ Kanal: test
 
 gesamttest vom 03.12.2026 20:05 MEZ, Grundlage wie `sd-gesamttest-rc46-20261203` (neue Kartenstruktur). Neu seitdem:
 
-- **RC52-AA6W Standard** (RC51-AA6V Rückfall): AA-Radio mit Mittelwelle, Favoriten = VW-Speichertasten, direkte Frequenzeingabe (mit HMI-Jar 636e374b aaradio v3.1). Seit RC51: Radio-Schnittstelle v2 für Android Auto ab 16.2 (`radio=3`: UKW-Bandgruppe, Senderliste, Favoriten, aktueller Sender). Seit RC50:  Ausgabepuffer gegen Ruckeln `pace` (Standard 0 = aus, im GEM 40/60/80/100 ms).: Ruckel-Messung `jitter=1` → `mods/log/jitter.log` (seit RC47).
+- **RC53-AA6X Standard** (RC52-AA6W Rückfall): Pfeile stimmen die Frequenz durch (`radio=4`), echter Play/Pause-Status ans Handy. Seit RC52: AA-Radio mit Mittelwelle, Favoriten = VW-Speichertasten, direkte Frequenzeingabe (mit HMI-Jar 81a71269 aaradio v3.2). Seit RC51: Radio-Schnittstelle v2 für Android Auto ab 16.2 (`radio=3`: UKW-Bandgruppe, Senderliste, Favoriten, aktueller Sender). Seit RC50:  Ausgabepuffer gegen Ruckeln `pace` (Standard 0 = aus, im GEM 40/60/80/100 ms).: Ruckel-Messung `jitter=1` → `mods/log/jitter.log` (seit RC47).
 
-- **aaradio v3.1** (HMI-Jar 636e374b, UKW+MW+VW-Favoriten, Play schaltet VW-Radio ein; enthält v2): Ton fürs AA-Radio. Beim Sendertipp schaltet das Radio zuerst wie die UKW-Taste auf den VW-Tuner, dann kommt der Ton vom Tuner.
+- **aaradio v3.2** (HMI-Jar 81a71269, UKW+MW+VW-Favoriten, Play holt die Quelle zum Tuner, Pause gibt sie an AA zurück): Ton fürs AA-Radio. Beim Sendertipp schaltet das Radio zuerst wie die UKW-Taste auf den VW-Tuner, dann kommt der Ton vom Tuner.
 - **Thermik-Logger therm** (`mods/bin/therm`, Schalter `THERM_LOG` und `HKP_HILFE` an, nur lesend): Chiptemperatur je Minute und Drossel-Ereignisse nach `mods/log/therm.log`, einmal `HKPCmd help` nach `mods/log/hkp.log`. GEM-Fix: WLAN_DIREKT und NET_TEST lassen sich jetzt umschalten.
 - **Durchsatz-Messung nettest** (`mods/bin/nettest`, Schalter `NET_TEST` an): OEM-iperf 2 als Server auf Port 5001 am Radio-Funkmodul, Firewall nur im RAM, Log `mods/log/nettest.log`. Am Handy eine iperf-2-App gegen die Radio-Adresse (GEM „AA Bluetooth / WLAN“ zeigt sie an).
 - **WLAN-Direktverbindung zur App** (`mods/bin/wlan`, aaappd v3 + wlan.sh): Schalter `mods/config/schalter/WLAN_DIREKT` (an, im GEM unter „AA Bluetooth / WLAN“ schaltbar). Ports 7313 (HTTP) und 7315 (Direkt-TCP für AppConnect+ ab 1.0.2), Firewall-Regeln nur im RAM (pfctl jetzt auch über PATH gefunden), Log `mods/log/wlan.log`.
@@ -15,4 +15,4 @@ gesamttest vom 03.12.2026 20:05 MEZ, Grundlage wie `sd-gesamttest-rc46-20261203`
 - **Auto-Neustart nach HMI-Installation**: reboot.sh stellt die Anforderung auch ohne Startvermerk im hmi-ext.log.
 
 Am Radio bestätigt (Log 03.12. 22:33): automatischer Neustart nach HMI-Installation, wlanhold schreibt die PhoneServer-Daten. Rückfahrlinien: Fenstername wie OEM-iv (lagen vorher unter dem Kamerabild). Der Rest ist noch nicht am Radio getestet. Per App: delphi.sh tauscht mods/ selbst, Logs bleiben. Per PC: mods/ ersetzen, mods/log behalten.
-ZIP-SHA-256 beginnt mit 641e0a69. Quelle: `release/sd-karte-neu`, CHANGELOG im ZIP.
+ZIP-SHA-256 beginnt mit bcdf62a1. Quelle: `release/sd-karte-neu`, CHANGELOG im ZIP.

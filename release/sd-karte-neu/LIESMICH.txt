@@ -23,7 +23,7 @@ Ordner
       schalter/          SCHALTER: leere Datei = an, Datei loeschen = aus
                          (AA_RCn waehlt die AA-Variante, hoechste Nummer gewinnt)
   mods/bin/            PROGRAMME - nichts aendern
-      aa/                Android-Auto-Varianten (RC51 Rueckfall, RC52 Standard, OEM) und lib/
+      aa/                Android-Auto-Varianten (RC52 Rueckfall, RC53 Standard, OEM) und lib/
       starter/ cp/ hmi-ext/ menu/ ssh/   Starter, CarPlay, HMI-Erweiterung, GEM-Menue, SSH
       backup/ btaudio/ btpers/ chipid/ cpupin/ dcan2/ diaglog/ hmilat/ nettest/ reboot/ therm/   Werkzeuge
   mods/log/            LOGS - alles, was die Programme schreiben (App-Export nimmt den Ordner mit)
@@ -32,4 +32,4 @@ Bedienung
 ---------
   GEM-Menue: MENU ca. 10 s halten -> AA-Mods. Dort lassen sich Variante, Werte, Schalter
   und Logs aendern, ohne die Karte anzufassen.
-  Rueckfall auf die vorige AA-Variante: mods/config/schalter/AA_RC52 loeschen -> RC51.
+  Rueckfall auf die vorige AA-Variante: mods/config/schalter/AA_RC53 loeschen -> RC52.

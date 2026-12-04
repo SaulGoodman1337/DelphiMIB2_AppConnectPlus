@@ -3,12 +3,26 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 04.12.2026, 20:19 – aktuelle Pakete
+Stand 04.12.2026, 22:42 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-04 22:42  gesamttest: RC53-AA6X + aaradio v3.2 (Fixes aus Radio-Test 641e0a69), therm/nettest-Updates
+  - AA: mods/bin/aa/AndroidAuto.RC53-AA6X (sha 3865f3d2...b300) Standard, Schalter AA_RC53;
+    RC52-AA6W Rueckfall, RC51 entfernt. aa.cfg radio=4 (neu): Pfeile in AA stimmen die Frequenz
+    durch (UKW 100 kHz, MW 9 kHz, mit Umlauf); radio=3 = Pfeile springen von Sender zu Sender.
+    RC53 meldet den echten Radiozustand (spielt/Pause, Sender) ans Handy.
+  - HMI-Jar 81a71269 (558384 B) = 636e374b + aaradio v3.2 (Quelle n7xiz0 a1096da = l7zeg2 25a338a,
+    vom SD-Thread kompiliert): Play holt die Quelle per requestContext(1) wirklich zum Tuner
+    (vorher kein Ton nach Start), Pause gibt sie an Android Auto zurueck, Zustand in
+    /ramdisk/sdmods/aa_radio.state.
+  - GEM: Radio-Dienst Werte 3 und 4 mit Beschriftung, Wertepruefung [0-4].
+  - therm.sh: atomare Startsperre (mkdir). nettest.sh: klare Meldung wenn wlan0 keine IPv4 hat
+    (Hotspot aus), spaetere Adressaenderungen werden geloggt.
+  - Befund: der "doppelte boot.sh-Lauf" im Log vom 04.12. abends waren zwei Starts (HMI-Installation
+    + Auto-Neustart); die Radio-Uhr steht nach jedem Start wieder auf 07:00:13. Kein Fehler.
 2026-12-04 20:19  gesamttest: HMI-Jar 636e374b mit aaradio v3.1 (Play schaltet VW-Radio ein)
   - Fahrt 04.12.: die Play-Taste im AA-Radio sendet 0x801C mute=0; aaradio hat das bisher
     ignoriert, Play hat den VW-Tuner nie eingeschaltet.
