@@ -71,6 +71,10 @@ public final class HostTest {
         q.request("3 play 0");
         eq("play 0 -> last station", I(q.pendingKhz()), I(98400));
         eq("state on host: not playing", Component.stateLine().substring(0, 2), "0 ");
+        eq("aa not visible on host", Boolean.valueOf(Component.aaVisible()), Boolean.FALSE);
+        Component.refocusUntil = 1;
+        Component.refocus(System.currentTimeMillis());
+        eq("refocus gives up without tuner", new Long(Component.refocusUntil), new Long(0));
         System.out.println("aaradio host test: " + n + " checks ok");
     }
 }
