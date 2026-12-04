@@ -75,6 +75,27 @@ public final class HostTest {
         Component.refocusUntil = 1;
         Component.refocus(System.currentTimeMillis());
         eq("refocus gives up without tuner", new Long(Component.refocusUntil), new Long(0));
+        ViewGuard.check();   /* no HMI on the host: must not throw */
+        final int[] views = new int[1];
+        ViewGuard g = new ViewGuard(new de.vw.mib.asl.framework.api.entertainmentmanager.EntertainmentContext() {
+            public int contextId() { return 1; }
+            public boolean preActivate(int a, boolean b) { return true; }
+            public int answer(int a) { return a; }
+            public int skipSources(int a) { return a; }
+            public int targetId() { return 7; }
+            public boolean isDeactivateOnSubcontextSwitch() { return false; }
+            public void changeView() { views[0]++; }
+            public void setDatapoolValue(int v) { }
+        });
+        ViewGuard.suppressUntil = 0;
+        g.changeView();
+        eq("guard passes view change without request", I(views[0]), I(1));
+        ViewGuard.arm();
+        g.changeView();
+        eq("guard skips the one view change of our request", I(views[0]), I(1));
+        g.changeView();
+        eq("next view change (tile/key) passes again", I(views[0]), I(2));
+        eq("guard delegates", I(g.targetId()), I(7));
         System.out.println("aaradio host test: " + n + " checks ok");
     }
 }
