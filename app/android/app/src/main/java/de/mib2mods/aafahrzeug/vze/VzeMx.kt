@@ -282,30 +282,52 @@ object VzeMx {
      * Lücke einfach den Handshake neu, den die App sofort beantwortet.
      */
     fun toggleCamera(template: String, speed: Int) {
-        cameraJob?.let { cameraStop = true; _status.value = "Kamera wird gestoppt ..."; return }
+        if (cameraJob != null) { stopCamera(); return }
+        startCamera(template, "$speed km/h") { speed }
+    }
+
+    fun stopCamera() {
+        if (cameraJob == null) return
+        cameraStop = true; _status.value = "Kamera wird gestoppt ..."
+    }
+
+    /**
+     * Kamera starten; [speedNow] liefert das aktuelle Tempo (0 = kein Schild) und
+     * wird laufend abgefragt – bei Änderung geht sofort ein neues Schild raus.
+     * [auto] = Hintergrundbetrieb (OSM): ohne Zündung ist der MX+ nicht
+     * erreichbar, dann wird mit wachsendem Abstand (bis 30 s) neu versucht.
+     */
+    fun startCamera(template: String, label: String, auto: Boolean = false, speedNow: () -> Int) {
+        if (cameraJob != null) return
         cameraStop = false
         cameraJob = scope.launch {
             if (!mutex.tryLock()) { _status.value = "noch beschäftigt"; cameraJob = null; return@launch }
             _busy.value = true
-            log("== Kamera dauerhaft ($speed km/h) ==")
+            log("== Kamera dauerhaft ($label) ==")
             var n = 0
+            var fails = 0
             try {
                 if (!Prefs.vzeArmed) throw IOException("nicht scharf geschaltet")
-                val ans = BapSign.answers(template, speed)
+                val ans = BapSign.answers(template, 50)
                 BapSign.getAllFromTemplate(template)?.let { getAllVariant = it }
                 log("Kamera: GetAll-Variante $getAllVariant")
                 while (!cameraStop) {
                     try {
                         n++
-                        _status.value = "Kamera läuft ($speed km/h)" + if (n > 1) ", Verbindung $n" else ""
-                        val r = session("Kamera").responder(Long.MAX_VALUE, ans, alternate = false) { cameraStop }
+                        _status.value = "Kamera läuft ($label)" + if (n > 1) ", Verbindung $n" else ""
+                        val r = session("Kamera").responder(Long.MAX_VALUE, ans, alternate = false, speedNow = speedNow) { cameraStop }
                         log("Kamera: $r")
+                        fails = 0
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        log("Kamera: Verbindung verloren (${e.message}), neu verbinden in 2 s")
+                        fails++
+                        val wait = if (auto) minOf(30_000L, 2000L * fails) else 2000L
+                        log("Kamera: Verbindung verloren (${e.message}), neu verbinden in ${wait / 1000} s")
                         closeLink("nach Fehler, Kamera läuft weiter")
-                        if (!cameraStop) delay(2000)
+                        _status.value = "Kamera wartet auf MX+ ($label)"
+                        var t = 0L
+                        while (!cameraStop && t < wait) { delay(500); t += 500 }
                     }
                 }
                 _status.value = "Kamera gestoppt"
@@ -461,7 +483,18 @@ object VzeMx {
             return r.lines().map { it.trim() }.filter { it.length > 8 && !it.contains("NO DATA") && !it.contains("?") }
         }
 
-        fun responder(ms: Long, ans: Map<Int, IntArray>, alternate: Boolean, stop: () -> Boolean): String {
+        fun responder(ms: Long, ans0: Map<Int, IntArray>, alternate: Boolean, speedNow: (() -> Int)? = null, stop: () -> Boolean): String {
+            val ans = LinkedHashMap(ans0)
+            var curSpeed = -1
+            fun applySpeed(): Boolean {
+                val sp = speedNow?.invoke() ?: return false
+                if (sp == curSpeed) return false
+                curSpeed = sp
+                ans[0x10] = BapSign.pad(0x10, if (sp in 5..250) intArrayOf(0x01, sp, 0x00) else IntArray(0))
+                AppLog.log("VZE: Tempo jetzt ${if (sp in 5..250) "$sp km/h" else "kein Schild"}")
+                return true
+            }
+            applySpeed()
             rawMode()
             cmd("ATSP7"); cmd("ATH1"); cmd("ATCRA 17332101")
             val fsg = BapSign.VZA_FSG; val lsg = BapSign.VZA_LSG
@@ -547,6 +580,7 @@ object VzeMx {
                         }
                     }
                 }
+                if (applySpeed()) lastSign = 0L
                 if (pending.isEmpty() && accepted != null && getAllCount > 0 && ans[0x10] != null &&
                     System.currentTimeMillis() - lastSign > 6000) {
                     // Wie die Kamera: neues Schild als eigene Status-Nachricht auf Fkt 0x10.
