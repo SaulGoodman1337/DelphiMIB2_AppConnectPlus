@@ -33,7 +33,12 @@ for p in $(command -v pfctl 2>/dev/null) /usr/sbin/pfctl /sbin/pfctl /proc/boot/
 done
 
 running() { [ -f $RUN/iperf.pid ] && kill -0 $(cat $RUN/iperf.pid) 2>/dev/null; }
-addrs() { SOCK=$WSTACK $IFC -a 2>/dev/null | awk '/^[^ \t]/{i=$1; sub(":$","",i)} /inet /{ if (i !~ /^lo/) printf "%s=%s ", i, $2 }'; }
+# Adressen von wlan0/pan0 im WLAN/BT-Stack. Ohne IPv4-Adresse (Hotspot aus und in keinem WLAN
+# angemeldet) steht hier ausdruecklich "keine", damit das Log nicht wie ein Skriptfehler aussieht.
+addrs() {
+    A=$(SOCK=$WSTACK $IFC -a 2>/dev/null | awk '/^[^ \t]/{i=$1; sub(":$","",i)} /inet /{ if (i !~ /^lo/) printf "%s=%s ", i, $2 }')
+    if [ -n "$A" ]; then echo "$A"; else echo "keine (wlan0 ohne IPv4: Hotspot am Radio aus und in keinem WLAN angemeldet)"; fi
+}
 
 fw_rules() { $PFCTL -p $PFDEV -sr 2>/dev/null; }
 fw_has() { fw_rules | grep -q "port = $PORT "; }
@@ -98,12 +103,12 @@ case "$1" in
     # auf den WLAN/BT-Stack warten (PhoneServer startet ihn erst mit Bluetooth)
     n=0; while [ ! -e $WSTACK ] && [ $n -lt 60 ]; do sleep 5; n=$((n+1)); done
     do_start > /dev/null
-    LAST=""
+    LAST=$(addrs)
     while :; do
         sleep 30
         running || { log "iperf beendet, starte neu"; do_start > /dev/null; }
         fw_on
-        A=$(addrs); [ "$A" = "$LAST" ] || { log "Adressen: ${A:-keine}"; LAST=$A; }
+        NOW=$(addrs); [ "$NOW" = "$LAST" ] || { log "Adressen jetzt: $NOW"; LAST=$NOW; }
         flush
     done ;;
 start)  do_start ;;

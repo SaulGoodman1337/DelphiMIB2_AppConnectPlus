@@ -53,3 +53,8 @@ werden als AA-Favoriten gemeldet (/ramdisk/sdmods/aa_radio.fav), Sendertipp auch
 aaradio v3.1 (04.12.2026): Die Play-Taste im AA-Radio schaltet die VW-Quelle auf den
 Tuner (Band des letzten AA-Senders) und stellt diesen Sender neu ein. Pause wird nur
 geloggt, der VW-Tuner spielt weiter.
+
+aaradio v3.2 (04.12.2026, passend zu RC53): Play holt die Quelle wirklich zum Tuner
+(requestContext(1) wie Sprachbefehl "Radio", dann UKW/MW-Taste), Pause gibt die Quelle an
+Android Auto zurueck. Der echte Zustand (spielt/Pause, aktueller Sender) steht in
+/ramdisk/sdmods/aa_radio.state und wird von RC53 ans Handy gemeldet.

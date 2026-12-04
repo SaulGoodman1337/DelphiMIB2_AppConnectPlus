@@ -74,7 +74,9 @@ once)
 --boot)
     [ -f $SW ] || exit 0
     prep || { log "FEHLER: thermrd nicht nach $W kopierbar"; exit 1; }
-    if [ -f $W/run.pid ] && kill -0 $(cat $W/run.pid) 2>/dev/null; then exit 0; fi
+    # atomare Sperre: boot.sh lief am 04.12. zweimal in derselben Sekunde, die pid-Pruefung allein
+    # liess dann zwei Logger starten (doppelte Koepfe in therm.log/hkp.log)
+    mkdir $W/lock 2>/dev/null || { if [ -f $W/run.pid ] && kill -0 $(cat $W/run.pid) 2>/dev/null; then exit 0; fi; }
     echo $$ > $W/run.pid
     sleep 20
     {
@@ -94,7 +96,7 @@ once)
         slog_scan
     done
     log "therm Ende (Schalter weg oder thermrd beendet, rc-Datei $W/thermrd.err: $(cat $W/thermrd.err 2>/dev/null))"
-    rm -f $W/run.pid
+    rm -f $W/run.pid; rmdir $W/lock 2>/dev/null
     ;;
 *)
     echo "usage: therm.sh --boot | once"
