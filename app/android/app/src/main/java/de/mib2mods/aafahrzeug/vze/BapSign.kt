@@ -4,12 +4,11 @@ package de.mib2mods.aafahrzeug.vze
  * BAP-Frames für das Verkehrszeichen (VZA) im Kombi – reine Logik, Host-Test
  * [de.mib2mods.aafahrzeug.PureLogicTest].
  *
- * WICHTIG, EHRLICH: Die genaue Byte-Belegung der VZA-StatusAll-Nachricht ist
- * öffentlich NICHT dokumentiert (opendbc/BAP_RE kennen nur die CAN-IDs, nicht
- * die Nutzdaten). Darum ist die Frame-Vorlage frei editierbar. Die Vorbelegung
- * ist eine begründete Annahme (FSG 0x17332110, ein 8-Byte-Frame, Tempo als
- * Index Tempo/5) und MUSS durch Mitschneiden an einem VZE-Fahrzeug oder am
- * Prüfstand bestätigt werden. Erst dann zeigt der Tacho sicher das Schild.
+ * Quellen: Funktionslängen aus der Kamera-Firmware 5Q0 980 653 G SW 0060
+ * (FD_1DATA 0x9AC8), RoadSigns-Aufbau aus dem Kamera-ARM-Code (0x80094BCE:
+ * je Schild 40 Byte = Typ, Wert, Zusatz + 37 Byte, Typ/Wert aus der
+ * Umsetzung 0x800D9B94: Typ 1 = Tempolimit, Wert = km/h). Die Vorlage bleibt
+ * frei editierbar; was der Kombi annimmt, zeigt das Protokoll.
  *
  * Vorlagenformat (eine Zeile je Frame oder je BAP-Nachricht):
  *   BAP <Opcode> <Funktion> <Daten>   (FSG 0x17332110, LSG 0x21, Header automatisch)
@@ -36,19 +35,37 @@ object BapSign {
     val DEFAULT_TEMPLATE = """
         # BAP-Zeile: BAP <Opcode> <Funktion> <Daten>  -> FSG 0x17332110, LSG 0x21
         # Header 1+3+6+6 Bit; Opcode 3 = HeartbeatStatus, 4 = Status. >6 Byte = Mehrteiler.
-        # 1) FSG_OperationState (Fkt 0x0F): 00 = normal (Annahme)
+        # Daten kürzer als die Funktionslänge (Kamera-FW-Tabelle) werden mit 00 aufgefüllt.
         BAP 4 0F 00
-        # 2) HeartBeat (Fkt 0x04): Intervall in 100 ms (Annahme)
         BAP 3 04 0A
-        # 3) Schild: Funktion/Format noch UNBEKANNT (Kandidaten 0x10, 0x17).
-        #    Richtig erst nach Mitschnitt der Kombi-Anfragen ("Kombi mithören").
-        BAP 4 10 {SPD} 00
+        # Fkt 0x10 RoadSigns, 120 Byte = 3 Schilder x 40 Byte [Typ, Wert, Zusatz, 37x 00]
+        # Typ 01 = Tempolimit, Wert = km/h (50 -> 32)
+        BAP 4 10 01 {SPD} 00
         # Antworten für "Kamera spielen": ANTWORT <Funktion> <Daten>
-        # 0x0F FSG_OperationState: 00 = normal (Annahme)
+        # Längen aus der Kamera-FW (FD_1DATA 0x9AC8): 0D=1 0E=1 0F=1 10=120 11=2 12=1 13=1
+        ANTWORT 0D 01
+        ANTWORT 0E 00
         ANTWORT 0F 00
-        # 0x10 = erste VZA-Funktion (Kamera-Typ CBAPVzaOnSer -> VZA ein/aus?), 01 = ein (Annahme)
-        ANTWORT 10 01
+        ANTWORT 10 01 {SPD} 00
+        ANTWORT 11 00 00
+        ANTWORT 12 00
+        ANTWORT 13 00
     """.trimIndent()
+
+    /**
+     * Datenlängen der LSG-0x21-Funktionen aus der Kamera-Firmware 5Q0 980 653 G
+     * SW 0060, FD_1DATA 0x9AC8 (36-Byte-Deskriptoren "21 <fkt> .. 90 <typ> ..
+     * <len16>") und Längentabelle 0x9648: 01=146 (GetAll-Puffer), 02=6, 03=8,
+     * 04=1, 0D=1, 0E=1, 0F=1, 10=120, 11=2, 12=1, 13=1.
+     */
+    val FCT_LEN: Map<Int, Int> = mapOf(0x01 to 146, 0x02 to 6, 0x03 to 8, 0x04 to 1, 0x0D to 1, 0x0E to 1,
+        0x0F to 1, 0x10 to 120, 0x11 to 2, 0x12 to 1, 0x13 to 1)
+
+    /** Auf die Funktionslänge mit 00 auffüllen (nie kürzen). */
+    fun pad(fct: Int, data: IntArray): IntArray {
+        val n = FCT_LEN[fct] ?: return data
+        return if (fct != 0x01 && data.size < n) data + IntArray(n - data.size) else data
+    }
 
     /** LSG der Verkehrszeichenerkennung (VZA). */
     const val VZA_LSG = 0x21
@@ -101,8 +118,8 @@ object BapSign {
                 if (t.size < 3) throw TemplateError("Zeile ${n + 1}: BAP <Opcode> <Funktion> <Daten> erwartet")
                 val op = t[1].toIntOrNull(16)?.takeIf { it in 0..7 } ?: throw TemplateError("Zeile ${n + 1}: Opcode 0..7")
                 val fct = t[2].toIntOrNull(16)?.takeIf { it in 0..0x3F } ?: throw TemplateError("Zeile ${n + 1}: Funktion 00..3F")
-                val data = parseBytes(t.drop(3).joinToString(" "), speed, n)
-                frames += bapFrames(VZA_FSG, op, VZA_LSG, fct, data.toIntArray())
+                val data = pad(fct, parseBytes(t.drop(3).joinToString(" "), speed, n).toIntArray())
+                frames += bapFrames(VZA_FSG, op, VZA_LSG, fct, data)
                 continue
             }
             val sp = line.split(Regex("\\s+"), limit = 2)
@@ -180,7 +197,9 @@ object BapSign {
     }
 
     /** Standard-Antworten, falls die Vorlage keine ANTWORT-Zeile für die Funktion hat. */
-    val DEFAULT_ANSWERS: Map<Int, IntArray> = mapOf(0x0F to intArrayOf(0x00), 0x10 to intArrayOf(0x01))
+    val DEFAULT_ANSWERS: Map<Int, IntArray> = mapOf(
+        0x0D to intArrayOf(0x01), 0x0E to intArrayOf(0x00), 0x0F to intArrayOf(0x00),
+        0x10 to pad(0x10, intArrayOf(0x01, 50, 0x00)), 0x11 to intArrayOf(0, 0), 0x12 to intArrayOf(0x00), 0x13 to intArrayOf(0x00))
 
     /** ANTWORT-Zeilen der Vorlage (über die Standards gelegt). */
     fun answers(template: String, speed: Int): Map<Int, IntArray> {
@@ -190,14 +209,39 @@ object BapSign {
             if (!l.startsWith("ANTWORT", true)) continue
             val t = l.split(Regex("\\s+"))
             val f = t.getOrNull(1)?.toIntOrNull(16)?.takeIf { it in 0..0x3F } ?: throw TemplateError("Zeile ${n + 1}: ANTWORT <Funktion> <Daten>")
-            m[f] = parseBytes(t.drop(2).joinToString(" "), speed, n).toIntArray()
+            m[f] = pad(f, parseBytes(t.drop(2).joinToString(" "), speed, n).toIntArray())
         }
         return m
     }
 
-    /** StatusAll (Antwort auf GetAll, Fkt 0x01): Daten aller Eigenschaften ab 0x0F in Funktionsreihenfolge. */
+    /** Eigenschaften (Fkt >= 0x0D) in Funktionsreihenfolge. */
+    fun props(ans: Map<Int, IntArray>): List<Int> = ans.keys.filter { it >= 0x0D }.sorted()
+
+    /** StatusAll (Antwort auf GetAll, Fkt 0x01): Daten aller Eigenschaften ab 0x0D am Stück. */
     fun statusAll(ans: Map<Int, IntArray>): IntArray =
-        ans.keys.filter { it >= 0x0F }.sorted().fold(IntArray(0)) { acc, f -> acc + ans.getValue(f) }
+        props(ans).fold(IntArray(0)) { acc, f -> acc + ans.getValue(f) }
+
+    /**
+     * Varianten für die GetAll-Antwort (Format öffentlich nicht dokumentiert;
+     * Kamera-Puffer 146 Byte = 128 Byte Daten von 04,0D..13 + 2 je Funktion + 2,
+     * oder 127 Byte von 0D..13 + 2 je Funktion + 5). Der Kombi fragt GetAll bis
+     * zu 5x, jede Wiederholung bekommt die nächste Variante:
+     *  0 Daten 0D..13 am Stück, 1 [Fkt][Länge][Daten] je 0D..13,
+     *  2 Daten 04,0D..13 am Stück, 3 [Fkt][Länge][Daten] je 04,0D..13,
+     *  4 einzelne Status-Nachrichten (null = so senden).
+     */
+    fun getAllVariant(i: Int, ans: Map<Int, IntArray>): IntArray? {
+        val hb = intArrayOf(0x0A)
+        fun tlv(fs: List<Pair<Int, IntArray>>) = fs.fold(IntArray(0)) { a, (f, d) -> a + intArrayOf(f, d.size) + d }
+        val p = props(ans).map { it to ans.getValue(it) }
+        return when (i % 5) {
+            0 -> statusAll(ans)
+            1 -> tlv(p)
+            2 -> hb + statusAll(ans)
+            3 -> tlv(listOf(0x04 to hb) + p)
+            else -> null
+        }
+    }
 
     /** FunctionList (Fkt 0x03): 8 Byte Bitfeld, Bit 7 von Byte 0 = Fkt 0. */
     fun functionList(fcts: List<Int>): IntArray {
@@ -205,7 +249,8 @@ object BapSign {
         for (f in fcts) if (f in 0..63) b[f / 8] = b[f / 8] or (0x80 shr (f % 8))
         return b
     }
-    val SUPPORTED_FCTS = listOf(0x01, 0x02, 0x03, 0x04, 0x0E, 0x0F, 0x10)
+    /** Funktionsliste wie die Kamera (Deskriptoren FD_1DATA 0x9AC8): 01-04, 0D-13. */
+    val SUPPORTED_FCTS = listOf(0x01, 0x02, 0x03, 0x04, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13)
 
     /** Vorlage auf Fehler prüfen (Tempo 50 als Probe); null = in Ordnung. */
     fun check(template: String): String? = try {
