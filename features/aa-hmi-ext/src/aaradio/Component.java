@@ -105,12 +105,17 @@ public final class Component implements Runnable {
     private int fails;
     private int pendingKhz;             /* tune held back until tuner + waveband are up */
     private long pendingUntil, readySince;
+    /* v3.3: bring the AA picture back after the source switch */
+    static final String VIS = "/ramdisk/sdmods/aa_vis";
+    static final int EV_AA_SHOW_PROJECTED = 6100018;  /* AA ASL RequestHandler: video focus projected -> HMI shows the AA canvas */
+    static final long REFOCUS_MS = 6000;
+    static long refocusUntil;            /* 0 = nothing to do */
     private int lastKhz;                /* last station AA asked for (for play) */
     private int favKhz;                 /* store held back until the station is current */
     private long favUntil;
 
     public void run() {
-        Log.i("aaradio v3.2 running (requestContext, play/pause, state)");
+        Log.i("aaradio v3.3 running (requestContext, play/pause, state, AA stays in front)");
         lastReq = read(REQ);            /* never replay a request from before this start */
         long nextList = 0;
         for (;;) {
@@ -128,6 +133,7 @@ public final class Component implements Runnable {
                 if (pendingKhz != 0) pending(now);
                 if (favKhz != 0 && pendingKhz == 0) favPending(now);
                 publishState();
+                if (refocusUntil != 0) refocus(now);
                 if (now >= nextList) {
                     nextList = now + 2000;
                     publishList();
@@ -287,6 +293,7 @@ public final class Component implements Runnable {
 
     /** requestContext(1) like the speech command "Radio", then the FM/AM tile button call. */
     static void activate(int wb, String why) {
+        if (aaVisible()) refocusUntil = System.currentTimeMillis() + REFOCUS_MS;
         Log.i(state(wb == WB_FM ? "aaradio: switch VW source to tuner FM, before: "
                                 : "aaradio: switch VW source to tuner AM, before: "));
         try {
@@ -299,6 +306,40 @@ public final class Component implements Runnable {
             Log.i2("aaradio: requestContext(1) + activateWaveband sent for ", why);
         } catch (Throwable e) {
             Log.w("aaradio activate", e);
+        }
+    }
+
+    /** 1 when RC48+ reports the AA picture on the display (/ramdisk/sdmods/aa_vis "vis=1"). */
+    static boolean aaVisible() {
+        String v = read(VIS);
+        return v != null && v.startsWith("vis=1");
+    }
+
+    /**
+     * v3.3 (Daniel 04.12. evening): requestContext(1) makes the VW HMI jump to
+     * the radio screen and stay there. Once the tuner context is active, send
+     * the event the AA ASL sends when the phone takes the screen
+     * (RequestHandler.performVideoFocusRequestNotification: service event
+     * 6100018 = video focus projected), so the HMI shows the AA canvas again.
+     * Only if AA was on the display before the switch, once, within 6 s.
+     */
+    static void refocus(long now) {
+        if (context() == CTX_TUNER) {
+            refocusUntil = 0;
+            if (aaVisible()) {
+                Log.i("aaradio: AA still in front, no refocus needed");
+                return;
+            }
+            try {
+                GenericEvents ge = ASLFrameworkFactory.getASLFrameworkAPI().getServices().getGenericEvents();
+                ge.getEventDispatcher().sendSafe(ge.getEventFactory().newEvent(EV_AA_SHOW_PROJECTED));
+                Log.i("aaradio: tuner active, AA canvas requested again (event 6100018)");
+            } catch (Throwable e) {
+                Log.w("aaradio refocus", e);
+            }
+        } else if (now >= refocusUntil) {
+            refocusUntil = 0;
+            Log.i(state("aaradio: refocus given up, tuner not active after 6 s "));
         }
     }
 
