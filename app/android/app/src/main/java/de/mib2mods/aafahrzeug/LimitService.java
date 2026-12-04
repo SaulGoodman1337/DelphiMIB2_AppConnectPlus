@@ -319,7 +319,14 @@ public final class LimitService extends Service implements LocationListener {
             int k = (server + i) % OVERPASS.length;
             long t0 = System.currentTimeMillis();
             try {
-                List<OsmLimit.Way> w = fetch(OVERPASS[k], lat, lon);
+                List<OsmLimit.Way> w;
+                try {
+                    w = fetch(OVERPASS[k], lat, lon);
+                } catch (java.net.SocketException se) {
+                    // Bindung ans Mobilfunknetz verweigert -> sofort ohne Bindung wiederholen
+                    if (!de.mib2mods.aafahrzeug.core.Net.bindFailed(se)) throw se;
+                    w = fetch(OVERPASS[k], lat, lon);
+                }
                 if (k != server) de.mib2mods.aafahrzeug.core.AppLog.log("OSM: Server " + host(OVERPASS[k]) + " antwortet (" + w.size() + " Strassen, " + (System.currentTimeMillis() - t0) + " ms)");
                 server = k;
                 return w;
