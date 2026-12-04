@@ -416,11 +416,18 @@ object VzeMx {
             AppLog.log("VZE: Kamera spielen – Kandidat 0: " + GatewayRouting.hex(BapSign.CONFIG_CANDIDATES[0], " "))
             val asked = sortedSetOf<Int>()
             var lastHb = 0L
+            var lastRx = 0L
+            var reqForCand = 0
             val end = System.currentTimeMillis() + ms
             while (System.currentTimeMillis() < end) {
                 // Mehrteiler: alle Frames ausser dem letzten ohne Warten senden
                 for (f in pending.dropLast(1)) cmd(f.stpx(), 1500)
-                val rx = stpxCollect(pending.last(), 4, 250)
+                // Antwort senden und im SELBEN Befehl auf die nächste Anfrage warten:
+                // so geht die nächste Antwort ohne Verzug nach der Anfrage raus.
+                val tSend = System.currentTimeMillis()
+                if (lastRx > 0) AppLog.log("VZE: Antwort ${tSend - lastRx} ms nach Anfrage (App-seitig)")
+                val rx = stpxCollect(pending.last(), 1, if (accepted == null) 6000 else 900)
+                if (rx.isNotEmpty()) lastRx = System.currentTimeMillis() else lastRx = 0
                 pending = emptyList()
                 var nextGet: Int? = null
                 for (l in rx) {
@@ -431,7 +438,10 @@ object VzeMx {
                 }
                 when (nextGet) {
                     null -> {}
-                    0x02 -> if (accepted == null) {
+                    0x02 -> if (accepted == null && ++reqForCand < 2) {
+                        pending = st(0x02, BapSign.CONFIG_CANDIDATES[cand])
+                    } else if (accepted == null) {
+                        reqForCand = 0
                         cand++
                         if (cand >= BapSign.CONFIG_CANDIDATES.size) return "kein BAP_Config-Kandidat angenommen (${BapSign.CONFIG_CANDIDATES.size} probiert) – siehe Protokoll"
                         AppLog.log("VZE: Kandidat $cand: " + GatewayRouting.hex(BapSign.CONFIG_CANDIDATES[cand], " "))
