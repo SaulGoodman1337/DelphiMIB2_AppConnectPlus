@@ -9,14 +9,15 @@ Stand 04.12.2026, 08:22 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
-2026-12-04 08:22  gesamttest: HMI-Jar 3196519b mit aaradio v2 (Ton fuers AA-Radio)
+2026-12-04 08:22  gesamttest: HMI-Jar 4d06575a mit aaradio v2 (Ton fuers AA-Radio)
   - Problem RC51-Test: Sender in AA sichtbar, aber kein Ton (VW-Quelle blieb Android Auto).
   - aaradio v2: bei Sendertipp und VW-Quelle nicht Tuner/UKW zuerst
     ASLRadioAPI.activateWaveband(1) (wie UKW-Taste der Radiokachel), warten bis
     Tuner+UKW 400 ms aktiv (max. 4 s), dann Sender einstellen. Log mods/log/hmi-ext.log.
-  - Jar = bisheriges Jar d2b6a3d0 (aacar Rueckwaertsgang-Fix bleibt) + nur
-    aaradio/Component.class aus a75c1bf3 (Thread-Branch l7zeg2 e606fcf).
-    sizes.txt NEW_JAR=555778. Die HMI-Erweiterung wird beim Start neu installiert, danach Auto-Neustart.
+  - Jar 4d06575a (560226 B, HMI-Thread n7xiz0 b4485bb): aaradio v2 + aacar rvc mit
+    Rueckwaertsgang (updateReverseGear) wie d2b6a3d0. Klassen identisch mit dem
+    Einzelklassen-Tausch d2b6a3d0 + aaradio/Component.class aus a75c1bf3.
+    sizes.txt NEW_JAR=560226. Die HMI-Erweiterung wird beim Start neu installiert, danach Auto-Neustart.
 2026-12-04 07:38  gesamttest: Durchsatz-Messung nettest (Handy <-> Radio-Funkmodul)
   - mods/bin/nettest/nettest.sh: startet den OEM-iperf 2 (/extbin/apps/bin/iperf) als
     Server mit SOCK=/dev/d_ugzzf auf Port 5001 (TCP+UDP). Firewall-Regel nur im RAM

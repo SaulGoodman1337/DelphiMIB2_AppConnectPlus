@@ -4,7 +4,7 @@ gesamttest vom 03.12.2026 20:05 MEZ, Grundlage wie `sd-gesamttest-rc46-20261203`
 
 - **RC51-AA6V Standard** (RC50-AA6U Rückfall): Radio-Schnittstelle v2 für Android Auto ab 16.2 (`radio=3`: UKW-Bandgruppe, Senderliste, Favoriten, aktueller Sender). Seit RC50:  Ausgabepuffer gegen Ruckeln `pace` (Standard 0 = aus, im GEM 40/60/80/100 ms).: Ruckel-Messung `jitter=1` → `mods/log/jitter.log` (seit RC47).
 
-- **aaradio v2** (HMI-Jar 3196519b): Ton fürs AA-Radio. Beim Sendertipp schaltet das Radio zuerst wie die UKW-Taste auf den VW-Tuner, dann kommt der Ton vom Tuner.
+- **aaradio v2** (HMI-Jar 4d06575a): Ton fürs AA-Radio. Beim Sendertipp schaltet das Radio zuerst wie die UKW-Taste auf den VW-Tuner, dann kommt der Ton vom Tuner.
 - **Durchsatz-Messung nettest** (`mods/bin/nettest`, Schalter `NET_TEST` an): OEM-iperf 2 als Server auf Port 5001 am Radio-Funkmodul, Firewall nur im RAM, Log `mods/log/nettest.log`. Am Handy eine iperf-2-App gegen die Radio-Adresse (GEM „AA Bluetooth / WLAN“ zeigt sie an).
 - **WLAN-Direktverbindung zur App** (`mods/bin/wlan`, aaappd v3 + wlan.sh): Schalter `mods/config/schalter/WLAN_DIREKT` (an, im GEM unter „AA Bluetooth / WLAN“ schaltbar). Ports 7313 (HTTP) und 7315 (Direkt-TCP für AppConnect+ ab 1.0.2), Firewall-Regeln nur im RAM (pfctl jetzt auch über PATH gefunden), Log `mods/log/wlan.log`.
 - **HMI-Jar d2b6a3d0** (aacar rvc=1: Lenkwinkel alle 40 ms, vis=1 bei eingelegtem Rückwärtsgang): kaltes Öl (≤ 50 °C) zeigt „<50“, andere Kombi-Ersatzwerte bleiben „--“ ({oil} in der MFA, v.oil für die App). Davor: Jar 5e607d72 mit Fahrt-Fixes, aanav rb_guess=0, rb_text=1, predict=1.
@@ -14,4 +14,4 @@ gesamttest vom 03.12.2026 20:05 MEZ, Grundlage wie `sd-gesamttest-rc46-20261203`
 - **Auto-Neustart nach HMI-Installation**: reboot.sh stellt die Anforderung auch ohne Startvermerk im hmi-ext.log.
 
 Am Radio bestätigt (Log 03.12. 22:33): automatischer Neustart nach HMI-Installation, wlanhold schreibt die PhoneServer-Daten. Rückfahrlinien: Fenstername wie OEM-iv (lagen vorher unter dem Kamerabild). Der Rest ist noch nicht am Radio getestet. Per App: delphi.sh tauscht mods/ selbst, Logs bleiben. Per PC: mods/ ersetzen, mods/log behalten.
-ZIP-SHA-256 beginnt mit 851089fc. Quelle: `release/sd-karte-neu`, CHANGELOG im ZIP.
+ZIP-SHA-256 beginnt mit 52c0a692. Quelle: `release/sd-karte-neu`, CHANGELOG im ZIP.
