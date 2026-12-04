@@ -29,6 +29,22 @@ GEM „AA Tasten“ → „Umbelegung aus“ (nur Logger) oder „aakeys komplet
 - v1 erkannte AA im Hintergrund nicht: `StartupHandler` ist package-private, der Aufruf warf IllegalAccessException, die Reserve (videoAvailable) ist im Hintergrund 0. Ab v3 mit setAccessible plus Feld-Reserve.
 - Telefontaste: Das Radio hat sie geschluckt (Regel griff), das Kombi sprang trotzdem auf seine Telefonseite. Das Kombi wertet die Lenkradtaste selbst aus; das Radio kann das nicht verhindern.
 
+## RADIO-Taste und langer Druck (v4, 04.12.2026)
+Wunsch Daniel: „Radio-Taste aufs Radio mappen“ und „alle gemappten Tasten bei langem Drücken mit Original-Funktion“.
+
+**RADIO-Taste (13:15) → Aktion `radio`.** Regel `x:15 = radio` in `mods/config/aakeys.cfg`, nur wenn Android Auto verbunden ist (mit CarPlay bleibt die Taste bei VW). Ablauf:
+1. `performVideoFocusRequestNotification(1)` holt AA nach vorne (wie Aktion `screen`).
+2. aakeys schreibt `key<ms> play 0` nach `/ramdisk/sdmods/aa_radio.req` (über `.part` + rename). Das ist dieselbe Anfrage-Datei, die der AndroidAuto-Blob für das AA-Radio benutzt. aaradio (gleiches Jar, ab v3.2) liest sie: `play` ohne Frequenz stellt den zuletzt in AA gewählten Sender ein, sonst FM. Dafür schaltet aaradio die VW-Quelle mit `requestContext(1)` + `activateWaveband` auf den Tuner. Ab v3.3 holt aaradio danach das AA-Bild mit Event 6100018 zurück, weil `requestContext(1)` die VW-HMI auf den Radio-Bildschirm springen lässt.
+Die AA-Radio-App selbst öffnet das Radio nicht auf dem Handy. Android Auto hat keinen Tastencode, der gezielt die Radio-Quelle der Headunit öffnet. Der Ton kommt also vom VW-Tuner, AA bleibt vorne mit der zuletzt offenen App.
+
+**Langer Druck → VW-Funktion (`long=1`, Standard an).** DSI liefert pro Taste Zustände `KST_RELEASED 0`, `KST_PRESSED 1`, `KST_DOUBLEPRESSED 2`, `KST_LONGPRESSED 3`, `KST_LONGPRESSED2 4`, `KST_LONGPRESSED3 5` (org.dsi.ifc.keypanel.Constants). Mit `long=1` gilt für jede umbelegte Taste (außer `vw:`-Regeln):
+- Beim Drücken (1/2) hält aakeys die Taste zurück. VW sieht nichts, die Aktion läuft noch nicht.
+- Kommt das Loslassen (0) vor einem Lang-Zustand: kurzer Druck. Die Regel läuft einmal (Drücken und Loslassen direkt nacheinander), VW sieht die Taste nie.
+- Kommt `KST_LONGPRESSED` (3–5): langer Druck. aakeys gibt dieses Ereignis an VW weiter, umgeschrieben auf `KST_PRESSED` der Originaltaste. Alle weiteren Zustände bis zum Loslassen gehen unverändert an VW. VW macht also, was die Taste ohne Umbelegung macht.
+Folge: Kurze Aktionen wirken erst beim Loslassen statt beim Drücken (wenige 100 ms später). `vw:`-Regeln bleiben bei der direkten Umbelegung, weil pro Ereignis nur eine VW-Taste geliefert werden kann. `aa:`-Regeln senden bei kurzem Druck Taste runter und hoch direkt nacheinander.
+Annahme, am Auto zu prüfen: Die Radio- und Lenkradtasten melden beim Halten `st=3`. Das Log zeigt jede Taste mit `st=`. Steht dort beim langen Druck nur `st=1` und dann `st=0` (die Haltedauer steht im Feld `x`, vermutlich in 100 ms), meldet das Gerät keinen Lang-Zustand. Dann läuft auch beim langen Druck die Umbelegung, und eine Zeitschwelle über die Haltedauer muss nachgerüstet werden.
+GEM: Seite „AA Tasten“ → „Lang druecken = VW-Funktion“ (`menu.sh keys long 0|1`, Patch `menu/menu-aakeys-long-radio.patch`). Die Umbelegung und der Logger sind dort jetzt je ein Umschalt-Eintrag, damit die Seite bei ~10 Einträgen bleibt.
+
 ## Offen
 - Echte Tasten-IDs des Golf-7-Lenkrads (Telefon 53 oder 55?) – Logger.
 - Aktionen laufen im Thread der Tastenverarbeitung, nicht im Thread des AA-Targets. Das Log zeigt den Threadnamen.

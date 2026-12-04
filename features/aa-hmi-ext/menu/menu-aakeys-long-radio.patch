@@ -1,0 +1,57 @@
+--- a/menu.sh	2026-12-04 21:54:56.944381070 +0000
++++ b/menu.sh	2026-12-04 21:54:56.954704692 +0000
+@@ -41,6 +41,7 @@
+ #   menu.sh app patch check|apply|undo    PAN-Patch im RAM des PhoneServer (check = nur lesen + probe)
+ #   menu.sh app pan_patch 0|1      PAN-Patch automatisch beim Start (mods/aaapp.cfg, Standard 0)
+ #   menu.sh keys rule <T:K> on|off einzelne Regel in mods/config/aakeys.cfg an/aus (z. B. 4:50, *:1)
++#   menu.sh keys long 0|1          1 = langer Druck auf eine umbelegte Taste = Original-VW-Funktion
+ #   menu.sh hmilat start [sek] [notiz] | result | dauer   Touch-/HMI-Latenz messen (mods/bin/hmilat, nur lesend)
+ #   menu.sh cp set|unset <k> [v]   CarPlay-Einstellung in mods/config/cp.cfg (fps video vsync buffers copy prio rxprio profile)
+ #   menu.sh cp enable on|off       CarPlay-Mods (Schalter ENABLE_CP)
+@@ -678,9 +679,9 @@
+               say "aakeys an (wirkt nach dem naechsten Radiostart)."; return 0 ;;
+     comp=off) : > $XSW/HMI_OFF_aakeys.Component; sync 2>/dev/null; log "aakeys aus"
+               say "aakeys komplett aus (wirkt nach dem naechsten Radiostart). Alle Tasten wie von VW."; return 0 ;;
+-    remap=[01]|log=[01]) ;;
++    remap=[01]|log=[01]|long=[01]) ;;
+     rule=*) keys_rule "$2" "$3"; return $? ;;
+-    *) say "FEHLER: keys remap 0|1, keys log 0|1, keys rule <T:K> on|off oder keys comp on|off"; return 1 ;;
++    *) say "FEHLER: keys remap 0|1, keys log 0|1, keys long 0|1, keys rule <T:K> on|off oder keys comp on|off"; return 1 ;;
+     esac
+     [ -f $M/$KEYCFG_REL ] || { say "FEHLER: mods/config/aakeys.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
+     O=$CFG; CFG=$M/$KEYCFG_REL; NORAM=1
+@@ -692,6 +693,8 @@
+     remap=1) say "Tasten-Umbelegung an (Regeln in mods/config/aakeys.cfg, nur wenn Android Auto verbunden)." ;;
+     log=0) say "Tasten-Logger aus." ;;
+     log=1) say "Tasten-Logger an: mods/log/aakeys.log (Seite AA Tasten)." ;;
++    long=1) say "Langer Druck = Original-VW-Funktion, kurzer Druck = Umbelegung (wirkt beim Loslassen)." ;;
++    long=0) say "Langer Druck aus: umbelegte Tasten wirken sofort beim Druecken, nie VW." ;;
+     esac
+     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
+     hmi_on || say "HINWEIS: die HMI-Erweiterung ist noch nicht installiert (Seite AA Schalter)."
+@@ -1381,18 +1384,20 @@
+         fi
+ 
+         if [ -f $M/$KEYCFG_REL ]; then
+-            KR=$(keys_get remap); KR=${KR:-0}; KL=$(keys_get log); KL=${KL:-1}
++            KR=$(keys_get remap); KR=${KR:-0}; KL=$(keys_get log); KL=${KL:-1}; KG=$(keys_get long); KG=${KG:-1}
+             scr "AA Tasten (Lenkrad/Radio)" "AA Module"
+-            item "Umbelegung an (remap=1)$(mark "$KR" 1)" "keys remap 1"
+-            item "Umbelegung aus, alle Tasten wie VW (remap=0)$(mark "$KR" 0)" "keys remap 0"
++            if [ "$KR" = 1 ]; then item "Umbelegung (remap): AN   (waehlen = aus, alle Tasten wie VW)" "keys remap 0"
++            else item "Umbelegung (remap): aus   (waehlen = an)" "keys remap 1"; fi
++            if [ "$KG" = 1 ]; then item "Lang druecken = VW-Funktion: AN   (waehlen = aus)" "keys long 0"
++            else item "Lang druecken = VW-Funktion: aus   (waehlen = an)" "keys long 1"; fi
+             keys_rules > $MD/keys.rules 2>/dev/null
+             while IFS='|' read RK RS RD; do
+                 [ -n "$RK" ] || continue
+                 if [ "$RS" = on ]; then item "$RK $RD: AN   (waehlen = aus)" "keys rule $RK off"
+                 else item "$RK $RD: aus   (waehlen = an)" "keys rule $RK on"; fi
+             done < $MD/keys.rules
+-            item "Tasten-Logger an (log=1)$(mark "$KL" 1)" "keys log 1"
+-            item "Tasten-Logger aus (log=0)$(mark "$KL" 0)" "keys log 0"
++            if [ "$KL" = 1 ]; then item "Tasten-Logger: AN   (waehlen = aus)" "keys log 0"
++            else item "Tasten-Logger: aus   (waehlen = an)" "keys log 1"; fi
+             if [ -f $XSW/HMI_OFF_aakeys.Component ]; then
+                 item "aakeys ist AUS   (waehlen = an, ab Neustart)" "keys comp on"
+             else

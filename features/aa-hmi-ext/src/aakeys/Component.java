@@ -204,13 +204,13 @@ public final class Component implements Runnable {
 
     /**
      * Rule applies now? (on press, DSI thread). CarPlay running: only rules
-     * without voice/aa: actions (screen, phone, aus); AA connected: all rules.
+     * without voice/aa:/radio actions (screen, phone, aus); AA connected: all rules.
      */
     static boolean gate(Config c, int r) {
         if (c.noCall[r] && AA.calls > 0) return false;
         if (cpActive()) {
             if (c.noCall[r] && cpCalls()) return false;
-            return !c.has(r, Config.A_VOICE) && !c.has(r, Config.A_AA);
+            return !c.has(r, Config.A_VOICE) && !c.has(r, Config.A_AA) && !c.has(r, Config.A_RADIO);
         }
         return connected();
     }
@@ -252,6 +252,9 @@ public final class Component implements Runnable {
                             d.postButtonEvent(CALL_KEY, 1);
                         }
                     }
+                } else if (a == Config.A_RADIO) {
+                    aaScreen();
+                    radio();
                 } else if (a == Config.A_VOICE) {
                     aaScreen();
                     WORKER.later(c.voiceDelay);
@@ -260,6 +263,31 @@ public final class Component implements Runnable {
             } catch (Throwable e) {
                 fail("act", e);
             }
+        }
+    }
+
+    static final String RADIO_REQ = "/ramdisk/sdmods/aa_radio.req";
+
+    /** Asks aaradio (same HMI jar) to switch the VW source to the tuner, last AA station. */
+    private static void radio() {
+        FileOutputStream o = null;
+        try {
+            String line = cat("key", String.valueOf(System.currentTimeMillis()), " play 0\n");
+            File part = new File(cat(RADIO_REQ, ".part", ""));
+            o = new FileOutputStream(part);
+            o.write(line.getBytes("ISO-8859-1"));
+            o.close();
+            o = null;
+            File dst = new File(RADIO_REQ);
+            if (!part.renameTo(dst)) {
+                dst.delete();
+                part.renameTo(dst);
+            }
+            note("radio: aa_radio.req play 0");
+        } catch (Throwable e) {
+            fail("radio", e);
+        } finally {
+            try { if (o != null) o.close(); } catch (Throwable e) { }
         }
     }
 
