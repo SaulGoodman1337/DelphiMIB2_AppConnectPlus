@@ -84,7 +84,7 @@ fun VzeSection() {
     var armed by remember { mutableStateOf(Prefs.vzeArmed) }
     var rules by remember { mutableStateOf(Prefs.vzeRules.ifBlank { GatewayRouting.DEFAULT_RULES }) }
     // alte Vorbelegung bis 1.0.14 (kein gültiges BAP) automatisch ersetzen
-    var tpl by remember { mutableStateOf(Prefs.vzeTemplate.takeUnless { it.isBlank() || it.contains("7F 0F 01") } ?: BapSign.DEFAULT_TEMPLATE) }
+    var tpl by remember { mutableStateOf(Prefs.vzeTemplate.takeUnless { it.isBlank() || it.contains("7F 0F 01") || !it.contains("ANTWORT") } ?: BapSign.DEFAULT_TEMPLATE) }
     var speed by remember { mutableStateOf(Prefs.vzeSpeed.toString()) }
     var iv by remember { mutableStateOf(Prefs.vzeIntervalMs.toString()) }
     var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
@@ -135,7 +135,7 @@ fun VzeSection() {
             OutlinedButton(onClick = { VzeMx.disconnect() }, enabled = !busy) { Text("MX+ trennen") }
         }
         Hint("Kamera spielen: antwortet auf die Anfragen des Kombis (BAP_Config-Kandidaten, FunctionList, Heartbeat) und protokolliert, welche Antwort er annimmt.")
-        FilledTonalButton(onClick = { VzeMx.respondAsCamera(240) }, enabled = armed && btOk && !busy) { Text("Kamera spielen (4 min)") }
+        FilledTonalButton(onClick = { VzeMx.respondAsCamera(240, tpl, spd ?: 50) }, enabled = armed && btOk && !busy && tplErr == null) { Text("Kamera spielen (4 min)") }
 
         Text("3. Testschild", style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -263,8 +263,8 @@ object VzeMx {
      * FunctionList, Heartbeat, OperationState und sendet danach zyklisch den
      * Heartbeat. Jede Anfrage und Antwort geht dekodiert ins Protokoll.
      */
-    fun respondAsCamera(seconds: Int) = op("Kamera spielen ($seconds s)") {
-        responder(seconds * 1000L)
+    fun respondAsCamera(seconds: Int, template: String, speed: Int) = op("Kamera spielen ($seconds s)") {
+        responder(seconds * 1000L, BapSign.answers(template, speed))
     }
 
     /**
@@ -405,7 +405,7 @@ object VzeMx {
             return r.lines().map { it.trim() }.filter { it.length > 8 && !it.contains("NO DATA") && !it.contains("?") }
         }
 
-        fun responder(ms: Long): String {
+        fun responder(ms: Long, ans: Map<Int, IntArray>): String {
             rawMode()
             cmd("ATSP7"); cmd("ATH1"); cmd("ATCRA 17332101")
             val fsg = BapSign.VZA_FSG; val lsg = BapSign.VZA_LSG
@@ -418,6 +418,9 @@ object VzeMx {
             var lastHb = 0L
             var lastRx = 0L
             var reqForCand = 0
+            var getAllCount = 0
+            val fctList = (BapSign.SUPPORTED_FCTS + ans.keys).distinct().sorted()
+            AppLog.log("VZE: FunctionList ${fctList.joinToString { "%02X".format(it) }}, Antworten ${ans.entries.joinToString { "%02X=".format(it.key) + GatewayRouting.hex(it.value, " ") }}")
             val end = System.currentTimeMillis() + ms
             while (System.currentTimeMillis() < end) {
                 // Mehrteiler: alle Frames ausser dem letzten ohne Warten senden
@@ -454,11 +457,23 @@ object VzeMx {
                         }
                         if (asked.add(nextGet!!)) AppLog.log("VZE: Kombi fragt Fkt %02X".format(nextGet))
                         pending = when (nextGet) {
-                            0x03 -> st(0x03, BapSign.functionList(BapSign.SUPPORTED_FCTS))
+                            0x03 -> st(0x03, BapSign.functionList(fctList))
                             0x04 -> st(0x04, intArrayOf(0x0A))
-                            0x0F -> st(0x0F, intArrayOf(0x00))
-                            0x0E -> st(0x0E, intArrayOf(0x00))
-                            else -> emptyList()   // GetAll/Schild: Format noch offen -> nur protokollieren
+                            0x01 -> {
+                                // GetAll: abwechselnd StatusAll (Fkt 01, alle Daten am Stück)
+                                // und einzelne Status-Nachrichten je Eigenschaft
+                                getAllCount++
+                                if (getAllCount % 2 == 1) {
+                                    AppLog.log("VZE: GetAll -> StatusAll " + GatewayRouting.hex(BapSign.statusAll(ans), " "))
+                                    st(0x01, BapSign.statusAll(ans))
+                                } else {
+                                    AppLog.log("VZE: GetAll -> einzelne Status " + ans.keys.filter { it >= 0x0F }.sorted().joinToString { "%02X".format(it) })
+                                    ans.keys.filter { it >= 0x0F }.sorted().flatMap { st(it, ans.getValue(it)) }
+                                }
+                            }
+                            else -> ans[nextGet]?.let { st(nextGet!!, it) } ?: run {
+                                AppLog.log("VZE: keine ANTWORT-Zeile für Fkt %02X".format(nextGet)); emptyList()
+                            }
                         }
                     }
                 }
