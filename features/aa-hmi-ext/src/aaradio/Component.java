@@ -115,7 +115,7 @@ public final class Component implements Runnable {
     private long favUntil;
 
     public void run() {
-        Log.i("aaradio v3.3 running (requestContext, play/pause, state, AA stays in front)");
+        Log.i("aaradio v3.4 running (requestContext without radio screen, play/pause, state)");
         lastReq = read(REQ);            /* never replay a request from before this start */
         long nextList = 0;
         for (;;) {
@@ -136,6 +136,7 @@ public final class Component implements Runnable {
                 if (refocusUntil != 0) refocus(now);
                 if (now >= nextList) {
                     nextList = now + 2000;
+                    ViewGuard.check();
                     publishList();
                     publishFav();
                 }
@@ -297,7 +298,10 @@ public final class Component implements Runnable {
         Log.i(state(wb == WB_FM ? "aaradio: switch VW source to tuner FM, before: "
                                 : "aaradio: switch VW source to tuner AM, before: "));
         try {
-            if (context() != CTX_TUNER) EntertainmentManagerServiceImpl.getInstance().requestContext(CTX_TUNER);
+            if (context() != CTX_TUNER) {
+                ViewGuard.arm();                                          /* v3.4: no radio screen */
+                EntertainmentManagerServiceImpl.getInstance().requestContext(CTX_TUNER);
+            }
         } catch (Throwable e) {
             Log.w("aaradio requestContext", e);
         }
