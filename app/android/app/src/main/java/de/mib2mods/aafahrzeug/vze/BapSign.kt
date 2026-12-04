@@ -160,6 +160,14 @@ object BapSign {
      * Datenformat-Kandidaten aus der Kamera-Analyse: 3.0, 3.3, 4.3.
      */
     val CONFIG_CANDIDATES: List<IntArray> = buildList {
+        // 1) Aus der Kamera-Firmware 5Q0 980 653 G SW 0060 (FD_1DATA 0x8F04, BAP-
+        //    Konfigtabelle der Kamera): "03 00 19 00 04 01" (LSG 0x19) und
+        //    "03 00 21 00 03 04" (LSG 0x21) = BAP 3.0, Klasse = LSG, DF 3.4.
+        add(intArrayOf(0x03, 0x00, 0x21, 0x00, 0x03, 0x04))
+        // 2) Klasse = LSG mit anderen Datenformaten
+        for (df in listOf(3 to 0, 3 to 3, 3 to 5, 4 to 0, 4 to 1, 4 to 3))
+            add(intArrayOf(0x03, 0x00, 0x21, 0x00, df.first, df.second))
+        // 3) alte Rasterkandidaten (Klasse 0)
         for (df in listOf(3 to 0, 3 to 3, 4 to 3, 4 to 0, 2 to 0, 1 to 0))
             for (bap in listOf(3 to 0, 3 to 1, 3 to 2, 3 to 3, 4 to 0, 2 to 0))
                 add(intArrayOf(bap.first, bap.second, 0, 0, df.first, df.second))
