@@ -1,7 +1,10 @@
 package aaradio;
 
 import aahmi.Log;
+import de.vw.mib.asl.api.radio.ASLRadioFactory;
 import de.vw.mib.asl.api.radio.ASLRadioTargetIds;
+import de.vw.mib.asl.framework.api.entertainmentmanager.ASLEntertainmentmanagerFactory;
+import de.vw.mib.asl.internal.radio.RadioCurrentWaveband;
 import de.vw.mib.asl.framework.api.framework.ASLFrameworkFactory;
 import de.vw.mib.asl.internal.radio.amfm.lists.AmFmStationListFM;
 import de.vw.mib.genericevents.EventGeneric;
@@ -26,21 +29,35 @@ import org.dsi.ifc.radio.Station;
  * BySpeechControl -> AmFmDsiApi.selectStation). The event runs in the radio
  * target's own thread; nothing here touches DSI or persistence directly.
  * The VW path accepts it only while the current waveband is FM and the
- * frequency is a multiple of 100 kHz. Other verbs (mute, source) are only
- * logged.
+ * frequency is a multiple of 100 kHz.
+ *
+ * Audio (v2, 2026-12-04): the AA radio only shows stations; the sound has to
+ * come from the VW tuner. If the VW source is not the tuner on FM when a
+ * tune request arrives (normally it is "Android Auto", context 8), the
+ * component first does exactly what the FM button of the VW radio tile does:
+ * ASLRadioFactory.getRadioApi().activateWaveband(1) (-> entertainment
+ * manager weakRequest, context C0_TUNER=1, waveband FM=1). The tune event is
+ * held back until the tuner context is active and the waveband is FM (max
+ * 4 s, then it is sent anyway), plus 400 ms settle time. "source <x>" only
+ * switches to FM; other verbs (mute) are logged.
  */
 public final class Component implements Runnable {
     static final String REQ = "/ramdisk/sdmods/aa_radio.req";
     static final String LIST = "/ramdisk/sdmods/aa_radio.list";
     static final int EV_TUNE_FREQUENCY = 1073743036;
     static final int FM_LO = 87500, FM_HI = 108000;
+    static final int CTX_TUNER = 1, WB_FM = 1;
+    static final long WAIT_MS = 4000, SETTLE_MS = 400;
+
+    private int pendingKhz;             /* tune held back until tuner/FM is up */
+    private long pendingUntil, readySince;
 
     private String lastReq;
     private String lastList;
     private int fails;
 
     public void run() {
-        Log.i("aaradio v1 running");
+        Log.i("aaradio v2 running (tuner source switch)");
         lastReq = read(REQ);            /* never replay a request from before this start */
         long nextList = 0;
         for (;;) {
@@ -55,6 +72,7 @@ public final class Component implements Runnable {
                     request(r.trim());
                 }
                 long now = System.currentTimeMillis();
+                if (pendingKhz != 0) pending(now);
                 if (now >= nextList) {
                     nextList = now + 2000;
                     publishList();
@@ -75,6 +93,10 @@ public final class Component implements Runnable {
         }
         String verb = line.substring(a + 1, b);
         int v = toInt(line.substring(b + 1).trim());
+        if (verb.equals("source")) {
+            if (!tunerReady()) activateFm(line);
+            return;
+        }
         if (!verb.equals("tune")) {
             Log.i2("aaradio: ignored ", line);
             return;
@@ -83,7 +105,72 @@ public final class Component implements Runnable {
             Log.i2("aaradio: not FM ", line);
             return;
         }
-        tune(v);
+        if (tunerReady()) {
+            pendingKhz = 0;
+            tune(v);
+            return;
+        }
+        activateFm(line);
+        pendingKhz = v;
+        pendingUntil = System.currentTimeMillis() + WAIT_MS;
+        readySince = 0;
+    }
+
+    int pendingKhz() { return pendingKhz; }
+
+    /** Held-back tune: send once tuner + FM are up for SETTLE_MS, or on timeout. */
+    void pending(long now) {
+        if (tunerReady()) {
+            if (readySince == 0) readySince = now;
+            if (now - readySince < SETTLE_MS) return;
+        } else if (now < pendingUntil) {
+            return;
+        } else {
+            Log.i(state("aaradio: tuner not ready after 4 s, tuning anyway "));
+        }
+        int k = pendingKhz;
+        pendingKhz = 0;
+        tune(k);
+    }
+
+    static boolean tunerReady() {
+        return context() == CTX_TUNER && waveband() == WB_FM;
+    }
+
+    static int context() {
+        try {
+            return ASLEntertainmentmanagerFactory.getEntertainmentmanagerApi().getCurrentContext();
+        } catch (Throwable e) {
+            return -1;
+        }
+    }
+
+    static int waveband() {
+        try {
+            return RadioCurrentWaveband.get();
+        } catch (Throwable e) {
+            return -1;
+        }
+    }
+
+    static String state(String head) {
+        StringBuffer m = new StringBuffer(head);
+        m.append("context=");
+        m.append(context());
+        m.append(" waveband=");
+        m.append(waveband());
+        return m.toString();
+    }
+
+    /** Same call as the FM button of the VW radio tile (TunerTileLAdapter). */
+    static void activateFm(String why) {
+        try {
+            Log.i(state("aaradio: switch VW source to tuner FM, before: "));
+            ASLRadioFactory.getRadioApi().activateWaveband(WB_FM);
+            Log.i2("aaradio: activateWaveband(1) sent for ", why);
+        } catch (Throwable e) {
+            Log.w("aaradio activateFm", e);
+        }
     }
 
     static void tune(int khz) {
@@ -97,14 +184,8 @@ public final class Component implements Runnable {
             ge.getEventDispatcher().sendSafe(ev);
             StringBuffer m = new StringBuffer("aaradio: tune ");
             m.append(mhz);
-            m.append(" waveband=");
-            try {
-                m.append(de.vw.mib.asl.internal.radio.RadioCurrentWaveband.get());
-            } catch (Throwable e) {
-                m.append('?');
-            }
-            m.append(" (1 = FM; the VW speech path ignores the request otherwise)");
-            Log.i(m.toString());
+            m.append(' ');
+            Log.i(state(m.toString()).concat(" (want context=1 waveband=1)"));
         } catch (Throwable e) {
             Log.w("aaradio tune", e);
         }
