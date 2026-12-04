@@ -43,6 +43,11 @@ object BapSign {
         # 3) Schild: Funktion/Format noch UNBEKANNT (Kandidaten 0x10, 0x17).
         #    Richtig erst nach Mitschnitt der Kombi-Anfragen ("Kombi mithören").
         BAP 4 10 {SPD} 00
+        # Antworten für "Kamera spielen": ANTWORT <Funktion> <Daten>
+        # 0x0F FSG_OperationState: 00 = normal (Annahme)
+        ANTWORT 0F 00
+        # 0x10 = erste VZA-Funktion (Kamera-Typ CBAPVzaOnSer -> VZA ein/aus?), 01 = ein (Annahme)
+        ANTWORT 10 01
     """.trimIndent()
 
     /** LSG der Verkehrszeichenerkennung (VZA). */
@@ -90,6 +95,7 @@ object BapSign {
         for ((n, rawLine) in template.lines().withIndex()) {
             val line = rawLine.substringBefore('#').trim()
             if (line.isEmpty()) continue
+            if (line.startsWith("ANTWORT", true)) continue   // nur für "Kamera spielen"
             if (line.startsWith("BAP", true)) {
                 val t = line.split(Regex("\\s+"))
                 if (t.size < 3) throw TemplateError("Zeile ${n + 1}: BAP <Opcode> <Funktion> <Daten> erwartet")
@@ -172,6 +178,26 @@ object BapSign {
             for (bap in listOf(3 to 0, 3 to 1, 3 to 2, 3 to 3, 4 to 0, 2 to 0))
                 add(intArrayOf(bap.first, bap.second, 0, 0, df.first, df.second))
     }
+
+    /** Standard-Antworten, falls die Vorlage keine ANTWORT-Zeile für die Funktion hat. */
+    val DEFAULT_ANSWERS: Map<Int, IntArray> = mapOf(0x0F to intArrayOf(0x00), 0x10 to intArrayOf(0x01))
+
+    /** ANTWORT-Zeilen der Vorlage (über die Standards gelegt). */
+    fun answers(template: String, speed: Int): Map<Int, IntArray> {
+        val m = LinkedHashMap(DEFAULT_ANSWERS)
+        for ((n, raw) in template.lines().withIndex()) {
+            val l = raw.substringBefore('#').trim()
+            if (!l.startsWith("ANTWORT", true)) continue
+            val t = l.split(Regex("\\s+"))
+            val f = t.getOrNull(1)?.toIntOrNull(16)?.takeIf { it in 0..0x3F } ?: throw TemplateError("Zeile ${n + 1}: ANTWORT <Funktion> <Daten>")
+            m[f] = parseBytes(t.drop(2).joinToString(" "), speed, n).toIntArray()
+        }
+        return m
+    }
+
+    /** StatusAll (Antwort auf GetAll, Fkt 0x01): Daten aller Eigenschaften ab 0x0F in Funktionsreihenfolge. */
+    fun statusAll(ans: Map<Int, IntArray>): IntArray =
+        ans.keys.filter { it >= 0x0F }.sorted().fold(IntArray(0)) { acc, f -> acc + ans.getValue(f) }
 
     /** FunctionList (Fkt 0x03): 8 Byte Bitfeld, Bit 7 von Byte 0 = Fkt 0. */
     fun functionList(fcts: List<Int>): IntArray {

@@ -98,7 +98,7 @@ class PureLogicTest {
 
     @Test fun bapSign() {
         val f = BapSign.build(BapSign.DEFAULT_TEMPLATE, 50)
-        assertEquals(3, f.size)
+        assertEquals(3, f.size)   // ANTWORT-Zeilen erzeugen keine Frames
         assertEquals("STPX h:17332110, d:484F00, r:0", f[0].stpx())      // Status, LSG 0x21, Fkt 0x0F
         assertEquals("STPX h:17332110, d:38440A, r:0", f[1].stpx())      // HeartbeatStatus, Fkt 0x04
         assertEquals("48 50 32 00", f[2].dataHex())
@@ -114,6 +114,9 @@ class PureLogicTest {
         assertEquals("78 03 80 00 00 00 00 00", BapSign.functionList(BapSign.SUPPORTED_FCTS).joinToString(" ") { "%02X".format(it) })
         assertEquals("48 42 03 00 21 00 03 04", BapSign.bapFrames(BapSign.VZA_FSG, 4, 0x21, 2, BapSign.CONFIG_CANDIDATES[0])[0].dataHex())
         assertEquals(43, BapSign.CONFIG_CANDIDATES.size)
+        val ans = BapSign.answers(BapSign.DEFAULT_TEMPLATE + "\nANTWORT 11 {SPD} 02", 50)
+        assertEquals(listOf(0x0F, 0x10, 0x11), ans.keys.toList())
+        assertEquals("00 01 32 02", BapSign.statusAll(ans).joinToString(" ") { "%02X".format(it) })
         assertNull(BapSign.check(BapSign.DEFAULT_TEMPLATE))
         assertNotNull(BapSign.check("17332110 ZZ"))
         assertNotNull(BapSign.check("17332110 00 00 00 00 00 00 00 00 00"))
