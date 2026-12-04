@@ -107,6 +107,13 @@ class PureLogicTest {
         assertEquals(2, m.size)
         assertEquals("80 0A 48 50 00 01 02 03", m[0].dataHex())
         assertEquals("C0 04 05 06 07 08 09", m[1].dataHex())
+        // echte Kombi-Anfrage (Daniel 04.12. 20:46): Get BAP_Config, LSG 0x21
+        val rx = BapSign.parseRx("17 33 21 01 18 42")!!
+        assertEquals(0x17332101L, rx.first)
+        assertEquals(1, rx.second.op); assertEquals(0x21, rx.second.lsg); assertEquals(0x02, rx.second.fct)
+        assertEquals("78 03 80 00 00 00 00 00", BapSign.functionList(BapSign.SUPPORTED_FCTS).joinToString(" ") { "%02X".format(it) })
+        assertEquals("48 42 03 00 00 00 03 00", BapSign.bapFrames(BapSign.VZA_FSG, 4, 0x21, 2, BapSign.CONFIG_CANDIDATES[0])[0].dataHex())
+        assertEquals(36, BapSign.CONFIG_CANDIDATES.size)
         assertNull(BapSign.check(BapSign.DEFAULT_TEMPLATE))
         assertNotNull(BapSign.check("17332110 ZZ"))
         assertNotNull(BapSign.check("17332110 00 00 00 00 00 00 00 00 00"))
