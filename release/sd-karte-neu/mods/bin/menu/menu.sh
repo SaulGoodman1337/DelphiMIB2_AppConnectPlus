@@ -24,6 +24,7 @@
 #   menu.sh nav dest 0|1           Entfernung/Restzeit zum Ziel im Kombi (AA 1.7)
 #   menu.sh nav force_rg 0|1       Kombi-Zielfuehrung "aktiv" melden ohne Navi-Kartendaten (sonst Kompass)
 #   menu.sh wlanign on|off|status  WLAN ohne Zuendung (mods/bin/wlanign, Schalter WLAN_NO_IGNITION)
+#   menu.sh nettest status         Durchsatz-Messung (mods/bin/nettest, Schalter NET_TEST)
 #   menu.sh btwb on|off|status     Bluetooth-Telefonie Breitband WBS/mSBC (mods/bin/btaudio, Schalter BT_WIDEBAND)
 #   menu.sh car show 0|1|2         Fahrzeugwerte in der MFA (mods/config/aacar.cfg): aus|immer|abwechselnd
 #   menu.sh car test 0|1|2         MFA-Testbild: aus|Lineal|Zeichentest
@@ -1244,9 +1245,11 @@ do_gen() {
 
         hub "AA Schalter" "AA-Mods"
 
-        if [ -f $XBIN/btpers/btpers.sh ] || [ -f $XBIN/wlanign/wlanign.sh ] || [ -f $XBIN/btaudio/btaudio.sh ] || [ -f $XBIN/wlan/wlan.sh ]; then
+        if [ -f $XBIN/btpers/btpers.sh ] || [ -f $XBIN/wlanign/wlanign.sh ] || [ -f $XBIN/btaudio/btaudio.sh ] || [ -f $XBIN/wlan/wlan.sh ] || [ -f $XBIN/nettest/nettest.sh ]; then
             scr "AA Bluetooth / WLAN" "AA Schalter"
             [ -f $XBIN/wlan/wlan.sh ] && tog WLAN_DIREKT "WLAN-Direktverbindung zur App (aaappd 3, wlan.log, Neustart)"
+            [ -f $XBIN/nettest/nettest.sh ] && tog NET_TEST "Durchsatz-Messung (iperf-Server, nettest.log)"
+            [ -f $XBIN/nettest/nettest.sh ] && item "   Durchsatz-Messung: Zustand/Adresse anzeigen" "nettest status"
             [ -f $XBIN/btpers/btpers.sh ] && item "Bluetooth-Kopplung jetzt sichern" "btflush"
             [ -f $XBIN/btpers/btpers.sh ] && tog BT_PERSIST "Bluetooth-Kopplung/WLAN-Netze sichern (PersShell, btpers.log)"
         fi
@@ -1539,6 +1542,7 @@ net)      do_net; exit $? ;;
 ssh)      do_ssh "$1"; rc=$? ;;
 nav)      do_nav "$1" "$2"; rc=$? ;;
 wlanign)  do_wlanign "$1"; rc=$? ;;
+nettest)  if [ -f $XBIN/nettest/nettest.sh ]; then echo "Durchsatz-Messung: $(ksh $XBIN/nettest/nettest.sh status 2>&1)"; rc=0; else say "FEHLER: mods/bin/nettest fehlt auf der Karte"; rc=1; fi ;;
 btwb)     do_btwb "$1"; rc=$? ;;
 car)      do_car "$1" "$2"; rc=$? ;;
 keys)     do_keys "$1" "$2" "$3"; rc=$? ;;

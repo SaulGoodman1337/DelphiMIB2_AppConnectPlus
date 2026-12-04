@@ -48,6 +48,7 @@
 #   (ohne Schalter)   RC45: mods/log/logio.log Schreibzeiten der Karte (aa.cfg logbuf=1),
 #                     mods/log/cpupin.log Kern-Aufteilung (aa.cfg cpu=, mods/bin/cpupin/cpupin.sh)
 #   WLAN_DIREKT       WLAN-Direktverbindung zur App: aaappd v3 auf dem WLAN-Stack (mods/bin/wlan/wlan.sh --boot), Log mods/log/wlan.log
+#   NET_TEST          Durchsatz-Messung: OEM-iperf als Server auf dem WLAN/BT-Stack, Port 5001 (mods/bin/nettest), Log mods/log/nettest.log
 #   HIDE_STATUS       OEM-Statusbilder (iv) sofort schliessen, 45 s lang jede Sekunde
 #
 # Rueckbau: Karte entnehmen und Radio neu starten. Niemals rm auf /proc/boot oder /extbin.
@@ -272,6 +273,13 @@ fi
 if [ -f $XSW/WLAN_DIREKT ] && [ -f $XBIN/wlan/wlan.sh ]; then
     ksh $XBIN/wlan/wlan.sh --boot </dev/null >/dev/null 2>&1 &
     log "WLAN_DIREKT: wlan.sh --boot gestartet (aaappd 3, Ports 7313/7315, Log mods/log/wlan.log)"
+fi
+
+# ---------- Durchsatz-Messung Handy <-> Radio (nettest, OEM-iperf 2, Port 5001) ----------
+# nettest.sh wartet selbst auf den WLAN/BT-Stack, Firewall-Regel nur im RAM, Log mods/log/nettest.log.
+if [ -f $XSW/NET_TEST ] && [ -f $XBIN/nettest/nettest.sh ]; then
+    ksh $XBIN/nettest/nettest.sh --boot </dev/null >/dev/null 2>&1 &
+    log "NET_TEST: nettest.sh --boot gestartet (iperf-Server Port 5001, Log mods/log/nettest.log)"
 fi
 
 # ---------- Kern-Aufteilung (RC45, aa.cfg cpu=, mods/bin/cpupin) ----------
