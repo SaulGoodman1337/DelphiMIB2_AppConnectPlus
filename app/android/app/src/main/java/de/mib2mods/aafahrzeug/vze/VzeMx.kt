@@ -264,7 +264,60 @@ object VzeMx {
      * Heartbeat. Jede Anfrage und Antwort geht dekodiert ins Protokoll.
      */
     fun respondAsCamera(seconds: Int, template: String, speed: Int) = op("Kamera spielen ($seconds s)") {
-        responder(seconds * 1000L, BapSign.answers(template, speed))
+        responder(seconds * 1000L, BapSign.answers(template, speed), alternate = true) { false }
+    }
+
+    // --- Kamera dauerhaft ------------------------------------------------------
+    @Volatile private var cameraJob: Job? = null
+    @Volatile private var cameraStop = false
+    val cameraRunning: Boolean get() = cameraJob?.isActive == true
+    /** GetAll-Variante, die der Kombi angenommen hat (bleibt über Neuverbindungen). */
+    @Volatile var getAllVariant = 0
+
+    /**
+     * Kamera dauerhaft spielen, bis Stopp: wie [respondAsCamera], aber ohne
+     * Zeitlimit; reißt die Bluetooth-Verbindung ab (1.0.21: 13 s Hänger), wird
+     * nach 2 s neu verbunden und weitergemacht. Der Kombi verlangt nach einer
+     * Lücke einfach den Handshake neu, den die App sofort beantwortet.
+     */
+    fun toggleCamera(template: String, speed: Int) {
+        cameraJob?.let { cameraStop = true; _status.value = "Kamera wird gestoppt ..."; return }
+        cameraStop = false
+        cameraJob = scope.launch {
+            if (!mutex.tryLock()) { _status.value = "noch beschäftigt"; cameraJob = null; return@launch }
+            _busy.value = true
+            log("== Kamera dauerhaft ($speed km/h) ==")
+            var n = 0
+            try {
+                if (!Prefs.vzeArmed) throw IOException("nicht scharf geschaltet")
+                val ans = BapSign.answers(template, speed)
+                while (!cameraStop) {
+                    try {
+                        n++
+                        _status.value = "Kamera läuft ($speed km/h)" + if (n > 1) ", Verbindung $n" else ""
+                        val r = session("Kamera").responder(Long.MAX_VALUE, ans, alternate = false) { cameraStop }
+                        log("Kamera: $r")
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        log("Kamera: Verbindung verloren (${e.message}), neu verbinden in 2 s")
+                        closeLink("nach Fehler, Kamera läuft weiter")
+                        if (!cameraStop) delay(2000)
+                    }
+                }
+                _status.value = "Kamera gestoppt"
+            } catch (e: CancellationException) {
+                _status.value = "Kamera gestoppt"
+            } catch (e: Exception) {
+                _status.value = "Kamera: ${e.message}"; log("FEHLER Kamera: ${e.message}")
+            } finally {
+                log("Kamera dauerhaft beendet")
+                scheduleIdleClose()
+                _busy.value = false
+                cameraJob = null
+                mutex.unlock()
+            }
+        }
     }
 
     /**
@@ -405,7 +458,7 @@ object VzeMx {
             return r.lines().map { it.trim() }.filter { it.length > 8 && !it.contains("NO DATA") && !it.contains("?") }
         }
 
-        fun responder(ms: Long, ans: Map<Int, IntArray>): String {
+        fun responder(ms: Long, ans: Map<Int, IntArray>, alternate: Boolean, stop: () -> Boolean): String {
             rawMode()
             cmd("ATSP7"); cmd("ATH1"); cmd("ATCRA 17332101")
             val fsg = BapSign.VZA_FSG; val lsg = BapSign.VZA_LSG
@@ -423,8 +476,9 @@ object VzeMx {
             var signToggle = false
             val fctList = (BapSign.SUPPORTED_FCTS + ans.keys).distinct().sorted()
             AppLog.log("VZE: FunctionList ${fctList.joinToString { "%02X".format(it) }}, Antworten ${ans.entries.joinToString { "%02X=".format(it.key) + GatewayRouting.hex(it.value, " ") }}")
-            val end = System.currentTimeMillis() + ms
-            while (System.currentTimeMillis() < end) {
+            val end = if (ms == Long.MAX_VALUE) Long.MAX_VALUE else System.currentTimeMillis() + ms
+            var lastGetAll = 0L
+            while (System.currentTimeMillis() < end && !stop()) {
                 // Mehrteiler: alle Frames ausser dem letzten ohne Warten senden
                 val tMf = System.currentTimeMillis()
                 for (f in pending.dropLast(1)) cmd(f.stpx(), 1500)
@@ -465,8 +519,14 @@ object VzeMx {
                             0x04 -> st(0x04, intArrayOf(0x0A))
                             0x01 -> {
                                 // GetAll: Format unbekannt -> je Wiederholung eine andere Variante
-                                val v = getAllCount++ % 5
+                                // Angenommene Variante behalten; nur wenn der Kombi binnen 3 s
+                                // erneut fragt (= abgelehnt), die nächste probieren.
+                                val now0 = System.currentTimeMillis()
+                                if (getAllCount > 0 && now0 - lastGetAll < 3000) getAllVariant = (getAllVariant + 1) % 5
+                                getAllCount++
+                                val v = getAllVariant
                                 val d = BapSign.getAllVariant(v, ans)
+                                lastGetAll = now0
                                 if (d != null) {
                                     AppLog.log("VZE: GetAll -> Variante $v, StatusAll ${d.size} Byte: " + GatewayRouting.hex(d.copyOfRange(0, minOf(12, d.size)), " ") + if (d.size > 12) " .." else "")
                                     st(0x01, d)
@@ -490,7 +550,7 @@ object VzeMx {
                     // Abwechselnd Tempo und Tempo+10, damit eine Änderung sichtbar wird.
                     lastSign = System.currentTimeMillis()
                     val d = ans.getValue(0x10).copyOf()
-                    if (d[0] == 0x01 && signToggle) d[1] = (d[1] + 10) and 0xFF
+                    if (alternate && d[0] == 0x01 && signToggle) d[1] = (d[1] + 10) and 0xFF
                     signToggle = !signToggle
                     AppLog.log("VZE: Schild senden (Status Fkt 10): " + GatewayRouting.hex(d.copyOfRange(0, 3), " ") + " + ${d.size - 3}x 00")
                     pending = st(0x10, d)
