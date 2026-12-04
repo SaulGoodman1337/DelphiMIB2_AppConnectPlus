@@ -89,6 +89,7 @@ fun VzeSection() {
     var iv by remember { mutableStateOf(Prefs.vzeIntervalMs.toString()) }
     var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var signing by remember { mutableStateOf(VzeMx.signing) }
+    var camera by remember { mutableStateOf(VzeMx.cameraRunning) }
 
     val rulesErr = try { GatewayRouting.parseRules(rules); null } catch (e: Exception) { e.message }
     val tplErr = BapSign.check(tpl)
@@ -135,7 +136,12 @@ fun VzeSection() {
             OutlinedButton(onClick = { VzeMx.disconnect() }, enabled = !busy) { Text("MX+ trennen") }
         }
         Hint("Kamera spielen: antwortet auf die Anfragen des Kombis (BAP_Config-Kandidaten, FunctionList, Heartbeat) und protokolliert, welche Antwort er annimmt.")
-        FilledTonalButton(onClick = { VzeMx.respondAsCamera(240, tpl, spd ?: 50) }, enabled = armed && btOk && !busy && tplErr == null) { Text("Kamera spielen (4 min)") }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { VzeMx.toggleCamera(tpl, spd ?: 50); camera = !camera },
+                enabled = armed && btOk && tplErr == null && (camera || !busy)) { Text(if (camera) "Kamera stoppen" else "Kamera dauerhaft") }
+            FilledTonalButton(onClick = { VzeMx.respondAsCamera(240, tpl, spd ?: 50) }, enabled = armed && btOk && !busy && !camera && tplErr == null) { Text("Test 4 min (50/60)") }
+        }
+        Hint("Kamera dauerhaft: zeigt das Tempo aus dem Feld unten als Schild, bis Stopp; verbindet nach Bluetooth-Abriss selbst neu. Tempo ändern = stoppen, Tempo eintragen, neu starten.")
 
         Text("3. Testschild", style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
