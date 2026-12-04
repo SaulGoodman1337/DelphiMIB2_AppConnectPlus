@@ -129,6 +129,50 @@ object BapSign {
         return bytes
     }
 
+    // --- FSG-Antwortmodus (Kamera spielen) ------------------------------------
+
+    /** Zerlegter BAP-Header eines empfangenen Frames. */
+    data class Bap(val op: Int, val lsg: Int, val fct: Int, val data: List<Int>) {
+        override fun toString() = "%s LSG %02X Fkt %02X%s".format(OP_NAME.getOrElse(op) { "Op$op" }, lsg, fct,
+            if (data.isEmpty()) "" else " Daten " + data.joinToString(" ") { "%02X".format(it) })
+    }
+    val OP_NAME = listOf("Set", "Get", "SetGet", "HeartbeatStatus", "Status", "StatusAck", "Ack", "Error")
+
+    /**
+     * Eine Empfangszeile des MX+ (ATH1, 29 Bit: "17 33 21 01 18 42") in ID +
+     * BAP zerlegen. Nur Einzelframes (erstes Datenbyte < 0x80); Mehrteiler -> null.
+     */
+    fun parseRx(line: String): Pair<Long, Bap>? {
+        val b = line.trim().split(Regex("\\s+")).mapNotNull { if (it.length == 2) it.toIntOrNull(16) else null }
+        if (b.size < 6) return null
+        val id = (b[0].toLong() shl 24) or (b[1].toLong() shl 16) or (b[2].toLong() shl 8) or b[3].toLong()
+        val d = b.drop(4)
+        if (d[0] and 0x80 != 0) return null
+        val h = (d[0] shl 8) or d[1]
+        return id to Bap((h shr 12) and 7, (h shr 6) and 0x3F, h and 0x3F, d.drop(2))
+    }
+
+    /**
+     * Kandidaten für die Antwort auf "Get BAP_Config" (Fkt 0x02), 6 Byte:
+     * BAP-Version Major/Minor, Klasse, Unterklasse, Datenformat Major/Minor.
+     * Belegung nach öffentlichem BAP-Reverse-Engineering, NICHT bestätigt;
+     * der Kombi zeigt eine Annahme dadurch, dass er danach Fkt 0x03 fragt.
+     * Datenformat-Kandidaten aus der Kamera-Analyse: 3.0, 3.3, 4.3.
+     */
+    val CONFIG_CANDIDATES: List<IntArray> = buildList {
+        for (df in listOf(3 to 0, 3 to 3, 4 to 3, 4 to 0, 2 to 0, 1 to 0))
+            for (bap in listOf(3 to 0, 3 to 1, 3 to 2, 3 to 3, 4 to 0, 2 to 0))
+                add(intArrayOf(bap.first, bap.second, 0, 0, df.first, df.second))
+    }
+
+    /** FunctionList (Fkt 0x03): 8 Byte Bitfeld, Bit 7 von Byte 0 = Fkt 0. */
+    fun functionList(fcts: List<Int>): IntArray {
+        val b = IntArray(8)
+        for (f in fcts) if (f in 0..63) b[f / 8] = b[f / 8] or (0x80 shr (f % 8))
+        return b
+    }
+    val SUPPORTED_FCTS = listOf(0x01, 0x02, 0x03, 0x04, 0x0E, 0x0F, 0x10)
+
     /** Vorlage auf Fehler prüfen (Tempo 50 als Probe); null = in Ordnung. */
     fun check(template: String): String? = try {
         build(template, 50); null

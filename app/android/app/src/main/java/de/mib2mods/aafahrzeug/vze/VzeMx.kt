@@ -256,6 +256,18 @@ object VzeMx {
     }
 
     /**
+     * Kamera spielen: auf die BAP-Anfragen des Kombis antworten. Probiert für
+     * "Get BAP_Config" nacheinander die Kandidaten aus [BapSign.CONFIG_CANDIDATES];
+     * fragt der Kombi danach eine andere Funktion (FunctionList 0x03 usw.), gilt
+     * der Kandidat als angenommen und wird beibehalten. Antwortet weiter auf
+     * FunctionList, Heartbeat, OperationState und sendet danach zyklisch den
+     * Heartbeat. Jede Anfrage und Antwort geht dekodiert ins Protokoll.
+     */
+    fun respondAsCamera(seconds: Int) = op("Kamera spielen ($seconds s)") {
+        responder(seconds * 1000L)
+    }
+
+    /**
      * Der MX+ nimmt nur EINE Bluetooth-Verbindung an. Hatte das OBD-Pollen (z. B.
      * AA-Dashboard bei Zündung an) sie gerade, braucht der Adapter einen Moment,
      * bis er wieder frei ist. Darum: kurz warten und bis zu 4 Versuche.
@@ -385,6 +397,71 @@ object VzeMx {
             cmd("ATCRA"); cmd("ATH0"); cmd("ATSP6")
             raw = true   // nächster uds() stellt ATCAF1/Header wieder her
             return n
+        }
+
+        /** STPX senden und bis zu n Empfangsframes (Filter ATCRA) einsammeln. */
+        private fun stpxCollect(f: BapSign.Frame, n: Int, tMs: Int): List<String> {
+            val r = cmd("STPX h:${f.idHex()}, d:${f.data.joinToString("") { "%02X".format(it) }}, t:$tMs, r:$n", tMs + 1500L)
+            return r.lines().map { it.trim() }.filter { it.length > 8 && !it.contains("NO DATA") && !it.contains("?") }
+        }
+
+        fun responder(ms: Long): String {
+            rawMode()
+            cmd("ATSP7"); cmd("ATH1"); cmd("ATCRA 17332101")
+            val fsg = BapSign.VZA_FSG; val lsg = BapSign.VZA_LSG
+            fun st(fct: Int, data: IntArray) = BapSign.bapFrames(fsg, 4, lsg, fct, data)
+            var cand = 0
+            var accepted: IntArray? = null
+            var pending: List<BapSign.Frame> = st(0x02, BapSign.CONFIG_CANDIDATES[0])
+            AppLog.log("VZE: Kamera spielen – Kandidat 0: " + GatewayRouting.hex(BapSign.CONFIG_CANDIDATES[0], " "))
+            val asked = sortedSetOf<Int>()
+            var lastHb = 0L
+            val end = System.currentTimeMillis() + ms
+            while (System.currentTimeMillis() < end) {
+                // Mehrteiler: alle Frames ausser dem letzten ohne Warten senden
+                for (f in pending.dropLast(1)) cmd(f.stpx(), 1500)
+                val rx = stpxCollect(pending.last(), 4, 250)
+                pending = emptyList()
+                var nextGet: Int? = null
+                for (l in rx) {
+                    val p = BapSign.parseRx(l)
+                    if (p == null) { AppLog.log("VZE  RX $l"); continue }
+                    AppLog.log("VZE  RX $l  = ${p.second}")
+                    if (p.second.op == 1 || p.second.op == 2) nextGet = p.second.fct
+                }
+                when (nextGet) {
+                    null -> {}
+                    0x02 -> if (accepted == null) {
+                        cand++
+                        if (cand >= BapSign.CONFIG_CANDIDATES.size) return "kein BAP_Config-Kandidat angenommen (${BapSign.CONFIG_CANDIDATES.size} probiert) – siehe Protokoll"
+                        AppLog.log("VZE: Kandidat $cand: " + GatewayRouting.hex(BapSign.CONFIG_CANDIDATES[cand], " "))
+                        pending = st(0x02, BapSign.CONFIG_CANDIDATES[cand])
+                    } else pending = st(0x02, accepted!!)
+                    else -> {
+                        if (accepted == null) {
+                            accepted = BapSign.CONFIG_CANDIDATES[cand]
+                            AppLog.log("VZE: *** BAP_Config ANGENOMMEN: ${GatewayRouting.hex(accepted!!, " ")} (Kandidat $cand) ***")
+                        }
+                        if (asked.add(nextGet!!)) AppLog.log("VZE: Kombi fragt Fkt %02X".format(nextGet))
+                        pending = when (nextGet) {
+                            0x03 -> st(0x03, BapSign.functionList(BapSign.SUPPORTED_FCTS))
+                            0x04 -> st(0x04, intArrayOf(0x0A))
+                            0x0F -> st(0x0F, intArrayOf(0x00))
+                            0x0E -> st(0x0E, intArrayOf(0x00))
+                            else -> emptyList()   // GetAll/Schild: Format noch offen -> nur protokollieren
+                        }
+                    }
+                }
+                if (pending.isEmpty()) {
+                    val now = System.currentTimeMillis()
+                    pending = if (accepted != null && now - lastHb > 1000) { lastHb = now; BapSign.bapFrames(fsg, 3, lsg, 0x04, intArrayOf(0x0A)) }
+                        else if (accepted == null) st(0x02, BapSign.CONFIG_CANDIDATES[cand])
+                        else BapSign.bapFrames(fsg, 3, lsg, 0x04, intArrayOf(0x0A))
+                }
+            }
+            cmd("ATH0"); cmd("ATSP6")
+            return if (accepted == null) "BAP_Config nicht angenommen (bis Kandidat $cand) – siehe Protokoll"
+            else "BAP_Config angenommen (${GatewayRouting.hex(accepted!!, " ")}), Kombi fragte Fkt ${asked.joinToString { "%02X".format(it) }}"
         }
 
         fun sendRaw(f: BapSign.Frame) {
