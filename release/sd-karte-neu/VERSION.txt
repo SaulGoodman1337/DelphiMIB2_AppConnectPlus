@@ -1,1 +1,1 @@
-gesamttest 2026-12-03 RC50-AA6U neue Kartenstruktur, WLAN-Direkt, WLAN ohne Zuendung, HMI-Jar d2b6a3d0, rvcdyn Stufe 2
+gesamttest 2026-12-04 RC51-AA6V (Radio v2) neue Kartenstruktur, WLAN-Direkt, WLAN ohne Zuendung, HMI-Jar d2b6a3d0, rvcdyn Stufe 2
