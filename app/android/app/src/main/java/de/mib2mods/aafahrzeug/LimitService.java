@@ -322,7 +322,7 @@ public final class LimitService extends Service implements LocationListener {
                 List<OsmLimit.Way> w;
                 try {
                     w = fetch(OVERPASS[k], lat, lon);
-                } catch (java.net.SocketException se) {
+                } catch (java.io.IOException se) {
                     // Bindung ans Mobilfunknetz verweigert -> sofort ohne Bindung wiederholen
                     if (!de.mib2mods.aafahrzeug.core.Net.bindFailed(se)) throw se;
                     w = fetch(OVERPASS[k], lat, lon);
