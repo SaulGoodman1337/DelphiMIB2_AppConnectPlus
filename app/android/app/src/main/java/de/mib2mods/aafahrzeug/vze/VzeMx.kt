@@ -264,6 +264,7 @@ object VzeMx {
      * Heartbeat. Jede Anfrage und Antwort geht dekodiert ins Protokoll.
      */
     fun respondAsCamera(seconds: Int, template: String, speed: Int) = op("Kamera spielen ($seconds s)") {
+        BapSign.getAllFromTemplate(template)?.let { getAllVariant = it }
         responder(seconds * 1000L, BapSign.answers(template, speed), alternate = true) { false }
     }
 
@@ -272,7 +273,7 @@ object VzeMx {
     @Volatile private var cameraStop = false
     val cameraRunning: Boolean get() = cameraJob?.isActive == true
     /** GetAll-Variante, die der Kombi angenommen hat (bleibt über Neuverbindungen). */
-    @Volatile var getAllVariant = 0
+    @Volatile var getAllVariant = 1
 
     /**
      * Kamera dauerhaft spielen, bis Stopp: wie [respondAsCamera], aber ohne
@@ -291,6 +292,8 @@ object VzeMx {
             try {
                 if (!Prefs.vzeArmed) throw IOException("nicht scharf geschaltet")
                 val ans = BapSign.answers(template, speed)
+                BapSign.getAllFromTemplate(template)?.let { getAllVariant = it }
+                log("Kamera: GetAll-Variante $getAllVariant")
                 while (!cameraStop) {
                     try {
                         n++
