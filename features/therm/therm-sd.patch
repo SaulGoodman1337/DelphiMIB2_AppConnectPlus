@@ -1,0 +1,176 @@
+diff -ruN '--exclude=thermrd' a/mods/bin/menu/menu.sh b/mods/bin/menu/menu.sh
+--- a/mods/bin/menu/menu.sh	2026-12-04 07:31:40.514614702 +0000
++++ b/mods/bin/menu/menu.sh	2026-12-04 07:31:40.533277632 +0000
+@@ -25,6 +25,7 @@
+ #   menu.sh nav force_rg 0|1       Kombi-Zielfuehrung "aktiv" melden ohne Navi-Kartendaten (sonst Kompass)
+ #   menu.sh wlanign on|off|status  WLAN ohne Zuendung (mods/bin/wlanign, Schalter WLAN_NO_IGNITION)
+ #   menu.sh nettest status         Durchsatz-Messung (mods/bin/nettest, Schalter NET_TEST)
++#   menu.sh therm                  Chiptemperatur + Drosselschwellen + Ende therm.log (mods/bin/therm, Schalter THERM_LOG)
+ #   menu.sh btwb on|off|status     Bluetooth-Telefonie Breitband WBS/mSBC (mods/bin/btaudio, Schalter BT_WIDEBAND)
+ #   menu.sh car show 0|1|2         Fahrzeugwerte in der MFA (mods/config/aacar.cfg): aus|immer|abwechselnd
+ #   menu.sh car test 0|1|2         MFA-Testbild: aus|Lineal|Zeichentest
+@@ -444,6 +445,14 @@
+     HIDE_STATUS)
+         sw_set HIDE_STATUS $W
+         say "OEM-Statusbilder ausblenden: $W. Wirkt ab dem naechsten Radiostart." ;;
++    THERM_LOG)
++        [ -f $XBIN/therm/therm.sh ] || { say "FEHLER: mods/bin/therm fehlt auf der Karte"; return 1; }
++        sw_set THERM_LOG $W
++        say "Thermik-Logger (THERM_LOG): $W. Wirkt ab dem naechsten Radiostart (mods/log/therm.log); aus = endet innerhalb 5 s." ;;
++    HKP_HILFE)
++        [ -f $XBIN/therm/therm.sh ] || { say "FEHLER: mods/bin/therm fehlt auf der Karte"; return 1; }
++        sw_set HKP_HILFE $W
++        say "HKP-Befehlsliste beim Start (HKP_HILFE): $W. Einmal 'HKPCmd help', nur lesend (mods/log/hkp.log)." ;;
+     HMI_LAT)
+         [ -f $XBIN/hmilat/hmilat.sh ] || { say "FEHLER: mods/bin/hmilat fehlt auf der Karte"; return 1; }
+         sw_set HMI_LAT $W
+@@ -1288,6 +1297,9 @@
+         [ -x /extbin/apps/usr/bin/dumper ] && tog DUMPER "Core-Dumps (DUMPER)"
+         tog WATCH "AA-Waechter (watch.log, alle 30 s)"
+         [ -f $XBIN/diaglog/diag.sh ] && tog DIAG "Diagnose-Logger (mods/log, sloginfo/Prozesse, ab naechstem Start)"
++        [ -f $XBIN/therm/therm.sh ] && tog THERM_LOG "Thermik-Logger (Chiptemperatur, Drosselung, therm.log)"
++        [ -f $XBIN/therm/therm.sh ] && item "   Thermik: Temperatur jetzt anzeigen" "therm"
++        [ -f $XBIN/therm/therm.sh ] && tog HKP_HILFE "HKP-Befehlsliste beim Start (Luefter-Suche, hkp.log)"
+         [ -f $XBIN/chipid/chipid ] && item "Chip-ID jetzt auslesen (nur lesend, chipid.log)" "readhw chipid"
+         [ -f $XBIN/dcan2/dcan2read ] && item "DCAN jetzt auslesen (nur lesend, DCAN2+DCAN1, dcan.log)" "readhw dcan"
+ 
+@@ -1542,6 +1554,7 @@
+ ssh)      do_ssh "$1"; rc=$? ;;
+ nav)      do_nav "$1" "$2"; rc=$? ;;
+ wlanign)  do_wlanign "$1"; rc=$? ;;
++therm)    if [ -f $XBIN/therm/therm.sh ]; then ksh $XBIN/therm/therm.sh once 2>&1; rc=0; else say "FEHLER: mods/bin/therm fehlt auf der Karte"; rc=1; fi ;;
+ nettest)  if [ -f $XBIN/nettest/nettest.sh ]; then echo "Durchsatz-Messung: $(ksh $XBIN/nettest/nettest.sh status 2>&1)"; rc=0; else say "FEHLER: mods/bin/nettest fehlt auf der Karte"; rc=1; fi ;;
+ btwb)     do_btwb "$1"; rc=$? ;;
+ car)      do_car "$1" "$2"; rc=$? ;;
+diff -ruN '--exclude=thermrd' a/mods/bin/therm/therm.sh b/mods/bin/therm/therm.sh
+--- a/mods/bin/therm/therm.sh	1970-01-01 00:00:00.000000000 +0000
++++ b/mods/bin/therm/therm.sh	2026-12-04 07:31:40.537746185 +0000
+@@ -0,0 +1,102 @@
++#!/bin/sh
++# therm: Thermik-Logger (nur lesend) fuer die Lueftersuche und die CPU-Drosselung.
++#
++# Was geloggt wird (alles nach <Karte>/mods/log/therm.log, gebuendelt geschrieben):
++#   - MPU-Chiptemperatur je Minute (min/avg/max, Messung alle 5 s) ueber mods/bin/therm/thermrd.
++#     thermrd liest NUR das Register CTRL_CORE_TEMP_SENSOR_MPU (0x4A00232C), das auch dvfsmgr-j6
++#     benutzt. Kein DVFS-Client (der hat hmilat am 03.12. aufgehaengt), kein Eingriff in ThermalManager.
++#   - Drossel-Ereignisse aus dem Systemlog (dvfsmgr-j6 meldet "Maximum temperature ... exceeded",
++#     "level ... reenabled", "Changing Power Level (..Hz-->..Hz)"), einmal je Minute eingesammelt.
++#   - einmal beim Start: Drosselschwellen aus /ramdisk/dvfs_j6.conf, laufende Thermik-Prozesse.
++#   - einmal beim Start (Schalter HKP_HILFE): "HKPCmd help" -> mods/log/hkp.log. Der Lueftercode sitzt
++#     nach der Firmware-Analyse im HKP (Housekeeping-Prozessor), nicht im AP oder VIP. "help" listet nur
++#     dessen Shell-Befehle auf, aendert nichts. Ausgabe wird nach 8 s abgeschnitten.
++#
++# Schalter: mods/config/schalter/THERM_LOG (an/aus, auch im GEM unter "AA Schalter > Diagnose").
++#           Faellt der Schalter weg, endet der Logger innerhalb von 5 s.
++# AP-Schutz: liest nur, schreibt nur /ramdisk/sdmods/therm und mods/log/. Kein geschuetzter Pfad.
++#
++#   sh <Karte>/mods/bin/therm/therm.sh --boot     aus boot.sh
++#   sh <Karte>/mods/bin/therm/therm.sh once       aktuelle Temperatur anzeigen (GEM)
++
++case "$0" in */*) D=${0%/*} ;; *) D=. ;; esac
++case "$D" in /*) ;; *) D=$(pwd)/$D ;; esac
++SDM=${D%/bin/therm}
++XSW=$SDM/config/schalter
++LOG=$SDM/log/therm.log
++HLOG=$SDM/log/hkp.log
++W=/ramdisk/sdmods/therm
++SW=$XSW/THERM_LOG
++
++ts() { date '+%Y-%m-%d %H:%M:%S' 2>/dev/null; }
++log() { echo "$(ts) $*" >> $LOG; }
++
++prep() {
++    mkdir -p $W $SDM/log 2>/dev/null
++    [ -x $W/thermrd ] || { cp $D/thermrd $W/thermrd 2>/dev/null && chmod 755 $W/thermrd; }
++    [ -x $W/thermrd ]
++}
++
++slog_scan() {   # neue DVFS-/Thermik-Zeilen seit dem letzten Aufruf an therm.log anhaengen
++    sloginfo 2>/dev/null > $W/slog.all
++    N=$(awk 'END{print NR}' < $W/slog.all)
++    L=$(cat $W/slog.n 2>/dev/null); case "$L" in ""|*[!0-9]*) L=0 ;; esac
++    [ "$N" -lt "$L" ] && L=0          # Systemlog uebergelaufen
++    awk -v s=$L 'NR>s' < $W/slog.all | awk 'tolower($0) ~ /dvfs|therm|temperature|power level|hkp|fan|luefter/' | awk 'NR<=200 {print "slog: " $0}' > $W/slog.new
++    echo $N > $W/slog.n
++    [ -s $W/slog.new ] && cat $W/slog.new >> $LOG
++    rm -f $W/slog.all
++}
++
++hkp_help() {
++    HC=/extbin/apps/bin/HKPCmd; [ -x $HC ] || HC=$(command -v HKPCmd 2>/dev/null)
++    { echo "== $(ts) HKPCmd help (nur lesend, Shell-Befehlsliste des HKP) =="; } >> $HLOG
++    [ -n "$HC" ] && [ -x "$HC" ] || { echo "HKPCmd nicht gefunden" >> $HLOG; return; }
++    SL0=$(sloginfo 2>/dev/null | awk 'END{print NR}')
++    $HC help > $W/hkp.out 2>&1 &
++    HP=$!
++    sleep 8
++    kill $HP 2>/dev/null && echo "(nach 8 s beendet)" >> $W/hkp.out
++    cat $W/hkp.out >> $HLOG
++    echo "-- Systemlog-Zeilen der letzten 8 s (Antwort des HKP kommt evtl. ueber HKPLogger):" >> $HLOG
++    sloginfo 2>/dev/null | awk -v s=${SL0:-0} 'NR>s' | awk 'NR<=300' >> $HLOG
++    sync 2>/dev/null
++}
++
++case "$1" in
++once)
++    prep || { echo "thermrd fehlt"; exit 1; }
++    echo "Chiptemperatur MPU: $($W/thermrd once)"
++    echo "Drosselschwellen (Stufe Takt: gesperrt ab / frei unter):"
++    awk '$1 ~ /^[0-9]$/ {print "  Stufe " $1 ": " $4 " / " $5 " C"}' < /ramdisk/dvfs_j6.conf 2>/dev/null
++    [ -f $LOG ] && { echo "Letzte Eintraege therm.log:"; awk '{a[NR%8]=$0} END{for(i=NR-7;i<=NR;i++) if(i>0) print a[i%8]}' < $LOG; }
++    ;;
++--boot)
++    [ -f $SW ] || exit 0
++    prep || { log "FEHLER: thermrd nicht nach $W kopierbar"; exit 1; }
++    if [ -f $W/run.pid ] && kill -0 $(cat $W/run.pid) 2>/dev/null; then exit 0; fi
++    echo $$ > $W/run.pid
++    sleep 20
++    {
++        echo "== $(ts) therm Start (Logger v1, thermrd nur lesend 0x4A00232C) =="
++        echo "Jetzt: $($W/thermrd once 2>&1)"
++        echo "Drosselschwellen /ramdisk/dvfs_j6.conf (Stufe, Last hoch/runter, gesperrt ab, frei unter):"
++        awk '$1 ~ /^[0-9]$/' < /ramdisk/dvfs_j6.conf 2>/dev/null
++        echo "Thermik-Prozesse:"
++        pidin ar 2>/dev/null | awk 'tolower($0) ~ /thermal|dvfs|hkp/ && !/awk/'
++    } >> $LOG
++    sync 2>/dev/null
++    [ -f $XSW/HKP_HILFE ] && hkp_help
++    $W/thermrd loop $LOG 5 60 $SW </dev/null >>$W/thermrd.err 2>&1 &
++    TP=$!
++    while [ -f $SW ] && kill -0 $TP 2>/dev/null; do
++        sleep 60
++        slog_scan
++    done
++    log "therm Ende (Schalter weg oder thermrd beendet, rc-Datei $W/thermrd.err: $(cat $W/thermrd.err 2>/dev/null))"
++    rm -f $W/run.pid
++    ;;
++*)
++    echo "usage: therm.sh --boot | once"
++    ;;
++esac
+diff -ruN '--exclude=thermrd' a/mods/boot.sh b/mods/boot.sh
+--- a/mods/boot.sh	2026-12-04 07:31:40.512521326 +0000
++++ b/mods/boot.sh	2026-12-04 07:31:40.533471548 +0000
+@@ -48,6 +48,8 @@
+ #   (ohne Schalter)   RC45: mods/log/logio.log Schreibzeiten der Karte (aa.cfg logbuf=1),
+ #                     mods/log/cpupin.log Kern-Aufteilung (aa.cfg cpu=, mods/bin/cpupin/cpupin.sh)
+ #   WLAN_DIREKT       WLAN-Direktverbindung zur App: aaappd v3 auf dem WLAN-Stack (mods/bin/wlan/wlan.sh --boot), Log mods/log/wlan.log
++#   THERM_LOG         Thermik-Logger (mods/bin/therm, nur lesend): Chiptemperatur je Minute, Drossel-Ereignisse -> mods/log/therm.log
++#   HKP_HILFE         mit THERM_LOG: einmal 'HKPCmd help' (Shell-Befehlsliste des HKP, nur lesend) -> mods/log/hkp.log
+ #   NET_TEST          Durchsatz-Messung: OEM-iperf als Server auf dem WLAN/BT-Stack, Port 5001 (mods/bin/nettest), Log mods/log/nettest.log
+ #   HIDE_STATUS       OEM-Statusbilder (iv) sofort schliessen, 45 s lang jede Sekunde
+ #
+@@ -275,6 +277,13 @@
+     log "WLAN_DIREKT: wlan.sh --boot gestartet (aaappd 3, Ports 7313/7315, Log mods/log/wlan.log)"
+ fi
+ 
++# ---------- Thermik-Logger (therm, nur lesend) ----------
++# therm.sh wartet selbst 20 s, liest die MPU-Temperatur (Register, kein DVFS-Client) und Drossel-Ereignisse.
++if [ -f $XSW/THERM_LOG ] && [ -f $XBIN/therm/therm.sh ]; then
++    ksh $XBIN/therm/therm.sh --boot </dev/null >/dev/null 2>&1 &
++    log "THERM_LOG: therm.sh --boot gestartet (Log mods/log/therm.log$([ -f $XSW/HKP_HILFE ] && echo ', HKP-Befehlsliste mods/log/hkp.log'))"
++fi
++
+ # ---------- Durchsatz-Messung Handy <-> Radio (nettest, OEM-iperf 2, Port 5001) ----------
+ # nettest.sh wartet selbst auf den WLAN/BT-Stack, Firewall-Regel nur im RAM, Log mods/log/nettest.log.
+ if [ -f $XSW/NET_TEST ] && [ -f $XBIN/nettest/nettest.sh ]; then
