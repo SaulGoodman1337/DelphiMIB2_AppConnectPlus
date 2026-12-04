@@ -135,7 +135,7 @@ fun VzeSection() {
             OutlinedButton(onClick = { VzeMx.disconnect() }, enabled = !busy) { Text("MX+ trennen") }
         }
         Hint("Kamera spielen: antwortet auf die Anfragen des Kombis (BAP_Config-Kandidaten, FunctionList, Heartbeat) und protokolliert, welche Antwort er annimmt.")
-        FilledTonalButton(onClick = { VzeMx.respondAsCamera(30) }, enabled = armed && btOk && !busy) { Text("Kamera spielen (30 s)") }
+        FilledTonalButton(onClick = { VzeMx.respondAsCamera(240) }, enabled = armed && btOk && !busy) { Text("Kamera spielen (4 min)") }
 
         Text("3. Testschild", style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
