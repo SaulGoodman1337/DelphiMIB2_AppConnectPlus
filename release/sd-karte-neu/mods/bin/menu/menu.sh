@@ -25,6 +25,7 @@
 #   menu.sh nav force_rg 0|1       Kombi-Zielfuehrung "aktiv" melden ohne Navi-Kartendaten (sonst Kompass)
 #   menu.sh wlanign on|off|status  WLAN ohne Zuendung (mods/bin/wlanign, Schalter WLAN_NO_IGNITION)
 #   menu.sh nettest status         Durchsatz-Messung (mods/bin/nettest, Schalter NET_TEST)
+#   menu.sh therm                  Chiptemperatur + Drosselschwellen + Ende therm.log (mods/bin/therm, Schalter THERM_LOG)
 #   menu.sh btwb on|off|status     Bluetooth-Telefonie Breitband WBS/mSBC (mods/bin/btaudio, Schalter BT_WIDEBAND)
 #   menu.sh car show 0|1|2         Fahrzeugwerte in der MFA (mods/config/aacar.cfg): aus|immer|abwechselnd
 #   menu.sh car test 0|1|2         MFA-Testbild: aus|Lineal|Zeichentest
@@ -444,6 +445,14 @@ do_switch() {
     HIDE_STATUS)
         sw_set HIDE_STATUS $W
         say "OEM-Statusbilder ausblenden: $W. Wirkt ab dem naechsten Radiostart." ;;
+    THERM_LOG)
+        [ -f $XBIN/therm/therm.sh ] || { say "FEHLER: mods/bin/therm fehlt auf der Karte"; return 1; }
+        sw_set THERM_LOG $W
+        say "Thermik-Logger (THERM_LOG): $W. Wirkt ab dem naechsten Radiostart (mods/log/therm.log); aus = endet innerhalb 5 s." ;;
+    HKP_HILFE)
+        [ -f $XBIN/therm/therm.sh ] || { say "FEHLER: mods/bin/therm fehlt auf der Karte"; return 1; }
+        sw_set HKP_HILFE $W
+        say "HKP-Befehlsliste beim Start (HKP_HILFE): $W. Einmal 'HKPCmd help', nur lesend (mods/log/hkp.log)." ;;
     HMI_LAT)
         [ -f $XBIN/hmilat/hmilat.sh ] || { say "FEHLER: mods/bin/hmilat fehlt auf der Karte"; return 1; }
         sw_set HMI_LAT $W
@@ -481,6 +490,14 @@ do_switch() {
         [ -f $XBIN/starter/install-starter.sh ] || { say "FEHLER: mods/bin/starter fehlt"; return 1; }
         sw_set INSTALL_STARTER $W; [ "$W" = on ] && sw_clean INSTALL_STARTER
         say "Starter-Installation/-Update: $W. Laeuft beim naechsten Radiostart (mit Hinweisbild)." ;;
+    WLAN_DIREKT)
+        [ -f $XBIN/wlan/wlan.sh ] || { say "FEHLER: mods/bin/wlan fehlt auf der Karte"; return 1; }
+        sw_set WLAN_DIREKT $W
+        say "WLAN-Direktverbindung zur App (WLAN_DIREKT): $W. Wirkt ab dem naechsten Radiostart (mods/log/wlan.log)." ;;
+    NET_TEST)
+        [ -f $XBIN/nettest/nettest.sh ] || { say "FEHLER: mods/bin/nettest fehlt auf der Karte"; return 1; }
+        sw_set NET_TEST $W
+        say "Durchsatz-Messung (NET_TEST): $W. Wirkt ab dem naechsten Radiostart (iperf-Server Port 5001, mods/log/nettest.log)." ;;
     *) say "FEHLER: Schalter $S nicht im Menue"; return 1 ;;
     esac
 }
@@ -1288,6 +1305,9 @@ do_gen() {
         [ -x /extbin/apps/usr/bin/dumper ] && tog DUMPER "Core-Dumps (DUMPER)"
         tog WATCH "AA-Waechter (watch.log, alle 30 s)"
         [ -f $XBIN/diaglog/diag.sh ] && tog DIAG "Diagnose-Logger (mods/log, sloginfo/Prozesse, ab naechstem Start)"
+        [ -f $XBIN/therm/therm.sh ] && tog THERM_LOG "Thermik-Logger (Chiptemperatur, Drosselung, therm.log)"
+        [ -f $XBIN/therm/therm.sh ] && item "   Thermik: Temperatur jetzt anzeigen" "therm"
+        [ -f $XBIN/therm/therm.sh ] && tog HKP_HILFE "HKP-Befehlsliste beim Start (Luefter-Suche, hkp.log)"
         [ -f $XBIN/chipid/chipid ] && item "Chip-ID jetzt auslesen (nur lesend, chipid.log)" "readhw chipid"
         [ -f $XBIN/dcan2/dcan2read ] && item "DCAN jetzt auslesen (nur lesend, DCAN2+DCAN1, dcan.log)" "readhw dcan"
 
@@ -1542,6 +1562,7 @@ net)      do_net; exit $? ;;
 ssh)      do_ssh "$1"; rc=$? ;;
 nav)      do_nav "$1" "$2"; rc=$? ;;
 wlanign)  do_wlanign "$1"; rc=$? ;;
+therm)    if [ -f $XBIN/therm/therm.sh ]; then ksh $XBIN/therm/therm.sh once 2>&1; rc=0; else say "FEHLER: mods/bin/therm fehlt auf der Karte"; rc=1; fi ;;
 nettest)  if [ -f $XBIN/nettest/nettest.sh ]; then echo "Durchsatz-Messung: $(ksh $XBIN/nettest/nettest.sh status 2>&1)"; rc=0; else say "FEHLER: mods/bin/nettest fehlt auf der Karte"; rc=1; fi ;;
 btwb)     do_btwb "$1"; rc=$? ;;
 car)      do_car "$1" "$2"; rc=$? ;;

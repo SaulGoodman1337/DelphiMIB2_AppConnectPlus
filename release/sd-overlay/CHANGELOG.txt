@@ -3,12 +3,20 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 04.12.2026, 08:26 – aktuelle Pakete
+Stand 04.12.2026, 08:34 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-04 08:34  gesamttest: Thermik-Logger therm (nur lesend) + GEM-Schalterfix
+  - mods/bin/therm (therm.sh, thermrd sha eb38b52e): MPU-Chiptemperatur je Minute
+    (Register 0x4A00232C wie dvfsmgr, kein DVFS-Client), Drossel-Ereignisse aus sloginfo,
+    Drosselschwellen beim Start -> mods/log/therm.log. Schalter THERM_LOG (an).
+  - Schalter HKP_HILFE (an): einmal "HKPCmd help" (nur lesend) -> mods/log/hkp.log (Lueftersuche).
+  - boot.sh-Block vor nettest; GEM "AA Diagnose": THERM_LOG, HKP_HILFE, "Thermik: Temperatur jetzt anzeigen".
+  - FIX GEM: Schalter WLAN_DIREKT und NET_TEST liessen sich nicht umschalten
+    ("FEHLER: Schalter ... nicht im Menue"), Faelle in do_switch ergaenzt.
 2026-12-04 08:26  gesamttest: Rueckfahrlinien (rvcdyn) Lenkrichtung umgedreht
   - mods/config/rvcdyn.cfg: sign=-1 (Testfahrt 04.12.: mit +1 bogen die Linien falsch herum).
     Binary ef67c686, Skript, Menue und boot.sh unveraendert.
