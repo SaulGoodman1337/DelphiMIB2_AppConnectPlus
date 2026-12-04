@@ -19,6 +19,15 @@ object Net {
 
     fun internet(): Network? {
         val cm = app.getSystemService(ConnectivityManager::class.java) ?: return null
+        // Standardnetz mit bestätigtem Internet (Heim-WLAN, Mobilfunk) -> gar nicht binden.
+        // Nur wenn das Standardnetz kein Internet hat (Dongle-WLAN bei Wireless AA),
+        // gezielt ein anderes Netz nehmen. (1.0.25: Bindung an Mobilfunk trotz Heim-WLAN
+        // -> "Unable to resolve host", weil Android der App Mobilfunk verweigerte.)
+        cm.activeNetwork?.let { a ->
+            val c = cm.getNetworkCapabilities(a)
+            if (c != null && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return null
+        }
         var fallback: Network? = null
         @Suppress("DEPRECATION")
         for (n in cm.allNetworks) {
@@ -43,7 +52,7 @@ object Net {
     @JvmStatic
     fun bindFailed(e: Throwable): Boolean {
         val m = e.message ?: return false
-        if (m.contains("Binding socket to network") || m.contains("EPERM")) {
+        if (e is java.net.UnknownHostException || m.contains("Binding socket to network") || m.contains("EPERM")) {
             if (System.currentTimeMillis() > bindOffUntil)
                 AppLog.log("Netz: Bindung ans Mobilfunknetz verweigert (${m.take(80)}) – nutze Standardnetz")
             bindOffUntil = System.currentTimeMillis() + BIND_OFF_MS
