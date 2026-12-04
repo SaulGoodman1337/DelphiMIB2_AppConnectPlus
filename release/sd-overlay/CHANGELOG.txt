@@ -3,12 +3,20 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 04.12.2026, 08:47 – aktuelle Pakete
+Stand 04.12.2026, 20:19 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-04 20:19  gesamttest: HMI-Jar 636e374b mit aaradio v3.1 (Play schaltet VW-Radio ein)
+  - Fahrt 04.12.: die Play-Taste im AA-Radio sendet 0x801C mute=0; aaradio hat das bisher
+    ignoriert, Play hat den VW-Tuner nie eingeschaltet.
+  - aaradio v3.1: "mute 0" schaltet die VW-Quelle auf den Tuner (Band des letzten AA-Senders)
+    und stellt diesen Sender neu ein; "mute 1" (Pause) nur Log. Kein Blob-Wechsel.
+  - Jar 636e374b (557803 B) = ca9f8954 + nur aaradio/Component.class aus Quelle n7xiz0 5e28691
+    (= l7zeg2 0953b12). Gleiches Bauverfahren reproduziert die v3-Klasse in ca9f8954 bitgenau.
+  - HMI-Erweiterung wird beim Start neu installiert, danach Auto-Neustart.
 2026-12-04 08:47  gesamttest: HMI-Jar ca9f8954 mit aaradio v3 (passend zu RC52)
   - Jar ca9f8954 (562124 B, HMI-Thread n7xiz0 3e3df38) = 4d06575a + aaradio v3:
     UKW+MW, VW-Speichertasten als AA-Favoriten (/ramdisk/sdmods/aa_radio.fav),

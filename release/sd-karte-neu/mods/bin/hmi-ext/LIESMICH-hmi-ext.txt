@@ -49,3 +49,7 @@ stellt dann den Sender ein. Der Ton kommt dann vom VW-Tuner. Log-Zeilen
 aaradio v3 (ab 04.12.2026, passend zu RC52): UKW und Mittelwelle. Die VW-Speichertasten
 werden als AA-Favoriten gemeldet (/ramdisk/sdmods/aa_radio.fav), Sendertipp auch auf MW
 (schaltet den VW-Tuner auf MW), Favorit setzen/entfernen aus AA.
+
+aaradio v3.1 (04.12.2026): Die Play-Taste im AA-Radio schaltet die VW-Quelle auf den
+Tuner (Band des letzten AA-Senders) und stellt diesen Sender neu ein. Pause wird nur
+geloggt, der VW-Tuner spielt weiter.
