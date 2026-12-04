@@ -3,12 +3,15 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 04.12.2026, 08:22 – aktuelle Pakete
+Stand 04.12.2026, 08:26 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-04 08:26  gesamttest: Rueckfahrlinien (rvcdyn) Lenkrichtung umgedreht
+  - mods/config/rvcdyn.cfg: sign=-1 (Testfahrt 04.12.: mit +1 bogen die Linien falsch herum).
+    Binary ef67c686, Skript, Menue und boot.sh unveraendert.
 2026-12-04 08:22  gesamttest: HMI-Jar 4d06575a mit aaradio v2 (Ton fuers AA-Radio)
   - Problem RC51-Test: Sender in AA sichtbar, aber kein Ton (VW-Quelle blieb Android Auto).
   - aaradio v2: bei Sendertipp und VW-Quelle nicht Tuner/UKW zuerst
