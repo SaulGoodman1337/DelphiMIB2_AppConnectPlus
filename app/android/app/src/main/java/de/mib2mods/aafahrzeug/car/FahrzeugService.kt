@@ -53,7 +53,10 @@ class FahrzeugService : CarAppService() {
         }
         // Tempolimit (GPS + OSM) laeuft, solange AA die App-Sitzung hat.
         s.lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onStart(owner: LifecycleOwner) = LimitService.start(s.carContext)
+            override fun onStart(owner: LifecycleOwner) {
+                LimitService.start(s.carContext)
+                de.mib2mods.aafahrzeug.vze.VzeAutoService.start(s.carContext, "Android Auto")
+            }
             override fun onDestroy(owner: LifecycleOwner) = LimitService.stop(s.carContext)
         })
         return s

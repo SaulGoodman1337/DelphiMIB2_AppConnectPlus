@@ -143,6 +143,34 @@ fun VzeSection() {
         }
         Hint("Kamera dauerhaft: zeigt das Tempo aus dem Feld unten als Schild, bis Stopp; verbindet nach Bluetooth-Abriss selbst neu. Tempo ändern = stoppen, Tempo eintragen, neu starten.")
 
+        Text("4. Automatisch (OpenStreetMap)", style = MaterialTheme.typography.titleSmall)
+        Hint("Startet von selbst, sobald sich das Handy per Bluetooth mit dem Auto verbindet oder Android Auto startet: verbindet den MX+ im Hintergrund, spielt die Kamera und zeigt das Tempolimit aus OpenStreetMap (GPS) als Schild. Bei Zündung aus wartet es und endet nach 10 min ohne MX+.")
+        var auto by remember { mutableStateOf(Prefs.vzeAuto) }
+        val actx = androidx.compose.ui.platform.LocalContext.current
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Switch(auto, {
+                auto = it; Prefs.vzeAuto = it
+                if (it) de.mib2mods.aafahrzeug.vze.VzeAutoService.start(actx, "eingeschaltet")
+                else de.mib2mods.aafahrzeug.vze.VzeAutoService.stop(actx, "ausgeschaltet")
+            }, enabled = armed)
+            Text(if (auto) "VZE automatisch an" else "VZE automatisch aus")
+        }
+        val pm = actx.getSystemService(android.os.PowerManager::class.java)
+        val battOk = pm?.isIgnoringBatteryOptimizations(actx.packageName) == true
+        val bgLoc = android.os.Build.VERSION.SDK_INT < 29 || actx.checkSelfPermission(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = {
+                @android.annotation.SuppressLint("BatteryLife")
+                val i = android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + actx.packageName))
+                try { actx.startActivity(i) } catch (_: Exception) { }
+            }, enabled = !battOk) { Text(if (battOk) "Akku: frei ✓" else "Akku-Optimierung aus") }
+            OutlinedButton(onClick = {
+                val i = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + actx.packageName))
+                try { actx.startActivity(i) } catch (_: Exception) { }
+            }, enabled = !bgLoc) { Text(if (bgLoc) "Standort immer ✓" else "Standort: immer erlauben") }
+        }
+        Hint("Einmalig nötig: Akku-Optimierung aus (sonst verbietet Android den Start im Hintergrund) und Standort \"Immer erlauben\" (Berechtigungen > Standort). Aktuell: Limit ${de.mib2mods.aafahrzeug.LimitService.describe()}")
+
         Text("3. Testschild", style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(speed, { speed = it.filter(Char::isDigit).take(3); it.toIntOrNull()?.let { v -> Prefs.vzeSpeed = v } },
