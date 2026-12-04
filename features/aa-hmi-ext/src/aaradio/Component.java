@@ -35,6 +35,10 @@ import org.dsi.ifc.radio.Station;
  *         fav <kHz>     store that station on the first free VW preset
  *         unfav <kHz>   delete every VW preset with that frequency
  *         source <x>    only switch the VW source to tuner FM
+ *         mute <0|1>    AA play/pause button (v3.1, drive 2026-12-04: the
+ *                       phone sends 0x801C mute=0 for play). 0 = play: switch
+ *                       the VW source to the tuner on the band of the last
+ *                       AA station and tune it again; 1 = pause: logged only.
  *
  * Sound (v2): the AA radio only shows stations; the sound comes from the VW
  * tuner. If the VW source is not the tuner on the needed waveband, the
@@ -79,11 +83,12 @@ public final class Component implements Runnable {
     private int fails;
     private int pendingKhz;             /* tune held back until tuner + waveband are up */
     private long pendingUntil, readySince;
+    private int lastKhz;                /* last station AA asked for (for play) */
     private int favKhz;                 /* store held back until the station is current */
     private long favUntil;
 
     public void run() {
-        Log.i("aaradio v3 running (tuner source, AM, presets)");
+        Log.i("aaradio v3.1 running (tuner source, AM, presets, play)");
         lastReq = read(REQ);            /* never replay a request from before this start */
         long nextList = 0;
         for (;;) {
@@ -125,12 +130,25 @@ public final class Component implements Runnable {
             if (!tunerReady(WB_FM)) activate(WB_FM, line);
             return;
         }
+        if (verb.equals("mute")) {
+            if (v != 0) {
+                Log.i2("aaradio: pause from AA (VW tuner keeps playing) ", line);
+                return;
+            }
+            if (lastKhz == 0) {
+                if (!tunerReady(WB_FM)) activate(WB_FM, line);
+                return;
+            }
+            v = lastKhz;
+            verb = "tune";
+        }
         int wb = band(v);
         if (wb < 0) {
             Log.i2("aaradio: no AM/FM frequency ", line);
             return;
         }
         if (verb.equals("tune")) {
+            lastKhz = v;
             if (tunerReady(wb)) {
                 pendingKhz = 0;
                 tune(v);
