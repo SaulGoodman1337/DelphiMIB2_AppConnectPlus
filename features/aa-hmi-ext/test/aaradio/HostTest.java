@@ -63,6 +63,14 @@ public final class HostTest {
         eq("pause: nothing", I(m.pendingKhz()), I(0));
         m.request("4 mute 0");
         eq("play retunes last station", I(m.pendingKhz()), I(104700));
+        Component q = new Component();
+        q.request("1 play 98400");
+        eq("play tunes the station AA shows", I(q.pendingKhz()), I(98400));
+        q.request("2 pause 98400");
+        eq("pause drops a held tune", I(q.pendingKhz()), I(0));
+        q.request("3 play 0");
+        eq("play 0 -> last station", I(q.pendingKhz()), I(98400));
+        eq("state on host: not playing", Component.stateLine().substring(0, 2), "0 ");
         System.out.println("aaradio host test: " + n + " checks ok");
     }
 }

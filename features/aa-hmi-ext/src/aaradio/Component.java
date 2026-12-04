@@ -5,6 +5,7 @@ import de.vw.mib.asl.api.radio.ASLRadioFactory;
 import de.vw.mib.asl.api.radio.ASLRadioTargetIds;
 import de.vw.mib.asl.framework.api.entertainmentmanager.ASLEntertainmentmanagerFactory;
 import de.vw.mib.asl.framework.api.framework.ASLFrameworkFactory;
+import de.vw.mib.asl.framework.internal.entertainmentmanager.api.impl.EntertainmentManagerServiceImpl;
 import de.vw.mib.asl.internal.radio.RadioCurrentWaveband;
 import de.vw.mib.asl.internal.radio.RadioData;
 import de.vw.mib.asl.internal.radio.amfm.common.AmFmStation;
@@ -35,10 +36,28 @@ import org.dsi.ifc.radio.Station;
  *         fav <kHz>     store that station on the first free VW preset
  *         unfav <kHz>   delete every VW preset with that frequency
  *         source <x>    only switch the VW source to tuner FM
+ *         play <kHz>    RC53: AA play button with the station AA shows:
+ *                       switch to the tuner and tune it
+ *         pause <kHz>   RC53: AA pause button: if the VW source is the
+ *                       tuner, give the source back to Android Auto (context
+ *                       8), so the radio really goes quiet
  *         mute <0|1>    AA play/pause button (v3.1, drive 2026-12-04: the
  *                       phone sends 0x801C mute=0 for play). 0 = play: switch
  *                       the VW source to the tuner on the band of the last
  *                       AA station and tune it again; 1 = pause: logged only.
+ *
+ *   /ramdisk/sdmods/aa_radio.state  "<playing> <kHz>\n", rewritten on change
+ *       (v3.2): playing = 1 while the VW source is the tuner (context 1) on
+ *       AM or FM, kHz = current VW station. RC53 reports it to the phone as
+ *       is_muted / current station, so AA shows play/pause correctly even when
+ *       the radio was started in the VW menu.
+ *
+ * Source switch (v3.2, test 2026-12-04 evening: play after start gave no
+ * sound): activateWaveband alone is only a weakRequest to the entertainment
+ * manager and does not take the source away from Android Auto. First
+ * EntertainmentManagerService.requestContext(1) (event 1400025
+ * ACTIVATE_CONTEXT, the call of the speech command "Radio" in
+ * EntertainmentSourceHandler and of the tuner tile), then activateWaveband.
  *
  * Sound (v2): the AA radio only shows stations; the sound comes from the VW
  * tuner. If the VW source is not the tuner on the needed waveband, the
@@ -69,6 +88,8 @@ public final class Component implements Runnable {
     static final String REQ = "/ramdisk/sdmods/aa_radio.req";
     static final String LIST = "/ramdisk/sdmods/aa_radio.list";
     static final String FAV = "/ramdisk/sdmods/aa_radio.fav";
+    static final String STATE = "/ramdisk/sdmods/aa_radio.state";
+    static final int CTX_AA = 8;
     static final int EV_TUNE_FREQUENCY = 1073743036;
     static final int EV_FREEZE_CURRENT = 1073743012;
     static final int EV_STORE_PRESET = 1073743071;
@@ -80,6 +101,7 @@ public final class Component implements Runnable {
     private String lastReq;
     private String lastList;
     private String lastFav;
+    private String lastState;
     private int fails;
     private int pendingKhz;             /* tune held back until tuner + waveband are up */
     private long pendingUntil, readySince;
@@ -88,7 +110,7 @@ public final class Component implements Runnable {
     private long favUntil;
 
     public void run() {
-        Log.i("aaradio v3.1 running (tuner source, AM, presets, play)");
+        Log.i("aaradio v3.2 running (requestContext, play/pause, state)");
         lastReq = read(REQ);            /* never replay a request from before this start */
         long nextList = 0;
         for (;;) {
@@ -105,6 +127,7 @@ public final class Component implements Runnable {
                 long now = System.currentTimeMillis();
                 if (pendingKhz != 0) pending(now);
                 if (favKhz != 0 && pendingKhz == 0) favPending(now);
+                publishState();
                 if (now >= nextList) {
                     nextList = now + 2000;
                     publishList();
@@ -129,6 +152,18 @@ public final class Component implements Runnable {
         if (verb.equals("source")) {
             if (!tunerReady(WB_FM)) activate(WB_FM, line);
             return;
+        }
+        if (verb.equals("pause")) {
+            pause(line);
+            return;
+        }
+        if (verb.equals("play")) {
+            if (band(v) < 0) v = lastKhz;
+            if (v == 0) {
+                if (!tunerReady(WB_FM)) activate(WB_FM, line);
+                return;
+            }
+            verb = "tune";
         }
         if (verb.equals("mute")) {
             if (v != 0) {
@@ -250,15 +285,55 @@ public final class Component implements Runnable {
         return m.toString();
     }
 
-    /** Same call as the FM/AM buttons of the VW radio tile (TunerTileLAdapter). */
+    /** requestContext(1) like the speech command "Radio", then the FM/AM tile button call. */
     static void activate(int wb, String why) {
+        Log.i(state(wb == WB_FM ? "aaradio: switch VW source to tuner FM, before: "
+                                : "aaradio: switch VW source to tuner AM, before: "));
         try {
-            Log.i(state(wb == WB_FM ? "aaradio: switch VW source to tuner FM, before: "
-                                    : "aaradio: switch VW source to tuner AM, before: "));
+            if (context() != CTX_TUNER) EntertainmentManagerServiceImpl.getInstance().requestContext(CTX_TUNER);
+        } catch (Throwable e) {
+            Log.w("aaradio requestContext", e);
+        }
+        try {
             ASLRadioFactory.getRadioApi().activateWaveband(wb);
-            Log.i2("aaradio: activateWaveband sent for ", why);
+            Log.i2("aaradio: requestContext(1) + activateWaveband sent for ", why);
         } catch (Throwable e) {
             Log.w("aaradio activate", e);
+        }
+    }
+
+    /** AA pause: hand the source back to Android Auto, only if the tuner has it. */
+    void pause(String why) {
+        pendingKhz = 0;
+        if (context() != CTX_TUNER) {
+            Log.i2("aaradio: pause, tuner not active ", why);
+            return;
+        }
+        try {
+            EntertainmentManagerServiceImpl.getInstance().requestContext(CTX_AA);
+            Log.i(state("aaradio: pause -> requestContext(8) Android Auto, before: "));
+        } catch (Throwable e) {
+            Log.w("aaradio pause", e);
+        }
+    }
+
+    static String stateLine() {
+        int wb = waveband();
+        StringBuffer t = new StringBuffer();
+        t.append(context() == CTX_TUNER && (wb == WB_FM || wb == WB_AM) ? '1' : '0');
+        t.append(' ');
+        int k = currentKhz();
+        t.append(band(k) < 0 ? 0 : k);
+        t.append('\n');
+        return t.toString();
+    }
+
+    void publishState() {
+        String t = stateLine();
+        if (t.equals(lastState)) return;
+        if (write(STATE, t)) {
+            lastState = t;
+            Log.i2("aaradio: state ", t.trim());
         }
     }
 
