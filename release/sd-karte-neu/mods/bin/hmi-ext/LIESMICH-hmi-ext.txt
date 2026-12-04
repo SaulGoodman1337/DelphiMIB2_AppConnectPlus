@@ -45,3 +45,7 @@ Erweiterung zuerst wie die UKW-Taste der VW-Radiokachel auf den Tuner
 (ASLRadioAPI.activateWaveband(1)), wartet bis UKW aktiv ist (max. 4 s) und
 stellt dann den Sender ein. Der Ton kommt dann vom VW-Tuner. Log-Zeilen
 "aaradio: switch VW source ..." und "aaradio: tune ... context=1 waveband=1".
+
+aaradio v3 (ab 04.12.2026, passend zu RC52): UKW und Mittelwelle. Die VW-Speichertasten
+werden als AA-Favoriten gemeldet (/ramdisk/sdmods/aa_radio.fav), Sendertipp auch auf MW
+(schaltet den VW-Tuner auf MW), Favorit setzen/entfernen aus AA.
