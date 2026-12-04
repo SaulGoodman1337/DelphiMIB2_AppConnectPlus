@@ -23,7 +23,7 @@ public final class HostTest {
     }
 
     public static void main(String[] a) throws Exception {
-        String cfg = "log=1\nremap=1\nkey_method=7\n"
+        String cfg = "log=1\nremap=1\nlong=0\nkey_method=7\n"
             + "1:1 = screen      # MEDIA\n"
             + "4:50 = voice\n"
             + "4:53 = phone nocall\n"
@@ -82,6 +82,23 @@ public final class HostTest {
         Component.AA.before("DSIAndroidAuto2Listener", 0, 1, new Object[] { Boolean.TRUE, new Integer(1) });
         Component.KEYS.cfg = Config.parse("remap=0\nkey_method=7\n1:1 = screen\n");
         check(key(1, 1, 1) && key(1, 1, 0), "remap=0 passes");
+        // long=1 (default): short press -> rule on release, long press -> original VW key
+        check(Config.parse("").longVw && !Config.parse("long=0\n").longVw, "long default on, long=0 off");
+        Config r = Config.parse("remap=1\nkey_method=7\nx:15 = radio\n1:1 = screen\n4:46 = vw:1:4\n");
+        check(r.n == 3 && r.act[0][0] == Config.A_RADIO && r.find(13, 15) == 0, "radio action parsed, RADIO 13:15");
+        Component.KEYS.cfg = r;
+        check(!key(1, 1, 1), "long=1: press held back");
+        check(!key(1, 1, 0), "long=1: short release runs rule, swallowed");
+        check(!key(1, 1, 1), "long=1: second press held back");
+        Object[] lp = k(1, 1, 3);
+        check(Component.KEYS.before("t", 0, 7, lp), "long=1: KST_LONGPRESSED goes to VW");
+        check(((Integer) lp[2]).intValue() == 1 && ((Integer) lp[1]).intValue() == 1, "long=1: delivered as press of the original key");
+        check(key(1, 1, 4), "long=1: further long state to VW");
+        check(key(1, 1, 0), "long=1: release after long press to VW");
+        check(!key(1, 1, 1) && !key(1, 1, 0), "long=1: next short press is ours again");
+        Object[] vw = k(4, 46, 1);
+        check(Component.KEYS.before("t", 0, 7, vw) && ((Integer) vw[1]).intValue() == 4, "long=1: vw rule still plain remap");
+        Component.KEYS.before("t", 0, 7, k(4, 46, 0));
         // bad args never throw
         check(Component.KEYS.before("t", 0, 7, new Object[] { "a", null, null, null, null }), "garbage passes");
         System.out.println("aakeys host test: " + (checks - fails) + "/" + checks + " ok");
