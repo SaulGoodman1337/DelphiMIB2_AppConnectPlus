@@ -2,25 +2,58 @@ package aaradio;
 
 import org.dsi.ifc.radio.Station;
 
-/** Host test: list format, MHz strings, request parsing. */
+/** Host test: list format, MHz strings, request parsing, held-back tune/preset. */
 public final class HostTest {
     static int n;
     static void eq(String what, Object a, Object b) {
         if (!a.equals(b)) throw new AssertionError(what + ": " + a + " != " + b);
         n++;
     }
+    static Integer I(int v) { return new Integer(v); }
     public static void main(String[] x) {
         eq("mhz", Component.mhz(98400), "98.4");
         eq("mhz2", Component.mhz(101000), "101");
         eq("mhz3", Component.mhz(87550), "87.55");
-        Station a = new Station(), b = new Station(), c = new Station();
+        Station a = new Station(), b = new Station(), c = new Station(), d = new Station();
         a.frequency = 98400; a.name = "SWR3    ";
         b.frequency = 101300000L; b.name = "Bayern\n3";
         c.frequency = 1440; c.name = "AM";
-        eq("list", Component.format(new Station[] { a, null, b, c }), "98400 SWR3\n101300 Bayern 3\n");
-        eq("count", new Integer(Component.count("1 a\n2 b\n")), new Integer(2));
-        eq("int", new Integer(Component.toInt("98400")), new Integer(98400));
-        eq("int bad", new Integer(Component.toInt("98x")), new Integer(-1));
+        d.frequency = 50; d.name = "bad";
+        eq("list", Component.format(new Station[] { a, null, b, c, d }), "98400 SWR3\n101300 Bayern 3\n1440 AM\n");
+        eq("list null", Component.format(null), "");
+        eq("presets null", Component.formatPresets(null), "");
+        eq("count", I(Component.count("1 a\n2 b\n")), I(2));
+        eq("int", I(Component.toInt("98400")), I(98400));
+        eq("int bad", I(Component.toInt("98x")), I(-1));
+        eq("band fm", I(Component.band(98400)), I(1));
+        eq("band am", I(Component.band(1440)), I(0));
+        eq("band lw", I(Component.band(153)), I(0));
+        eq("band none", I(Component.band(50000)), I(-1));
+        eq("khz hz", I(Component.khz(98400000L)), I(98400));
+        /* on the host there is no HMI: context/waveband unknown -> not ready,
+           tune is held back and released on timeout without throwing */
+        eq("ready", Boolean.valueOf(Component.tunerReady(1)), Boolean.FALSE);
+        Component k = new Component();
+        k.request("1 tune 98400");
+        eq("held", I(k.pendingKhz()), I(98400));
+        k.pending(System.currentTimeMillis());
+        eq("still held", I(k.pendingKhz()), I(98400));
+        k.pending(System.currentTimeMillis() + Component.WAIT_MS + 1);
+        eq("released", I(k.pendingKhz()), I(0));
+        k.request("2 source 1");
+        eq("source no tune", I(k.pendingKhz()), I(0));
+        k.request("3 tune 1440");
+        eq("AM held", I(k.pendingKhz()), I(1440));
+        k.pending(System.currentTimeMillis() + Component.WAIT_MS + 1);
+        k.request("4 tune 50000");
+        eq("bad ignored", I(k.pendingKhz()), I(0));
+        k.request("5 fav 98400");
+        eq("fav held", I(k.favKhz()), I(98400));
+        k.favPending(System.currentTimeMillis() + Component.FAV_WAIT_MS + 1);
+        eq("fav timeout", I(k.favKhz()), I(0));
+        k.request("6 fav 98400");
+        k.request("7 unfav 98400");
+        eq("unfav cancels", I(k.favKhz()), I(0));
         System.out.println("aaradio host test: " + n + " checks ok");
     }
 }
