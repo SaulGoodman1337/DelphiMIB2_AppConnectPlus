@@ -103,7 +103,14 @@ class VzeAutoService : Service() {
         fun speedFromOsm(): Int = LimitService.current?.toIntOrNull()?.takeIf { it in 5..250 } ?: 0
 
         fun start(c: Context, why: String) {
-            if (running || !Prefs.vzeAuto || !Prefs.vzeArmed || Prefs.obdDevice.isEmpty()) return
+            if (running) return
+            val why2 = when {
+                !Prefs.vzeAuto -> "Schalter „VZE automatisch“ aus"
+                !Prefs.vzeArmed -> "VZE nicht scharf geschaltet"
+                Prefs.obdDevice.isEmpty() -> "kein MX+ gewählt"
+                else -> null
+            }
+            if (why2 != null) { AppLog.log("VZE auto: kein Start ($why) – $why2"); return }
             try {
                 c.startForegroundService(Intent(c, VzeAutoService::class.java))
                 AppLog.log("VZE auto: Start ($why)")
