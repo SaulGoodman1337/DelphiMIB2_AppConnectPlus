@@ -4,9 +4,15 @@ import aahmi.Log;
 import de.vw.mib.asl.api.radio.ASLRadioFactory;
 import de.vw.mib.asl.api.radio.ASLRadioTargetIds;
 import de.vw.mib.asl.framework.api.entertainmentmanager.ASLEntertainmentmanagerFactory;
-import de.vw.mib.asl.internal.radio.RadioCurrentWaveband;
 import de.vw.mib.asl.framework.api.framework.ASLFrameworkFactory;
+import de.vw.mib.asl.internal.radio.RadioCurrentWaveband;
+import de.vw.mib.asl.internal.radio.RadioData;
+import de.vw.mib.asl.internal.radio.amfm.common.AmFmStation;
+import de.vw.mib.asl.internal.radio.amfm.lists.AmFmStationListAM;
 import de.vw.mib.asl.internal.radio.amfm.lists.AmFmStationListFM;
+import de.vw.mib.asl.internal.radio.amfm.presets.AmFmPreset;
+import de.vw.mib.asl.internal.radio.amfm.presets.AmFmPresetApi;
+import de.vw.mib.asl.internal.radio.amfm.presets.AmFmPresetList;
 import de.vw.mib.genericevents.EventGeneric;
 import de.vw.mib.genericevents.GenericEvents;
 import java.io.File;
@@ -15,49 +21,69 @@ import java.io.FileOutputStream;
 import org.dsi.ifc.radio.Station;
 
 /**
- * VW tuner bridge for the AA radio channel (RC34 radio=2).
+ * VW tuner bridge for the AA radio channel (RC34 radio=2, RC51/RC52 radio=3).
  *
- * Station list: the FM list the VW HMI keeps (AmFmStationListFM
- * .currentFmStationList, read only) goes to /ramdisk/sdmods/aa_radio.list,
- * one line "<kHz> <name>", rewritten only when it changes (tmp + rename).
+ * Files (all on the RAM disk, written with tmp + rename, only on change):
+ *   /ramdisk/sdmods/aa_radio.list  station list FM + AM (MW/LW), "<kHz> <name>",
+ *       from AmFmStationListFM/AM.current*StationList (read only).
+ *   /ramdisk/sdmods/aa_radio.fav   the VW presets (Speicherplaetze) FM + AM,
+ *       "<kHz> <name>", from AmFmPresetApi.getList(1 FM / 0 AM) (read only).
+ *       RC52 shows them as AA favorites.
+ *   /ramdisk/sdmods/aa_radio.req   written by the AA blob, one line
+ *       "<n> <verb> <value>", truncated on every request:
+ *         tune <kHz>    tune FM (87500..108000) or AM (144..30000)
+ *         fav <kHz>     store that station on the first free VW preset
+ *         unfav <kHz>   delete every VW preset with that frequency
+ *         source <x>    only switch the VW source to tuner FM
  *
- * Tuning: RC34 writes /ramdisk/sdmods/aa_radio.req ("<n> tune <kHz>",
- * truncated on every request). A new request is handed to the AM/FM target
- * exactly like a speech command "tune to 98.4": HMI event 1073743036 with
- * the frequency in MHz as string 0, sent to ASLRadioTargetIds
- * .ASL_RADIO_HSMTARGET_AMFM (StateAmFmActive -> tuneFrequencyTriggered
- * BySpeechControl -> AmFmDsiApi.selectStation). The event runs in the radio
- * target's own thread; nothing here touches DSI or persistence directly.
- * The VW path accepts it only while the current waveband is FM and the
- * frequency is a multiple of 100 kHz.
+ * Sound (v2): the AA radio only shows stations; the sound comes from the VW
+ * tuner. If the VW source is not the tuner on the needed waveband, the
+ * component first does what the VW radio tile buttons do:
+ * ASLRadioFactory.getRadioApi().activateWaveband(1 FM / 0 AM)
+ * (TunerTileLAdapter, entertainment manager weakRequest, context C0_TUNER=1).
+ * The tune is held back until context 1 + the waveband are up for 400 ms
+ * (max 4 s, then sent anyway).
  *
- * Audio (v2, 2026-12-04): the AA radio only shows stations; the sound has to
- * come from the VW tuner. If the VW source is not the tuner on FM when a
- * tune request arrives (normally it is "Android Auto", context 8), the
- * component first does exactly what the FM button of the VW radio tile does:
- * ASLRadioFactory.getRadioApi().activateWaveband(1) (-> entertainment
- * manager weakRequest, context C0_TUNER=1, waveband FM=1). The tune event is
- * held back until the tuner context is active and the waveband is FM (max
- * 4 s, then it is sent anyway), plus 400 ms settle time. "source <x>" only
- * switches to FM; other verbs (mute) are logged.
+ * Tuning: HMI event 1073743036 to ASL_RADIO_HSMTARGET_AMFM, string 0 = the
+ * frequency like a speech command (StateAmFmActive
+ * .tuneFrequencyTriggeredBySpeechControl: FM "98.4" = Float * 1000, AM "1440"
+ * = Integer kHz) -> AmFmDsiApi.selectStation.
+ *
+ * Presets (v3), both handled by AmFmPresetTarget in the radio's own thread:
+ *   store:  1073743012 to ASL_RADIO_HSMTARGET_AMFM (StateAmFmActive:
+ *           AmFmPresetApi.setFreezedStation(current station), as on a long
+ *           press of a preset button), then 1073743071
+ *           ASL_RADIO_STORE_CURRENT_STATION_PRESET, int 0 = preset index,
+ *           to AmFmPresetApi.getTarget(). Only when the current VW station is
+ *           the wanted frequency (waits for a pending tune).
+ *   delete: 1073743004 ASL_RADIO_DELETE_PRESET, int 0 = waveband (0 AM,
+ *           1 FM), int 1 = preset index.
+ * Editing a favorite = delete + store; renaming does not exist in the VW
+ * radio (names come from RDS) nor in the AA radio API.
  */
 public final class Component implements Runnable {
     static final String REQ = "/ramdisk/sdmods/aa_radio.req";
     static final String LIST = "/ramdisk/sdmods/aa_radio.list";
+    static final String FAV = "/ramdisk/sdmods/aa_radio.fav";
     static final int EV_TUNE_FREQUENCY = 1073743036;
-    static final int FM_LO = 87500, FM_HI = 108000;
-    static final int CTX_TUNER = 1, WB_FM = 1;
-    static final long WAIT_MS = 4000, SETTLE_MS = 400;
-
-    private int pendingKhz;             /* tune held back until tuner/FM is up */
-    private long pendingUntil, readySince;
+    static final int EV_FREEZE_CURRENT = 1073743012;
+    static final int EV_STORE_PRESET = 1073743071;
+    static final int EV_DELETE_PRESET = 1073743004;
+    static final int FM_LO = 87500, FM_HI = 108000, AM_LO = 144, AM_HI = 30000;
+    static final int CTX_TUNER = 1, WB_AM = 0, WB_FM = 1;
+    static final long WAIT_MS = 4000, SETTLE_MS = 400, FAV_WAIT_MS = 6000;
 
     private String lastReq;
     private String lastList;
+    private String lastFav;
     private int fails;
+    private int pendingKhz;             /* tune held back until tuner + waveband are up */
+    private long pendingUntil, readySince;
+    private int favKhz;                 /* store held back until the station is current */
+    private long favUntil;
 
     public void run() {
-        Log.i("aaradio v2 running (tuner source switch)");
+        Log.i("aaradio v3 running (tuner source, AM, presets)");
         lastReq = read(REQ);            /* never replay a request from before this start */
         long nextList = 0;
         for (;;) {
@@ -73,9 +99,11 @@ public final class Component implements Runnable {
                 }
                 long now = System.currentTimeMillis();
                 if (pendingKhz != 0) pending(now);
+                if (favKhz != 0 && pendingKhz == 0) favPending(now);
                 if (now >= nextList) {
                     nextList = now + 2000;
                     publishList();
+                    publishFav();
                 }
             } catch (Throwable e) {
                 if (fails++ < 20) Log.w("aaradio", e);
@@ -94,33 +122,50 @@ public final class Component implements Runnable {
         String verb = line.substring(a + 1, b);
         int v = toInt(line.substring(b + 1).trim());
         if (verb.equals("source")) {
-            if (!tunerReady()) activateFm(line);
+            if (!tunerReady(WB_FM)) activate(WB_FM, line);
             return;
         }
-        if (!verb.equals("tune")) {
+        int wb = band(v);
+        if (wb < 0) {
+            Log.i2("aaradio: no AM/FM frequency ", line);
+            return;
+        }
+        if (verb.equals("tune")) {
+            if (tunerReady(wb)) {
+                pendingKhz = 0;
+                tune(v);
+                return;
+            }
+            activate(wb, line);
+            pendingKhz = v;
+            pendingUntil = System.currentTimeMillis() + WAIT_MS;
+            readySince = 0;
+        } else if (verb.equals("fav")) {
+            favKhz = v;
+            favUntil = System.currentTimeMillis() + FAV_WAIT_MS;
+            favPending(System.currentTimeMillis());
+        } else if (verb.equals("unfav")) {
+            if (favKhz == v) favKhz = 0;
+            deletePresets(v);
+        } else {
             Log.i2("aaradio: ignored ", line);
-            return;
         }
-        if (v < FM_LO || v > FM_HI) {
-            Log.i2("aaradio: not FM ", line);
-            return;
-        }
-        if (tunerReady()) {
-            pendingKhz = 0;
-            tune(v);
-            return;
-        }
-        activateFm(line);
-        pendingKhz = v;
-        pendingUntil = System.currentTimeMillis() + WAIT_MS;
-        readySince = 0;
     }
 
     int pendingKhz() { return pendingKhz; }
+    int favKhz() { return favKhz; }
 
-    /** Held-back tune: send once tuner + FM are up for SETTLE_MS, or on timeout. */
+    /** 1 FM, 0 AM, -1 neither */
+    static int band(int khz) {
+        if (khz >= FM_LO && khz <= FM_HI) return WB_FM;
+        if (khz >= AM_LO && khz <= AM_HI) return WB_AM;
+        return -1;
+    }
+
+    /** Held-back tune: send once tuner + waveband are up for SETTLE_MS, or on timeout. */
     void pending(long now) {
-        if (tunerReady()) {
+        int wb = band(pendingKhz);
+        if (tunerReady(wb)) {
             if (readySince == 0) readySince = now;
             if (now - readySince < SETTLE_MS) return;
         } else if (now < pendingUntil) {
@@ -133,8 +178,25 @@ public final class Component implements Runnable {
         tune(k);
     }
 
-    static boolean tunerReady() {
-        return context() == CTX_TUNER && waveband() == WB_FM;
+    /** Held-back preset store: only when the VW station is the wanted one. */
+    void favPending(long now) {
+        int k = favKhz, wb = band(k);
+        if (tunerReady(wb) && currentKhz() == k) {
+            favKhz = 0;
+            storePreset(k, wb);
+        } else if (now >= favUntil) {
+            favKhz = 0;
+            StringBuffer m = new StringBuffer("aaradio: preset not stored, VW station ");
+            m.append(currentKhz());
+            m.append(" is not ");
+            m.append(k);
+            m.append(' ');
+            Log.i(state(m.toString()));
+        }
+    }
+
+    static boolean tunerReady(int wb) {
+        return context() == CTX_TUNER && waveband() == wb;
     }
 
     static int context() {
@@ -153,6 +215,14 @@ public final class Component implements Runnable {
         }
     }
 
+    static int currentKhz() {
+        try {
+            return khz(RadioData.getAmfmDatabase().getCurrentStation().getFrequency());
+        } catch (Throwable e) {
+            return -1;
+        }
+    }
+
     static String state(String head) {
         StringBuffer m = new StringBuffer(head);
         m.append("context=");
@@ -162,33 +232,109 @@ public final class Component implements Runnable {
         return m.toString();
     }
 
-    /** Same call as the FM button of the VW radio tile (TunerTileLAdapter). */
-    static void activateFm(String why) {
+    /** Same call as the FM/AM buttons of the VW radio tile (TunerTileLAdapter). */
+    static void activate(int wb, String why) {
         try {
-            Log.i(state("aaradio: switch VW source to tuner FM, before: "));
-            ASLRadioFactory.getRadioApi().activateWaveband(WB_FM);
-            Log.i2("aaradio: activateWaveband(1) sent for ", why);
+            Log.i(state(wb == WB_FM ? "aaradio: switch VW source to tuner FM, before: "
+                                    : "aaradio: switch VW source to tuner AM, before: "));
+            ASLRadioFactory.getRadioApi().activateWaveband(wb);
+            Log.i2("aaradio: activateWaveband sent for ", why);
         } catch (Throwable e) {
-            Log.w("aaradio activateFm", e);
+            Log.w("aaradio activate", e);
         }
     }
 
+    static EventGeneric event(int target, int id) throws Exception {
+        GenericEvents ge = ASLFrameworkFactory.getASLFrameworkAPI().getServices().getGenericEvents();
+        EventGeneric ev = ge.getEventFactory().newEvent();
+        ev.setReceiverTargetId(target);
+        ev.setReceiverEventId(id);
+        return ev;
+    }
+
+    static void send(EventGeneric ev) throws Exception {
+        ASLFrameworkFactory.getASLFrameworkAPI().getServices().getGenericEvents().getEventDispatcher().sendSafe(ev);
+    }
+
     static void tune(int khz) {
-        String mhz = mhz(khz);
+        String f = band(khz) == WB_FM ? mhz(khz) : String.valueOf(khz);
         try {
-            GenericEvents ge = ASLFrameworkFactory.getASLFrameworkAPI().getServices().getGenericEvents();
-            EventGeneric ev = ge.getEventFactory().newEvent();
-            ev.setReceiverTargetId(ASLRadioTargetIds.ASL_RADIO_HSMTARGET_AMFM);
-            ev.setReceiverEventId(EV_TUNE_FREQUENCY);
-            ev.setString(0, mhz);
-            ge.getEventDispatcher().sendSafe(ev);
+            EventGeneric ev = event(ASLRadioTargetIds.ASL_RADIO_HSMTARGET_AMFM, EV_TUNE_FREQUENCY);
+            ev.setString(0, f);
+            send(ev);
             StringBuffer m = new StringBuffer("aaradio: tune ");
-            m.append(mhz);
+            m.append(f);
             m.append(' ');
-            Log.i(state(m.toString()).concat(" (want context=1 waveband=1)"));
+            Log.i(state(m.toString()));
         } catch (Throwable e) {
             Log.w("aaradio tune", e);
         }
+    }
+
+    static AmFmPreset[] presets(int wb) {
+        try {
+            AmFmPresetList l = AmFmPresetApi.getList(wb);
+            return l == null ? null : l.getPresets();
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    /** index of the first empty preset, -1 if all are used */
+    static int freePreset(AmFmPreset[] p) {
+        if (p == null) return -1;
+        for (int i = 0; i < p.length; i++) if (p[i] != null && p[i].isEmpty()) return p[i].getIndex();
+        return -1;
+    }
+
+    static void storePreset(int k, int wb) {
+        AmFmPreset[] p = presets(wb);
+        for (int i = 0; p != null && i < p.length; i++)
+            if (p[i] != null && !p[i].isEmpty() && khz(p[i].getFrequency()) == k) {
+                Log.i2("aaradio: already a preset ", String.valueOf(k));
+                return;
+            }
+        int idx = freePreset(p);
+        StringBuffer m = new StringBuffer("aaradio: store preset ");
+        m.append(k);
+        m.append(" on index ");
+        m.append(idx);
+        if (idx < 0) {
+            m.append(" -> all presets used, nothing stored");
+            Log.i(m.toString());
+            return;
+        }
+        try {
+            send(event(ASLRadioTargetIds.ASL_RADIO_HSMTARGET_AMFM, EV_FREEZE_CURRENT));
+            EventGeneric ev = event(AmFmPresetApi.getTarget().getTargetId(), EV_STORE_PRESET);
+            ev.setInt(0, idx);
+            send(ev);
+            Log.i(m.toString());
+        } catch (Throwable e) {
+            Log.w("aaradio store", e);
+        }
+    }
+
+    static void deletePresets(int k) {
+        int wb = band(k), n = 0;
+        AmFmPreset[] p = presets(wb);
+        for (int i = 0; p != null && i < p.length; i++) {
+            if (p[i] == null || p[i].isEmpty() || khz(p[i].getFrequency()) != k) continue;
+            try {
+                EventGeneric ev = event(AmFmPresetApi.getTarget().getTargetId(), EV_DELETE_PRESET);
+                ev.setInt(0, wb);
+                ev.setInt(1, p[i].getIndex());
+                send(ev);
+                n++;
+            } catch (Throwable e) {
+                Log.w("aaradio delete", e);
+            }
+        }
+        StringBuffer m = new StringBuffer("aaradio: delete preset ");
+        m.append(k);
+        m.append(" count=");
+        m.append(n);
+        Log.i(m.toString());
     }
 
     /** 98400 -> "98.4", 98450 -> "98.45" (speech path: Float * 1000) */
@@ -208,10 +354,17 @@ public final class Component implements Runnable {
         return s.toString();
     }
 
+    /** Hz -> kHz, just in case a value comes in Hz */
+    static int khz(long f) {
+        if (f > 1000000L) f /= 1000L;
+        return (int) f;
+    }
+
     void publishList() {
-        Station[] l = AmFmStationListFM.currentFmStationList;
-        if (l == null) return;
-        String t = format(l);
+        Station[] fm = AmFmStationListFM.currentFmStationList;
+        Station[] am = AmFmStationListAM.currentAmStationList;
+        if (fm == null && am == null) return;
+        String t = format(fm).concat(format(am));
         if (t.length() == 0 || t.equals(lastList)) return;
         if (write(LIST, t)) {
             lastList = t;
@@ -221,20 +374,44 @@ public final class Component implements Runnable {
         }
     }
 
+    void publishFav() {
+        AmFmPreset[] fm = presets(WB_FM), am = presets(WB_AM);
+        if (fm == null && am == null) return;
+        String t = formatPresets(fm).concat(formatPresets(am));
+        if (t.equals(lastFav)) return;
+        if (write(FAV, t)) {
+            lastFav = t;
+            StringBuffer m = new StringBuffer("aaradio: presets ");
+            m.append(count(t));
+            Log.i(m.toString());
+        }
+    }
+
     static String format(Station[] l) {
         StringBuffer s = new StringBuffer();
-        for (int i = 0; i < l.length; i++) {
+        for (int i = 0; l != null && i < l.length; i++) {
             Station st = l[i];
             if (st == null) continue;
-            long f = st.frequency;
-            if (f > 1000000L) f /= 1000L;          /* Hz -> kHz, just in case */
-            if (f < FM_LO || f > FM_HI) continue;
-            s.append(f);
-            s.append(' ');
-            s.append(clean(st.name));
-            s.append('\n');
+            line(s, khz(st.frequency), st.name);
         }
         return s.toString();
+    }
+
+    static String formatPresets(AmFmPreset[] p) {
+        StringBuffer s = new StringBuffer();
+        for (int i = 0; p != null && i < p.length; i++) {
+            if (p[i] == null || p[i].isEmpty()) continue;
+            line(s, khz(p[i].getFrequency()), p[i].getName());
+        }
+        return s.toString();
+    }
+
+    static void line(StringBuffer s, int f, String name) {
+        if (band(f) < 0) return;
+        s.append(f);
+        s.append(' ');
+        s.append(clean(name));
+        s.append('\n');
     }
 
     static String clean(String n) {
