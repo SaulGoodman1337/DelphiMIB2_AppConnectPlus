@@ -41,6 +41,9 @@ object BapSign {
         # Fkt 0x10 RoadSigns, 120 Byte = 3 Schilder x 40 Byte [Typ, Wert, Zusatz, 37x 00]
         # Typ 01 = Tempolimit, Wert = km/h (50 -> 32)
         BAP 4 10 01 {SPD} 00
+        # GetAll-Antwortformat: 0 Daten am Stück, 1 [Fkt][Länge][Daten] (1.0.21: Schild sichtbar
+        # erst nach Variante 1), 2/3 mit Heartbeat, 4 Einzel-Status
+        GETALL 1
         # Antworten für "Kamera spielen": ANTWORT <Funktion> <Daten>
         # Längen aus der Kamera-FW (FD_1DATA 0x9AC8): 0D=1 0E=1 0F=1 10=120 11=2 12=1 13=1
         ANTWORT 0D 01
@@ -112,7 +115,7 @@ object BapSign {
         for ((n, rawLine) in template.lines().withIndex()) {
             val line = rawLine.substringBefore('#').trim()
             if (line.isEmpty()) continue
-            if (line.startsWith("ANTWORT", true)) continue   // nur für "Kamera spielen"
+            if (line.startsWith("ANTWORT", true) || line.startsWith("GETALL", true)) continue   // nur für "Kamera spielen"
             if (line.startsWith("BAP", true)) {
                 val t = line.split(Regex("\\s+"))
                 if (t.size < 3) throw TemplateError("Zeile ${n + 1}: BAP <Opcode> <Funktion> <Daten> erwartet")
@@ -213,6 +216,12 @@ object BapSign {
         }
         return m
     }
+
+    /** GETALL-Zeile der Vorlage (0..4), sonst null. */
+    fun getAllFromTemplate(template: String): Int? = template.lines()
+        .map { it.substringBefore('#').trim() }
+        .firstOrNull { it.startsWith("GETALL", true) }
+        ?.split(Regex("\\s+"))?.getOrNull(1)?.toIntOrNull()?.takeIf { it in 0..4 }
 
     /** Eigenschaften (Fkt >= 0x0D) in Funktionsreihenfolge. */
     fun props(ans: Map<Int, IntArray>): List<Int> = ans.keys.filter { it >= 0x0D }.sorted()

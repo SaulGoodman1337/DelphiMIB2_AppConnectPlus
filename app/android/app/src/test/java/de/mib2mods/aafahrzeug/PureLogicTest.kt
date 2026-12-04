@@ -125,6 +125,8 @@ class PureLogicTest {
         assertEquals(128, BapSign.getAllVariant(2, ans)!!.size)
         assertEquals(144, BapSign.getAllVariant(3, ans)!!.size)
         assertNull(BapSign.getAllVariant(4, ans))
+        assertEquals(1, BapSign.getAllFromTemplate(BapSign.DEFAULT_TEMPLATE))
+        assertNull(BapSign.getAllFromTemplate("ANTWORT 0F 00"))
         assertEquals("0D 01 01 0E 01 00", BapSign.getAllVariant(1, ans)!!.copyOfRange(0, 6).joinToString(" ") { "%02X".format(it) })
         assertNull(BapSign.check(BapSign.DEFAULT_TEMPLATE))
         assertNotNull(BapSign.check("17332110 ZZ"))
