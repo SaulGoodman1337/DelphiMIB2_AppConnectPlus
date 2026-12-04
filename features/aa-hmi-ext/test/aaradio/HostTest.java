@@ -54,6 +54,15 @@ public final class HostTest {
         k.request("6 fav 98400");
         k.request("7 unfav 98400");
         eq("unfav cancels", I(k.favKhz()), I(0));
+        Component m = new Component();
+        m.request("1 mute 0");
+        eq("play without station: no tune", I(m.pendingKhz()), I(0));
+        m.request("2 tune 104700");
+        m.pending(System.currentTimeMillis() + Component.WAIT_MS + 1);
+        m.request("3 mute 1");
+        eq("pause: nothing", I(m.pendingKhz()), I(0));
+        m.request("4 mute 0");
+        eq("play retunes last station", I(m.pendingKhz()), I(104700));
         System.out.println("aaradio host test: " + n + " checks ok");
     }
 }
