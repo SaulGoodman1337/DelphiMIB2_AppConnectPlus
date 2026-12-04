@@ -3,12 +3,19 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 03.12.2026, 23:00 – aktuelle Pakete
+Stand 04.12.2026, 07:09 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-04 07:09  gesamttest: RC51-AA6V neuer Standard, RC50-AA6U Rueckfall, RC49 entfernt
+  - AA: mods/bin/aa/AndroidAuto.RC51-AA6V (sha 7914c262...1e60), Schalter AA_RC51.
+    RC51 = RC50 + Radio-Schnittstelle v2 (Android Auto ab 16.2): Bandgruppe UKW,
+    Senderliste, Favoriten (Herz), aktueller Sender.
+  - mods/config/aa.cfg: radio=3 (neu). Rest wie bisher (pace=0, jitter=1).
+  - GEM-Menue: Radio-Dienst kennt jetzt Wert 3 ("v2 fuer AA ab 16.2").
+  - Rueckfall: mods/config/schalter/AA_RC51 loeschen -> RC50.
 2026-12-03 23:00  gesamttest: Kompaktanzeige (aakompakt) komplett ausgebaut
   - Daniel 03.12. 22:55: "Kannst du komplett ausbauen. Das ist so in der Form Quatsch."
     Entfernt: mods/bin/aakompakt/, mods/config/aakompakt.cfg, boot.sh-Startzeile, GEM-Seiten
