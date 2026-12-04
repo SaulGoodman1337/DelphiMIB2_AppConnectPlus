@@ -419,6 +419,8 @@ object VzeMx {
             var lastRx = 0L
             var reqForCand = 0
             var getAllCount = 0
+            var lastSign = 0L
+            var signToggle = false
             val fctList = (BapSign.SUPPORTED_FCTS + ans.keys).distinct().sorted()
             AppLog.log("VZE: FunctionList ${fctList.joinToString { "%02X".format(it) }}, Antworten ${ans.entries.joinToString { "%02X=".format(it.key) + GatewayRouting.hex(it.value, " ") }}")
             val end = System.currentTimeMillis() + ms
@@ -481,6 +483,17 @@ object VzeMx {
                             }
                         }
                     }
+                }
+                if (pending.isEmpty() && accepted != null && getAllCount > 0 && ans[0x10] != null &&
+                    System.currentTimeMillis() - lastSign > 6000) {
+                    // Wie die Kamera: neues Schild als eigene Status-Nachricht auf Fkt 0x10.
+                    // Abwechselnd Tempo und Tempo+10, damit eine Änderung sichtbar wird.
+                    lastSign = System.currentTimeMillis()
+                    val d = ans.getValue(0x10).copyOf()
+                    if (d[0] == 0x01 && signToggle) d[1] = (d[1] + 10) and 0xFF
+                    signToggle = !signToggle
+                    AppLog.log("VZE: Schild senden (Status Fkt 10): " + GatewayRouting.hex(d.copyOfRange(0, 3), " ") + " + ${d.size - 3}x 00")
+                    pending = st(0x10, d)
                 }
                 if (pending.isEmpty()) {
                     val now = System.currentTimeMillis()
