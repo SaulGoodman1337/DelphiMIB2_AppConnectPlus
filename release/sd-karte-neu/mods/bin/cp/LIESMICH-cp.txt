@@ -1,0 +1,23 @@
+CP1 – CarPlay optimiert (MIB2 Delphi, P0879D)
+=============================================
+Stand 30.11.2026. Am PC geprueft (Emulation 12/12), noch NICHT am Radio getestet.
+
+Was es macht (alles nur im RAM, Ruecknahme per GEM oder Karte ziehen):
+  fps=60     CarPlay meldet dem iPhone 60 statt 30 Bilder/s (CarPlay.CP60, ein Byte).
+  vsync=0    Bild sofort zeigen. Wichtig bei CarPlay: Empfang, Dekodieren und Anzeige laufen
+             in EINEM Thread. Mit dem Original wartet jedes Bild bis zu 16,7 ms auf den
+             Bildwechsel und blockiert so den Empfang (60 fps waeren so kaum moeglich).
+  buffers=3  drei statt zwei Bildpuffer.
+  copy=3     NEON-Kopie des Bildes (am Radio mit AA bestaetigt: 2,1 statt 3,8 ms).
+  prio=21    Bild-Thread SCHED_RR 21 statt 13.
+  rxprio=1   Audio-Empfang 14 -> 22, Zeitabgleich 15 -> 23 (bleiben ueber dem Bild-Thread).
+  profile=1  mods/log/cp-profile.log: je Sekunde n (Bilder), dec/cpy/post (us), gap.
+             Kopfzeile "# cfg ... -> vsync_rc buf rc prio tid old rc": rc 0 = angenommen.
+
+Einschalten: Schalter mods/ENABLE_CP + einmalig mods/INSTALL_CP_STARTER (im Gesamttest an).
+  Der Installer benennt /extbin/apps/bin/CarPlay in CarPlay.oem um und setzt den Starter ein
+  (CarPlay ist keine AP-geschuetzte Datei). Ohne Karte/ENABLE_CP laeuft das Original.
+  Startet CarPlay in einem Boot mehr als 4 Mal, nimmt der Starter das Original (cp-starter.log).
+GEM: MENU 10 s -> AA-Mods -> CarPlay (alle Werte, neu starten, Logs, Starter an/aus).
+Ruecknahme komplett: GEM "CarPlay-Starter entfernen" oder mods/UNINSTALL_CP_STARTER, Neustart.
+Test: iPhone verbinden, Karte scrollen, danach cp-profile.log und cp-starter.log schicken.
