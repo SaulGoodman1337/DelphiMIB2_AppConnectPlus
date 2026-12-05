@@ -100,7 +100,7 @@ public final class CachePreload {
         try {
             OsmTiles osm = new OsmTiles(new File(c.getFilesDir(), "osm"), LimitService::parse);
             List<String> ok = OsmTiles.region(lat, lon, RADIUS_KM * 1000.0);
-            HereTiles here = HereLimit.enabled() ? new HereTiles(new File(c.getFilesDir(), "here"), HereLimit::parseTile) : null;
+            HereTiles here = HereLimit.usable() ? new HereTiles(new File(c.getFilesDir(), "here"), HereLimit::parseTile) : null;
             List<String> hk = here == null ? java.util.Collections.emptyList() : HereTiles.region(lat, lon, RADIUS_KM * 1000.0);
             int total = ok.size() + hk.size();
             int done = 0;
@@ -117,7 +117,8 @@ public final class CachePreload {
                 } catch (Exception e) {
                     failed++;
                     String m = HereLimit.scrub(String.valueOf(e.getMessage()));
-                    if (m.contains("HTTP 401") || m.contains("HTTP 403") || m.contains("HTTP 429")) {
+                    HereGate.error(m, System.currentTimeMillis());
+                    if (HereGate.fatal(m)) {
                         de.mib2mods.aafahrzeug.core.AppLog.log("Vorladen HERE abgebrochen: " + m);
                         done += hk.size() - done;   // skip the remaining HERE tiles, continue with OSM
                         break;
