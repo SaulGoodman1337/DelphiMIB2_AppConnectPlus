@@ -98,6 +98,14 @@ object Prefs {
         get() = sp.getInt("here_cache_days", 30)
         set(v) = sp.edit().putInt("here_cache_days", v).apply()
 
+    /** Feldgroesse fuer gespeicherte HERE-Ergebnisse in Metern (55/110/220) und Autobahn-Automatik. */
+    var hereCellM: Int
+        get() = sp.getInt("here_cell_m", 55)
+        set(v) = sp.edit().putInt("here_cell_m", v).apply()
+    var hereCellAuto: Boolean
+        get() = sp.getBoolean("here_cell_auto", true)
+        set(v) = sp.edit().putBoolean("here_cell_auto", v).apply()
+
     /** Ab diesem Monatsverbrauch (Transaktionen laut HERE-Konto) bis Monatsende nur OSM. */
     var hereLimit: Int
         get() = sp.getInt("here_limit", 25000)

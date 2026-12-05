@@ -43,23 +43,50 @@ final class HereCellCache {
         return String.valueOf((int) Math.round(((bearing % 360) + 360) % 360 / 45.0) % 8);
     }
 
-    static String key(double lat, double lon, double bearing) {
-        return (long) Math.floor(lat / CLAT) + "_" + (long) Math.floor(lon / CLON) + "_" + sector(bearing);
+    /** Cell size factor: 1 = 55 m, 2 = 110 m, 4 = 220 m (Werkzeuge > VZE). */
+    static int sizeFactor(int meters) {
+        return meters >= 200 ? 4 : meters >= 100 ? 2 : 1;
     }
 
-    /** Cached value for the position (null = not cached or expired). Unknown heading also accepts any sector. */
+    /** Factor to use now: the setting, or 4 (220 m) at motorway speed when "Autobahn automatisch groesser" is on. */
+    static int effective(int setting, boolean autoMotorway, double speedMs) {
+        return autoMotorway && speedMs >= 25 ? 4 : setting;   // 25 m/s = 90 km/h
+    }
+
+    private static String base(double lat, double lon, int m) {
+        return (m == 1 ? "" : "m" + m + "_") + (long) Math.floor(lat / (CLAT * m)) + "_" + (long) Math.floor(lon / (CLON * m)) + "_";
+    }
+
+    static String key(double lat, double lon, double bearing) {
+        return key(lat, lon, bearing, 1);
+    }
+
+    static String key(double lat, double lon, double bearing, int m) {
+        return base(lat, lon, m) + sector(bearing);
+    }
+
+    /**
+     * Cached value for the position (null = not cached or expired), smallest cell first (most exact),
+     * then 110 m and 220 m cells. Unknown heading also accepts any sector.
+     */
     synchronized Integer get(double lat, double lon, double bearing, long now) {
-        long[] e = map.get(key(lat, lon, bearing));
-        if (e == null && bearing < 0) {
-            String base = (long) Math.floor(lat / CLAT) + "_" + (long) Math.floor(lon / CLON) + "_";
-            for (int s = 0; s < 8 && e == null; s++) e = map.get(base + s);
+        for (int m : new int[] { 1, 2, 4 }) {
+            long[] e = map.get(key(lat, lon, bearing, m));
+            if (e == null && bearing < 0) {
+                String b = base(lat, lon, m);
+                for (int s = 0; s < 8 && e == null; s++) e = map.get(b + s);
+            }
+            if (e != null && now - e[1] <= MAX_AGE) return (int) e[0];
         }
-        if (e == null || now - e[1] > MAX_AGE) return null;
-        return (int) e[0];
+        return null;
     }
 
     synchronized void put(double lat, double lon, double bearing, int value, long now) {
-        String k = key(lat, lon, bearing);
+        put(lat, lon, bearing, value, now, 1);
+    }
+
+    synchronized void put(double lat, double lon, double bearing, int value, long now, int m) {
+        String k = key(lat, lon, bearing, m);
         long[] old = map.get(k);
         if (old != null && old[0] == value && now - old[1] < Math.min(MAX_AGE / 2, 15L * 24 * 3600_000)) return;   // nothing new
         map.put(k, new long[] { value, now });

@@ -273,7 +273,7 @@ public final class LimitService extends Service implements LocationListener {
                 here = hm.limit;
                 hereSrc = "HERE Kachel " + hm.way.highway.replace("here_", "").toUpperCase(java.util.Locale.ROOT) + ", " + Math.round(hm.dist) + " m";
             } else if (!HereTiles.ENABLED || !ht.covered(l.getLatitude(), l.getLongitude())) {
-                here = HereLimit.get(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : -1, net2);
+                here = HereLimit.get(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : -1, l.hasSpeed() ? l.getSpeed() : 0, net2);
                 if (here != null) hereSrc = "HERE " + HereLimit.status;
             }
         }

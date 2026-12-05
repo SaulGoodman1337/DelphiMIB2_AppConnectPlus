@@ -49,6 +49,16 @@ public final class HereLimit {
 
     /** Current HERE limit near the position (null = none/too old); starts a refresh on the executor if due. */
     static Integer get(double lat, double lon, double bearing, java.util.concurrent.ExecutorService ex) {
+        return get(lat, lon, bearing, 0, ex);
+    }
+
+    /** Cell size factor for storing results now (setting, larger at motorway speed). */
+    static int cellFactor(double speedMs) {
+        de.mib2mods.aafahrzeug.core.Prefs p = de.mib2mods.aafahrzeug.core.Prefs.INSTANCE;
+        return HereCellCache.effective(HereCellCache.sizeFactor(p.getHereCellM()), p.getHereCellAuto(), speedMs);
+    }
+
+    static Integer get(double lat, double lon, double bearing, double speedMs, java.util.concurrent.ExecutorService ex) {
         long now = System.currentTimeMillis();
         if (!enabled()) {
             status = "aus (kein Schluessel)";
@@ -75,7 +85,8 @@ public final class HereLimit {
             qLon = lon;
             qTime = now;
             try {
-                ex.execute(() -> fetch(lat, lon, bearing));
+                final int cf = cellFactor(speedMs);
+                ex.execute(() -> fetch(lat, lon, bearing, cf));
             } catch (Exception e) {
                 busy = false;
             }
@@ -85,6 +96,10 @@ public final class HereLimit {
     }
 
     private static void fetch(double lat, double lon, double bearing) {
+        fetch(lat, lon, bearing, 1);
+    }
+
+    private static void fetch(double lat, double lon, double bearing, int cellFactor) {
         long t0 = System.currentTimeMillis();
         try {
             String url = String.format(Locale.ROOT,
@@ -115,7 +130,7 @@ public final class HereLimit {
             fails = 0;
             requests++;
             HereCellCache cc = cache;
-            if (cc != null) cc.put(lat, lon, bearing, v == null ? HereCellCache.NONE : v, System.currentTimeMillis());
+            if (cc != null) cc.put(lat, lon, bearing, v == null ? HereCellCache.NONE : v, System.currentTimeMillis(), cellFactor);
             value = v;
             vLat = lat;
             vLon = lon;

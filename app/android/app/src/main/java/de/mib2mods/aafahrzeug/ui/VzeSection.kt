@@ -214,6 +214,20 @@ fun VzeSection() {
                 }
             }
         }
+        if (hk.isNotBlank()) {
+            var cellM by remember { mutableStateOf(Prefs.hereCellM) }
+            var cellAuto by remember { mutableStateOf(Prefs.hereCellAuto) }
+            Text("HERE-Feldgröße: $cellM m (größer = weniger Abfragen, aber Wechsel bis zu einer Feldlänge später)", style = MaterialTheme.typography.bodySmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                for (m in listOf(55, 110, 220)) TextButton(onClick = { cellM = m; Prefs.hereCellM = m }) {
+                    Text("$m m", fontWeight = if (m == cellM) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal)
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Switch(cellAuto, { cellAuto = it; Prefs.hereCellAuto = it })
+                Text("Autobahn automatisch größer (ab 90 km/h 220 m)", style = MaterialTheme.typography.bodySmall)
+            }
+        }
         var confirmClear by remember { mutableStateOf(false) }
         val clrCtx = LocalContext.current
         OutlinedButton(onClick = { confirmClear = true }) { Text("Cache leeren") }

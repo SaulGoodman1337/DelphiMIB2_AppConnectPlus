@@ -39,6 +39,19 @@ public class HereCellCacheTest {
         u.clear();
         eq(u.size(), 0, "cleared");
         eq(f.exists(), false, "file deleted");
+        // cell size 55/110/220 m and motorway automatic
+        eq(HereCellCache.sizeFactor(55), 1, "55 m");
+        eq(HereCellCache.sizeFactor(110), 2, "110 m");
+        eq(HereCellCache.sizeFactor(220), 4, "220 m");
+        eq(HereCellCache.effective(1, true, 30), 4, "motorway speed -> 220 m");
+        eq(HereCellCache.effective(1, false, 30), 1, "auto off");
+        eq(HereCellCache.effective(2, true, 15), 2, "town speed keeps setting");
+        HereCellCache big = new HereCellCache(null);
+        big.put(51.2001, 7.6001, 0, 130, now, 4);
+        eq(big.get(51.2015, 7.6025, 0, now), 130, "220 m cell covers ~150 m away");
+        eq(big.get(51.2040, 7.6001, 0, now), null, "outside the 220 m cell");
+        big.put(51.2001, 7.6001, 0, 100, now, 1);
+        eq(big.get(51.2002, 7.6002, 0, now), 100, "small cell wins over big cell");
         System.out.println("HereCellCacheTest OK (" + n + " checks)");
     }
 }
