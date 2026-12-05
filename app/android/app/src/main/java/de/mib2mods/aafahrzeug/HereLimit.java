@@ -240,4 +240,39 @@ public final class HereLimit {
             if (w != null) ways.add(w);
         }
     }
+
+    /**
+     * "HERE testen" (Werkzeuge > VZE): one request of each kind at the last known position, without
+     * driving and without the speed-limit service: reverse geocoding, one FC5 tile, account usage.
+     * Results go to status / tileStatus / HereUsage.status, errors without secrets.
+     */
+    public static void selfTest(android.content.Context c) {
+        if (!enabled()) {
+            status = "aus (kein Schluessel)";
+            return;
+        }
+        status = "Test laeuft ...";
+        tileStatus = "";
+        Thread t = new Thread(() -> {
+            android.location.Location l = CachePreload.lastLocation(c.getApplicationContext());
+            if (l == null) {
+                status = "Test: keine Position bekannt (Standort einschalten, kurz Maps oeffnen)";
+                return;
+            }
+            failUntil = 0;
+            fetch(l.getLatitude(), l.getLongitude(), -1);
+            status = "Test Einzelabfrage: " + status;
+            String k = HereTiles.key(5, l.getLatitude(), l.getLongitude());
+            try {
+                fetchTile(k);
+                tileStatus = "Test " + tileStatus;
+            } catch (Exception e) {
+                tileStatus = "Test Kachel: " + scrub(String.valueOf(e.getMessage()));
+            }
+            de.mib2mods.aafahrzeug.core.AppLog.log("HERE-Test: " + status + " | " + tileStatus);
+            HereUsage.maybeRefresh(Runnable::run, true);
+        }, "here-test");
+        t.setDaemon(true);
+        t.start();
+    }
 }

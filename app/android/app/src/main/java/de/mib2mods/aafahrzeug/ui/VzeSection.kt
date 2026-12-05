@@ -145,12 +145,18 @@ fun VzeSection() {
 
         Text("4. Automatisch (HERE / OpenStreetMap)", style = MaterialTheme.typography.titleSmall)
         Hint("Startet von selbst, sobald sich das Handy per Bluetooth mit dem Auto verbindet oder Android Auto startet: verbindet den MX+ im Hintergrund, spielt die Kamera und zeigt das Tempolimit aus OpenStreetMap (GPS) als Schild. Bei Zündung aus wartet es und endet nach 10 min ohne MX+.")
+        var hereTick by remember { mutableStateOf(0) }
+        androidx.compose.runtime.LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(2000); hereTick++ } }
         var hk by remember { mutableStateOf(Prefs.hereKey) }
         OutlinedTextField(hk, { hk = it.trim(); Prefs.hereKey = it; de.mib2mods.aafahrzeug.HereGate.reset() }, Modifier.fillMaxWidth(), singleLine = true,
             label = { Text("HERE-API-Schlüssel (optional, bessere Tempolimits)") },
             visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
         Hint(if (hk.isBlank()) "Ohne Schlüssel: Tempolimit nur aus OpenStreetMap. Schlüssel kostenlos auf platform.here.com (REST, API-Key). Bleibt nur auf diesem Handy."
-             else "HERE ist Hauptquelle (Kacheln, im Handy gespeichert), OpenStreetMap Rückfall. Status: ${de.mib2mods.aafahrzeug.HereLimit.status} ${de.mib2mods.aafahrzeug.HereLimit.tileStatus}")
+             else remember(hereTick) { "HERE ist Hauptquelle (Kacheln, im Handy gespeichert), OpenStreetMap Rückfall. Status: ${de.mib2mods.aafahrzeug.HereLimit.status} ${de.mib2mods.aafahrzeug.HereLimit.tileStatus}" })
+        if (hk.isNotBlank()) {
+            val tctx = LocalContext.current
+            OutlinedButton(onClick = { de.mib2mods.aafahrzeug.HereLimit.selfTest(tctx); hereTick++ }) { Text("HERE testen (ohne Fahrt)") }
+        }
         if (hk.isNotBlank()) {
             // Monatsgrenze: Verbrauch aus dem HERE-Konto (Usage API, OAuth-Zugang aus credentials.properties)
             var kid by remember { mutableStateOf(Prefs.hereKeyId) }
