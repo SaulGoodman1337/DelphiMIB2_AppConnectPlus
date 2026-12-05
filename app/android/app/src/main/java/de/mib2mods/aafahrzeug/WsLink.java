@@ -33,10 +33,27 @@ public final class WsLink implements AutoCloseable {
     private final SecureRandom rnd = new SecureRandom();
 
     public WsLink(String host, int port, String path, int timeoutMs, SocketSetup setup) throws IOException {
+        this(connect(host, port, timeoutMs, setup), host, path, timeoutMs);
+    }
+
+    private static Socket connect(String host, int port, int timeoutMs, SocketSetup setup) throws IOException {
         Socket s = new Socket();
         try {
             if (setup != null) setup.prepare(s);
             s.connect(new InetSocketAddress(host, port), timeoutMs);
+            return s;
+        } catch (IOException | RuntimeException e) {
+            try { s.close(); } catch (IOException ignored) { }
+            throw e;
+        }
+    }
+
+    /**
+     * WebSocket over an already connected socket, e.g. one the aa-proxy-rs
+     * reverse bridge opened to the phone (dongle -> phone:9998 -> dongle 127.0.0.1:80).
+     */
+    public WsLink(Socket s, String host, String path, int timeoutMs) throws IOException {
+        try {
             s.setSoTimeout(timeoutMs);
             s.setTcpNoDelay(true);
             in = s.getInputStream();
