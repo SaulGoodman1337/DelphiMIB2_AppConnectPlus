@@ -3,12 +3,31 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 05.12.2026, 16:59 – aktuelle Pakete
+Stand 05.12.2026, 21:30 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-05 21:30  gesamttest : RC57-AA7B Standard, RC56 Rueckfall, HMI-Jar 7211c8fb, PAN-Patch raus
+  - AA: mods/bin/aa/AndroidAuto.RC57-AA7B (sha 20993ee6...7a18) = RC56 + Control-Kanal-Wrapper bei jedem
+    GalReceiver::start. Ursache fuer Link/Flash brx=0 und "unexpected message on channel 0" ab der
+    2. AA-Sitzung. Keine neuen aa.cfg-Schluessel. Schalter AA_RC57, RC56 Rueckfall, RC55 entfernt.
+  - HMI-Jar 7211c8fb (566579 B) statt 8d7b71a1: aaradio v3.6 (kein Neueinstellen, wenn der Sender schon
+    laeuft), aaapp v4 (gepoolte DSI-Argumente kopiert: keine falschen BT-Beschriftungen, keine Log-Flut),
+    aacar MidFrequent-Log hoechstens alle 60 s. Wird beim Start automatisch aktualisiert.
+  - HMI_LAT standardmaessig aus (lieferte in drei Paketen kein Ergebnis), im GEM einschaltbar.
+  - RC56 (Basis von RC57): guidduck=1, Navi-Ansage macht Musik leiser statt Pause.
+  - aa.cfg: guidduck=1. Waehrend einer Navi-Ansage meldet das Radio dem Handy "kurz leiser"
+    (LOSS_TRANSIENT_CAN_DUCK) statt "Verlust": Spotify laeuft leiser weiter statt zu pausieren.
+    media.log: "G on n=.." pro Ansage, "A focus=3 ... sent=4" wenn geduckt. GEM "AA Audio und Logger".
+  - GEM-Status zeigt "AA-Hooks", "Hook-Fehler", "App-Link" + Eintrag "Log aalink anzeigen"
+    (Diagnose fuer Flashen ueber die App, brx=0).
+  - PAN-Patch entfernt (Daniel 05.12.): GEM-Seite "AA PAN-Patch" und Befehle app patch/pan_patch raus,
+    aaapp.cfg ohne pan_patch, pan=0 (Bluetooth-Tethering ging ohne Patch nie, pan0 war nie aktiv).
+  - btaudio (Breitband-Telefonie): Fehler behoben. Die Pruefung auf den PAN-Patch fand ihren eigenen
+    awk-Aufruf in "pidin ar" und meldete bei jedem Start "pspatch hook haengt schon am PhoneServer".
+    Deshalb lief der Breitband-Hook nie. Jetzt startet er mit BT_WIDEBAND (Schalter bleibt an).
 2026-12-05 16:59  gesamttest: RC55-AA6Z (Tastatur breit) Standard, RC54 Rueckfall
   - AA: mods/bin/aa/AndroidAuto.RC55-AA6Z (sha 9bb01e0e...ab54) = RC54 + aa.cfg-Schluessel par=
     (pixelAspectRatioE4 ans Handy). Schalter AA_RC55, RC54-AA6Y Rueckfall, RC53 entfernt.
