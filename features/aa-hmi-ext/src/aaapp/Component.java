@@ -55,7 +55,7 @@ public final class Component implements Runnable {
     private int fails;
 
     public void run() {
-        Log.i("aaapp v3 running");
+        Log.i("aaapp v4 running (args copied, log changes only)");
         for (int i = 0; i < typeIdx.length; i++) typeIdx[i] = -1;
         long lastCfg = -100000, lastValues = 0;
         /*

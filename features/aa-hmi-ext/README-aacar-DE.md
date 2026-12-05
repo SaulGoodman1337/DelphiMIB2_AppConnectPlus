@@ -149,3 +149,7 @@ Zusätzlich hängt aacar an `DSICarParkingSystemListener` („CarParking“) und
 geloggt, als zusätzliche Befundquelle (Kamera-/Display-Zustand).
 
 GEM: `menu/menu-aacar-rvc.patch`, Seite „AA Lenkwinkel (Rückfahrlinien)“.
+
+## Log-Volumen (05.12.2026)
+In der Fahrt vom 05.12. wurde aacar.log in 80 min rund 1 MB groß, davon 193 KB allein `updateDynamicVehicleInfoMidFrequent`. Ab jetzt gilt für MidFrequent dieselbe Mindestpause wie für HighFrequent (60 s, bzw. log_ms, falls größer).
+aaapp (hmi-ext.log): Die Tap-Klasse hatte das Argument-Array der OEM-Zustellung gespeichert. Die OEM gibt dieses Array nach der Zustellung in einen Pool zurück (ObjArrayPool) und verwendet es für andere Meldungen wieder. Deshalb standen Fahrzeugwerte unter "aaapp Bluetooth updateUserFriendlyName" und der Wert wechselte ständig, also wurde jede Zeile neu geloggt. Ab aaapp v4 wird das Array kopiert, und Meldungen eines fremden Listener-Typs werden ignoriert. Geloggt wird weiterhin nur eine Änderung.

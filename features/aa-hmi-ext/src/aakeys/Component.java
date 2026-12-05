@@ -44,7 +44,7 @@ public final class Component implements Runnable {
     private static boolean warnedConnected;
 
     public void run() {
-        Log.i("aakeys v1 running");
+        Log.i("aakeys v4.1 running (radio, long press, MEDIA home)");
         Config c = load();
         KEYS.cfg = c;
         install();

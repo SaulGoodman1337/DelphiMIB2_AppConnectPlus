@@ -117,7 +117,7 @@ public final class Component implements Runnable {
     private long favUntil;
 
     public void run() {
-        Log.i("aaradio v3.5 running (direct tune without speech HMI event, view guard window, play/pause, state)");
+        Log.i("aaradio v3.6 running (no retune of the playing station, direct tune, view guard window, play/pause, state)");
         lastReq = read(REQ);            /* never replay a request from before this start */
         long nextList = 0;
         for (;;) {
@@ -195,6 +195,11 @@ public final class Component implements Runnable {
             lastKhz = v;
             if (tunerReady(wb)) {
                 pendingKhz = 0;
+                if (currentKhz() == v) {
+                    /* v3.6: play / tap on the station that already plays (each AA session start) */
+                    Log.i2("aaradio: play ignored, already on ", String.valueOf(v));
+                    return;
+                }
                 tune(v);
                 return;
             }
