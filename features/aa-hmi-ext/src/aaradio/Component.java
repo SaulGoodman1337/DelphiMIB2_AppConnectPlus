@@ -8,7 +8,9 @@ import de.vw.mib.asl.framework.api.framework.ASLFrameworkFactory;
 import de.vw.mib.asl.framework.internal.entertainmentmanager.api.impl.EntertainmentManagerServiceImpl;
 import de.vw.mib.asl.internal.radio.RadioCurrentWaveband;
 import de.vw.mib.asl.internal.radio.RadioData;
+import de.vw.mib.asl.internal.radio.amfm.AmFmFactory;
 import de.vw.mib.asl.internal.radio.amfm.common.AmFmStation;
+import de.vw.mib.asl.internal.radio.amfm.dsi.AmFmDsiApi;
 import de.vw.mib.asl.internal.radio.amfm.lists.AmFmStationListAM;
 import de.vw.mib.asl.internal.radio.amfm.lists.AmFmStationListFM;
 import de.vw.mib.asl.internal.radio.amfm.presets.AmFmPreset;
@@ -115,7 +117,7 @@ public final class Component implements Runnable {
     private long favUntil;
 
     public void run() {
-        Log.i("aaradio v3.4 running (requestContext without radio screen, play/pause, state)");
+        Log.i("aaradio v3.5 running (direct tune without speech HMI event, view guard window, play/pause, state)");
         lastReq = read(REQ);            /* never replay a request from before this start */
         long nextList = 0;
         for (;;) {
@@ -394,13 +396,44 @@ public final class Component implements Runnable {
         ASLFrameworkFactory.getASLFrameworkAPI().getServices().getGenericEvents().getEventDispatcher().sendSafe(ev);
     }
 
+    /**
+     * v3.5 (Daniel 05.12.: play/stop still jumps to the VW radio screen with
+     * ViewGuard installed). The jump came from the tune itself: the speech
+     * event 1073743036 ends in StateAmFmActive.tuneFrequencyTriggeredBySpeechControl,
+     * which after AmFmDsiApi.selectStation submits HMI event 218 (speech
+     * feedback, opens the radio screen) or 217 on a bad frequency. aaradio now
+     * does the same three steps without the HMI event: new AmFmStation(kHz),
+     * setServiceId(0), AmFmDsiApi.selectStation, updateCurrentStationInfo.
+     * Speech event only as a fallback if the direct call throws.
+     */
     static void tune(int khz) {
+        try {
+            AmFmStation st = new AmFmStation((long) khz);
+            st.setServiceId(0);
+            AmFmDsiApi.selectStation(st);
+            try {
+                AmFmFactory.getAslAmfmModelController().updateCurrentStationInfo(RadioData.getAmfmDatabase().getCurrentStation());
+            } catch (Throwable e) {
+                Log.w("aaradio station info", e);
+            }
+            StringBuffer m = new StringBuffer("aaradio: tune direct ");
+            m.append(khz);
+            m.append(' ');
+            Log.i(state(m.toString()));
+            return;
+        } catch (Throwable e) {
+            Log.w("aaradio direct tune, fallback speech event", e);
+        }
+        tuneSpeech(khz);
+    }
+
+    static void tuneSpeech(int khz) {
         String f = band(khz) == WB_FM ? mhz(khz) : String.valueOf(khz);
         try {
             EventGeneric ev = event(ASLRadioTargetIds.ASL_RADIO_HSMTARGET_AMFM, EV_TUNE_FREQUENCY);
             ev.setString(0, f);
             send(ev);
-            StringBuffer m = new StringBuffer("aaradio: tune ");
+            StringBuffer m = new StringBuffer("aaradio: tune (speech event) ");
             m.append(f);
             m.append(' ');
             Log.i(state(m.toString()));

@@ -1,17 +1,27 @@
-# Wechsel ins VW-Radio-Menü beim Quellenwechsel unterdrücken (aaradio v3.4)
+# aaradio v3.5: Sprung ins VW-Radiomenü kommt vom Senderwechsel (05.12.2026)
 
-Anlass Daniel 04.12.2026 22:53: Beim Umschalten springt die HMI ins Radio-Menü und bleibt dort. Er will das ganz unterdrückt haben.
+## Beobachtung
+Daniel, Image 712b079f mit Jar cf5e4af9 (darin aaradio v3.4 mit ViewGuard), Installation bestätigt: Bei Play/Stop im AA-Radio springt die Anzeige weiterhin kurz ins VW-Radiomenü und dann zurück zu AA.
 
-## Woher der Sprung kommt (MIBHMI.jar, javap)
-- `EntertainmentManagerServiceImpl.requestContext(1)` sendet Event 1400025 (ACTIVATE_CONTEXT) an den Entertainment-Manager (Ziel 1130000).
-- `EntertainmentController` ruft bei einer expliziten Kontextanforderung (`AbsoluteActivation.isExplicitContextRequest`) und nötigem Kontextwechsel `TargetRegistry.get(ctx).changeView()` auf.
-- `DefaultEntertainmentContext.changeView()`: Ist `viewChangeEvent != -1`, folgt `ServiceManager.eventDispatcher.createAndSubmitHMIEvent(viewChangeEvent)`. Dieses HMI-Event öffnet den Hauptbildschirm der Quelle, beim Tuner also das Radio-Menü. Den Wert liefert `TargetRegistry.defaultViewChangeEvent(ctx)` bei der Registrierung.
-- `activateWaveband` (weakRequest) löst keinen changeView aus, schaltet aber auch die Quelle nicht um (Abendtest 04.12.: context=8 blieb).
+## Ursache (MIBHMI.jar)
+Play ohne Frequenz wird in aaradio zu `tune <letzter Sender>`. Bis v3.4 stellte aaradio den Sender über das Sprach-Event 1073743036 an `ASL_RADIO_HSMTARGET_AMFM` ein. Das landet in
+`StateAmFmActive.tuneFrequencyTriggeredBySpeechControl(String, int)`:
+1. `new AmFmStation(kHz)`, `setServiceId(sub)`
+2. `AmFmDsiApi.selectStation(station)`
+3. `AmFmFactory.getAslAmfmModelController().updateCurrentStationInfo(currentStation)`
+4. **`ServiceManager.eventDispatcher.createAndSubmitHMIEvent(218)`**. Das ist die Rückmeldung für den Sprachbefehl, und sie öffnet den Radio-Bildschirm. Bei ungültiger Frequenz wird stattdessen 217 gesendet.
 
-## Abfangen (AP-sicher, nur RAM, in der HMI-Erweiterung)
-`aaradio/ViewGuard.java`: Der Eintrag für Kontext 1 in `TargetRegistry.contexts` (private IntObjectOptHashMap, per Reflection wie aakeys/aacar) wird durch einen Wrapper ersetzt. Alle Methoden gehen an das Original. Nur `changeView()` wird übersprungen, und zwar einmal innerhalb von 6 s nach aaradios eigener Anforderung (`ViewGuard.arm()` direkt vor `requestContext(1)`). Kachel, Taste und Sprache öffnen das Radio-Menü weiter wie gewohnt. Das Handshake-Set bleibt unberührt. Alle 2 s wird geprüft, ob der Radio-Teil ein neues Objekt registriert hat; dann wird neu umhüllt. Bei einem Fehler wird abgebrochen (`failed`), und es bleibt das OEM-Verhalten.
+Dieses HMI-Event läuft nicht über `EntertainmentContext.changeView()`. ViewGuard kann es deshalb nicht abfangen. Zurück zu AA ging es dann über den Refocus aus v3.3 (Event 6100018). Das erklärt „springt ins Radio und wieder zurück“.
 
-Fallback aus v3.3 bleibt: Ist das AA-Bild trotzdem weg, folgt das Service-Event 6100018 (AA-Canvas).
+Gegengeprüft: Alle drei Aufrufe von `changeView()` (EntertainmentController Offset 995 und 169, EntertainmentParticipants.requestContext) holen den Kontext über `TargetRegistry.get(ctx)`. Diesen Weg deckt ViewGuard ab.
 
-Log (hmi-ext.log): `view guard installed on tuner context <Klasse>`, `radio screen jump suppressed (changeView of the tuner context)`.
-Host-Test 37/37 (Wrapper: Durchreichen ohne Anforderung, genau ein Überspringen nach arm(), danach wieder Durchreichen, Delegation). Am Radio ungetestet.
+## Fix v3.5
+- `tune()` führt die Schritte 1 bis 3 selbst aus, ohne Schritt 4: `new AmFmStation((long) kHz).setServiceId(0)`, `AmFmDsiApi.selectStation`, `updateCurrentStationInfo`. Alle Klassen und Methoden sind public. Nur wenn das eine Exception wirft, fällt aaradio auf das Sprach-Event zurück (Log „fallback speech event“).
+- ViewGuard unterdrückt jetzt jeden `changeView()` des Tuner-Kontexts innerhalb der 6 s nach aaradios eigenem `requestContext(1)`, nicht mehr nur den ersten. EntertainmentController kann bei einer Aktivierung mehrfach changeView auslösen (Aktivierung und LSM-Restore).
+- Host-Test: 38 Prüfungen ok.
+
+## Log-Zeilen (hmi-ext.log)
+- `aaradio v3.5 running …`
+- `aaradio: tune direct <kHz> …`: Der direkte Weg wurde benutzt.
+- `aaradio direct tune, fallback speech event`: Der direkte Weg ist fehlgeschlagen, dann bitte das Log schicken.
+- `radio screen jump suppressed`: ViewGuard hat gegriffen.

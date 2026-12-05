@@ -9,6 +9,8 @@ import de.vw.mib.collections.ints.IntObjectOptHashMap;
 import java.lang.reflect.Field;
 
 /**
+ * v3.5: every changeView of the tuner context inside the 6 s window is skipped
+ * (v3.4 skipped only the first one).
  * v3.4: suppress the jump to the VW radio screen when aaradio switches the
  * source (Daniel 2026-12-04 22:53).
  *
@@ -70,7 +72,6 @@ final class ViewGuard implements EntertainmentContext {
     public void changeView() {
         if (System.currentTimeMillis() < suppressUntil) {
             skipped++;
-            suppressUntil = 0;                                            /* only the one jump of our request */
             Log.i("aaradio: radio screen jump suppressed (changeView of the tuner context)");
             return;
         }
