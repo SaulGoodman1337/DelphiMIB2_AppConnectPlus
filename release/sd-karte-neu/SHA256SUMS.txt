@@ -1,6 +1,6 @@
 a2aaf26658bce4ae6b89917ead6e2c23c40d5565744ba1dd172309f235bfd3e9  ./CHANGELOG.txt
 96ed59dee82b12c625d294c8944c0eaea6db76c5014922e8b16662fa3d1261fe  ./LIESMICH.txt
-c0ced64024409df55b6f5d373e120430089a49da3e5762ef060a7639679ae9ba  ./VERSION.txt
+e537f7955c057e168fe16d9ee63e3fbf0091b7a88226d8bbb0e693ee246e1283  ./VERSION.txt
 a48aae4eadcdc9d3bd035c3d0bff63f248047f3932e9573ab28d399320515a04  ./delphi.sh
 797264def1eb4bc96d3b8adcb63d54c3344d50889f760a23e69b2bc574cb81e0  ./mods/bin/aa/AndroidAuto.OEM
 9bb01e0ed2ccff1c747e5c59c253a8a04d81ca9eafe193dc370c2c65d759ab54  ./mods/bin/aa/AndroidAuto.RC55-AA6Z
@@ -30,14 +30,14 @@ ea141eaacf2b1232a4df85f4f362bcc91d27ff9c8f5de36fa5492b81e22ade06  ./mods/bin/cp/
 303af7f7f66eb7c0ef5e9c2772f93ec28a5b47a30fb3a013ab9d0cb7804e363b  ./mods/bin/dcan2/README-dcan2-DE.md
 60612ef02701bf5db48b9afe30570f92af95a97a6c62fec5272a4b910417dd26  ./mods/bin/dcan2/dcan2read
 87ecd11905e7687ac0d835171f8e9072411cbc6c201e27259945bdea5092a1cb  ./mods/bin/diaglog/diag.sh
-2d80bb85a335f6491992636f862c3a724be71068650069f66069957dd7d9e607  ./mods/bin/hmi-ext/LIESMICH-hmi-ext.txt
-a1f58ca7d66ffa68653aac0c2ff3af56e575f3abb250077613e7ecf040a693ca  ./mods/bin/hmi-ext/README-aacar-DE.md
+e91a9babd80d7a6df0ce48aea14c4b636f2bb3ebe557eb3a3cae4b50631aa717  ./mods/bin/hmi-ext/LIESMICH-hmi-ext.txt
+a75b5ffda47f8364b092b3aac6dae687cc9027635c4950092912c9ea5ecb7efe  ./mods/bin/hmi-ext/README-aacar-DE.md
 94676124cef7992f3947bcaa78addc5d77996ac15d094e081735a8f4266872f8  ./mods/bin/hmi-ext/README-aakeys-DE.md
 19f00ba57d3576d0455c25eaf672d9d74d8c826edb055950d60775121113ba15  ./mods/bin/hmi-ext/README-aanav-DE.md
-8d7b71a1cbe37358c957ca9ffe057638091de3ef954b743769089cb7787a01c4  ./mods/bin/hmi-ext/TestInterface-H29.319.115.jar
+7211c8fb0d9ce6404a656649c68998a1e09db6e3e979f31bd677e834d384eb78  ./mods/bin/hmi-ext/TestInterface-H29.319.115.jar
 5375019f1779f6077a47f296c28a3e2b0434bfdd6de2c35bd8e2fd2149e9f6c4  ./mods/bin/hmi-ext/bundles.properties
 d8177c7351c311c9fb21dabf2252f6a8057d7c7ace57dafe6a4bd940217d9f05  ./mods/bin/hmi-ext/install-hmi-ext.sh
-8bb1c8f4629c219994398a3c5470f0bbe080695d4c951530e5274b8295043338  ./mods/bin/hmi-ext/sizes.txt
+a0686b9be89d771055395fe03117a02b4b3639c8bdc10c46b35406a1a892e79a  ./mods/bin/hmi-ext/sizes.txt
 ed83f8c1cd0b1a68def05ad7a6e6dd58a5af9c5f12803f62d00d519c2d5b8e07  ./mods/bin/hmi-ext/uninstall-hmi-ext.sh
 1f8a2bc9431193d0a3f50ccb0250a7340c2b9628d58bea35f3b83a5222d12d7a  ./mods/bin/hmilat/LIESMICH-hmilat.txt
 0bbab8d6a5154c3fb2adfe7b11c4736eb66f6a1164b012ba687b15097ae1cbd6  ./mods/bin/hmilat/hmilat.sh
