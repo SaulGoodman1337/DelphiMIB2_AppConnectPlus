@@ -9,7 +9,7 @@ Stand 05.12.2026, 21:30 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
-2026-12-05 21:30  gesamttest (Zwischenstand, noch nicht gebaut): RC57-AA7B Standard, RC56 Rueckfall, HMI-Jar 7211c8fb, PAN-Patch raus
+2026-12-05 21:30  gesamttest : RC57-AA7B Standard, RC56 Rueckfall, HMI-Jar 7211c8fb, PAN-Patch raus
   - AA: mods/bin/aa/AndroidAuto.RC57-AA7B (sha 20993ee6...7a18) = RC56 + Control-Kanal-Wrapper bei jedem
     GalReceiver::start. Ursache fuer Link/Flash brx=0 und "unexpected message on channel 0" ab der
     2. AA-Sitzung. Keine neuen aa.cfg-Schluessel. Schalter AA_RC57, RC56 Rueckfall, RC55 entfernt.
