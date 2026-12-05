@@ -1293,7 +1293,12 @@ do_gen() {
         tog AA_NO_RESTART "AA beim Start nicht neu starten"
         tog AA_FORCE_RESTART "AA beim Start immer neu starten"
         if [ -f $XBIN/hmi-ext/install-hmi-ext.sh ]; then
-            if hmi_on; then tog UNINSTALL_HMI_EXT "HMI-Erweiterung entfernen (beim Start)"
+            if hmi_on; then
+                HJI=$(ls -l /extbin/apps/hmi/HMI/jar/TestInterface-H29.319.115.jar 2>/dev/null | awk '{print $5; exit}')
+                HJK=$(awk -F= '$1=="NEW_JAR" {print $2}' < $XBIN/hmi-ext/sizes.txt 2>/dev/null)
+                if [ "$HJI" != "$HJK" ]; then tog INSTALL_HMI_EXT "HMI-Erweiterung aktualisieren (Radio ${HJI:-?} B, Karte ${HJK:-?} B)"
+                else item "   HMI-Erweiterung aktuell (${HJI} B): Log anzeigen" "log hmi-ext"; fi
+                tog UNINSTALL_HMI_EXT "HMI-Erweiterung entfernen (beim Start)"
             else tog INSTALL_HMI_EXT "HMI-Erweiterung installieren (beim Start)"; fi
         fi
         if [ -f $XBIN/starter/install-starter.sh ]; then

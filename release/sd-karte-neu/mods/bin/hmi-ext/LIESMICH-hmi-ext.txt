@@ -65,3 +65,11 @@ aaradio v3.3/v3.4 (04.12.2026): Nach der Tuner-Umschaltung kommt AA wieder nach 
 aakeys v4 (04.12.2026): RADIO-Taste am Radio (x:15 = radio) oeffnet das AA-Radio, AA bleibt
 vorne, der VW-Tuner spielt im Hintergrund. long=1: umbelegte Taste lang druecken = Original-
 VW-Funktion, kurz druecken = Umbelegung. GEM "AA Tasten": Schalter "Lang druecken = VW-Funktion".
+
+aakeys v4.1 (05.12.2026): MEDIA am Radio fuehrt auf den AA-Startbildschirm (x:1 = screen+aa:3),
+unter CarPlay weiter nur nach vorne.
+
+Aktualisieren (ab 05.12.2026): Ist die Erweiterung schon installiert und das Jar auf der Karte
+hat eine andere Groesse als das im Radio, aktualisiert boot.sh beim Start automatisch (danach
+Auto-Neustart). Abschalten: leere Datei mods/config/schalter/HMI_NO_AUTOUPDATE. Im GEM
+("AA Start-Schalter") steht dann "HMI-Erweiterung aktualisieren" mit beiden Groessen.

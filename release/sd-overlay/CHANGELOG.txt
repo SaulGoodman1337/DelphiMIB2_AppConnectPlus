@@ -3,12 +3,23 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 05.12.2026, 11:08 – aktuelle Pakete
+Stand 05.12.2026, 15:59 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-05 15:59  gesamttest: HMI-Jar cf5e4af9 (aakeys v4.1), HMI-Aktualisierung automatisch + im GEM
+  - Befund Test 3e596f3c: die HMI-Erweiterung wurde nicht aktualisiert, es lief weiter das alte Jar
+    (RADIO -> VW-Radio, langer Druck ohne Wirkung, Stop/Play springt ins Radiomenue). Im GEM gab es
+    bei installierter Erweiterung nur "entfernen", kein "aktualisieren".
+  - boot.sh: ist die Erweiterung installiert (OEM-Sicherung da) und weicht die Groesse des Jars im
+    Radio von sizes.txt NEW_JAR ab, wird automatisch aktualisiert (wie INSTALL_HMI_EXT, danach
+    Auto-Neustart). Abschalten: Schalter HMI_NO_AUTOUPDATE.
+  - GEM "AA Start-Schalter": "HMI-Erweiterung aktualisieren (Radio N B, Karte M B)" bzw.
+    "HMI-Erweiterung aktuell", "entfernen" bleibt.
+  - HMI-Jar cf5e4af9 (565946 B, HMI-Thread n7xiz0 9d539de / ACP 2022ccd) = dc80815f + aakeys v4.1:
+    MEDIA -> AA-Startbildschirm. mods/config/aakeys.cfg: x:1 = screen+aa:3.
 2026-12-05 11:08  gesamttest: aaradio v3.4 + aakeys v4 (HMI-Jar dc80815f), radio=3 wieder Standard
   - aa.cfg: radio=3 (Daniel: Vor/Zurueck springen von Sender zu Sender). radio=4 (Durchstimmen)
     bleibt im GEM waehlbar. RC53-AA6X Standard, RC52 Rueckfall, unveraendert.
