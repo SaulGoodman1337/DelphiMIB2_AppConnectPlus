@@ -151,6 +151,29 @@ fun VzeSection() {
             visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
         Hint(if (hk.isBlank()) "Ohne Schlüssel: Tempolimit nur aus OpenStreetMap. Schlüssel kostenlos auf platform.here.com (REST, API-Key). Bleibt nur auf diesem Handy."
              else "HERE ist Hauptquelle (Kacheln, im Handy gespeichert), OpenStreetMap Rückfall. Status: ${de.mib2mods.aafahrzeug.HereLimit.status} ${de.mib2mods.aafahrzeug.HereLimit.tileStatus}")
+        if (hk.isNotBlank()) {
+            // Monatsgrenze: Verbrauch aus dem HERE-Konto (Usage API, OAuth-Zugang aus credentials.properties)
+            var kid by remember { mutableStateOf(Prefs.hereKeyId) }
+            var ksec by remember { mutableStateOf(Prefs.hereKeySecret) }
+            var org by remember { mutableStateOf(Prefs.hereOrg) }
+            var lim by remember { mutableStateOf(Prefs.hereLimit.toString()) }
+            OutlinedTextField(kid, { kid = it.trim(); Prefs.hereKeyId = it }, Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text("HERE Access Key ID (here.access.key.id)") })
+            OutlinedTextField(ksec, { ksec = it.trim(); Prefs.hereKeySecret = it }, Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text("HERE Access Key Secret (here.access.key.secret)") },
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(org, { org = it.trim(); Prefs.hereOrg = it }, Modifier.width(170.dp), singleLine = true,
+                    label = { Text("Org-ID (org…)") })
+                OutlinedTextField(lim, { lim = it.filter(Char::isDigit).take(6); it.toIntOrNull()?.let { v -> Prefs.hereLimit = v; de.mib2mods.aafahrzeug.HereUsage.apply() } },
+                    Modifier.width(140.dp), singleLine = true, label = { Text("Grenze/Monat") })
+            }
+            OutlinedButton(onClick = { de.mib2mods.aafahrzeug.HereUsage.maybeRefresh(java.util.concurrent.Executors.newSingleThreadExecutor(), true) }) { Text("Verbrauch abrufen") }
+            var uTick by remember { mutableStateOf(0) }
+            androidx.compose.runtime.LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(3000); uTick++ } }
+            Hint(remember(uTick) { de.mib2mods.aafahrzeug.HereUsage.describe() } +
+                ". Gratis sind 30 000 Transaktionen/Monat. Ab der Grenze nutzt die App bis Monatsende nur OSM. Die Werte kommen aus deinem HERE-Konto (alle 30 min, HERE aktualisiert stündlich).")
+        }
         // Kartencache: Stand, Ablauf (30 Tage), Umgebung vorladen im WLAN
         val cctx = LocalContext.current
         var cacheTick by remember { mutableStateOf(0) }

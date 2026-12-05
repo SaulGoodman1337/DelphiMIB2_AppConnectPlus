@@ -80,6 +80,31 @@ object Prefs {
         get() = sp.getString("here_key", "") ?: ""
         set(v) = sp.edit().putString("here_key", v.trim()).apply()
 
+    /** HERE-OAuth-Zugang fuer die Usage API (Verbrauch aus dem Konto): Access Key ID, Secret, Org-ID. Nur lokal. */
+    var hereKeyId: String
+        get() = sp.getString("here_key_id", "") ?: ""
+        set(v) = sp.edit().putString("here_key_id", v.trim()).apply()
+    var hereKeySecret: String
+        get() = sp.getString("here_key_secret", "") ?: ""
+        set(v) = sp.edit().putString("here_key_secret", v.trim()).apply()
+    var hereOrg: String
+        get() = sp.getString("here_org", "") ?: ""
+        set(v) = sp.edit().putString("here_org", v.trim()).apply()
+    /** Ab diesem Monatsverbrauch (Transaktionen laut HERE-Konto) bis Monatsende nur OSM. */
+    var hereLimit: Int
+        get() = sp.getInt("here_limit", 25000)
+        set(v) = sp.edit().putInt("here_limit", v).apply()
+    /** Letzter Verbrauch aus dem HERE-Konto: Wert, Monat "yyyy-MM", Abrufzeit. */
+    var hereUsed: Long
+        get() = sp.getLong("here_used", -1L)
+        set(v) = sp.edit().putLong("here_used", v).apply()
+    var hereUsedMonth: String
+        get() = sp.getString("here_used_month", "") ?: ""
+        set(v) = sp.edit().putString("here_used_month", v).apply()
+    var hereUsedAt: Long
+        get() = sp.getLong("here_used_at", 0L)
+        set(v) = sp.edit().putLong("here_used_at", v).apply()
+
     /** Frame-Vorlage fuer das Testschild (leer = Vorbelegung). */
     var vzeTemplate: String
         get() = sp.getString("vze_tpl", "") ?: ""

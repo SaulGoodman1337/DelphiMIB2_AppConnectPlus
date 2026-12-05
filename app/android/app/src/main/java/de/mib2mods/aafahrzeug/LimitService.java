@@ -140,6 +140,7 @@ public final class LimitService extends Service implements LocationListener {
         appCtx = getApplicationContext();
         tiles = new OsmTiles(new java.io.File(getFilesDir(), "osm"), LimitService::parse);
         hereTiles = new HereTiles(new java.io.File(getFilesDir(), "here"), HereLimit::parseTile);
+        HereUsage.apply();   // monthly HERE usage from the account (stored), checked by HereGate
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Tempolimit", NotificationManager.IMPORTANCE_LOW));
         Notification n = new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_speed)
@@ -224,6 +225,7 @@ public final class LimitService extends Service implements LocationListener {
                 l.hasSpeed() ? l.getSpeed() : 0, System.currentTimeMillis());
             if (k != null) load(k);
         }
+        if (HereLimit.enabled()) HereUsage.maybeRefresh(net2, false);
         HereTiles ht = hereTiles;
         if (ht != null && !hereLoading && HereLimit.usable()) {
             String k = ht.nextMissing(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : -1,

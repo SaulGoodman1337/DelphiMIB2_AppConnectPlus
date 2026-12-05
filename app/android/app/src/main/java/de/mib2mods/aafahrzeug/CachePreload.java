@@ -106,6 +106,10 @@ public final class CachePreload {
             int done = 0;
             for (String k : hk) {
                 check(c, wlanOnly);
+                if (!HereLimit.usable()) {   // monthly limit reached or HERE suspended: rest from OSM only
+                    de.mib2mods.aafahrzeug.core.AppLog.log("Vorladen HERE beendet: " + HereGate.why(true, System.currentTimeMillis()));
+                    break;
+                }
                 done++;
                 if (here.freshOnDisk(k, System.currentTimeMillis())) { skipped++; continue; }
                 status = "HERE " + done + "/" + total + " (" + loaded + " neu, " + failed + " Fehler)";

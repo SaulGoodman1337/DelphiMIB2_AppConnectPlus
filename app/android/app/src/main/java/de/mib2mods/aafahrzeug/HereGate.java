@@ -10,6 +10,10 @@ public final class HereGate {
     static final long SUSPEND_MS = 10 * 60_000L;
     private static volatile long suspendUntil;
     private static volatile String reason = "";
+    // monthly quota guard: usage read from the HERE account (Usage API), not counted by the app
+    private static volatile long used = -1;
+    private static volatile String usedMonth = "";
+    private static volatile int limit = 25000;
 
     private HereGate() {
     }
@@ -27,7 +31,25 @@ public final class HereGate {
     }
 
     static boolean usable(boolean hasKey, long now) {
-        return hasKey && now >= suspendUntil;
+        return hasKey && now >= suspendUntil && !capped(now);
+    }
+
+    /** "yyyy-MM" of a time (UTC; HERE bills per calendar month). */
+    static String month(long t) {
+        java.util.Calendar c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"));
+        c.setTimeInMillis(t);
+        return String.format(java.util.Locale.ROOT, "%04d-%02d", c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH) + 1);
+    }
+
+    /** Monthly usage from the HERE account; a new month clears the cap automatically. */
+    static void usage(long u, String m, int lim) {
+        used = u;
+        usedMonth = m == null ? "" : m;
+        limit = lim;
+    }
+
+    static boolean capped(long now) {
+        return used >= 0 && limit > 0 && used >= limit && usedMonth.equals(month(now));
     }
 
     public static void reset() {
@@ -38,6 +60,7 @@ public final class HereGate {
     /** Status suffix when HERE is not in use, e.g. "HERE-Fehler Schluessel abgelehnt (HTTP 401), OSM aktiv (noch 9 min)". */
     static String why(boolean hasKey, long now) {
         if (!hasKey) return "";
+        if (capped(now)) return "HERE-Monatsgrenze erreicht (" + used + " von " + limit + " laut HERE-Konto), OSM aktiv bis Monatsende";
         if (now < suspendUntil) return "HERE-Fehler " + reason + ", OSM aktiv (noch " + ((suspendUntil - now) / 60000 + 1) + " min)";
         return "";
     }
