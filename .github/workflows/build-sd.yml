@@ -2,7 +2,7 @@
 # Eingaben: tag (z. B. sd-gesamttest-rc59-20261206), kanal (stabil|test).
 # Bauteile in build-deps/: MIBHMI.jar in Teilen (hmi/MIBHMI.parts, zusammengesetzt und per Hash geprüft),
 # delphi.jar, TestInterface + bundles.properties (oem), QNX-Toolchain (qnx-toolchain.tgz, nicht im Build-Pfad).
-# Fehlt noch: build-deps/j9/classes.zip (J9-Bootclasspath); der Workflow bricht ohne sie mit Meldung ab.
+# Kein classes.zip noetig: build.sh nutzt --release 8, wenn keine J9-classes.zip vorhanden ist.
 name: build-sd
 on:
   workflow_dispatch:
@@ -40,9 +40,7 @@ jobs:
           mkdir -p "$apps/hmi/HMI/jar" "$apps/hmi/HMI/config" "$apps/J9/lib/jclFoundation11"
           cp build-deps/oem/TestInterface-H29.319.115.jar "$apps/hmi/HMI/jar/"
           cp build-deps/oem/bundles.properties "$apps/hmi/HMI/config/"
-          # Bootclasspath: classes.zip der J9-Foundation. Fehlt im Repo, siehe Hinweis im Run-Log.
-          test -f build-deps/j9/classes.zip || { echo "fehlt: build-deps/j9/classes.zip (J9-Bootclasspath)"; exit 1; }
-          cp build-deps/j9/classes.zip "$apps/J9/lib/jclFoundation11/classes.zip"
+          # Kein J9-classes.zip noetig: build.sh faellt auf --release 8 zurueck.
           out=$RUNNER_TEMP/karte; mkdir -p "$out"
           cp -a release/sd-karte-neu/. "$out/"
           sh features/aa-hmi-ext/build.sh build-deps/hmi "$apps" "$out"
