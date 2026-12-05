@@ -1,1 +1,1 @@
-gesamttest 2026-12-05 RC56-AA7A (Navi-Ansage leiser, Tastatur breit, vim, radio=3) neue Kartenstruktur, WLAN-Direkt, WLAN ohne Zuendung, nettest, therm, HMI-Jar 8d7b71a1 (aaradio v3.5, aakeys v4.1), rvcdyn Stufe 2, ohne PAN-Patch
+gesamttest 2026-12-05 RC56-AA7A (Navi-Ansage leiser, Tastatur breit, vim, radio=3) neue Kartenstruktur, WLAN-Direkt, WLAN ohne Zuendung, nettest, therm, HMI-Jar 7211c8fb (aaradio v3.6, aakeys v4.1, aaapp v4), rvcdyn Stufe 2, ohne PAN-Patch

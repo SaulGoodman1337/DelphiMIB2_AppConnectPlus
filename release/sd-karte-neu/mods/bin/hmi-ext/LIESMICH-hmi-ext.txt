@@ -77,3 +77,7 @@ Auto-Neustart). Abschalten: leere Datei mods/config/schalter/HMI_NO_AUTOUPDATE. 
 aaradio v3.5 (05.12.2026): Sender einstellen ueber selectStation statt ueber das Sprach-Ereignis
 (das loeste HMI-Ereignis 218 und damit den Sprung ins VW-Radiomenue aus). ViewGuard deckt das
 ganze Fenster ab. aakeys.cfg: RADIO = radio+aa:65539 (KEYCODE_RADIO ans Handy).
+
+aaradio v3.6 / aaapp v4 (05.12.2026, Jar 7211c8fb): aaradio stellt nicht neu ein, wenn der
+Sender schon laeuft. aaapp kopiert die gepoolten DSI-Argumente (keine falschen Bluetooth-
+Beschriftungen, keine Log-Flut mehr). aacar loggt MidFrequent hoechstens alle 60 s.
