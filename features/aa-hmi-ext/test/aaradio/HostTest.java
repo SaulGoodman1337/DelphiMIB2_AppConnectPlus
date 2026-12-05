@@ -92,9 +92,12 @@ public final class HostTest {
         eq("guard passes view change without request", I(views[0]), I(1));
         ViewGuard.arm();
         g.changeView();
-        eq("guard skips the one view change of our request", I(views[0]), I(1));
+        eq("guard skips the view change of our request", I(views[0]), I(1));
         g.changeView();
-        eq("next view change (tile/key) passes again", I(views[0]), I(2));
+        eq("v3.5: second view change inside the window skipped too", I(views[0]), I(1));
+        ViewGuard.suppressUntil = System.currentTimeMillis() - 1;
+        g.changeView();
+        eq("after the window tile/key pass again", I(views[0]), I(2));
         eq("guard delegates", I(g.targetId()), I(7));
         System.out.println("aaradio host test: " + n + " checks ok");
     }
