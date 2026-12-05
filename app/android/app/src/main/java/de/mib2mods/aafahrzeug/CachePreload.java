@@ -144,20 +144,35 @@ public final class CachePreload {
                 }
             }
             done = hk.size();
+            int osmFailRow = 0, pauses = 0;
+            String osmErr = null;
             for (String k : ok) {
                 check(c, wlanOnly);
                 done++;
                 if (osm.freshOnDisk(k, System.currentTimeMillis())) { skipped++; continue; }
-                status = "OSM " + done + "/" + total + " (" + loaded + " neu, " + failed + " Fehler)" + (hereErr != null ? " - HERE: " + hereErr : "");
+                String head = "OSM " + done + "/" + total + " (" + loaded + " neu, " + failed + " Fehler)";
+                String tail = (osmErr != null && osmFailRow > 0 ? " - letzter Fehler: " + shortErr(osmErr) : "") + (hereErr != null ? " - HERE: " + hereErr : "");
+                status = head + " lädt ..." + tail;
                 try {
                     osm.put(k, LimitService.fetchAny(OsmTiles.bbox(k)), System.currentTimeMillis());
                     loaded++;
-                    Thread.sleep(1000);   // be gentle with the public Overpass servers
+                    osmFailRow = 0;
+                    nap(c, wlanOnly, 1, null);   // be gentle with the public Overpass servers
                 } catch (InterruptedException e) {
                     throw e;
                 } catch (Exception e) {
                     failed++;
-                    Thread.sleep(5000);
+                    osmErr = String.valueOf(e.getMessage());
+                    // Fehler zaehlen und ueberspringen; nach 3 in Folge 2 min Pause (Server ueberlastet),
+                    // nach der 3. Pause aufhoeren statt endlos zu haengen
+                    if (++osmFailRow >= 3) {
+                        if (++pauses > 3) {
+                            status = "abgebrochen: OSM-Server ueberlastet (" + loaded + " geladen, " + failed + " Fehler), spaeter erneut versuchen. Letzter Fehler: " + shortErr(osmErr);
+                            throw new InterruptedException();
+                        }
+                        osmFailRow = 0;
+                        nap(c, wlanOnly, 120, head.replace("%", "%%") + " - OSM-Server ueberlastet, Pause " + pauses + "/3: noch %d s - " + shortErr(osmErr).replace("%", "%%"));
+                    } else nap(c, wlanOnly, 5, null);
                 }
             }
             status = "fertig: " + loaded + " geladen, " + skipped + " schon aktuell, " + failed + " Fehler, "
@@ -169,6 +184,20 @@ public final class CachePreload {
             status = "Fehler: " + HereLimit.scrub(String.valueOf(e.getMessage()));
         }
         de.mib2mods.aafahrzeug.core.AppLog.log("Cache vorladen (" + RADIUS_KM + " km): " + status);
+    }
+
+    /** Sleeps in 1 s steps so Stop and WLAN loss act at once; fmt (with %d = seconds left) updates the status. */
+    private static void nap(Context c, boolean wlanOnly, int seconds, String fmt) throws InterruptedException {
+        for (int i = seconds; i > 0; i--) {
+            check(c, wlanOnly);
+            if (fmt != null) status = String.format(Locale.GERMANY, fmt, i);
+            Thread.sleep(1000);
+        }
+    }
+
+    private static String shortErr(String m) {
+        m = HereLimit.scrub(m == null ? "" : m);
+        return m.length() > 140 ? m.substring(0, 140) + " ..." : m;
     }
 
     private static void check(Context c, boolean wlanOnly) throws InterruptedException {
