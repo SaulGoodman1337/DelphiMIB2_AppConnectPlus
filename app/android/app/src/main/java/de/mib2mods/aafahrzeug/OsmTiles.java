@@ -29,7 +29,34 @@ import java.util.Set;
  */
 final class OsmTiles {
     static final double TLAT = 0.02, TLON = 0.03;
-    static final long MAX_AGE = 30L * 24 * 3600_000;   // older tiles are refreshed, but still used until then
+    /** Cache duration (Werkzeuge > VZE, default 30 days; "unbegrenzt" = never refreshed). Older tiles are refreshed, but still used until then. */
+    static volatile long MAX_AGE = 30L * 24 * 3600_000;
+    /** Bumped by "Cache leeren": every instance drops its memory copy on the next call. */
+    static volatile int GEN;
+    private int gen = GEN;
+
+    private void sync() {
+        if (gen != GEN) {
+            gen = GEN;
+            mem.clear();
+            failUntil.clear();
+            fails.clear();
+        }
+    }
+
+    /** Days -> milliseconds; 0 = unlimited. */
+    static long days(int d) {
+        return d <= 0 ? Long.MAX_VALUE / 4 : d * 24L * 3600_000;
+    }
+
+    /** Deletes all cached tiles in dir (all instances forget their memory copy). */
+    static int clear(File dir) {
+        GEN++;
+        File[] f = dir == null ? null : dir.listFiles();
+        int n = 0;
+        if (f != null) for (File x : f) if (x.delete()) n++;
+        return n;
+    }
     static final long DISK_LIMIT = 200L * 1024 * 1024;  // bytes; oldest tiles are deleted beyond this
 
     interface Parser {
@@ -120,6 +147,7 @@ final class OsmTiles {
 
     /** Next tile to fetch (missing or older than MAX_AGE, not in failure backoff), or null. */
     synchronized String nextMissing(double lat, double lon, double bearing, double speed, long now) {
+        sync();
         String stale = null;
         for (String k : needed(lat, lon, bearing, speed)) {
             Long fu = failUntil.get(k);
@@ -133,6 +161,7 @@ final class OsmTiles {
 
     /** Tile from memory, else from the phone's cache (call off the main thread); null if never loaded. */
     synchronized Tile loadDisk(String k) {
+        sync();
         Tile t = mem.get(k);
         if (t != null || dir == null) return t;
         File f = new File(dir, k + ".json");
@@ -152,6 +181,7 @@ final class OsmTiles {
 
     /** Stores a fresh Overpass answer (memory + phone cache). */
     synchronized void put(String k, String body, long now) throws Exception {
+        sync();
         List<OsmLimit.Way> w = new ArrayList<>();
         List<OsmLimit.Area> a = new ArrayList<>();
         parser.parse(body, w, a);
@@ -184,6 +214,7 @@ final class OsmTiles {
 
     /** Ways and areas of the 3x3 tiles around the position that are loaded. */
     synchronized void around(double lat, double lon, List<OsmLimit.Way> ways, List<OsmLimit.Area> areas) {
+        sync();
         int y = ty(lat), x = tx(lon);
         Set<Long> seen = new java.util.HashSet<>();
         for (int dy = -1; dy <= 1; dy++)
@@ -196,6 +227,7 @@ final class OsmTiles {
     }
 
     synchronized boolean anyLoaded(double lat, double lon) {
+        sync();
         return mem.get(key(lat, lon)) != null;
     }
 

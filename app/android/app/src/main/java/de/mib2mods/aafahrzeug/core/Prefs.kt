@@ -90,6 +90,14 @@ object Prefs {
     var hereOrg: String
         get() = sp.getString("here_org", "") ?: ""
         set(v) = sp.edit().putString("here_org", v.trim()).apply()
+    /** Cache-Dauer in Tagen fuer OSM-Kacheln und HERE-Ergebnisse (0 = unbegrenzt). */
+    var osmCacheDays: Int
+        get() = sp.getInt("osm_cache_days", 30)
+        set(v) = sp.edit().putInt("osm_cache_days", v).apply()
+    var hereCacheDays: Int
+        get() = sp.getInt("here_cache_days", 30)
+        set(v) = sp.edit().putInt("here_cache_days", v).apply()
+
     /** Ab diesem Monatsverbrauch (Transaktionen laut HERE-Konto) bis Monatsende nur OSM. */
     var hereLimit: Int
         get() = sp.getInt("here_limit", 25000)

@@ -195,6 +195,34 @@ fun VzeSection() {
         }
         Hint("Kartencache: $cacheInfo. Kacheln gelten 30 Tage, danach werden sie beim Vorbeifahren automatisch neu geladen (bis dahin bleibt die alte nutzbar). Fehlende Kacheln lädt die App selbst: aktuelle Position, Nachbarn bis 800 m und 0,6/1,5/3 km voraus (ab 80 km/h auch 5 km)." +
             de.mib2mods.aafahrzeug.CachePreload.status.let { if (it.isEmpty()) "" else " Vorladen: $it" })
+        // Cache-Dauer und Cache leeren
+        val dayOpts = listOf(7, 30, 90, 180, 0)
+        fun dayTxt(d: Int) = if (d == 0) "unbegrenzt" else "$d Tage"
+        var osmDays by remember { mutableStateOf(Prefs.osmCacheDays) }
+        var hereDays by remember { mutableStateOf(Prefs.hereCacheDays) }
+        Text("OSM-Kacheln speichern: ${dayTxt(osmDays)}", style = MaterialTheme.typography.bodySmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            for (d in dayOpts) TextButton(onClick = { osmDays = d; Prefs.osmCacheDays = d; de.mib2mods.aafahrzeug.CachePreload.applySettings() }) {
+                Text(if (d == 0) "∞" else "$d", fontWeight = if (d == osmDays) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal)
+            }
+        }
+        if (hk.isNotBlank()) {
+            Text("HERE-Ergebnisse speichern: ${dayTxt(hereDays)}", style = MaterialTheme.typography.bodySmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                for (d in dayOpts) TextButton(onClick = { hereDays = d; Prefs.hereCacheDays = d; de.mib2mods.aafahrzeug.CachePreload.applySettings() }) {
+                    Text(if (d == 0) "∞" else "$d", fontWeight = if (d == hereDays) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal)
+                }
+            }
+        }
+        var confirmClear by remember { mutableStateOf(false) }
+        val clrCtx = LocalContext.current
+        OutlinedButton(onClick = { confirmClear = true }) { Text("Cache leeren") }
+        if (confirmClear) AlertDialog(onDismissRequest = { confirmClear = false },
+            title = { Text("Cache leeren?") },
+            text = { Text("Löscht alle gespeicherten OSM-Kacheln und HERE-Ergebnisse auf diesem Handy. Danach wird beim Fahren neu geladen (HERE kostet dann wieder Abfragen).") },
+            confirmButton = { TextButton(onClick = { de.mib2mods.aafahrzeug.CachePreload.clearAll(clrCtx); confirmClear = false }) { Text("Leeren") } },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Abbrechen") } })
+        Hint("Abgelaufene OSM-Kacheln bleiben nutzbar und werden beim Vorbeifahren erneuert. Abgelaufene HERE-Ergebnisse werden neu abgefragt. Unbegrenzt spart am meisten, bekommt aber geänderte Tempolimits erst nach \"Cache leeren\" mit.")
         var auto by remember { mutableStateOf(Prefs.vzeAuto) }
         val actx = androidx.compose.ui.platform.LocalContext.current
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

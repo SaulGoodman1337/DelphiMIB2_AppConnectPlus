@@ -39,7 +39,10 @@ public class OsmTilesTest {
         eq(t2.loadDisk(k) != null, true, "disk cache hit");
         List<String> ahead = OsmTiles.needed(51.236, 7.610, 0, 20);
         eq(ahead.contains(OsmTiles.key(51.236 + 1500 / 110540.0, 7.610)), true, "tile 1.5 km ahead");
-        System.out.println(fails == 0 ? "OsmTiles host test OK" : "OsmTiles host test FAILED " + fails);
+        // configurable duration + clear
+        eq(OsmTiles.days(0) > 100L * 365 * 86400_000, true, "unlimited");
+        eq(OsmTiles.days(7), 7L * 86400_000, "7 days");
+System.out.println(fails == 0 ? "OsmTiles host test OK" : "OsmTiles host test FAILED " + fails);
         System.exit(fails == 0 ? 0 : 1);
     }
 }

@@ -27,6 +27,27 @@ public final class CachePreload {
     private CachePreload() {
     }
 
+    /** Applies the cache durations from the settings (call before using the caches). */
+    public static void applySettings() {
+        de.mib2mods.aafahrzeug.core.Prefs p = de.mib2mods.aafahrzeug.core.Prefs.INSTANCE;
+        OsmTiles.MAX_AGE = OsmTiles.days(p.getOsmCacheDays());
+        HereCellCache.MAX_AGE = OsmTiles.days(p.getHereCacheDays());
+    }
+
+    /** "Cache leeren": deletes OSM tiles and stored HERE results; returns a short summary. */
+    public static String clearAll(Context c) {
+        stop();
+        int n = OsmTiles.clear(new File(c.getFilesDir(), "osm")) + OsmTiles.clear(new File(c.getFilesDir(), "here"));
+        HereCellCache cc = HereLimit.cache;
+        int h = cc == null ? 0 : cc.size();
+        if (cc != null) cc.clear();
+        else new File(c.getFilesDir(), "here_cells.txt").delete();
+        String r = "Cache geleert: " + n + " Kacheln, " + h + " HERE-Stellen geloescht";
+        status = r;
+        de.mib2mods.aafahrzeug.core.AppLog.log(r);
+        return r;
+    }
+
     public static boolean running() {
         Thread t = worker;
         return t != null && t.isAlive();
@@ -67,6 +88,7 @@ public final class CachePreload {
 
     /** Cache summary for the app, e.g. "OSM 312 Kacheln, 41 MB (3 abgelaufen) · HERE 120 Kacheln, 18 MB". */
     public static String summary(Context c) {
+        applySettings();
         long now = System.currentTimeMillis();
         long[] o = new OsmTiles(new File(c.getFilesDir(), "osm"), null).stats(now);
         StringBuilder b = new StringBuilder(fmt("OSM", o));

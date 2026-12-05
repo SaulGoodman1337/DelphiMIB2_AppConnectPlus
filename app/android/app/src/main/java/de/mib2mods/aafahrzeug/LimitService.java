@@ -140,6 +140,7 @@ public final class LimitService extends Service implements LocationListener {
         appCtx = getApplicationContext();
         tiles = new OsmTiles(new java.io.File(getFilesDir(), "osm"), LimitService::parse);
         hereTiles = new HereTiles(new java.io.File(getFilesDir(), "here"), HereLimit::parseTile);
+        CachePreload.applySettings();
         HereLimit.cache = new HereCellCache(new java.io.File(getFilesDir(), "here_cells.txt"));
         HereUsage.apply();   // monthly HERE usage from the account (stored), checked by HereGate
         NotificationManager nm = getSystemService(NotificationManager.class);

@@ -24,7 +24,8 @@ import java.util.Map;
  */
 final class HereCellCache {
     static final double CLAT = 0.0005, CLON = 0.0008;
-    static final long MAX_AGE = 30L * 24 * 3600_000;
+    /** Storage duration (Werkzeuge > VZE, default 30 days; unlimited possible). */
+    static volatile long MAX_AGE = 30L * 24 * 3600_000;
     static final int NONE = -1;
     static final int MAX_ENTRIES = 200_000;   // about 8 MB file
 
@@ -60,7 +61,7 @@ final class HereCellCache {
     synchronized void put(double lat, double lon, double bearing, int value, long now) {
         String k = key(lat, lon, bearing);
         long[] old = map.get(k);
-        if (old != null && old[0] == value && now - old[1] < MAX_AGE / 2) return;   // nothing new
+        if (old != null && old[0] == value && now - old[1] < Math.min(MAX_AGE / 2, 15L * 24 * 3600_000)) return;   // nothing new
         map.put(k, new long[] { value, now });
         if (file == null) return;
         try (Writer w = new OutputStreamWriter(new FileOutputStream(file, true), StandardCharsets.UTF_8)) {
@@ -73,6 +74,12 @@ final class HereCellCache {
 
     synchronized int size() {
         return map.size();
+    }
+
+    /** "Cache leeren": forget everything and delete the file. */
+    synchronized void clear() {
+        map.clear();
+        if (file != null) file.delete();
     }
 
     private void load() {

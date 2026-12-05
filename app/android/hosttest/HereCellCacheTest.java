@@ -32,6 +32,13 @@ public class HereCellCacheTest {
         eq(r.get(51.23620, 7.61030, 0, now + HereCellCache.MAX_AGE + 1), null, "expired after 30 days");
         r.put(51.23602, 7.61003, 0, 60, now + 5000);   // limit changed
         eq(new HereCellCache(f).get(51.23602, 7.61003, 0, now + 6000), 60, "newest line wins");
+        HereCellCache u = new HereCellCache(f);
+        HereCellCache.MAX_AGE = OsmTiles.days(0);
+        eq(u.get(51.23602, 7.61003, 0, now + 400L * 86400_000) != null, true, "unlimited keeps old entries");
+        HereCellCache.MAX_AGE = OsmTiles.days(30);
+        u.clear();
+        eq(u.size(), 0, "cleared");
+        eq(f.exists(), false, "file deleted");
         System.out.println("HereCellCacheTest OK (" + n + " checks)");
     }
 }
