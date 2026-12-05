@@ -180,9 +180,9 @@ SOCK=/dev/d_ugzzf ifconfig -a 2>&1
 if [ -f $XBIN/btaudio/btaudio.sh ]; then
     ksh $XBIN/btaudio/btaudio.sh --boot </dev/null >/dev/null 2>&1 &
     if [ -f $XSW/BT_WIDEBAND ]; then
-        log "BT_WIDEBAND: Breitband-Telefonie (WBS/mSBC) wird beim BT-Start gesetzt (mods/log/btaudio.log)"
+        log "BT_WIDEBAND: Schalter wird ignoriert (btaudio v2: Breitband ab Werk, Hook entfernt), nur Monitor (mods/log/btaudio.log, mods/log/btdts)"
     else
-        log "BT_WIDEBAND: aus, nur WBS-Monitor (mods/log/btaudio.log)"
+        log "btaudio v2: SCO/WBS-Monitor nur lesend (mods/log/btaudio.log, Trace mods/log/btdts)"
     fi
 fi
 

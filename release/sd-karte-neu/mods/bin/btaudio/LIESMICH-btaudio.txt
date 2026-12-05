@@ -1,24 +1,21 @@
-btaudio - Bluetooth-Telefonie in Breitband (HD Voice, mSBC 16 kHz statt CVSD 8 kHz)
-=================================================================================
-Firmware MST2_EU_VW_P0879D. UNGETESTET auf dem Radio. Nur RAM: keine Datei im Flash wird
-geaendert, AP-Schutz unberuehrt. Radio-Neustart = Original.
+btaudio v2 - Bluetooth-Telefonie: Breitband-Monitor und Diagnose (nur lesend)
+==========================================================================
+Firmware MST2_EU_VW_P0879D. Nur RAM, keine Datei im Flash wird geaendert, AP-Schutz unberuehrt.
 
-Schalter   mods/BT_WIDEBAND da  = beim Radiostart Breitband-Hook starten (im gesamttest AN)
-           mods/BT_WIDEBAND weg = nur Monitor (nur lesend)
-GEM        AA-Mods -> AA Schalter -> AA Bluetooth / WLAN: "Telefon Breitband (WBS)" an/aus,
-           Zustand, Log. Ab Werk auch: GEM -> Telephone -> "WBS activity" (waehrend Gespraech).
-Log        mods/log/btaudio.log
-             "WBS_enable=1 eingereiht fuer 2/2 HFP-Instanzen"  Hook hat beim BT-Start gegriffen
-             "WBS aktiv=1  -> Gespraech in BREITBAND"           Telefonat laeuft in mSBC 16 kHz
-             "WBS aktiv=0"                                      Schmalband oder kein Gespraech
-
-Test       1. Karte rein, Radio starten, Handy verbinden.
-           2. Kurz telefonieren (z. B. Mailbox), danach mods/log/btaudio.log schicken.
-           Steht im Log keine "eingereiht"-Zeile: Bluetooth im Radio-Menue aus und wieder an,
-           Handy neu verbinden, nochmal telefonieren.
-Rueckfall  mods/BT_WIDEBAND loeschen oder im GEM ausschalten, Radio neu starten.
-           Telefon/Bluetooth tot nach dem Start: Zuendung aus/an (alles ist nur im RAM).
-Hinweis    Der PAN-Patch ist seit 05.12.2026 entfernt. Bis dahin meldete btaudio bei jedem Start
-           faelschlich "pspatch hook haengt schon am PhoneServer" (die Pruefung fand sich selbst),
-           deshalb lief der Breitband-Hook nie. Jetzt startet er.
-Details    docs/analysis/bt-audio-wideband.md im Repo Mib2DelphiAppconnect60fpsmod.
+Breitband  Laeuft AB WERK: Das ALPS-Modul handelt mSBC (16 kHz) selbst aus. Beweis: Fahrt 04.12.2026,
+           Gespraech 08:44-08:50 durchgehend "WBS aktiv=1", ohne Hook. Der fruehere Breitband-Hook
+           (Debugger am PhoneServer) wird deshalb beim Start NICHT mehr gestartet. Der Schalter
+           BT_WIDEBAND wird ignoriert. Nur fuer Tests von Hand: ksh btaudio.sh on force.
+Monitor    alle 100 ms, nur lesend ueber /proc/<pid>/as (kein Debugger, kein Halt):
+             "SCO inst=0 AUF  WBS=1 (Breitband mSBC 16 kHz)"   Sprachverbindung steht, Codec
+             "SCO inst=0 AUF  WBS=0 (Schmalband CVSD 8 kHz)"
+             "SCO inst=0 AB   nach 1234 ms"                     Sprachverbindung weg, Dauer
+           Zeiten mit Millisekunden, passend zu phone.log/media.log (AA-Seite).
+DTS        Nach jedem SCO-Abbau (hoechstens 6 pro Start) werden die OEM-Trace-Puffer
+           /dev/shmem/DTS_* roh nach mods/log/btdts/ kopiert (PhoneServer-Meldungen).
+           Von Hand: ksh btaudio.sh dts
+Log        mods/log/btaudio.log, mods/log/btdts/
+Test       Je ein Anruf: (1) aus der AA-Telefon-App getippt, (2) per Sprachbefehl (Assistant).
+           Danach Logs schicken (mods/log komplett).
+Details    docs/analysis/bt-audio-wideband.md und logs/fahrt-20261205-abend/BEFUND.md im Repo
+           Mib2DelphiAppconnect60fpsmod.

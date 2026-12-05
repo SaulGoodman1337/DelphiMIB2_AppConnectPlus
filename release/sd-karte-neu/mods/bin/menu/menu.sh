@@ -26,7 +26,7 @@
 #   menu.sh wlanign on|off|status  WLAN ohne Zuendung (mods/bin/wlanign, Schalter WLAN_NO_IGNITION)
 #   menu.sh nettest status         Durchsatz-Messung (mods/bin/nettest, Schalter NET_TEST)
 #   menu.sh therm                  Chiptemperatur + Drosselschwellen + Ende therm.log (mods/bin/therm, Schalter THERM_LOG)
-#   menu.sh btwb on|off|status     Bluetooth-Telefonie Breitband WBS/mSBC (mods/bin/btaudio, Schalter BT_WIDEBAND)
+#   menu.sh btwb status|dts         Bluetooth-Telefonie: Breitband ab Werk, Monitor (btaudio v2), dts = Telefon-Trace sichern
 #   menu.sh car show 0|1|2         Fahrzeugwerte in der MFA (mods/config/aacar.cfg): aus|immer|abwechselnd
 #   menu.sh car test 0|1|2         MFA-Testbild: aus|Lineal|Zeichentest
 #   menu.sh car log 0|1            Fahrzeugwerte-Logger (mods/log/aacar.log)
@@ -786,24 +786,22 @@ do_app() {
 btwb_state() {
     [ -f $XBIN/btaudio/btaudio.sh ] || { echo "fehlt"; return 2; }
     ksh $XBIN/btaudio/btaudio.sh status 2>&1 | awk -F= '$1=="hook" {h=$2} $1=="wbs_aktiv" {w=substr($2,1,1)} $1=="firmware" {f=$2}
-        END { if (f != "ok") print "Firmware passt nicht"; else print (h=="laeuft" ? "an" : "aus") ", letztes Gespraech WBS=" w }'
+        $1=="monitor" {m=substr($2,1,6)}
+        END { if (f != "ok") print "Firmware passt nicht"; else print "Monitor " (m=="laeuft" ? "laeuft" : "aus") ", letztes Gespraech WBS=" w }'
 }
 do_btwb() {
     need_card
     [ -f $XBIN/btaudio/btaudio.sh ] || { say "FEHLER: mods/bin/btaudio fehlt auf der Karte"; return 1; }
     case "$1" in
-    on)
-        sw_set BT_WIDEBAND on
-        ksh $XBIN/btaudio/btaudio.sh on 2>&1 | awk 'NR <= 3'
-        say "Breitband-Telefonie: an (Schalter BT_WIDEBAND). Wirkt beim naechsten Bluetooth-Start: Bluetooth aus/an oder Radio-Neustart." ;;
-    off)
-        sw_set BT_WIDEBAND off
-        ksh $XBIN/btaudio/btaudio.sh off 2>&1 | awk 'NR <= 3'
-        say "Breitband-Telefonie: aus. Original ab dem naechsten Bluetooth-Start/Radio-Neustart." ;;
+    on|off)
+        say "Breitband-Telefonie laeuft ab Werk (btaudio v2, kein Hook mehr). Es gibt nichts umzuschalten." ;;
+    dts)
+        ksh $XBIN/btaudio/btaudio.sh dts 2>&1 | awk 'NR <= 6'
+        say "Telefon-Trace gesichert nach mods/log/btdts (bitte mit mods/log schicken)." ;;
     status)
         ksh $XBIN/btaudio/btaudio.sh status 2>&1 | awk 'NR <= 8'
         echo "WBS aktiv=1 waehrend eines Gespraechs = Breitband (mSBC 16 kHz). Verlauf: mods/log/btaudio.log" ;;
-    *) say "FEHLER: btwb on|off|status"; return 1 ;;
+    *) say "FEHLER: btwb status|dts"; return 1 ;;
     esac
 }
 
@@ -1295,9 +1293,8 @@ do_gen() {
             item "   WLAN ohne Zuendung: Zustand anzeigen ($WS)" "wlanign status"
         fi
         if [ -f $XBIN/btaudio/btaudio.sh ]; then
-            if [ -f $XSW/BT_WIDEBAND ]; then item "Telefon Breitband (WBS): AN   (waehlen = aus)" "btwb off"
-            else item "Telefon Breitband (WBS): aus   (waehlen = an)" "btwb on"; fi
-            item "   Breitband: Zustand anzeigen ($(btwb_state))" "btwb status"
+            item "Telefon Breitband: ab Werk an (Monitor, $(btwb_state))" "btwb status"
+            item "   Telefon-Trace sichern (mods/log/btdts)" "btwb dts"
             item "   Breitband: Log anzeigen (btaudio.log)" "log btaudio"
         fi
 
