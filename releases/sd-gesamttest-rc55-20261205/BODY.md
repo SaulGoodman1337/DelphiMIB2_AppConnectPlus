@@ -2,7 +2,7 @@ Kanal: test
 
 gesamttest vom 03.12.2026 20:05 MEZ, Grundlage wie `sd-gesamttest-rc46-20261203` (neue Kartenstruktur). Neu seitdem:
 
-- **RC54-AA6Y Standard** (RC53-AA6X Rückfall): Video während der Fahrt im Radio (`vim=2`, Dongle-video_in_motion aus lassen, Log `mods/log/vim.log`). Seit RC53: echter Play/Pause-Status ans Handy; `radio=3` (Pfeile springen Sender), `radio=4` (Durchstimmen) im GEM. Seit RC52: AA-Radio mit Mittelwelle, Favoriten = VW-Speichertasten, direkte Frequenzeingabe (mit HMI-Jar 8d7b71a1). Seit RC51: Radio-Schnittstelle v2 für Android Auto ab 16.2 (`radio=3`: UKW-Bandgruppe, Senderliste, Favoriten, aktueller Sender). Seit RC50:  Ausgabepuffer gegen Ruckeln `pace` (Standard 0 = aus, im GEM 40/60/80/100 ms).: Ruckel-Messung `jitter=1` → `mods/log/jitter.log` (seit RC47).
+- **RC55-AA6Z Standard** (RC54-AA6Y Rückfall): Telefon-Tastatur über die volle Breite (`dpi=130`, `par=11800`). Seit RC54: Video während der Fahrt im Radio (`vim=2`, Dongle-video_in_motion aus lassen, Log `mods/log/vim.log`). Seit RC53: echter Play/Pause-Status ans Handy; `radio=3` (Pfeile springen Sender), `radio=4` (Durchstimmen) im GEM. Seit RC52: AA-Radio mit Mittelwelle, Favoriten = VW-Speichertasten, direkte Frequenzeingabe (mit HMI-Jar 8d7b71a1). Seit RC51: Radio-Schnittstelle v2 für Android Auto ab 16.2 (`radio=3`: UKW-Bandgruppe, Senderliste, Favoriten, aktueller Sender). Seit RC50:  Ausgabepuffer gegen Ruckeln `pace` (Standard 0 = aus, im GEM 40/60/80/100 ms).: Ruckel-Messung `jitter=1` → `mods/log/jitter.log` (seit RC47).
 
 - **HMI-Erweiterung aktualisiert sich automatisch**, wenn das Jar auf der Karte vom installierten abweicht (Schalter HMI_NO_AUTOUPDATE schaltet das ab), GEM zeigt „aktualisieren“.
 - **HMI-Jar 8d7b71a1**: aaradio v3.5 (Play holt die Quelle zum Tuner, AA bleibt vorne, kein Sprung ins VW-Radiomenü) und aakeys v4.1 (MEDIA -> AA-Startbildschirm, RADIO-Taste öffnet das AA-Radio, langer Druck auf umbelegte Taste = VW-Funktion, GEM-Schalter): Ton fürs AA-Radio. Beim Sendertipp schaltet das Radio zuerst wie die UKW-Taste auf den VW-Tuner, dann kommt der Ton vom Tuner.
@@ -16,4 +16,4 @@ gesamttest vom 03.12.2026 20:05 MEZ, Grundlage wie `sd-gesamttest-rc46-20261203`
 - **Auto-Neustart nach HMI-Installation**: reboot.sh stellt die Anforderung auch ohne Startvermerk im hmi-ext.log.
 
 Am Radio bestätigt (Log 03.12. 22:33): automatischer Neustart nach HMI-Installation, wlanhold schreibt die PhoneServer-Daten. Rückfahrlinien: Fenstername wie OEM-iv (lagen vorher unter dem Kamerabild). Der Rest ist noch nicht am Radio getestet. Per App: delphi.sh tauscht mods/ selbst, Logs bleiben. Per PC: mods/ ersetzen, mods/log behalten.
-ZIP-SHA-256 beginnt mit e29c9524. Quelle: `release/sd-karte-neu`, CHANGELOG im ZIP.
+ZIP-SHA-256 beginnt mit 4514944e. Quelle: `release/sd-karte-neu`, CHANGELOG im ZIP.

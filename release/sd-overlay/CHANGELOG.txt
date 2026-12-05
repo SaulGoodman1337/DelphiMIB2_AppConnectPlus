@@ -3,12 +3,19 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 05.12.2026, 16:55 – aktuelle Pakete
+Stand 05.12.2026, 16:59 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-05 16:59  gesamttest: RC55-AA6Z (Tastatur breit) Standard, RC54 Rueckfall
+  - AA: mods/bin/aa/AndroidAuto.RC55-AA6Z (sha 9bb01e0e...ab54) = RC54 + aa.cfg-Schluessel par=
+    (pixelAspectRatioE4 ans Handy). Schalter AA_RC55, RC54-AA6Y Rueckfall, RC53 entfernt.
+  - aa.cfg: dpi=130 (vorher 110) und par=11800: Telefon-Tastatur ueber die volle Breite.
+    Zurueck zum alten Bild: dpi=110 und par-Zeile auskommentieren; verzerrt falsch herum -> par=8500.
+  - GEM "AA Bild und Leistung": par-Auswahl, Voreinstellung "Tastatur breit", DPI auch 125/135.
+  - Nur statisch geprueft (Disassembly/Strukturlayout), nicht im Emulator, nicht am Radio.
 2026-12-05 16:55  gesamttest: RC54-AA6Y (Video waehrend der Fahrt), HMI-Jar 8d7b71a1 (aaradio v3.5), RADIO -> AA-Radio
   - AA: mods/bin/aa/AndroidAuto.RC54-AA6Y (sha 3203613d...23a3) Standard, Schalter AA_RC54;
     RC53-AA6X Rueckfall, RC52 entfernt. RC54 = RC53 + vim.c: Video waehrend der Fahrt im Radio

@@ -1,1 +1,1 @@
-gesamttest 2026-12-05 RC54-AA6Y (vim, radio=3) neue Kartenstruktur, WLAN-Direkt, WLAN ohne Zuendung, nettest, therm, HMI-Jar 8d7b71a1 (aaradio v3.5, aakeys v4.1), rvcdyn Stufe 2
+gesamttest 2026-12-05 RC55-AA6Z (Tastatur breit, vim, radio=3) neue Kartenstruktur, WLAN-Direkt, WLAN ohne Zuendung, nettest, therm, HMI-Jar 8d7b71a1 (aaradio v3.5, aakeys v4.1), rvcdyn Stufe 2
