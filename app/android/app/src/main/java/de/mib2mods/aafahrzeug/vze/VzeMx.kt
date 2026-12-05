@@ -94,7 +94,9 @@ object VzeMx {
             log("MX+-Verbindung getrennt ($why)")
         }
         link = null
-        ObdSource.resume()
+        // Während die Kamera läuft (auch beim Neuverbinden) bleibt das OBD-Pollen pausiert,
+        // sonst holt sich das Dashboard den MX+ und beide verdrängen sich gegenseitig (Log 05.12. 16:28-16:39).
+        if (cameraJob == null) ObdSource.resume()
     }
 
     private fun scheduleIdleClose() {
@@ -340,6 +342,7 @@ object VzeMx {
                 scheduleIdleClose()
                 _busy.value = false
                 cameraJob = null
+                if (link == null) ObdSource.resume()
                 mutex.unlock()
             }
         }
