@@ -20,6 +20,9 @@ public final class CachePreload {
     public static final int RADIUS_KM = 15;
     public static volatile String status = "";
     private static volatile Thread worker;
+    // own stop flag: an interrupt alone is lost while a blocking HTTP read or a catch inside
+    // fetchAny swallows it (Daniel 05.12.: "stoppen laesst sich das nicht")
+    private static volatile boolean stopRequested;
 
     private CachePreload() {
     }
@@ -30,6 +33,8 @@ public final class CachePreload {
     }
 
     public static void stop() {
+        stopRequested = true;
+        status = "wird gestoppt (nach der laufenden Kachel) ...";
         Thread t = worker;
         if (t != null) t.interrupt();
     }
@@ -87,6 +92,7 @@ public final class CachePreload {
             status = "nicht gestartet: keine Position bekannt (Standort einschalten)";
             return false;
         }
+        stopRequested = false;
         Thread t = new Thread(() -> run(c, l.getLatitude(), l.getLongitude(), wlanOnly), "cache-preload");
         t.setDaemon(true);
         worker = t;
@@ -100,14 +106,18 @@ public final class CachePreload {
         try {
             OsmTiles osm = new OsmTiles(new File(c.getFilesDir(), "osm"), LimitService::parse);
             List<String> ok = OsmTiles.region(lat, lon, RADIUS_KM * 1000.0);
-            HereTiles here = HereLimit.usable() ? new HereTiles(new File(c.getFilesDir(), "here"), HereLimit::parseTile) : null;
+            String hereErr = HereLimit.enabled() && !HereGate.tilesUsable(true, System.currentTimeMillis())
+                ? (HereGate.why(true, System.currentTimeMillis()) + HereGate.tileWhy(System.currentTimeMillis())) : null;
+            int hereOk = 0, hereFailRow = 0;
+            HereTiles here = HereGate.tilesUsable(HereLimit.enabled(), System.currentTimeMillis()) ? new HereTiles(new File(c.getFilesDir(), "here"), HereLimit::parseTile) : null;
             List<String> hk = here == null ? java.util.Collections.emptyList() : HereTiles.region(lat, lon, RADIUS_KM * 1000.0);
             int total = ok.size() + hk.size();
             int done = 0;
             for (String k : hk) {
                 check(c, wlanOnly);
-                if (!HereLimit.usable()) {   // monthly limit reached or HERE suspended: rest from OSM only
-                    de.mib2mods.aafahrzeug.core.AppLog.log("Vorladen HERE beendet: " + HereGate.why(true, System.currentTimeMillis()));
+                if (!HereGate.tilesUsable(true, System.currentTimeMillis())) {   // limit reached or HERE/tiles suspended: rest from OSM only
+                    hereErr = HereGate.why(true, System.currentTimeMillis()) + HereGate.tileWhy(System.currentTimeMillis());
+                    de.mib2mods.aafahrzeug.core.AppLog.log("Vorladen HERE beendet: " + hereErr);
                     break;
                 }
                 done++;
@@ -116,13 +126,17 @@ public final class CachePreload {
                 try {
                     here.put(k, HereLimit.fetchTile(k), System.currentTimeMillis());
                     loaded++;
+                    hereOk++;
+                    hereFailRow = 0;
                 } catch (InterruptedException e) {
                     throw e;
                 } catch (Exception e) {
                     failed++;
                     String m = HereLimit.scrub(String.valueOf(e.getMessage()));
-                    HereGate.error(m, System.currentTimeMillis());
-                    if (HereGate.fatal(m)) {
+                    HereGate.tileError(m, System.currentTimeMillis());
+                    hereErr = m;
+                    // key/service/quota error, or the first 5 tiles all failed (format, HTTP 400 ...): stop HERE, say why
+                    if (HereGate.fatal(m) || (hereOk == 0 && ++hereFailRow >= 5)) {
                         de.mib2mods.aafahrzeug.core.AppLog.log("Vorladen HERE abgebrochen: " + m);
                         done += hk.size() - done;   // skip the remaining HERE tiles, continue with OSM
                         break;
@@ -134,7 +148,7 @@ public final class CachePreload {
                 check(c, wlanOnly);
                 done++;
                 if (osm.freshOnDisk(k, System.currentTimeMillis())) { skipped++; continue; }
-                status = "OSM " + done + "/" + total + " (" + loaded + " neu, " + failed + " Fehler)";
+                status = "OSM " + done + "/" + total + " (" + loaded + " neu, " + failed + " Fehler)" + (hereErr != null ? " - HERE: " + hereErr : "");
                 try {
                     osm.put(k, LimitService.fetchAny(OsmTiles.bbox(k)), System.currentTimeMillis());
                     loaded++;
@@ -147,7 +161,8 @@ public final class CachePreload {
                 }
             }
             status = "fertig: " + loaded + " geladen, " + skipped + " schon aktuell, " + failed + " Fehler, "
-                + (System.currentTimeMillis() - t0) / 60000 + " min";
+                + (System.currentTimeMillis() - t0) / 60000 + " min"
+                + (hereErr != null ? ". HERE: " + hereErr : here != null ? ". HERE-Kacheln: " + hereOk + " neu" : "");
         } catch (InterruptedException e) {
             if (!status.startsWith("abgebrochen")) status = "gestoppt (" + loaded + " geladen)";
         } catch (Exception e) {
@@ -157,7 +172,7 @@ public final class CachePreload {
     }
 
     private static void check(Context c, boolean wlanOnly) throws InterruptedException {
-        if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+        if (stopRequested || Thread.currentThread().isInterrupted()) throw new InterruptedException();
         if (wlanOnly && !unmetered(c)) {
             status = "abgebrochen: WLAN weg";
             throw new InterruptedException();

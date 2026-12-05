@@ -227,7 +227,7 @@ public final class LimitService extends Service implements LocationListener {
         }
         if (HereLimit.enabled()) HereUsage.maybeRefresh(net2, false);
         HereTiles ht = hereTiles;
-        if (ht != null && !hereLoading && HereLimit.usable()) {
+        if (ht != null && !hereLoading && HereGate.tilesUsable(HereLimit.enabled(), System.currentTimeMillis())) {
             String k = ht.nextMissing(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : -1,
                 l.hasSpeed() ? l.getSpeed() : 0, System.currentTimeMillis());
             if (k != null) loadHere(ht, k);
@@ -386,7 +386,7 @@ public final class LimitService extends Service implements LocationListener {
                         + (System.currentTimeMillis() - now) + " ms, " + ht.diskTiles() + " Kacheln im Handy-Speicher)");
                 } catch (Exception e) {
                     ht.failed(key, System.currentTimeMillis());
-                    HereGate.error(String.valueOf(e.getMessage()), System.currentTimeMillis());
+                    HereGate.tileError(String.valueOf(e.getMessage()), System.currentTimeMillis());
                     HereLimit.tileStatus = "Kachel " + key + ": " + HereLimit.scrub(String.valueOf(e.getMessage()));
                     de.mib2mods.aafahrzeug.core.AppLog.log("HERE: " + HereLimit.tileStatus);
                 } finally {

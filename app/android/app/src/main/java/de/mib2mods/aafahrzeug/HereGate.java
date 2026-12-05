@@ -30,6 +30,28 @@ public final class HereGate {
         }
     }
 
+    // tile interface (Map Attributes API) separately: a key without that service must not switch off
+    // the single requests (Geocoding & Search) as well
+    private static volatile long tilesUntil;
+    private static volatile String tileReason = "";
+
+    /** Error of a tile request: 401/403 = Map Attributes not enabled for this key -> tiles off 60 min; 429 = whole HERE. */
+    static void tileError(String msg, long now) {
+        if (msg != null && msg.contains("HTTP 429")) error(msg, now);
+        else if (fatal(msg)) {
+            tilesUntil = now + 60 * 60_000L;
+            tileReason = msg;
+        }
+    }
+
+    static boolean tilesUsable(boolean hasKey, long now) {
+        return usable(hasKey, now) && now >= tilesUntil;
+    }
+
+    static String tileWhy(long now) {
+        return now < tilesUntil ? "HERE-Kacheln aus: " + tileReason + " (Einzelabfragen laufen weiter)" : "";
+    }
+
     static boolean usable(boolean hasKey, long now) {
         return hasKey && now >= suspendUntil && !capped(now);
     }
@@ -55,6 +77,8 @@ public final class HereGate {
     public static void reset() {
         suspendUntil = 0;
         reason = "";
+        tilesUntil = 0;
+        tileReason = "";
     }
 
     /** Status suffix when HERE is not in use, e.g. "HERE-Fehler Schluessel abgelehnt (HTTP 401), OSM aktiv (noch 9 min)". */
