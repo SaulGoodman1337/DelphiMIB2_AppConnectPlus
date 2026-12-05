@@ -204,13 +204,14 @@ public final class Component implements Runnable {
 
     /**
      * Rule applies now? (on press, DSI thread). CarPlay running: only rules
-     * without voice/aa:/radio actions (screen, phone, aus); AA connected: all rules.
+     * with screen, phone or aus and without voice/radio (aa: parts skipped); AA connected: all rules.
      */
     static boolean gate(Config c, int r) {
         if (c.noCall[r] && AA.calls > 0) return false;
         if (cpActive()) {
             if (c.noCall[r] && cpCalls()) return false;
-            return !c.has(r, Config.A_VOICE) && !c.has(r, Config.A_AA) && !c.has(r, Config.A_RADIO);
+            if (!c.has(r, Config.A_SCREEN) && !c.has(r, Config.A_PHONE) && !c.has(r, Config.A_OFF)) return false;
+            return !c.has(r, Config.A_VOICE) && !c.has(r, Config.A_RADIO);   /* aa: parts are skipped with CarPlay */
         }
         return connected();
     }
@@ -233,6 +234,7 @@ public final class Component implements Runnable {
             try {
                 if (a == Config.A_AA) {
                     if (first == release) continue;          /* only the press that took it, and the release */
+                    if (!connected()) continue;              /* CarPlay: screen/phone only, no AA key */
                     AndroidAutoTarget t = aa();
                     if (t != null) t.getDSIAndroidAuto2().postButtonEvent(c.p1[r][i], release ? 1 : 0);
                     continue;

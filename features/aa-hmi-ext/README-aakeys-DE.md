@@ -45,6 +45,12 @@ Folge: Kurze Aktionen wirken erst beim Loslassen statt beim Drücken (wenige 100
 Annahme, am Auto zu prüfen: Die Radio- und Lenkradtasten melden beim Halten `st=3`. Das Log zeigt jede Taste mit `st=`. Steht dort beim langen Druck nur `st=1` und dann `st=0` (die Haltedauer steht im Feld `x`, vermutlich in 100 ms), meldet das Gerät keinen Lang-Zustand. Dann läuft auch beim langen Druck die Umbelegung, und eine Zeitschwelle über die Haltedauer muss nachgerüstet werden.
 GEM: Seite „AA Tasten“ → „Lang druecken = VW-Funktion“ (`menu.sh keys long 0|1`, Patch `menu/menu-aakeys-long-radio.patch`). Die Umbelegung und der Logger sind dort jetzt je ein Umschalt-Eintrag, damit die Seite bei ~10 Einträgen bleibt.
 
+## Rückmeldung Daniel 05.12.2026 und Änderungen (v4.1)
+Wichtig: Laut Daniel lief die HMI-Installation auf der frischen Karte nicht. Das Jar dc80815f war also vermutlich gar nicht aktiv, und was er sah, kam vom vorher installierten Jar. Darin gab es die RADIO-Regel, den langen Druck und ViewGuard noch nicht. Das passt zu allen drei Beobachtungen (RADIO = VW-Radio, langer Druck wirkungslos, Stop/Play springt ins Radiomenü). Erst nach einer erfolgreichen Installation lässt sich das bewerten.
+- MEDIA (13:1) soll auf den AA-Startbildschirm: Regel jetzt `x:1 = screen+aa:3`. AA kommt nach vorne, dann folgt KEYCODE_HOME (3, steht in der Liste der Tastencodes, die AA annimmt). Mit CarPlay gilt weiter nur `screen`: aa:-Teile werden übersprungen, die Regel greift aber trotzdem. Vorher fiel eine Regel mit aa: unter CarPlay komplett an VW.
+- RADIO soll direkt die AA-Radio-App öffnen: Die Headunit hat keinen Tastencode, der eine bestimmte AA-App öffnet. Geklärt wird das mit dem Radio-/RC-Thread, z. B. über eine Nachricht des Media-/Radio-Dienstes an das Handy.
+- Stop/Play springt ins VW-Radiomenü: Das behebt aaradio v3.4 (ViewGuard), das im Jar dc80815f steckt, aber noch nicht installiert war.
+
 ## Offen
 - Echte Tasten-IDs des Golf-7-Lenkrads (Telefon 53 oder 55?) – Logger.
 - Aktionen laufen im Thread der Tastenverarbeitung, nicht im Thread des AA-Targets. Das Log zeigt den Threadnamen.
