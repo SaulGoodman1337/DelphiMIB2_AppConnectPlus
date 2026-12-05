@@ -135,8 +135,28 @@ public final class LimitService extends Service implements LocationListener {
         Notification n = new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_speed)
             .setContentTitle("Tempolimit fuers Kombi").setContentText("GPS + OpenStreetMap, solange Android Auto laeuft")
             .setOngoing(true).build();
-        if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
-        else startForeground(1, n);
+        // Android 14+: Typ "location" nur, wenn die App gerade Standort darf (sichtbar oder
+        // "Immer erlauben"). Beim Start aus dem Hintergrund (VZE automatisch, Bluetooth)
+        // wirft startForeground sonst SecurityException -> App-Absturz (05.12. 14:38).
+        // Ersatz: Typ dataSync; GPS kommt dann nur mit "Standort immer erlauben".
+        boolean locType = true;
+        if (Build.VERSION.SDK_INT >= 29) {
+            try {
+                startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+            } catch (RuntimeException e) {
+                locType = false;
+                de.mib2mods.aafahrzeug.core.AppLog.log("Tempolimit: Standort-Dienst verweigert (" + e.getClass().getSimpleName()
+                    + ") – starte ohne Standort-Typ; fuer GPS im Hintergrund Standort \"Immer erlauben\"");
+                try {
+                    startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+                } catch (RuntimeException e2) {
+                    de.mib2mods.aafahrzeug.core.AppLog.log("Tempolimit: Start nicht moeglich (" + e2.getClass().getSimpleName() + ")");
+                    status = "Start im Hintergrund nicht erlaubt";
+                    stopSelf();
+                    return;
+                }
+            }
+        } else startForeground(1, n);
         running = true;
         status = "warte auf GPS";
         try {

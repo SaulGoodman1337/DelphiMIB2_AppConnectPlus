@@ -49,10 +49,17 @@ class VzeAutoService : Service() {
         if (Build.VERSION.SDK_INT >= 30) {
             try {
                 startForeground(2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
-            } catch (e: SecurityException) {
+            } catch (e: RuntimeException) {
                 // Standort im Hintergrund nicht erlaubt -> nur Gerätedienst (OSM braucht dann "Standort immer erlauben")
-                AppLog.log("VZE auto: Standort-Typ verweigert (${e.message}), nur connectedDevice")
-                startForeground(2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+                AppLog.log("VZE auto: Standort-Typ verweigert (${e.javaClass.simpleName}), nur connectedDevice")
+                try {
+                    startForeground(2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+                } catch (e2: RuntimeException) {
+                    AppLog.log("VZE auto: Start nicht erlaubt (${e2.javaClass.simpleName}) – Dienst beendet")
+                    running = false
+                    stopSelf()
+                    return
+                }
             }
         } else startForeground(2, n)
         AppLog.log("VZE auto: Dienst gestartet")
@@ -97,7 +104,6 @@ class VzeAutoService : Service() {
     companion object {
         private const val CHANNEL = "vze_auto"
         @Volatile var running = false
-            private set
 
         /** OSM-Wert in km/h; "frei"/unbekannt = 0 (kein Schild). */
         fun speedFromOsm(): Int = LimitService.current?.toIntOrNull()?.takeIf { it in 5..250 } ?: 0
