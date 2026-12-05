@@ -33,9 +33,11 @@ prep() {
 ps_running() {
     pidin ar 2>/dev/null | awk '{p=$2; sub(".*/","",p); if (p=="PhoneServer") f=1} END{exit f?0:1}'
 }
-# zweiter Debugger am PhoneServer? (PAN-Patch pspatch hook) -> dann kein btaudio hook
+# zweiter Debugger am PhoneServer? Frueher der PAN-Patch (pspatch hook), der ist seit 05.12.2026 entfernt.
+# Alte Pruefung war immer wahr: pidin ar zeigt auch den awk-Aufruf selbst mit dem Text "pspatch hook".
+# [p]spatch passt nicht auf das eigene Muster.
 other_dbg() {
-    pidin ar 2>/dev/null | awk '/pspatch hook/ {f=1} END{exit f?0:1}'
+    pidin ar 2>/dev/null | awk '/[p]spatch hook/ {f=1} END{exit f?0:1}'
 }
 pid_ok() { [ -f $RUN/$1.pid ] && kill -0 $(cat $RUN/$1.pid) 2>/dev/null; }
 
@@ -51,7 +53,7 @@ start_hook() {
     pid_ok hook && { echo "hook laeuft schon"; return 0; }
     if other_dbg; then
         log "pspatch hook (PAN-Patch) haengt schon am PhoneServer - Breitband-Hook NICHT gestartet"
-        echo "FEHLER: pspatch hook laeuft (pan_patch=1) - beides geht nicht gleichzeitig"
+        echo "FEHLER: alter pspatch hook (PAN-Patch) laeuft noch - Radio neu starten"
         start_mon
         return 1
     fi
