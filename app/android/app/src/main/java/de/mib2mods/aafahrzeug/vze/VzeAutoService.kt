@@ -92,6 +92,8 @@ class VzeAutoService : Service() {
         running = false
         main.removeCallbacks(tick)
         VzeMx.stopCamera()
+        // Tempolimit endet mit VZE automatisch, ausser Android Auto ist noch verbunden (dann endet es mit der AA-Sitzung)
+        if (!de.mib2mods.aafahrzeug.link.LinkManager.aaConnected) de.mib2mods.aafahrzeug.LimitService.stop(this)
         AppLog.log("VZE auto: Dienst beendet")
         super.onDestroy()
     }
