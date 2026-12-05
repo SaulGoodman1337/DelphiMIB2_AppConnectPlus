@@ -3,12 +3,261 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 03.12.2026, 00:05 – aktuelle Pakete
+Stand 05.12.2026, 16:59 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-05 16:59  gesamttest: RC55-AA6Z (Tastatur breit) Standard, RC54 Rueckfall
+  - AA: mods/bin/aa/AndroidAuto.RC55-AA6Z (sha 9bb01e0e...ab54) = RC54 + aa.cfg-Schluessel par=
+    (pixelAspectRatioE4 ans Handy). Schalter AA_RC55, RC54-AA6Y Rueckfall, RC53 entfernt.
+  - aa.cfg: dpi=130 (vorher 110) und par=11800: Telefon-Tastatur ueber die volle Breite.
+    Zurueck zum alten Bild: dpi=110 und par-Zeile auskommentieren; verzerrt falsch herum -> par=8500.
+  - GEM "AA Bild und Leistung": par-Auswahl, Voreinstellung "Tastatur breit", DPI auch 125/135.
+  - Nur statisch geprueft (Disassembly/Strukturlayout), nicht im Emulator, nicht am Radio.
+2026-12-05 16:55  gesamttest: RC54-AA6Y (Video waehrend der Fahrt), HMI-Jar 8d7b71a1 (aaradio v3.5), RADIO -> AA-Radio
+  - AA: mods/bin/aa/AndroidAuto.RC54-AA6Y (sha 3203613d...23a3) Standard, Schalter AA_RC54;
+    RC53-AA6X Rueckfall, RC52 entfernt. RC54 = RC53 + vim.c: Video waehrend der Fahrt im Radio
+    statt am Dongle (aa-proxy video_in_motion dort AUS lassen). aa.cfg vim=2: ans Handy Fahrstatus
+    "keine Einschraenkung", Gang P, Handbremse an, Tempo/Gyro 0; GPS bleibt echt. VW-Seite, Kombi
+    und HMI bekommen weiter echte Werte. Log mods/log/vim.log. GEM "AA 6.x GPS und Karte": vim 0-3.
+  - HMI-Jar 8d7b71a1 (566302 B, HMI-Thread n7xiz0 f83d172 / ACP 006c0fe) = cf5e4af9 + aaradio v3.5:
+    Sender ueber selectStation (kein Sprung ins VW-Radiomenue mehr, Ursache HMI-Ereignis 218 vom
+    Sprach-Ereignis), ViewGuard ganzes Fenster. Wird beim Start automatisch aktualisiert.
+  - aakeys.cfg: x:15 = radio+aa:65539 (RADIO: Tuner im Hintergrund + KEYCODE_RADIO ans Handy fuer
+    die AA-Radio-Ansicht; ungetestet, Ersatz aa:65537).
+2026-12-05 15:59  gesamttest: HMI-Jar cf5e4af9 (aakeys v4.1), HMI-Aktualisierung automatisch + im GEM
+  - Befund Test 3e596f3c: die HMI-Erweiterung wurde nicht aktualisiert, es lief weiter das alte Jar
+    (RADIO -> VW-Radio, langer Druck ohne Wirkung, Stop/Play springt ins Radiomenue). Im GEM gab es
+    bei installierter Erweiterung nur "entfernen", kein "aktualisieren".
+  - boot.sh: ist die Erweiterung installiert (OEM-Sicherung da) und weicht die Groesse des Jars im
+    Radio von sizes.txt NEW_JAR ab, wird automatisch aktualisiert (wie INSTALL_HMI_EXT, danach
+    Auto-Neustart). Abschalten: Schalter HMI_NO_AUTOUPDATE.
+  - GEM "AA Start-Schalter": "HMI-Erweiterung aktualisieren (Radio N B, Karte M B)" bzw.
+    "HMI-Erweiterung aktuell", "entfernen" bleibt.
+  - HMI-Jar cf5e4af9 (565946 B, HMI-Thread n7xiz0 9d539de / ACP 2022ccd) = dc80815f + aakeys v4.1:
+    MEDIA -> AA-Startbildschirm. mods/config/aakeys.cfg: x:1 = screen+aa:3.
+2026-12-05 11:08  gesamttest: aaradio v3.4 + aakeys v4 (HMI-Jar dc80815f), radio=3 wieder Standard
+  - aa.cfg: radio=3 (Daniel: Vor/Zurueck springen von Sender zu Sender). radio=4 (Durchstimmen)
+    bleibt im GEM waehlbar. RC53-AA6X Standard, RC52 Rueckfall, unveraendert.
+  - HMI-Jar dc80815f (565922 B, HMI-Thread n7xiz0 3be56a8 / ACP eed0619):
+    aaradio v3.3: nach der Tuner-Umschaltung kommt AA wieder nach vorne (Ereignis 6100018).
+    aaradio v3.4: kein Sprung ins VW-Radiomenue bei Quellenwechsel (neue Klasse ViewGuard).
+    aakeys v4: RADIO-Taste -> AA-Radio (VW-Tuner im Hintergrund, AA bleibt vorne);
+    langer Druck auf eine umbelegte Taste = Original-VW-Funktion.
+  - mods/config/aakeys.cfg: long=1, x:15 = radio. GEM "AA Tasten": Schalter "Lang druecken =
+    VW-Funktion", remap und Logger als Umschalter (Patch menu-aakeys-long-radio).
+  - HMI-Erweiterung wird beim Start neu installiert, danach Auto-Neustart.
+2026-12-04 22:42  gesamttest: RC53-AA6X + aaradio v3.2 (Fixes aus Radio-Test 641e0a69), therm/nettest-Updates
+  - AA: mods/bin/aa/AndroidAuto.RC53-AA6X (sha 3865f3d2...b300) Standard, Schalter AA_RC53;
+    RC52-AA6W Rueckfall, RC51 entfernt. aa.cfg radio=4 (neu): Pfeile in AA stimmen die Frequenz
+    durch (UKW 100 kHz, MW 9 kHz, mit Umlauf); radio=3 = Pfeile springen von Sender zu Sender.
+    RC53 meldet den echten Radiozustand (spielt/Pause, Sender) ans Handy.
+  - HMI-Jar 81a71269 (558384 B) = 636e374b + aaradio v3.2 (Quelle n7xiz0 a1096da = l7zeg2 25a338a,
+    vom SD-Thread kompiliert): Play holt die Quelle per requestContext(1) wirklich zum Tuner
+    (vorher kein Ton nach Start), Pause gibt sie an Android Auto zurueck, Zustand in
+    /ramdisk/sdmods/aa_radio.state.
+  - GEM: Radio-Dienst Werte 3 und 4 mit Beschriftung, Wertepruefung [0-4].
+  - therm.sh: atomare Startsperre (mkdir). nettest.sh: klare Meldung wenn wlan0 keine IPv4 hat
+    (Hotspot aus), spaetere Adressaenderungen werden geloggt.
+  - Befund: der "doppelte boot.sh-Lauf" im Log vom 04.12. abends waren zwei Starts (HMI-Installation
+    + Auto-Neustart); die Radio-Uhr steht nach jedem Start wieder auf 07:00:13. Kein Fehler.
+2026-12-04 20:19  gesamttest: HMI-Jar 636e374b mit aaradio v3.1 (Play schaltet VW-Radio ein)
+  - Fahrt 04.12.: die Play-Taste im AA-Radio sendet 0x801C mute=0; aaradio hat das bisher
+    ignoriert, Play hat den VW-Tuner nie eingeschaltet.
+  - aaradio v3.1: "mute 0" schaltet die VW-Quelle auf den Tuner (Band des letzten AA-Senders)
+    und stellt diesen Sender neu ein; "mute 1" (Pause) nur Log. Kein Blob-Wechsel.
+  - Jar 636e374b (557803 B) = ca9f8954 + nur aaradio/Component.class aus Quelle n7xiz0 5e28691
+    (= l7zeg2 0953b12). Gleiches Bauverfahren reproduziert die v3-Klasse in ca9f8954 bitgenau.
+  - HMI-Erweiterung wird beim Start neu installiert, danach Auto-Neustart.
+2026-12-04 08:47  gesamttest: HMI-Jar ca9f8954 mit aaradio v3 (passend zu RC52)
+  - Jar ca9f8954 (562124 B, HMI-Thread n7xiz0 3e3df38) = 4d06575a + aaradio v3:
+    UKW+MW, VW-Speichertasten als AA-Favoriten (/ramdisk/sdmods/aa_radio.fav),
+    Sendertipp auf MW mit Ton, Favorit setzen/entfernen. Nur aaradio/Component.class geaendert.
+  - HMI-Erweiterung wird beim Start neu installiert, danach Auto-Neustart.
+2026-12-04 08:46  gesamttest: RC52-AA6W neuer Standard, RC51-AA6V Rueckfall, RC50 entfernt
+  - AA: mods/bin/aa/AndroidAuto.RC52-AA6W (sha e9722f58...71b7), Schalter AA_RC52.
+    RC52 = RC51 + AA-Radio mit Mittelwelle, Favoriten = VW-Speichertasten, direkte Frequenzeingabe.
+  - mods/config/radio.txt: bis 40 Sender, auch MW/LW (kHz). aa.cfg unveraendert (radio=3).
+  - GEM: radio=3 heisst jetzt "v2 UKW+MW+Favoriten".
+  - Ohne das kommende HMI-Jar aaradio v3 gelten MW/Favoriten nur innerhalb der Sitzung, MW ohne Ton.
+  - Rueckfall: mods/config/schalter/AA_RC52 loeschen -> RC51.
+2026-12-04 08:34  gesamttest: Thermik-Logger therm (nur lesend) + GEM-Schalterfix
+  - mods/bin/therm (therm.sh, thermrd sha eb38b52e): MPU-Chiptemperatur je Minute
+    (Register 0x4A00232C wie dvfsmgr, kein DVFS-Client), Drossel-Ereignisse aus sloginfo,
+    Drosselschwellen beim Start -> mods/log/therm.log. Schalter THERM_LOG (an).
+  - Schalter HKP_HILFE (an): einmal "HKPCmd help" (nur lesend) -> mods/log/hkp.log (Lueftersuche).
+  - boot.sh-Block vor nettest; GEM "AA Diagnose": THERM_LOG, HKP_HILFE, "Thermik: Temperatur jetzt anzeigen".
+  - FIX GEM: Schalter WLAN_DIREKT und NET_TEST liessen sich nicht umschalten
+    ("FEHLER: Schalter ... nicht im Menue"), Faelle in do_switch ergaenzt.
+2026-12-04 08:26  gesamttest: Rueckfahrlinien (rvcdyn) Lenkrichtung umgedreht
+  - mods/config/rvcdyn.cfg: sign=-1 (Testfahrt 04.12.: mit +1 bogen die Linien falsch herum).
+    Binary ef67c686, Skript, Menue und boot.sh unveraendert.
+2026-12-04 08:22  gesamttest: HMI-Jar 4d06575a mit aaradio v2 (Ton fuers AA-Radio)
+  - Problem RC51-Test: Sender in AA sichtbar, aber kein Ton (VW-Quelle blieb Android Auto).
+  - aaradio v2: bei Sendertipp und VW-Quelle nicht Tuner/UKW zuerst
+    ASLRadioAPI.activateWaveband(1) (wie UKW-Taste der Radiokachel), warten bis
+    Tuner+UKW 400 ms aktiv (max. 4 s), dann Sender einstellen. Log mods/log/hmi-ext.log.
+  - Jar 4d06575a (560226 B, HMI-Thread n7xiz0 b4485bb): aaradio v2 + aacar rvc mit
+    Rueckwaertsgang (updateReverseGear) wie d2b6a3d0. Klassen identisch mit dem
+    Einzelklassen-Tausch d2b6a3d0 + aaradio/Component.class aus a75c1bf3.
+    sizes.txt NEW_JAR=560226. Die HMI-Erweiterung wird beim Start neu installiert, danach Auto-Neustart.
+2026-12-04 07:38  gesamttest: Durchsatz-Messung nettest (Handy <-> Radio-Funkmodul)
+  - mods/bin/nettest/nettest.sh: startet den OEM-iperf 2 (/extbin/apps/bin/iperf) als
+    Server mit SOCK=/dev/d_ugzzf auf Port 5001 (TCP+UDP). Firewall-Regel nur im RAM
+    (pfctl -R, nur die eigene Port-Regel). Log alle 30 s gesammelt nach mods/log/nettest.log.
+  - Schalter mods/config/schalter/NET_TEST (an), boot.sh startet nettest nach dem WLAN-Block.
+  - GEM "AA Bluetooth / WLAN": Schalter NET_TEST und "Durchsatz-Messung: Zustand/Adresse anzeigen".
+  - Zweck: Messung, ob AA direkt ueber den Radio-Hotspot (TCP statt Dongle) lohnt.
+    Am Handy eine iperf-2-App als Client gegen die angezeigte Radio-Adresse starten.
+2026-12-04 07:09  gesamttest: RC51-AA6V neuer Standard, RC50-AA6U Rueckfall, RC49 entfernt
+  - AA: mods/bin/aa/AndroidAuto.RC51-AA6V (sha 7914c262...1e60), Schalter AA_RC51.
+    RC51 = RC50 + Radio-Schnittstelle v2 (Android Auto ab 16.2): Bandgruppe UKW,
+    Senderliste, Favoriten (Herz), aktueller Sender.
+  - mods/config/aa.cfg: radio=3 (neu). Rest wie bisher (pace=0, jitter=1).
+  - GEM-Menue: Radio-Dienst kennt jetzt Wert 3 ("v2 fuer AA ab 16.2").
+  - Rueckfall: mods/config/schalter/AA_RC51 loeschen -> RC50.
+2026-12-03 23:00  gesamttest: Kompaktanzeige (aakompakt) komplett ausgebaut
+  - Daniel 03.12. 22:55: "Kannst du komplett ausbauen. Das ist so in der Form Quatsch."
+    Entfernt: mods/bin/aakompakt/, mods/config/aakompakt.cfg, boot.sh-Startzeile, GEM-Seiten
+    und menu.sh-Befehl "kompakt". RC50/RC49 schreiben aa_vis weiter (schadet nicht).
+
+2026-12-03 23:00  gesamttest: Kompaktanzeige (aakompakt) standardmaessig AUS
+  - Daniel 03.12. 22:52: das Overlay liegt ueber allem. aakompakt.cfg enable=0, Skript-Standard 0,
+    Binary d0bf7c28; GEM "Dienst aus (Standard)". boot.sh-Zeile bleibt, der Dienst endet bei enable=0 sofort.
+
+2026-12-03 23:00  gesamttest: RC50-AA6U Standard (Ausgabepuffer pace, aus), RC49 Rueckfall, RC47 entfernt
+  - RC50-AA6U (xrcoa7 ea20b35, sha d6bc6f52): wie RC49 plus aa.cfg-Schluessel pace=0|20..150 ms
+    (Ausgabepuffer gegen Ruckeln). Standard pace=0 = Verhalten exakt wie RC49 (Daniel: "Ja, aber
+    Standard aus"). Kontrollzeilen P in jitter.log.
+  - GEM: "Ausgabepuffer gegen Ruckeln pace (ms, RC50)" mit aus/40/60/80/100 (Seite jetzt 10 Eintraege).
+  - Schalter AA_RC50 (aktiv), AA_RC49 Rueckfall.
+
+2026-12-03 22:55  gesamttest: rvcdyn Binary ef67c686 (b2dyn7 b953c95), win_perm-Fix
+  - Wie aakompakt: kein SET VISIBLE/ZORDER mehr; das Fenster entsteht nur bei vis=1/force und
+    wird beim Ausblenden zerstoert. cfg, Menue und boot-Zeile unveraendert.
+
+2026-12-03 22:50  gesamttest: aakompakt Binary 00d9f899 (ACP 492abd6), win_perm-Fix
+  - screen-cda lehnt SET VISIBLE (pname 51) und ZORDER (pname 54) von normalen Clients ab
+    ("win_perm: unauthorized" im slog). aakompakt setzt beides nicht mehr und legt das Fenster
+    nur an, solange es sichtbar sein soll. cfg und Menue unveraendert.
+
+2026-12-03 22:45  gesamttest: nach Daniels Logs 22:33 (Auto-Neustart klappt, WLAN-Daten-Schreiben klappt)
+  - Befund: AUTO_REBOOT hat diesmal selbst neu gestartet (reboot.log "Neustart erfolgt").
+  - Befund: wlanhold schreibt die PhoneServer-Daten (Klemme S 0 -> 1, gate-Schutz aktiv).
+    Ein Test mit Zuendung aus war in diesem Log noch nicht dabei.
+  - RC49-AA6T Standard (xrcoa7 5d47ca4, sha 775f05c7): Fehlerkorrektur, aa_vis wurde mit RC48 nie 1.
+    RC47 Rueckfall, RC48 entfernt. aa.cfg unveraendert.
+  - rvcdyn (b2dyn7 97916d9, Binary ad35c85c) und aakompakt (6b39342, Binary 013f837d): Fenstername
+    DPY_PUBLIC_SPLASHSCREEN_TOPMOST wie OEM-iv, keine ZORDER (vorher lag das Fenster unter dem
+    Kamerabild). rvcdyn.cfg/aakompakt.cfg mit win_name und zorder=-1 ersetzt.
+  - HMI_LAT: Messung hing jetzt im Schnappschuss, also wieder bei einem pidin-Aufruf. Alle pidin-
+    Aufrufe laufen jetzt mit 8-s-Zeitlimit; haengt einer, steht es in hmilat-live.txt.
+
+2026-12-03 23:15  gesamttest: Kompaktanzeige ueber der AA-Wetterkachel (aakompakt) + RC48-AA6S Standard
+  - Neu mods/bin/aakompakt/ (nativer libscreen-Dienst + aakompakt.sh) und mods/config/aakompakt.cfg
+    (enable=1, gate=1). boot.sh startet "aakompakt.sh start" direkt nach rvcdyn. Schreibt nur
+    /ramdisk/aakompakt, mods/config/aakompakt.cfg und mods/log/aakompakt*. GEM: 3 Seiten unter AA Module.
+  - RC48-AA6S (xrcoa7 cd1a56d, sha cd1cfaf5): wie RC47, schreibt zusaetzlich /ramdisk/sdmods/aa_vis
+    (vis=, z=, t_ms=), damit aakompakt nur bei sichtbarer AA-Oberflaeche zeichnet. aa.cfg unveraendert.
+  - Schalter AA_RC48 (aktiv), AA_RC47 Rueckfall (Ruckel-Messung jitter bleibt in beiden), RC46 entfernt.
+
+2026-12-03 22:55  gesamttest: RC47-AA6R als Standard (Ruckel-Messung), RC46 Rueckfall, RC45 entfernt
+  - RC47-AA6R (xrcoa7 13c7d08, PR #81, sha c3c122bb): wie RC46 plus aa.cfg-Schluessel jitter=1.
+    Schreibt je Videobild Handy-Zeitstempel und Ankunftszeit nach mods/log/jitter.log (ueber den
+    RAM-Puffer, ca. 2-3 KB/s bei 60 Bildern/s). Auswertung: tools/jitter_eval.py (Repo).
+  - Schalter AA_RC47 (aktiv), AA_RC46 als Rueckfall; RC45-AA6P und AA_RC45 entfernt.
+  - aa.cfg: jitter=1 ergaenzt, alle uebrigen gesamttest-Werte unveraendert.
+  - GEM: "Ruckel-Messung jitter (RC47, jitter.log)" auf der Seite "AA 6.x Zusatzmeldungen".
+
+2026-12-03 22:40  gesamttest: WLAN ohne Zuendung, neuer Anlauf (wlanhold, Schalter an)
+  - Bisher: Code-Patch wlanign scheiterte am Radio immer mit "Server fault on msg pass"
+    (Codeseiten von PhoneServer schreibgeschuetzt), deshalb seit 02.12. nicht mehr im Image.
+  - Neu mods/bin/wlanign/ (wlanhold + wlanign.sh): haelt Klemme S in den DATEN von PhoneServer
+    auf 1 und verhindert das WLAN-Aus-Ereignis beim Abziehen der Zuendung (gate-Byte 0x503046).
+    Nur RAM, keine Datei geaendert, Neustart = OEM-Zustand. Vorher Versionspruefung im Code.
+  - Schalter mods/config/schalter/WLAN_NO_IGNITION AN, GEM "AA Bluetooth / WLAN" schaltbar.
+    Log mods/log/wlanign.log (nur bei Aenderungen).
+
+2026-12-03 22:15  gesamttest: HMI-Jar d2b6a3d0 (n7xiz0 da175a2), Rueckwaertsgang -> Linien sichtbar
+  - aacar setzt in /ramdisk/sdmods/rvc vis=1, solange der Rueckwaertsgang eingelegt ist
+    (updateReverseGear engaged und validity==1); damit zeigt rvcdyn die Linien beim Rueckwaertsfahren.
+  - Jede Gangmeldung ungedrosselt mit ms in aacar.log. aacar.cfg und GEM unveraendert.
+
+2026-12-03 22:05  gesamttest: rvcdyn Stufe 2 (nativer Dienst, Standard an)
+  - mods/bin/rvcdyn komplett ersetzt (b2dyn7 f70d2f3): neues Binary rvcdyn (37f46f11), rvcdyn.sh,
+    mods/config/rvcdyn.cfg mit enable=1. boot.sh startet "rvcdyn.sh start" (kehrt sofort zurueck).
+  - Lenkwinkel schnell aus dem Jar 3e39f869 (aacar rvc=1), sonst aa_car mit 1 Hz.
+  - vis=0, bis das Kamerasignal gefunden ist: Linien nur ueber GEM "Linien 90 s anzeigen".
+  - GEM-Seite "Rueckfahrkamera Linien": 90 s anzeigen, an/aus, Richtung +-1, Stopp, Status, Stufe-1-Test.
+  - Schreibt nur /ramdisk/rvcdyn und mods/log/rvcdyn-native.log.
+
+2026-12-03 21:55  gesamttest: HMI-Jar 3e39f869 (n7xiz0 ef5d141) fuer rvcdyn Stufe 2
+  - aacar schreibt den Lenkwinkel alle 40 ms (nur bei Aenderung) nach /ramdisk/sdmods/rvc
+    (steer_deg10=, vis=), nur RAM; CarParking/DisplayMgmt im aacar.log.
+  - aacar.cfg: rvc=1 ergaenzt (uebrige gesamttest-Werte show=2, page1 mit Limit/Handy bleiben).
+  - GEM: neue Seite "AA Lenkwinkel (Rueckfahrlinien)" unter AA Module, Befehl "menu.sh car rvc 0|1".
+  - Oel-Fix b48951be ist enthalten.
+
+2026-12-03 21:45  gesamttest: HMI-Jar b48951be (n7xiz0 b286719), Oeltemperatur
+  - "<50" nur noch, wenn das Kombi state 2 mit Wert <= 50 meldet; andere state-2-Werte (192, 77)
+    sind keine Messwerte und bleiben "--". Gestern "Oel <192" in der MFA.
+  - Wasser: dieses Kombi sendet kein Kuehlmittel (coolantTemp=false), bleibt "--" (nur per OBD).
+  - cfg-Dateien unveraendert.
+
+2026-12-03 21:35  gesamttest: Auto-Neustart und HMI_LAT nach Daniels Logs vom 03.12. abends
+  - AUTO_REBOOT: reboot.log meldete "laufende HMI hat noch kein aareboot", obwohl das laufende
+    Jar aareboot hat. Ursache: hmi-ext.log war nach dem Kartenwechsel neu angelegt, der
+    Startvermerk "aareboot v1 running" der laufenden HMI stand nur in der alten Datei.
+    reboot.sh stellt die Anforderung jetzt trotzdem (Vermerk nur noch Hinweis, Wartezeit 20 s);
+    holt aareboot sie nicht ab, meldet der 60-s-Rueckfall weiter "von Hand neu starten".
+  - HMI_LAT: Messung blieb zweimal nach "Vorbereitung" haengen, also im DVFS-Client-Teil.
+    Der DVFS-Client laeuft nur noch mit Schalter mods/config/schalter/HMI_LAT_DVFS (aus);
+    ohne ihn fehlen nur Takt/DVFS-Stufe/Temperatur. Weitere Zwischenschritte in hmilat-live.txt.
+  - WLAN-Direkt: wlan.sh 3000fb2c (App-Thread 8c28ffa). pfctl wurde nur an festen Pfaden gesucht,
+    nicht ueber PATH; wlan.sh brach still ab, Ports 7313/7315 blieben in der WLAN-Firewall zu
+    (NET 5.TXT: vor dem OEM-Block nur Port 22). Jetzt erst "command -v pfctl", Fehler in wlan.log.
+
+2026-12-03 20:05  gesamttest: HMI_LAT-Messung lieferte nie ein Log (Fix + Diagnose)
+  - Befund: boot.log meldete jeden Start "HMI_LAT: Messung startet in 45s", aber am 01.-03.12.
+    gab es weder hmilat.log noch hmilat-live.txt. Der verzoegerte Hintergrundjob selbst ueberlebt
+    (dasselbe Muster schreibt "Nachkontrolle (180 s)" zuverlaessig), alle Ausgaben gingen aber nach
+    /dev/null, und das erste Lebenszeichen kam erst NACH DVFS-Client (bis 10 s) und Schnappschuss.
+  - boot.sh: Ausgaben/Fehler von hmilat.sh jetzt nach mods/log/hmilat.err, in boot.log stehen
+    "HMI_LAT: Messung startet jetzt" und "hmilat.sh beendet (rc=..)".
+  - hmilat.sh: Lebenszeichen in hmilat-live.txt und hmilat.log sofort zu Beginn, Zwischenschritte
+    (DVFS, Schnappschuss) markiert. Feste /sdcN-Suche entfernt (Karte aus card bzw. eigenem Pfad).
+  - Neue sha nach diesem Eintrag; Inhalt sonst wie c5831dbd.
+
+2026-12-03 16:35  gesamttest: Rueckfahrkamera dynamische Linien, Stufe 1 (Test)
+  - Neu mods/bin/rvcdyn/ (rvcdyn.sh + 37 PNG) und mods/config/rvcdyn.cfg (AppConnectPlus
+    b2dyn7 067e703). Laeuft NUR auf Tastendruck im GEM: neue Seite "Rueckfahrkamera Linien
+    (Test)" unter AA Module (Test, Live 60 s, Stopp, Ergebnis, Variante 1-4, Lenkrichtung).
+  - Zeichnet per OEM-iv ueber das Kamerabild, Overlay endet nach 3-6 s selbst.
+    Schreibt nur /ramdisk/rvcdyn und mods/log/rvcdyn.log. Kein boot.sh-Eintrag.
+  - Braucht aacar feed=1 (gesetzt) fuer den Lenkwinkel.
+  - Kartenpfad wird aus dem eigenen Skriptpfad bestimmt (statt fester /sdcN-Suche).
+
+2026-12-03 16:25  gesamttest: WLAN-Direktverbindung zur App + HMI-Jar "Oel <50"
+  - Neu mods/bin/wlan/ (aaappd v3 + wlan.sh, aus DelphiMIB2_AppConnectPlus ab7837b):
+    aaappd laeuft auf dem WLAN-Stack des Radios, Port 7313 (HTTP) und 7315 (Direkt-TCP
+    fuer AppConnect+ ab 1.0.2). Programm-Kopie in /ramdisk, pf-Regeln nur im RAM.
+  - Schalter mods/config/schalter/WLAN_DIREKT (im gesamttest AN), im GEM unter
+    "AA Bluetooth / WLAN" schaltbar. boot.sh startet "wlan.sh --boot", Log mods/log/wlan.log.
+    Kein alter aaapp.sh/aaappd-v2-Start mehr auf der Karte (nur ein aaappd auf 7313).
+  - GEM "AA weitere Logs": wlan.log und aaappd.log anzeigbar.
+  - HMI-Jar ee726f61 (n7xiz0 5b067a3): Oel <= 50 Grad zeigt "<50" statt "--"
+    ({oil} in der MFA, v.oil in values.txt). cfg-Dateien unveraendert (gesamttest-Werte bleiben).
+
+2026-12-03 16:10  gesamttest: HMI-Jar 99fcf94 (Fahrt-Fixes 03.12.)
+  * HMI-Jar 556217 B (sha 5e607d72, n7xiz0 99fcf94 / AppConnectPlus e5773fc).
+  * aanav.cfg: rb_guess=0 (Kreisverkehr ohne Winkel: neutrales Symbol statt geratener
+    Richtung, Fahrt 3.12.: Ausfahrt 2 war links), rb_text=1 ("2. Ausf." vor dem
+    Strassennamen), predict=1 + predict_lead_ms=1000 (Entfernung zum Manoever mit dem
+    GPS-Tempo aus mods/log/gps.log herunterzaehlen; gps=1 bleibt an).
+  * GEM Seite 'AA Kombi-Pfeile Anzeige': predict und rb_guess.
+
 2026-12-03 00:05  gesamttest: NEUE KARTENSTRUKTUR (bin / config / log) + RC46-AA6Q
   * mods/config/: alle Einstellungen (aa.cfg, aacar, aanav, aakeys, aaapp, cp.cfg,
     radio.txt), mods/config/schalter/: alle Schalterdateien, mods/bin/: alle

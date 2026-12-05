@@ -27,14 +27,16 @@ HX=$M/log/hmi-ext.log
 # Die HMI kann beim Aufruf noch hochfahren: bis 30 s auf ihren Start-Eintrag warten.
 i=0
 while :; do
-    AR=$(awk '/AAHmiExt v1 started/ { a = 0 } /aareboot v1 running/ { a = 1 } END { print a + 0 }' $HX 2>/dev/null)
-    [ "$AR" = 1 ] || [ $i -ge 30 ] && break
+    AR=$(awk '/AAHmiExt v1 started/ { a = 0 } /aareboot v1 running/ { a = 1 } END { print a + 0 }' 2>/dev/null < $HX)
+    [ "$AR" = 1 ] || [ $i -ge 20 ] && break
     sleep 2; i=$((i+2))
 done
+# Befund 03.12.2026 20:52: hmi-ext.log war nach dem Kartentausch neu angelegt, der Startvermerk
+# der laufenden HMI (mit aareboot) stand nur in der alten Datei -> faelschlich "kein aareboot".
+# Der Vermerk ist darum nur noch ein Hinweis: die Anforderung wird trotzdem gestellt; holt sie
+# niemand ab, meldet der 60-s-Rueckfall unten "von Hand neu starten".
 if [ "$AR" != 1 ] && [ ! -f $XSW/HMI_OFF_aareboot.Component ]; then
-    log "Die laufende HMI-Erweiterung hat noch kein aareboot (aelteres Jar). Diesmal bitte von Hand"
-    log "neu starten (Zuendung aus/an). Ab der naechsten HMI-Installation startet das Radio selbst neu."
-    exit 1
+    log "Kein Startvermerk 'aareboot v1 running' im aktuellen hmi-ext.log, versuche den Neustart trotzdem"
 fi
 [ -f $XSW/HMI_OFF_aareboot.Component ] && { log "aareboot ist abgeschaltet (mods/config/schalter/HMI_OFF_aareboot.Component): von Hand neu starten"; exit 1; }
 echo "${1:-manuell}" > $M/log/reboot.pending
