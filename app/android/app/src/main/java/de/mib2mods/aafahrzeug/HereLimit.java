@@ -17,9 +17,9 @@ import org.json.JSONObject;
  * from Prefs.hereKey (entered in the app, stored only on the phone) and never
  * written to the log.
  */
-final class HereLimit {
-    static volatile String status = "aus (kein Schluessel)";
-    static volatile String tileStatus = "";
+public final class HereLimit {
+    public static volatile String status = "aus (kein Schluessel)";
+    public static volatile String tileStatus = "";
     private static volatile Integer value;        // km/h, OsmLimit.FREE, or null
     private static volatile double vLat = 999, vLon = 999, qLat = 999, qLon = 999;
     private static volatile long vTime, qTime, failUntil;
