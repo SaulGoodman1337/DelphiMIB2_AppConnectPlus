@@ -33,8 +33,8 @@ import org.json.JSONObject;
 
 /**
  * Speed limit for the VW cluster (hmi-ext aacar {limapp}): phone GPS +
- * OpenStreetMap maxspeed (Overpass API, ways within 400 m cached, reloaded
- * after 250 m). Every 5 s the current value goes to the radio, first through
+ * OpenStreetMap maxspeed (Overpass API, ways within 1.2 km cached, reloaded
+ * after 700 m; last sign held 60 s over OSM gaps). Every 5 s the current value goes to the radio, first through
  * the wireless-AA dongle (DongleLink: "limit=80 osm" inside the Android Auto
  * stream, radio side AndroidAuto RC42 link=1), and if that way is not open
  * directly to aaappd (GET /s?limit=80+osm over a shared network). Both end in
@@ -62,7 +62,8 @@ public final class LimitService extends Service implements LocationListener {
     /** Last error of a load, shown instead of "keine OSM-Daten" until a load succeeds. */
     volatile String lastErr = null;
     static final String CHANNEL = "limit";
-    static final int RADIUS = 400, RELOAD = 250;
+    static final int RADIUS = 1200, RELOAD = 700; // m: load 1.2 km around, reload 500 m before the edge
+    static final long HOLD_MS = 60_000;             // keep the last sign this long when OSM gives nothing
 
     public static volatile String status = "aus";
     public static volatile String current; // "80", "frei" or null
@@ -85,6 +86,7 @@ public final class LimitService extends Service implements LocationListener {
     private int idleTicks;
     private String lastLogged = "";
     private int pendingCount;
+    private long validAt;     // last time a real limit was seen
 
     public static boolean enabled(Context c) {
         return de.mib2mods.aafahrzeug.core.Prefs.getLimitOn();
@@ -238,7 +240,15 @@ public final class LimitService extends Service implements LocationListener {
         String v = m == null ? null : OsmLimit.text(m.limit);
         if (m == null) status = ways.isEmpty() ? (loading ? "lade OSM" : lastErr != null ? lastErr : "keine Strassen im Umkreis (OSM leer)") : "keine Strasse in der Naehe";
         else if (v == null) status = "Strasse ohne maxspeed (" + m.way.highway + ")";
-        else status = "OSM " + m.way.highway + ", " + Math.round(m.dist) + " m";
+        else status = "OSM " + m.way.highway + (m.implied ? " (implizit)" : "") + ", " + Math.round(m.dist) + " m";
+        long now = System.currentTimeMillis();
+        if (v != null) validAt = now;
+        else if (current != null && now - validAt < HOLD_MS) {
+            // OSM gap (server down, way without tag, between ways): keep the last sign for a while
+            status += " - halte " + current + " noch " + (HOLD_MS - (now - validAt)) / 1000 + " s";
+            pendingCount = 0;
+            return;
+        }
         if (v == null ? current == null : v.equals(current)) {
             pendingCount = 0;
             return;
@@ -371,10 +381,10 @@ public final class LimitService extends Service implements LocationListener {
     }
 
     static List<OsmLimit.Way> fetch(String overpass, double lat, double lon) throws Exception {
-        String q = "[out:json][timeout:12];way(around:" + RADIUS + "," + lat + "," + lon + ")[highway~\"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|road)$\"];out tags geom;";
+        String q = "[out:json][timeout:20];way(around:" + RADIUS + "," + lat + "," + lon + ")[highway~\"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|road)$\"];out tags geom;";
         HttpURLConnection c = de.mib2mods.aafahrzeug.core.Net.open(overpass);
         c.setConnectTimeout(8000);
-        c.setReadTimeout(15000);
+        c.setReadTimeout(22000);
         c.setDoOutput(true);
         c.setRequestProperty("User-Agent", "AppConnectPlus/" + BuildConfig.VERSION_NAME + " (Android Auto car app)");
         c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
@@ -388,7 +398,13 @@ public final class LimitService extends Service implements LocationListener {
             int n;
             while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
         }
-        JSONArray el = new JSONObject(b.toString("UTF-8")).getJSONArray("elements");
+        String body = b.toString("UTF-8");
+        if (!body.trim().startsWith("{")) {
+            // some servers answer 200 with an XML/HTML error page (rate limit, runtime error)
+            String head = body.replaceAll("<[^>]*>", " ").replaceAll("\\s+", " ").trim();
+            throw new java.io.IOException("keine JSON-Antwort: " + (head.length() > 120 ? head.substring(0, 120) : head));
+        }
+        JSONArray el = new JSONObject(body).getJSONArray("elements");
         List<OsmLimit.Way> r = new ArrayList<>();
         for (int i = 0; i < el.length(); i++) {
             JSONObject e = el.getJSONObject(i);
@@ -401,7 +417,8 @@ public final class LimitService extends Service implements LocationListener {
                 lo[k] = g.getJSONObject(k).getDouble("lon");
             }
             r.add(new OsmLimit.Way(e.optLong("id"), la, lo, t.optString("highway", null), t.optString("maxspeed", null),
-                t.optString("maxspeed:forward", null), t.optString("maxspeed:backward", null), t.optString("oneway", null)));
+                t.optString("maxspeed:forward", null), t.optString("maxspeed:backward", null), t.optString("oneway", null),
+                t.optString("maxspeed:type", t.optString("zone:maxspeed", t.optString("source:maxspeed", null)))));
         }
         return r;
     }

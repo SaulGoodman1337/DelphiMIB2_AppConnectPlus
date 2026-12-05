@@ -6,6 +6,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -108,6 +109,19 @@ class VzeAutoService : Service() {
         /** OSM-Wert in km/h; "frei"/unbekannt = 0 (kein Schild). */
         fun speedFromOsm(): Int = LimitService.current?.toIntOrNull()?.takeIf { it in 5..250 } ?: 0
 
+        const val KEY_RADIO = "vze_radio"
+
+        /** Android Auto läuft: das Bluetooth-Gerät, das in den letzten 10 min auslöste, ist das Radio. */
+        fun learnRadio() {
+            val t = Prefs.sp.getString("vze_auto_trigger", "") ?: ""
+            val at = Prefs.sp.getLong("vze_auto_trigger_at", 0)
+            val known = Prefs.sp.getString(KEY_RADIO, "") ?: ""
+            if (t.isNotEmpty() && System.currentTimeMillis() - at < 10 * 60_000 && !t.equals(known, true)) {
+                Prefs.sp.edit().putString(KEY_RADIO, t).apply()
+                AppLog.log("VZE auto: Radio gelernt = $t (Android Auto lief nach diesem Bluetooth-Gerät)")
+            }
+        }
+
         fun start(c: Context, why: String) {
             if (running) return
             val why2 = when {
@@ -143,9 +157,23 @@ class VzeAutoReceiver : BroadcastReceiver() {
         val isMx = addr.equals(Prefs.obdDevice, true)
         when (i.action) {
             BluetoothDevice.ACTION_ACL_CONNECTED -> if (!isMx && !VzeAutoService.running) {
-                // Gerät merken, das den Start ausgelöst hat (Auto-Radio); dessen Trennung beendet den Dienst
-                Prefs.sp.edit().putString("vze_auto_trigger", addr).apply()
-                VzeAutoService.start(c, "Bluetooth $addr verbunden")
+                // Nur das Auto-Radio löst aus: gelernte Adresse (Gerät, mit dem danach Android Auto lief),
+                // solange keine gelernt ist jedes Gerät mit Klasse "Car Audio" oder ohne Klasse.
+                val radio = Prefs.sp.getString(VzeAutoService.KEY_RADIO, "") ?: ""
+                val cls = try { dev?.bluetoothClass?.deviceClass } catch (e: SecurityException) { null }
+                val carClass = cls == null || cls == BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO
+                    || cls == BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE
+                val ok = if (radio.isNotEmpty()) addr.equals(radio, true) else carClass
+                val clsTxt = cls?.let { "Klasse 0x" + Integer.toHexString(it) } ?: "Klasse ?"
+                if (!ok) {
+                    AppLog.log("VZE auto: Bluetooth $addr ($clsTxt) ignoriert – " +
+                        if (radio.isNotEmpty()) "nicht das Radio $radio" else "kein Auto-Radio")
+                } else {
+                    // Gerät merken, das den Start ausgelöst hat (Auto-Radio); dessen Trennung beendet den Dienst
+                    Prefs.sp.edit().putString("vze_auto_trigger", addr)
+                        .putLong("vze_auto_trigger_at", System.currentTimeMillis()).apply()
+                    VzeAutoService.start(c, "Bluetooth $addr verbunden, $clsTxt")
+                }
             }
             BluetoothDevice.ACTION_ACL_DISCONNECTED ->
                 if (!isMx && addr.isNotEmpty() && addr == Prefs.sp.getString("vze_auto_trigger", ""))

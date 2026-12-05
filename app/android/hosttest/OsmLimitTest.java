@@ -56,6 +56,20 @@ public final class OsmLimitTest {
         eq(m.limit, 30, "zone 30");
         // Far away: nothing
         eq(OsmLimit.match(w, lat0 + 0.01, lon0 + 0.01, 0, 10), null, "far");
+        // Implicit limits when maxspeed is missing
+        List<OsmLimit.Way> w2 = new ArrayList<>();
+        w2.add(new OsmLimit.Way(4, new double[] { lat0 - 200 * dLat, lat0 + 200 * dLat }, new double[] { lon0, lon0 },
+            "residential", null, null, null, null));
+        m = OsmLimit.match(w2, lat0, lon0, -1, 0);
+        eq(m.limit, 50, "residential without tag = 50");
+        eq(m.implied, true, "residential implied");
+        w2.set(0, new OsmLimit.Way(4, new double[] { lat0 - 200 * dLat, lat0 + 200 * dLat }, new double[] { lon0, lon0 },
+            "tertiary", null, null, null, null, "DE:rural"));
+        eq(OsmLimit.match(w2, lat0, lon0, -1, 0).limit, 100, "tertiary DE:rural");
+        w2.set(0, new OsmLimit.Way(4, new double[] { lat0 - 200 * dLat, lat0 + 200 * dLat }, new double[] { lon0, lon0 },
+            "tertiary", null, null, null, null, null));
+        eq(OsmLimit.match(w2, lat0, lon0, -1, 0).limit, null, "tertiary unknown stays null");
+        eq(OsmLimit.match(w, lat0, lon0 + 2 * dLon, 0, 15).implied, false, "tagged not implied");
         System.out.println(fails == 0 ? "OsmLimit host test OK" : "OsmLimit host test FAILED " + fails);
         System.exit(fails == 0 ? 0 : 1);
     }
