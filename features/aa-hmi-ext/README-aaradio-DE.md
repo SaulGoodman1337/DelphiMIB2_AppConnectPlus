@@ -25,3 +25,6 @@ Gegengeprüft: Alle drei Aufrufe von `changeView()` (EntertainmentController Off
 - `aaradio: tune direct <kHz> …`: Der direkte Weg wurde benutzt.
 - `aaradio direct tune, fallback speech event`: Der direkte Weg ist fehlgeschlagen, dann bitte das Log schicken.
 - `radio screen jump suppressed`: ViewGuard hat gegriffen.
+
+## v3.6 (05.12.2026, Fahrt-Auswertung)
+Bei jeder AA-Sitzung kam kurz nach dem Start "tune 104.7 context=1", obwohl der Tuner 104,7 schon spielte (15x in 80 min). Ab v3.6 stellt aaradio nicht neu ein, wenn Kontext 1 (Tuner) aktiv ist, das Band stimmt und `currentKhz()` gleich der angefragten Frequenz ist. Das gilt für tune, play und mute 0. Statt des Tunes steht im Log `aaradio: play ignored, already on <kHz>`.

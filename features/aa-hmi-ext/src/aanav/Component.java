@@ -34,7 +34,7 @@ public final class Component implements Runnable {
     private int resends;
 
     public void run() {
-        Log.i("aanav v1 running");
+        Log.i("aanav v3 running (resend, predict, rb_guess, leave)");
         for (;;) {
             try {
                 Thread.sleep(POLL_MS);

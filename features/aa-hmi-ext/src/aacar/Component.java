@@ -83,7 +83,7 @@ public final class Component implements Runnable {
 
     public void run() {
         shared = values;
-        Log.i("aacar v1 running");
+        Log.i("aacar v3 running (rvc, reverse gear, log 60 s for Mid/HighFrequent)");
         for (int i = 0; i < typeIdx.length; i++) typeIdx[i] = -1;
         install();
         Rvc.start(this);
@@ -167,7 +167,7 @@ public final class Component implements Runnable {
                 if (!cfg.log) continue;
                 String text = Str.c("v=", String.valueOf(valid), " ", String.valueOf(v));
                 long min = i >= FIRST_RVC_LISTENER || Rvc.REVERSE.equals(key) ? 0
-                    : key.indexOf("HighFrequent") >= 0 ? Math.max(cfg.logMs, 60000) : cfg.logMs;
+                    : key.indexOf("HighFrequent") >= 0 || key.indexOf("MidFrequent") >= 0 ? Math.max(cfg.logMs, 60000) : cfg.logMs;
                 if (text.equals(lastText[i][m]) || now - lastLog[i][m] < min) continue;
                 lastText[i][m] = text;
                 lastLog[i][m] = now;

@@ -26,7 +26,7 @@ public final class Component implements Runnable {
     private NowPlaying last;
 
     public void run() {
-        Log.i("aamedia v1 running");
+        Log.i("aamedia v2 running");
         for (;;) {
             try {
                 Thread.sleep(1000);
