@@ -146,7 +146,7 @@ fun VzeSection() {
         Text("4. Automatisch (HERE / OpenStreetMap)", style = MaterialTheme.typography.titleSmall)
         Hint("Startet von selbst, sobald sich das Handy per Bluetooth mit dem Auto verbindet oder Android Auto startet: verbindet den MX+ im Hintergrund, spielt die Kamera und zeigt das Tempolimit aus OpenStreetMap (GPS) als Schild. Bei Zündung aus wartet es und endet nach 10 min ohne MX+.")
         var hk by remember { mutableStateOf(Prefs.hereKey) }
-        OutlinedTextField(hk, { hk = it.trim(); Prefs.hereKey = it }, Modifier.fillMaxWidth(), singleLine = true,
+        OutlinedTextField(hk, { hk = it.trim(); Prefs.hereKey = it; de.mib2mods.aafahrzeug.HereGate.reset() }, Modifier.fillMaxWidth(), singleLine = true,
             label = { Text("HERE-API-Schlüssel (optional, bessere Tempolimits)") },
             visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
         Hint(if (hk.isBlank()) "Ohne Schlüssel: Tempolimit nur aus OpenStreetMap. Schlüssel kostenlos auf platform.here.com (REST, API-Key). Bleibt nur auf diesem Handy."

@@ -225,7 +225,7 @@ public final class LimitService extends Service implements LocationListener {
             if (k != null) load(k);
         }
         HereTiles ht = hereTiles;
-        if (ht != null && !hereLoading && HereLimit.enabled()) {
+        if (ht != null && !hereLoading && HereLimit.usable()) {
             String k = ht.nextMissing(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : -1,
                 l.hasSpeed() ? l.getSpeed() : 0, System.currentTimeMillis());
             if (k != null) loadHere(ht, k);
@@ -260,7 +260,7 @@ public final class LimitService extends Service implements LocationListener {
         Integer here = null;
         String hereSrc = null;
         HereTiles ht = hereTiles;
-        if (ht != null && HereLimit.enabled()) {
+        if (ht != null && HereLimit.usable()) {
             List<OsmLimit.Way> hw = new ArrayList<>();
             ht.around(l.getLatitude(), l.getLongitude(), hw);
             OsmLimit.Match hm = OsmLimit.match(hw, l.getLatitude(), l.getLongitude(),
@@ -276,6 +276,9 @@ public final class LimitService extends Service implements LocationListener {
         if (here != null) {
             v = OsmLimit.text(here);
             status = hereSrc;
+        } else if (!HereGate.why(HereLimit.enabled(), System.currentTimeMillis()).isEmpty()) {
+            status = HereGate.why(HereLimit.enabled(), System.currentTimeMillis())
+                + (v != null ? ": OSM " + m.way.highway + (m.implied ? " (implizit)" : "") : "");
         } else if (m == null) status = ways.isEmpty() ? (loading ? "lade OSM" : lastErr != null ? lastErr : "keine Strassen im Umkreis (OSM leer)") : "keine Strasse in der Naehe";
         else if (lastErr != null && !loading && v != null) status = "OSM " + m.way.highway + " (aus Cache; " + lastErr.split(":")[0] + ")";
         else if (v == null) status = "Strasse ohne maxspeed (" + m.way.highway + ")";
@@ -381,6 +384,7 @@ public final class LimitService extends Service implements LocationListener {
                         + (System.currentTimeMillis() - now) + " ms, " + ht.diskTiles() + " Kacheln im Handy-Speicher)");
                 } catch (Exception e) {
                     ht.failed(key, System.currentTimeMillis());
+                    HereGate.error(String.valueOf(e.getMessage()), System.currentTimeMillis());
                     HereLimit.tileStatus = "Kachel " + key + ": " + HereLimit.scrub(String.valueOf(e.getMessage()));
                     de.mib2mods.aafahrzeug.core.AppLog.log("HERE: " + HereLimit.tileStatus);
                 } finally {

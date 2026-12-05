@@ -33,6 +33,11 @@ final class HereLimit {
         return !de.mib2mods.aafahrzeug.core.Prefs.INSTANCE.getHereKey().isEmpty();
     }
 
+    /** Key set and HERE not suspended after a key/quota error (then OSM is used, see HereGate). */
+    static boolean usable() {
+        return HereGate.usable(enabled(), System.currentTimeMillis());
+    }
+
     static double dist(double a, double b, double c, double d) {
         double kx = Math.cos(Math.toRadians(a)) * 111320.0, ky = 110540.0;
         double dx = (d - b) * kx, dy = (c - a) * ky;
@@ -46,6 +51,7 @@ final class HereLimit {
             status = "aus (kein Schluessel)";
             return null;
         }
+        if (!usable()) return null;
         if (!busy && now >= failUntil && (dist(lat, lon, qLat, qLon) > 120 || now - qTime > 20_000)) {
             busy = true;
             qLat = lat;
@@ -77,7 +83,8 @@ final class HereLimit {
                 failUntil = System.currentTimeMillis() + Math.min(600_000L, 15_000L << Math.min(fails - 1, 5));
                 status = code == 401 || code == 403 ? "Schluessel abgelehnt (HTTP " + code + ")"
                     : code == 429 ? "Kontingent/Rate erreicht (HTTP 429)" : "HTTP " + code;
-                de.mib2mods.aafahrzeug.core.AppLog.log("HERE: " + status);
+                HereGate.error(status, System.currentTimeMillis());
+                de.mib2mods.aafahrzeug.core.AppLog.log("HERE: " + status + (HereGate.fatal(status) ? " - HERE 10 min aus, OSM aktiv" : ""));
                 return;
             }
             ByteArrayOutputStream b = new ByteArrayOutputStream();
