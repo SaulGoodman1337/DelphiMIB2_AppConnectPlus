@@ -13,6 +13,7 @@
 #   WATCH             Hintergrund-Waechter: alle 30 s neue AA-Fehler/PID-Wechsel/Cores -> mods/log/watch.log
 #   INSTALL_HMI_EXT   einmalig die HMI-Erweiterung (AA-Titel/-Navi im Kombi) installieren, Neustart noetig
 #   UNINSTALL_HMI_EXT HMI-Erweiterung entfernen (OEM-Dateien zurueck), Neustart noetig
+#   HMI_NO_AUTOUPDATE keine automatische HMI-Aktualisierung, wenn das Karten-Jar vom installierten abweicht
 #   RUN_VBENCH        Software-Decoder-Benchmark H.264/H.265/VP9/AV1, einmalig 90 s nach Start (mods/vbench, ~5 min, vbench.log)
 #   RES_TEST          Display-Aufloesungstest "<modus> [haltezeit]", Start 90 s nach boot.sh (mods/restest)
 #   AA_PROTO          AA-Protokoll 1.7 (Inhalt 7) oder 1.6 (Inhalt 6) per gepatchter libautoreceiver im RAM
@@ -439,6 +440,20 @@ hmi_switch() {   # $1 Schalter, $2 Skript, $3 Bild bei Erfolg
     esac
     sync 2>/dev/null
 }
+# Automatisch aktualisieren (05.12.): ist die Erweiterung schon installiert (OEM-Sicherung da) und
+# hat das Jar im Radio eine andere Groesse als das Jar auf der Karte, gilt das wie INSTALL_HMI_EXT.
+# Grund: nach einem Kartenwechsel blieb sonst das alte Jar aktiv, wenn nur INSTALL_HMI_EXT.done auf der Karte lag.
+if [ ! -f $XSW/INSTALL_HMI_EXT ] && [ ! -f $XSW/UNINSTALL_HMI_EXT ] && [ -f $XBIN/hmi-ext/sizes.txt ] \
+   && [ -f /extbin/apps/hmi/HMI/config/oem/bundles.properties ] && [ ! -f $XSW/HMI_NO_AUTOUPDATE ]; then
+    HJI=$(ls -l /extbin/apps/hmi/HMI/jar/TestInterface-H29.319.115.jar 2>/dev/null | awk '{print $5; exit}')
+    HJK=$(awk -F= '$1=="NEW_JAR" {print $2}' < $XBIN/hmi-ext/sizes.txt)
+    if [ -n "$HJI" ] && [ -n "$HJK" ] && [ "$HJI" != "$HJK" ]; then
+        log "HMI-Ext: installiertes Jar $HJI B, Karte $HJK B -> automatisch aktualisieren"
+        rm -f $XSW/INSTALL_HMI_EXT.done $XSW/INSTALL_HMI_EXT.failed; : > $XSW/INSTALL_HMI_EXT
+    else
+        log "HMI-Ext: installiertes Jar ${HJI:-?} B, Karte ${HJK:-?} B (aktuell)"
+    fi
+fi
 if [ -f $XSW/UNINSTALL_HMI_EXT ] && [ -f $XBIN/hmi-ext/uninstall-hmi-ext.sh ]; then
     [ -f $XSW/INSTALL_HMI_EXT ] && { mv -f $XSW/INSTALL_HMI_EXT $XSW/INSTALL_HMI_EXT.skipped; log "HMI-Ext: INSTALL und UNINSTALL gleichzeitig: nur Deinstallation"; }
     hmi_switch UNINSTALL_HMI_EXT uninstall-hmi-ext.sh hmi_removed

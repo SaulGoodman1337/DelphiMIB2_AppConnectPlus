@@ -1,1 +1,1 @@
-gesamttest 2026-12-05 RC53-AA6X (radio=3) neue Kartenstruktur, WLAN-Direkt, WLAN ohne Zuendung, nettest, therm, HMI-Jar dc80815f (aaradio v3.4, aakeys v4), rvcdyn Stufe 2
+gesamttest 2026-12-05 RC53-AA6X (radio=3) neue Kartenstruktur, WLAN-Direkt, WLAN ohne Zuendung, nettest, therm, HMI-Jar cf5e4af9 (aaradio v3.4, aakeys v4.1), rvcdyn Stufe 2
