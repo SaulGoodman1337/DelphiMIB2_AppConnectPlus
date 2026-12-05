@@ -3,12 +3,23 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 05.12.2026, 15:59 – aktuelle Pakete
+Stand 05.12.2026, 16:55 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-05 16:55  gesamttest: RC54-AA6Y (Video waehrend der Fahrt), HMI-Jar 8d7b71a1 (aaradio v3.5), RADIO -> AA-Radio
+  - AA: mods/bin/aa/AndroidAuto.RC54-AA6Y (sha 3203613d...23a3) Standard, Schalter AA_RC54;
+    RC53-AA6X Rueckfall, RC52 entfernt. RC54 = RC53 + vim.c: Video waehrend der Fahrt im Radio
+    statt am Dongle (aa-proxy video_in_motion dort AUS lassen). aa.cfg vim=2: ans Handy Fahrstatus
+    "keine Einschraenkung", Gang P, Handbremse an, Tempo/Gyro 0; GPS bleibt echt. VW-Seite, Kombi
+    und HMI bekommen weiter echte Werte. Log mods/log/vim.log. GEM "AA 6.x GPS und Karte": vim 0-3.
+  - HMI-Jar 8d7b71a1 (566302 B, HMI-Thread n7xiz0 f83d172 / ACP 006c0fe) = cf5e4af9 + aaradio v3.5:
+    Sender ueber selectStation (kein Sprung ins VW-Radiomenue mehr, Ursache HMI-Ereignis 218 vom
+    Sprach-Ereignis), ViewGuard ganzes Fenster. Wird beim Start automatisch aktualisiert.
+  - aakeys.cfg: x:15 = radio+aa:65539 (RADIO: Tuner im Hintergrund + KEYCODE_RADIO ans Handy fuer
+    die AA-Radio-Ansicht; ungetestet, Ersatz aa:65537).
 2026-12-05 15:59  gesamttest: HMI-Jar cf5e4af9 (aakeys v4.1), HMI-Aktualisierung automatisch + im GEM
   - Befund Test 3e596f3c: die HMI-Erweiterung wurde nicht aktualisiert, es lief weiter das alte Jar
     (RADIO -> VW-Radio, langer Druck ohne Wirkung, Stop/Play springt ins Radiomenue). Im GEM gab es
