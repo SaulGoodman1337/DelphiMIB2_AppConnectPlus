@@ -73,6 +73,7 @@ public final class LimitService extends Service implements LocationListener {
     private final ExecutorService net = Executors.newSingleThreadExecutor();
     private final ExecutorService radio = Executors.newSingleThreadExecutor();
     private volatile List<OsmLimit.Way> ways = Collections.emptyList();
+    private volatile List<OsmLimit.Area> areas = Collections.emptyList();
     private volatile double cLat = 999, cLon = 999;
     private volatile long cTime, failUntil;
     private volatile boolean loading;
@@ -235,7 +236,7 @@ public final class LimitService extends Service implements LocationListener {
 
     /** Current limit from the cached ways; a new value must be seen twice (1 s apart) before it is used. */
     private void evaluate(Location l) {
-        OsmLimit.Match m = OsmLimit.match(ways, l.getLatitude(), l.getLongitude(),
+        OsmLimit.Match m = OsmLimit.match(ways, areas, l.getLatitude(), l.getLongitude(),
             l.hasBearing() ? l.getBearing() : -1, l.hasSpeed() ? l.getSpeed() : 0);
         String v = m == null ? null : OsmLimit.text(m.limit);
         if (m == null) status = ways.isEmpty() ? (loading ? "lade OSM" : lastErr != null ? lastErr : "keine Strassen im Umkreis (OSM leer)") : "keine Strasse in der Naehe";
@@ -305,8 +306,10 @@ public final class LimitService extends Service implements LocationListener {
         loading = true;
         net.execute(() -> {
             try {
-                List<OsmLimit.Way> w = fetchAny(lat, lon);
+                List<OsmLimit.Area> a = new ArrayList<>();
+                List<OsmLimit.Way> w = fetchAny(lat, lon, a);
                 ways = w;
+                areas = a;
                 lastErr = null;
                 cLat = lat;
                 cLon = lon;
@@ -343,7 +346,7 @@ public final class LimitService extends Service implements LocationListener {
     }
 
     /** Tries every Overpass server once, starting with the last one that worked. */
-    static List<OsmLimit.Way> fetchAny(double lat, double lon) throws Exception {
+    static List<OsmLimit.Way> fetchAny(double lat, double lon, List<OsmLimit.Area> areas) throws Exception {
         StringBuilder errs = new StringBuilder();
         for (int i = 0; i < OVERPASS.length; i++) {
             int k = (server + i) % OVERPASS.length;
@@ -351,11 +354,11 @@ public final class LimitService extends Service implements LocationListener {
             try {
                 List<OsmLimit.Way> w;
                 try {
-                    w = fetch(OVERPASS[k], lat, lon);
+                    { areas.clear(); w = fetch(OVERPASS[k], lat, lon, areas); }
                 } catch (java.io.IOException se) {
                     // Bindung ans Mobilfunknetz verweigert -> sofort ohne Bindung wiederholen
                     if (!de.mib2mods.aafahrzeug.core.Net.bindFailed(se)) throw se;
-                    w = fetch(OVERPASS[k], lat, lon);
+                    { areas.clear(); w = fetch(OVERPASS[k], lat, lon, areas); }
                 }
                 if (k != server) de.mib2mods.aafahrzeug.core.AppLog.log("OSM: Server " + host(OVERPASS[k]) + " antwortet (" + w.size() + " Strassen, " + (System.currentTimeMillis() - t0) + " ms)");
                 server = k;
@@ -380,8 +383,10 @@ public final class LimitService extends Service implements LocationListener {
         }
     }
 
-    static List<OsmLimit.Way> fetch(String overpass, double lat, double lon) throws Exception {
-        String q = "[out:json][timeout:20];way(around:" + RADIUS + "," + lat + "," + lon + ")[highway~\"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|road)$\"];out tags geom;";
+    static List<OsmLimit.Way> fetch(String overpass, double lat, double lon, List<OsmLimit.Area> areas) throws Exception {
+        String around = "(around:" + RADIUS + "," + lat + "," + lon + ")";
+        String q = "[out:json][timeout:20];(way" + around + "[highway~\"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|road)$\"];"
+            + "way" + around + "[landuse~\"^(residential|commercial|industrial|retail)$\"];);out tags geom;";
         HttpURLConnection c = de.mib2mods.aafahrzeug.core.Net.open(overpass);
         c.setConnectTimeout(8000);
         c.setReadTimeout(22000);
@@ -415,6 +420,10 @@ public final class LimitService extends Service implements LocationListener {
             for (int k = 0; k < g.length(); k++) {
                 la[k] = g.getJSONObject(k).getDouble("lat");
                 lo[k] = g.getJSONObject(k).getDouble("lon");
+            }
+            if (!t.has("highway")) {           // landuse polygon = built-up area
+                if (g.length() >= 4) areas.add(new OsmLimit.Area(la, lo));
+                continue;
             }
             r.add(new OsmLimit.Way(e.optLong("id"), la, lo, t.optString("highway", null), t.optString("maxspeed", null),
                 t.optString("maxspeed:forward", null), t.optString("maxspeed:backward", null), t.optString("oneway", null),
