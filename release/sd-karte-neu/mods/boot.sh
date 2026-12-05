@@ -7,12 +7,13 @@
 #                     Standard: RC7-Pipeline (am Geraet bestaetigt 30.11.2026)
 #   DUMPER            Core-Dumps abgestuerzter Programme nach mods/log (dumper aus der Firmware, nur RAM)
 #   AUTO_REBOOT       nach einer HMI-Installation automatisch neu starten (mods/bin/reboot, VIPCmd, einmalig)
-#   WLAN_NO_IGNITION  WLAN auch ohne Klemme S (PhoneServer nur im RAM gepatcht, siehe mods/wlanign/)
+#   WLAN_NO_IGNITION  WLAN/BT auch ohne Zuendung (Klemme S in PhoneServer-Daten gehalten, mods/bin/wlanign/), Log mods/log/wlanign.log
 #   BT_WIDEBAND       Bluetooth-Telefonie in Breitband (HFP WBS/mSBC 16 kHz, PhoneServer nur RAM/Register, mods/bin/btaudio/), Log mods/log/btaudio.log
 #   DIAG              Diagnose-Logger: Start-Schnappschuss, sloginfo alle 5 s, Monitor alle 10 s, PID-Ereignisse -> mods/log/
 #   WATCH             Hintergrund-Waechter: alle 30 s neue AA-Fehler/PID-Wechsel/Cores -> mods/log/watch.log
 #   INSTALL_HMI_EXT   einmalig die HMI-Erweiterung (AA-Titel/-Navi im Kombi) installieren, Neustart noetig
 #   UNINSTALL_HMI_EXT HMI-Erweiterung entfernen (OEM-Dateien zurueck), Neustart noetig
+#   HMI_NO_AUTOUPDATE keine automatische HMI-Aktualisierung, wenn das Karten-Jar vom installierten abweicht
 #   RUN_VBENCH        Software-Decoder-Benchmark H.264/H.265/VP9/AV1, einmalig 90 s nach Start (mods/vbench, ~5 min, vbench.log)
 #   RES_TEST          Display-Aufloesungstest "<modus> [haltezeit]", Start 90 s nach boot.sh (mods/restest)
 #   AA_PROTO          AA-Protokoll 1.7 (Inhalt 7) oder 1.6 (Inhalt 6) per gepatchter libautoreceiver im RAM
@@ -47,6 +48,10 @@
 #   BT_PERSIST        Bluetooth-Kopplung/WLAN-Netze regelmaessig sichern (PersShell -f), Log mods/log/btpers.log
 #   (ohne Schalter)   RC45: mods/log/logio.log Schreibzeiten der Karte (aa.cfg logbuf=1),
 #                     mods/log/cpupin.log Kern-Aufteilung (aa.cfg cpu=, mods/bin/cpupin/cpupin.sh)
+#   WLAN_DIREKT       WLAN-Direktverbindung zur App: aaappd v3 auf dem WLAN-Stack (mods/bin/wlan/wlan.sh --boot), Log mods/log/wlan.log
+#   THERM_LOG         Thermik-Logger (mods/bin/therm, nur lesend): Chiptemperatur je Minute, Drossel-Ereignisse -> mods/log/therm.log
+#   HKP_HILFE         mit THERM_LOG: einmal 'HKPCmd help' (Shell-Befehlsliste des HKP, nur lesend) -> mods/log/hkp.log
+#   NET_TEST          Durchsatz-Messung: OEM-iperf als Server auf dem WLAN/BT-Stack, Port 5001 (mods/bin/nettest), Log mods/log/nettest.log
 #   HIDE_STATUS       OEM-Statusbilder (iv) sofort schliessen, 45 s lang jede Sekunde
 #
 # Rueckbau: Karte entnehmen und Radio neu starten. Niemals rm auf /proc/boot oder /extbin.
@@ -260,6 +265,33 @@ else
     log "AA: deaktiviert (mods/config/schalter/ENABLE_AA fehlt)"
 fi
 
+# ---------- Rueckfahrkamera dynamische Linien (rvcdyn Stufe 2, nativer Dienst, mods/bin/rvcdyn) ----------
+# Startet nur, wenn mods/config/rvcdyn.cfg enable=1; rvcdyn.sh start kehrt sofort zurueck.
+# Schreibt nur /ramdisk/rvcdyn und mods/log/rvcdyn-native.log.
+[ -f $XBIN/rvcdyn/rvcdyn.sh ] && ksh $XBIN/rvcdyn/rvcdyn.sh start </dev/null >> $M/log/boot.log 2>&1
+
+# ---------- WLAN-Direktverbindung zur App (aaappd v3, mods/bin/wlan) ----------
+# Ersetzt den alten aaapp.sh/aaappd-v2-Start (der ist entfernt, sonst zwei aaappd auf Port 7313).
+# wlan.sh wartet selbst auf den WLAN-Stack, Programm in /ramdisk, Firewall nur RAM.
+if [ -f $XSW/WLAN_DIREKT ] && [ -f $XBIN/wlan/wlan.sh ]; then
+    ksh $XBIN/wlan/wlan.sh --boot </dev/null >/dev/null 2>&1 &
+    log "WLAN_DIREKT: wlan.sh --boot gestartet (aaappd 3, Ports 7313/7315, Log mods/log/wlan.log)"
+fi
+
+# ---------- Thermik-Logger (therm, nur lesend) ----------
+# therm.sh wartet selbst 20 s, liest die MPU-Temperatur (Register, kein DVFS-Client) und Drossel-Ereignisse.
+if [ -f $XSW/THERM_LOG ] && [ -f $XBIN/therm/therm.sh ]; then
+    ksh $XBIN/therm/therm.sh --boot </dev/null >/dev/null 2>&1 &
+    log "THERM_LOG: therm.sh --boot gestartet (Log mods/log/therm.log$([ -f $XSW/HKP_HILFE ] && echo ', HKP-Befehlsliste mods/log/hkp.log'))"
+fi
+
+# ---------- Durchsatz-Messung Handy <-> Radio (nettest, OEM-iperf 2, Port 5001) ----------
+# nettest.sh wartet selbst auf den WLAN/BT-Stack, Firewall-Regel nur im RAM, Log mods/log/nettest.log.
+if [ -f $XSW/NET_TEST ] && [ -f $XBIN/nettest/nettest.sh ]; then
+    ksh $XBIN/nettest/nettest.sh --boot </dev/null >/dev/null 2>&1 &
+    log "NET_TEST: nettest.sh --boot gestartet (iperf-Server Port 5001, Log mods/log/nettest.log)"
+fi
+
 # ---------- Kern-Aufteilung (RC45, aa.cfg cpu=, mods/bin/cpupin) ----------
 # Unabhaengig davon, ob der Starter oder boot.sh AA geladen hat (vorher nur im
 # boot.sh-Zweig ohne Starter, deshalb lief cpupin bei Daniel nie). Liest cpu= aus
@@ -408,6 +440,20 @@ hmi_switch() {   # $1 Schalter, $2 Skript, $3 Bild bei Erfolg
     esac
     sync 2>/dev/null
 }
+# Automatisch aktualisieren (05.12.): ist die Erweiterung schon installiert (OEM-Sicherung da) und
+# hat das Jar im Radio eine andere Groesse als das Jar auf der Karte, gilt das wie INSTALL_HMI_EXT.
+# Grund: nach einem Kartenwechsel blieb sonst das alte Jar aktiv, wenn nur INSTALL_HMI_EXT.done auf der Karte lag.
+if [ ! -f $XSW/INSTALL_HMI_EXT ] && [ ! -f $XSW/UNINSTALL_HMI_EXT ] && [ -f $XBIN/hmi-ext/sizes.txt ] \
+   && [ -f /extbin/apps/hmi/HMI/config/oem/bundles.properties ] && [ ! -f $XSW/HMI_NO_AUTOUPDATE ]; then
+    HJI=$(ls -l /extbin/apps/hmi/HMI/jar/TestInterface-H29.319.115.jar 2>/dev/null | awk '{print $5; exit}')
+    HJK=$(awk -F= '$1=="NEW_JAR" {print $2}' < $XBIN/hmi-ext/sizes.txt)
+    if [ -n "$HJI" ] && [ -n "$HJK" ] && [ "$HJI" != "$HJK" ]; then
+        log "HMI-Ext: installiertes Jar $HJI B, Karte $HJK B -> automatisch aktualisieren"
+        rm -f $XSW/INSTALL_HMI_EXT.done $XSW/INSTALL_HMI_EXT.failed; : > $XSW/INSTALL_HMI_EXT
+    else
+        log "HMI-Ext: installiertes Jar ${HJI:-?} B, Karte ${HJK:-?} B (aktuell)"
+    fi
+fi
 if [ -f $XSW/UNINSTALL_HMI_EXT ] && [ -f $XBIN/hmi-ext/uninstall-hmi-ext.sh ]; then
     [ -f $XSW/INSTALL_HMI_EXT ] && { mv -f $XSW/INSTALL_HMI_EXT $XSW/INSTALL_HMI_EXT.skipped; log "HMI-Ext: INSTALL und UNINSTALL gleichzeitig: nur Deinstallation"; }
     hmi_switch UNINSTALL_HMI_EXT uninstall-hmi-ext.sh hmi_removed
@@ -479,10 +525,10 @@ if [ -f $XSW/HMI_LAT ] && [ -f $XBIN/hmilat/hmilat.sh ]; then
     case "$HL_WAIT" in *[!0-9]*) HL_WAIT=45 ;; esac
     case "$HL_DUR" in dauer|0)
         log "HMI_LAT: Dauermessung ab ${HL_WAIT}s in Bloecken a 60 s, solange mods/config/schalter/HMI_LAT liegt (Log mods/log/hmilat.log)"
-        ( sleep $HL_WAIT; ksh $XBIN/hmilat/hmilat.sh loop 60 ) </dev/null >/dev/null 2>&1 & ;;
+        ( sleep $HL_WAIT; log "HMI_LAT: Dauermessung startet jetzt" >>$M/log/boot.log; ksh $XBIN/hmilat/hmilat.sh loop 60; log "HMI_LAT: hmilat.sh beendet (rc=$?)" >>$M/log/boot.log ) </dev/null >>$M/log/hmilat.err 2>&1 & ;;
     *)  case "$HL_DUR" in *[!0-9]*) HL_DUR=90 ;; esac
         log "HMI_LAT: Messung startet in ${HL_WAIT}s, Dauer ${HL_DUR}s (Log mods/log/hmilat.log)"
-        ( sleep $HL_WAIT; ksh $XBIN/hmilat/hmilat.sh run $HL_DUR boot-auto ) </dev/null >/dev/null 2>&1 & ;;
+        ( sleep $HL_WAIT; log "HMI_LAT: Messung startet jetzt" >>$M/log/boot.log; ksh $XBIN/hmilat/hmilat.sh run $HL_DUR boot-auto; log "HMI_LAT: hmilat.sh beendet (rc=$?)" >>$M/log/boot.log ) </dev/null >>$M/log/hmilat.err 2>&1 & ;;
     esac
 fi
 
@@ -531,13 +577,13 @@ else
 fi
 
 # ---------- WLAN ohne Zuendung (mods/config/schalter/WLAN_NO_IGNITION) ----------
-# Patcht PhoneServer nur im RAM (siehe mods/wlanign/), sobald er laeuft.
+# Haelt Klemme S in den Daten von PhoneServer auf 1 (wlanhold, mods/bin/wlanign), nur RAM.
 if [ -f $XSW/WLAN_NO_IGNITION ]; then
-    if [ -f $M/wlanign/wlanign.sh ]; then
-        ksh $M/wlanign/wlanign.sh --boot >>$M/log/wlanign.log 2>&1 &
+    if [ -f $XBIN/wlanign/wlanign.sh ]; then
+        ksh $XBIN/wlanign/wlanign.sh --boot </dev/null >>$M/log/wlanign.log 2>&1
         log "WLAN ohne Zuendung: wird gesetzt, sobald PhoneServer laeuft (mods/log/wlanign.log)"
     else
-        log "WLAN ohne Zuendung: FEHLER $M/wlanign/wlanign.sh fehlt"
+        log "WLAN ohne Zuendung: FEHLER $XBIN/wlanign/wlanign.sh fehlt"
         RC=1
     fi
 else

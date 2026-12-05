@@ -32,14 +32,24 @@ SD=""
 if [ -z "$SD" ] || [ ! -d "$SD/mods" ]; then
     case "$0" in */mods/bin/hmilat/hmilat.sh) SD=${0%/mods/bin/hmilat/hmilat.sh} ;; esac
 fi
-if [ -z "$SD" ] || [ ! -d "$SD/mods" ]; then
-    for c in /sdc0 /sdc1 /sdc2 /sdc3; do [ -f $c/mods/bin/hmilat/hmilat.sh ] && { SD=$c; break; }; done
-fi
 M=$SD/mods; XCFG=$M/config; XSW=$M/config/schalter; XBIN=$M/bin
 LOG=$M/log/hmilat.log
 
 ts() { date '+%Y-%m-%d %H:%M:%S' 2>/dev/null; }
-pids_of() { pidin ar 2>/dev/null | awk -v n="$1" '{ p=$2; sub(".*/", "", p); if (p == n) printf "%s ", $1 }'; }
+# pidin mit Zeitlimit (Befund 03.12.: Messung blieb zweimal bei einem pidin-Aufruf haengen,
+# erst im DVFS-Teil, dann im Schnappschuss). Haengt pidin laenger als 8 s, wird es beendet und
+# die Stelle in hmilat-live.txt vermerkt; die Messung laeuft weiter.
+pt() {
+    mkdir -p $W 2>/dev/null
+    pidin "$@" > $W/pt.out 2>/dev/null &
+    ptp=$!
+    ( sleep 8; kill -9 $ptp 2>/dev/null && echo "$(ts) pidin $* haengt (8 s), abgebrochen" >> $M/log/hmilat-live.txt ) </dev/null >/dev/null 2>&1 &
+    ptw=$!
+    wait $ptp 2>/dev/null
+    kill $ptw 2>/dev/null
+    cat $W/pt.out 2>/dev/null
+}
+pids_of() { pt ar | awk -v n="$1" '{ p=$2; sub(".*/", "", p); if (p == n) printf "%s ", $1 }'; }
 aoa_active() {
     lsusb 2>/dev/null | awk '$1=="Vendor"{v=tolower($3)} $1=="Product"{p=tolower($3); if (v=="0x18d1" && p ~ /^0x2d0[0-5]$/) f=1} END{exit f?0:1}'
 }
@@ -50,21 +60,21 @@ aoa_active() {
 threads() {
     for p in $(pids_of $1); do
         echo "--- $1 (PID $p):"
-        pidin -p $p 2>/dev/null | awk 'NR==1 || NF>=4'
+        pt -p $p | awk 'NR==1 || NF>=4'
     done
 }
 
 snapshot() {
     echo "== Prozesse/Threads ($1, $(ts)) =="
-    for n in j9 SysServices AndroidAuto AndroidAutoServices CarPlay ThermalManager PrioWatchdog; do threads $n; done
+    for n in j9 SysServices AndroidAuto AndroidAutoServices CarPlay ThermalManager PrioWatchdog; do echo "$(ts) Schnappschuss $1: $n" >> $M/log/hmilat-live.txt; threads $n; done
     echo "--- Grafik/Eingabe (Name enthaelt screen/display/devi/devc/io-hid/vip):"
-    pidin ar 2>/dev/null | awk 'tolower($0) ~ /screen|display|devi-|io-hid|devc-|vip/ && !/awk/'
+    pt ar | awk 'tolower($0) ~ /screen|display|devi-|io-hid|devc-|vip/ && !/awk/'
     if command -v aps >/dev/null 2>&1; then
         echo "--- APS (aps show -l):"; aps show -l 2>&1 | awk 'NR<=40'
     fi
     if command -v pidin >/dev/null 2>&1; then
         echo "--- Scheduler-Partitionen (pidin -F '%a %b %N %p %H'):"
-        pidin -F "%a %b %N %p %H" 2>/dev/null | awk 'NR==1 || tolower($0) ~ /j9|sysservices|androidauto|carplay/' | awk 'NR<=60'
+        pt -F "%a %b %N %p %H" | awk 'NR==1 || tolower($0) ~ /j9|sysservices|androidauto|carplay/' | awk 'NR<=60'
     fi
 }
 
@@ -74,6 +84,12 @@ do_run() {
     [ "$DUR" -lt 10 ] && DUR=10; [ "$DUR" -gt 600 ] && DUR=600
     [ -n "$SD" ] && [ -d "$M" ] || { echo "FEHLER: SD-Karte nicht gefunden"; return 1; }
     mkdir -p $M/log $W 2>/dev/null
+    LIVE=$M/log/hmilat-live.txt
+    # Lebenszeichen VOR allen Vorbereitungen (DVFS-Client, Schnappschuss): bleibt die Messung
+    # irgendwo haengen, zeigt die letzte Zeile in hmilat-live.txt, wo.
+    echo "hmilat $(ts) do_run ${DUR}s ${NOTE:--}, Karte $SD, Vorbereitung" > $LIVE
+    echo "$(ts) hmilat do_run ${DUR}s ${NOTE:--}: Vorbereitung (DVFS-Client, Schnappschuss)" >> $LOG
+    sync 2>/dev/null
     if [ -f $W/run.pid ] && kill -0 $(cat $W/run.pid) 2>/dev/null; then
         echo "Messung laeuft schon (PID $(cat $W/run.pid))."; return 0
     fi
@@ -82,7 +98,11 @@ do_run() {
 
     # eigener DVFS-Client (nur Statusabfrage), registriert sich als /dev/dvfs_client_N
     DEV=""; DPID=""
-    if [ -x "$DVC" ]; then
+    # Befund 03.12.2026: zweimal blieb die Messung genau hier haengen (Lebenszeichen "Vorbereitung",
+    # danach nichts, hmilat.err leer). Der DVFS-Client ist darum nur noch mit Schalter
+    # mods/config/schalter/HMI_LAT_DVFS dabei; ohne ihn fehlen nur Takt/DVFS-Stufe/Temperatur.
+    if [ -x "$DVC" ] && [ -f $XSW/HMI_LAT_DVFS ]; then
+        echo "$(ts) DVFS-Client startet ($DVC)" >> $LIVE
         ls /dev 2>/dev/null | awk '/^dvfs_client_/' > $W/dev.before
         DCB=" $(pids_of dvfs_client)"   # Client des ThermalManager nie beenden
         $DVC >$W/dvfs.err 2>&1 &
@@ -96,9 +116,12 @@ do_run() {
         [ -n "$DEV" ] && DEV=/dev/$DEV
     fi
 
+    echo "$(ts) DVFS ${DEV:-keins}, Schnappschuss Start" >> $LIVE
     snapshot "Start" > $W/snap0 2>&1
+    echo "$(ts) Schnappschuss fertig" >> $LIVE
     J9P=$(pids_of j9); J9P=${J9P%% *}
     SL0=$(sloginfo 2>/dev/null | awk 'END{print NR}')
+    echo "$(ts) j9 ${J9P:-?}, sloginfo ${SL0:-?} Zeilen, starte Messschleife" >> $LIVE
 
     # hogs parallel, eine Tabelle je Sekunde
     HPID=""
@@ -108,8 +131,7 @@ do_run() {
     fi
 
     # Sofort ein Lebenszeichen auf die Karte: auch abgebrochene Messungen hinterlassen Daten
-    LIVE=$M/log/hmilat-live.txt
-    echo "hmilat $(ts) Start, Dauer ${DUR}s, Notiz ${NOTE:--}, DVFS ${DEV:-keins}, j9 ${J9P:-?}" > $LIVE
+    echo "hmilat $(ts) Start, Dauer ${DUR}s, Notiz ${NOTE:--}, DVFS ${DEV:-keins}, j9 ${J9P:-?}" >> $LIVE
     echo "$(ts) hmilat gestartet (${DUR}s, ${NOTE:--}), Zwischenstand in mods/log/hmilat-live.txt" >> $LOG
     sync 2>/dev/null
     t=0; aa=0
@@ -139,7 +161,7 @@ do_run() {
         fi
         # j9 (VW-HMI): Threads, die laufen (RUNNING) oder auf CPU warten (READY) = Rechenstau
         if [ -n "$J9P" ]; then
-            pidin -p $J9P 2>/dev/null | awk -v t=$t '$0 ~ /RUNNING/ {r++} $0 ~ /READY/ {q++; n=n (n?",":"") $3}
+            pt -p $J9P | awk -v t=$t '$0 ~ /RUNNING/ {r++} $0 ~ /READY/ {q++; n=n (n?",":"") $3}
                 END { printf "t=%d j9run=%d j9ready=%d %s\n", t, r, q, (q ? "wartend=" n : "") }' >> $W/j9
         fi
         # alle 10 s Zwischenstand auf die Karte
