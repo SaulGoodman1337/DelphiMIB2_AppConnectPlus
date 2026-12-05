@@ -1,10 +1,10 @@
-ab81ee36a85e2c761178b8940622184b2ddd4bfaeb414057f6092fab12447f83  ./CHANGELOG.txt
-a01619bba420fc8c16378e0b08bd703d135c05f67dec2f1534a3ddb54fac8144  ./LIESMICH.txt
-978308112bebd9d62629b36dfb3b363cc18e48cec8befa96e3bc24028f37b67c  ./VERSION.txt
+4be17229d073480184c6c008b5cf71b715435cd1d3d9cc6aa4f703d0cc6950fa  ./CHANGELOG.txt
+2f9350cb3535cca4f92ceef7a55c726500660ea50b85e3057bb40d3eb3afc13c  ./LIESMICH.txt
+ad57b37dfa3fda92e782c961d5ea7cf235da7bdf9dcac057f92719381561a4a5  ./VERSION.txt
 a48aae4eadcdc9d3bd035c3d0bff63f248047f3932e9573ab28d399320515a04  ./delphi.sh
 797264def1eb4bc96d3b8adcb63d54c3344d50889f760a23e69b2bc574cb81e0  ./mods/bin/aa/AndroidAuto.OEM
-c0accecbbc179b3c4905b9bf43376ad4755791093ad5c2fa68fce8e0be7544c6  ./mods/bin/aa/AndroidAuto.RC56-AA7A
 20993ee614791da5a81d9464c979f5fb739b5334c34fcb6793b2b5342b687a18  ./mods/bin/aa/AndroidAuto.RC57-AA7B
+f534672c568758196572e9c97b64f3e76243a3efe8544e5280d7d21f68b73d6a  ./mods/bin/aa/AndroidAuto.RC58-AA7C
 006a6457ff13cf2c79f84b304d84a41395c28adffbd6f06b40389375c2876dab  ./mods/bin/aa/lib/README-PROTO.md
 43d9e47989ad1c9fc684a0ee9e5a60d65a6529a0d0370dbbcdefcb81f9255016  ./mods/bin/aa/lib/libautoreceiver.so.1.v62
 22d63db6d788453cf1ec29ed933f62f8e3d1518b5ce65f1b10685503ccc09dcd  ./mods/bin/aa/lib/libautoreceiver.so.1.v7
@@ -136,8 +136,8 @@ e19088a5e5d4c86a96cf4e320fe65e5b5d22fdb82ff9e665113e643942aff0bf  ./mods/config/
 a1751db1e261e459d2767bf9478c69bef9bbe03e07624c35bb17761ee9ceb45e  ./mods/config/radio.txt
 8b4708220cebd5b59ca45769c64d4275ee5c85b6dbcf8af03fff4b6a9239ff31  ./mods/config/rvcdyn.cfg
 606b7d0891b4db74edb21c241c302f298bf6ca4a6158deca6b58c15c950ab5f2  ./mods/config/schalter/AA_PROTO
-e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./mods/config/schalter/AA_RC56
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./mods/config/schalter/AA_RC57
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./mods/config/schalter/AA_RC58
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./mods/config/schalter/AUTO_REBOOT
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./mods/config/schalter/BT_PERSIST
 b4e957e0334779b159abb9d00b7a560197095163204852ec43dc2cacc130f372  ./mods/config/schalter/DIAG

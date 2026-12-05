@@ -3,13 +3,17 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 05.12.2026, 23:37 – aktuelle Pakete
+Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
-2026-12-05 23:37  gesamttest: Telefon-Diagnose btaudio v2, dpi=120, par=0 (RC57 Standard, RC56 Rueckfall)
+2026-12-05 23:39  gesamttest: RC58-AA7C (Telefon-Fix guidduck) Standard, RC57 Rueckfall, Telefon-Diagnose btaudio v2, dpi=120, par=0
+  - AA: mods/bin/aa/AndroidAuto.RC58-AA7C (sha f534672c...3d6a) = RC57 + eine Aenderung in focus.c: guidduck
+    wandelt nur noch UNAUFGEFORDERTE VW-Verluste (unsol=1) in CAN_DUCK um. Bei Daniels Anruf ging die Antwort
+    auf die Fokus-Abgabe des Handys (unsol=0) als CAN_DUCK raus, danach kein Gespraechston. guidduck=1 bleibt.
+    Schalter AA_RC58, RC57-AA7B Rueckfall, RC56 entfernt. Im Emulator geprueft, nicht am Radio.
   - btaudio v2: Breitband-Hook (Debugger am PhoneServer) wird nie mehr gestartet. Breitband laeuft ab Werk
     (Fahrt 04.12.: ganzes Gespraech WBS=1 ohne Hook). Schalter BT_WIDEBAND nicht mehr im Paket, wird ignoriert.
     Monitor alle 100 ms nur lesend: "SCO inst=N AUF WBS=1/0" und "SCO inst=N AB nach .. ms" im btaudio.log.
