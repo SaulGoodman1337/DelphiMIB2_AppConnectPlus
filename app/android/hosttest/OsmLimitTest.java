@@ -56,6 +56,35 @@ public final class OsmLimitTest {
         eq(m.limit, 30, "zone 30");
         // Far away: nothing
         eq(OsmLimit.match(w, lat0 + 0.01, lon0 + 0.01, 0, 10), null, "far");
+        // Implicit limits when maxspeed is missing
+        List<OsmLimit.Way> w2 = new ArrayList<>();
+        w2.add(new OsmLimit.Way(4, new double[] { lat0 - 200 * dLat, lat0 + 200 * dLat }, new double[] { lon0, lon0 },
+            "residential", null, null, null, null));
+        m = OsmLimit.match(w2, lat0, lon0, -1, 0);
+        eq(m.limit, 50, "residential without tag = 50");
+        eq(m.implied, true, "residential implied");
+        w2.set(0, new OsmLimit.Way(4, new double[] { lat0 - 200 * dLat, lat0 + 200 * dLat }, new double[] { lon0, lon0 },
+            "tertiary", null, null, null, null, "DE:rural"));
+        eq(OsmLimit.match(w2, lat0, lon0, -1, 0).limit, 100, "tertiary DE:rural");
+        w2.set(0, new OsmLimit.Way(4, new double[] { lat0 - 200 * dLat, lat0 + 200 * dLat }, new double[] { lon0, lon0 },
+            "tertiary", null, null, null, null, null));
+        eq(OsmLimit.match(w2, lat0, lon0, -1, 0).limit, 100, "tertiary rural = 100");
+        // two residential streets nearby -> built-up area -> 50
+        w2.add(new OsmLimit.Way(5, new double[] { lat0 + 50 * dLat, lat0 + 50 * dLat }, new double[] { lon0 - 100 * dLon, lon0 + 100 * dLon },
+            "residential", null, null, null, null));
+        w2.add(new OsmLimit.Way(6, new double[] { lat0 - 60 * dLat, lat0 - 60 * dLat }, new double[] { lon0 - 100 * dLon, lon0 + 100 * dLon },
+            "residential", null, null, null, null));
+        eq(OsmLimit.match(w2, lat0, lon0, -1, 0).limit, 50, "tertiary urban (residential density) = 50");
+        // landuse polygon -> 50
+        List<OsmLimit.Way> w3 = new ArrayList<>();
+        w3.add(new OsmLimit.Way(7, new double[] { lat0 - 200 * dLat, lat0 + 200 * dLat }, new double[] { lon0, lon0 },
+            "secondary", null, null, null, null));
+        List<OsmLimit.Area> ar = new ArrayList<>();
+        ar.add(new OsmLimit.Area(new double[] { lat0 - 0.001, lat0 - 0.001, lat0 + 0.001, lat0 + 0.001, lat0 - 0.001 },
+            new double[] { lon0 - 0.001, lon0 + 0.001, lon0 + 0.001, lon0 - 0.001, lon0 - 0.001 }));
+        eq(OsmLimit.match(w3, ar, lat0, lon0, -1, 0).limit, 50, "secondary in landuse = 50");
+        eq(OsmLimit.match(w3, null, lat0, lon0, -1, 0).limit, 100, "secondary rural = 100");
+        eq(OsmLimit.match(w, lat0, lon0 + 2 * dLon, 0, 15).implied, false, "tagged not implied");
         System.out.println(fails == 0 ? "OsmLimit host test OK" : "OsmLimit host test FAILED " + fails);
         System.exit(fails == 0 ? 0 : 1);
     }

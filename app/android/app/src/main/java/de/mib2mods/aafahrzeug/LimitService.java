@@ -33,8 +33,8 @@ import org.json.JSONObject;
 
 /**
  * Speed limit for the VW cluster (hmi-ext aacar {limapp}): phone GPS +
- * OpenStreetMap maxspeed (Overpass API, ways within 400 m cached, reloaded
- * after 250 m). Every 5 s the current value goes to the radio, first through
+ * OpenStreetMap maxspeed (Overpass API, fixed tiles ~2 km kept on the phone = offline cache,
+ * tiles ahead loaded early, 7 servers with backoff; last sign held 60 s over gaps). Every 5 s the current value goes to the radio, first through
  * the wireless-AA dongle (DongleLink: "limit=80 osm" inside the Android Auto
  * stream, radio side AndroidAuto RC42 link=1), and if that way is not open
  * directly to aaappd (GET /s?limit=80+osm over a shared network). Both end in
@@ -54,15 +54,21 @@ public final class LimitService extends Service implements LocationListener {
      */
     static final String[] OVERPASS = {
         "https://overpass-api.de/api/interpreter",
+        "https://lz4.overpass-api.de/api/interpreter",
+        "https://z.overpass-api.de/api/interpreter",
         "https://overpass.private.coffee/api/interpreter",
         "https://overpass.kumi.systems/api/interpreter",
         "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+        "https://overpass.openstreetmap.fr/api/interpreter",
     };
     static volatile int server = 0;
+    /** Per server: consecutive failures and "skip until" (backoff 1, 2, 4 ... 15 min). */
+    static final int[] srvFails = new int[OVERPASS.length];
+    static final long[] srvSkip = new long[OVERPASS.length];
     /** Last error of a load, shown instead of "keine OSM-Daten" until a load succeeds. */
     volatile String lastErr = null;
     static final String CHANNEL = "limit";
-    static final int RADIUS = 400, RELOAD = 250;
+    static final long HOLD_MS = 60_000;             // keep the last sign this long when OSM gives nothing
 
     public static volatile String status = "aus";
     public static volatile String current; // "80", "frei" or null
@@ -70,10 +76,11 @@ public final class LimitService extends Service implements LocationListener {
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService net = Executors.newSingleThreadExecutor();
+    private final ExecutorService net2 = Executors.newSingleThreadExecutor();   // HERE requests, independent of OSM tile loads
     private final ExecutorService radio = Executors.newSingleThreadExecutor();
-    private volatile List<OsmLimit.Way> ways = Collections.emptyList();
-    private volatile double cLat = 999, cLon = 999;
-    private volatile long cTime, failUntil;
+    private volatile OsmTiles tiles;
+    private volatile HereTiles hereTiles;
+    private volatile boolean hereLoading;
     private volatile boolean loading;
     private volatile Location last;
     private String requested = "-";
@@ -85,6 +92,7 @@ public final class LimitService extends Service implements LocationListener {
     private int idleTicks;
     private String lastLogged = "";
     private int pendingCount;
+    private long validAt;     // last time a real limit was seen
 
     public static boolean enabled(Context c) {
         return de.mib2mods.aafahrzeug.core.Prefs.getLimitOn();
@@ -130,13 +138,35 @@ public final class LimitService extends Service implements LocationListener {
     public void onCreate() {
         super.onCreate();
         appCtx = getApplicationContext();
+        tiles = new OsmTiles(new java.io.File(getFilesDir(), "osm"), LimitService::parse);
+        hereTiles = new HereTiles(new java.io.File(getFilesDir(), "here"), HereLimit::parseTile);
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Tempolimit", NotificationManager.IMPORTANCE_LOW));
         Notification n = new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_speed)
             .setContentTitle("Tempolimit fuers Kombi").setContentText("GPS + OpenStreetMap, solange Android Auto laeuft")
             .setOngoing(true).build();
-        if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
-        else startForeground(1, n);
+        // Android 14+: Typ "location" nur, wenn die App gerade Standort darf (sichtbar oder
+        // "Immer erlauben"). Beim Start aus dem Hintergrund (VZE automatisch, Bluetooth)
+        // wirft startForeground sonst SecurityException -> App-Absturz (05.12. 14:38).
+        // Ersatz: Typ dataSync; GPS kommt dann nur mit "Standort immer erlauben".
+        boolean locType = true;
+        if (Build.VERSION.SDK_INT >= 29) {
+            try {
+                startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+            } catch (RuntimeException e) {
+                locType = false;
+                de.mib2mods.aafahrzeug.core.AppLog.log("Tempolimit: Standort-Dienst verweigert (" + e.getClass().getSimpleName()
+                    + ") – starte ohne Standort-Typ; fuer GPS im Hintergrund Standort \"Immer erlauben\"");
+                try {
+                    startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+                } catch (RuntimeException e2) {
+                    de.mib2mods.aafahrzeug.core.AppLog.log("Tempolimit: Start nicht moeglich (" + e2.getClass().getSimpleName() + ")");
+                    status = "Start im Hintergrund nicht erlaubt";
+                    stopSelf();
+                    return;
+                }
+            }
+        } else startForeground(1, n);
         running = true;
         status = "warte auf GPS";
         try {
@@ -164,6 +194,7 @@ public final class LimitService extends Service implements LocationListener {
         } catch (Exception ignored) {
         }
         net.shutdownNow();
+        net2.shutdownNow();
         radio.shutdownNow();
         current = null;
         status = "aus";
@@ -187,7 +218,18 @@ public final class LimitService extends Service implements LocationListener {
         source = GpsLog.source(l);
         GpsLog.write(this, requested, l);
         de.mib2mods.aafahrzeug.data.PhoneSensors.publish(l);
-        if (needReload(l)) load(l.getLatitude(), l.getLongitude());
+        OsmTiles t = tiles;
+        if (t != null && !loading) {
+            String k = t.nextMissing(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : -1,
+                l.hasSpeed() ? l.getSpeed() : 0, System.currentTimeMillis());
+            if (k != null) load(k);
+        }
+        HereTiles ht = hereTiles;
+        if (ht != null && !hereLoading && HereLimit.usable()) {
+            String k = ht.nextMissing(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : -1,
+                l.hasSpeed() ? l.getSpeed() : 0, System.currentTimeMillis());
+            if (k != null) loadHere(ht, k);
+        }
         evaluate(l);
     }
 
@@ -204,21 +246,51 @@ public final class LimitService extends Service implements LocationListener {
         status = "GPS aus";
     }
 
-    private boolean needReload(Location l) {
-        if (loading || System.currentTimeMillis() < failUntil) return false;
-        float[] d = new float[1];
-        Location.distanceBetween(cLat, cLon, l.getLatitude(), l.getLongitude(), d);
-        return cLat > 900 || d[0] > RELOAD || System.currentTimeMillis() - cTime > 10 * 60_000;
-    }
-
     /** Current limit from the cached ways; a new value must be seen twice (1 s apart) before it is used. */
     private void evaluate(Location l) {
-        OsmLimit.Match m = OsmLimit.match(ways, l.getLatitude(), l.getLongitude(),
+        List<OsmLimit.Way> ways = new ArrayList<>();
+        List<OsmLimit.Area> areas = new ArrayList<>();
+        if (tiles != null) tiles.around(l.getLatitude(), l.getLongitude(), ways, areas);
+        OsmLimit.Match m = OsmLimit.match(ways, areas, l.getLatitude(), l.getLongitude(),
             l.hasBearing() ? l.getBearing() : -1, l.hasSpeed() ? l.getSpeed() : 0);
         String v = m == null ? null : OsmLimit.text(m.limit);
-        if (m == null) status = ways.isEmpty() ? (loading ? "lade OSM" : lastErr != null ? lastErr : "keine Strassen im Umkreis (OSM leer)") : "keine Strasse in der Naehe";
+        // HERE (professional map data) is the main source when a key is set; OSM fills gaps.
+        // 1. HERE tiles (cached on the phone), 2. single HERE reverse-geocode request only where no
+        // tile is loaded yet (saves quota), 3. OSM.
+        Integer here = null;
+        String hereSrc = null;
+        HereTiles ht = hereTiles;
+        if (ht != null && HereLimit.usable()) {
+            List<OsmLimit.Way> hw = new ArrayList<>();
+            ht.around(l.getLatitude(), l.getLongitude(), hw);
+            OsmLimit.Match hm = OsmLimit.match(hw, l.getLatitude(), l.getLongitude(),
+                l.hasBearing() ? l.getBearing() : -1, l.hasSpeed() ? l.getSpeed() : 0);
+            if (hm != null && hm.limit != null && !hm.implied) {
+                here = hm.limit;
+                hereSrc = "HERE Kachel " + hm.way.highway.replace("here_", "").toUpperCase(java.util.Locale.ROOT) + ", " + Math.round(hm.dist) + " m";
+            } else if (!ht.covered(l.getLatitude(), l.getLongitude())) {
+                here = HereLimit.get(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : -1, net2);
+                if (here != null) hereSrc = "HERE " + HereLimit.status;
+            }
+        }
+        if (here != null) {
+            v = OsmLimit.text(here);
+            status = hereSrc;
+        } else if (!HereGate.why(HereLimit.enabled(), System.currentTimeMillis()).isEmpty()) {
+            status = HereGate.why(HereLimit.enabled(), System.currentTimeMillis())
+                + (v != null ? ": OSM " + m.way.highway + (m.implied ? " (implizit)" : "") : "");
+        } else if (m == null) status = ways.isEmpty() ? (loading ? "lade OSM" : lastErr != null ? lastErr : "keine Strassen im Umkreis (OSM leer)") : "keine Strasse in der Naehe";
+        else if (lastErr != null && !loading && v != null) status = "OSM " + m.way.highway + " (aus Cache; " + lastErr.split(":")[0] + ")";
         else if (v == null) status = "Strasse ohne maxspeed (" + m.way.highway + ")";
-        else status = "OSM " + m.way.highway + ", " + Math.round(m.dist) + " m";
+        else status = "OSM " + m.way.highway + (m.implied ? " (implizit)" : "") + ", " + Math.round(m.dist) + " m";
+        long now = System.currentTimeMillis();
+        if (v != null) validAt = now;
+        else if (current != null && now - validAt < HOLD_MS) {
+            // OSM gap (server down, way without tag, between ways): keep the last sign for a while
+            status += " - halte " + current + " noch " + (HOLD_MS - (now - validAt)) / 1000 + " s";
+            pendingCount = 0;
+            return;
+        }
         if (v == null ? current == null : v.equals(current)) {
             pendingCount = 0;
             return;
@@ -271,24 +343,57 @@ public final class LimitService extends Service implements LocationListener {
         }
     };
 
-    private void load(final double lat, final double lon) {
+    /** Loads one tile: phone cache first (if younger than 30 days), else Overpass; old cache stays usable. */
+    private void load(final String key) {
         loading = true;
         net.execute(() -> {
+            OsmTiles t = tiles;
             try {
-                List<OsmLimit.Way> w = fetchAny(lat, lon);
-                ways = w;
+                long now = System.currentTimeMillis();
+                OsmTiles.Tile c = t.loadDisk(key);
+                if (c != null && now - c.fetchedAt < OsmTiles.MAX_AGE) return;
+                if (c == null) status = "lade OSM";
+                long t0 = now;
+                String body = fetchAny(OsmTiles.bbox(key));
+                t.put(key, body, System.currentTimeMillis());
                 lastErr = null;
-                cLat = lat;
-                cLon = lon;
-                cTime = System.currentTimeMillis();
+                de.mib2mods.aafahrzeug.core.AppLog.log("OSM: Kachel " + key + " geladen (" + (body.length() / 1024) + " kB, "
+                    + (System.currentTimeMillis() - t0) + " ms, " + t.diskTiles() + " Kacheln im Handy-Speicher)");
             } catch (Exception e) {
-                failUntil = System.currentTimeMillis() + 30_000;
-                lastErr = "OSM nicht erreichbar (" + e.getMessage() + ")";
+                t.failed(key, System.currentTimeMillis());
+                lastErr = e.getMessage();
                 status = lastErr;
             } finally {
                 loading = false;
             }
         });
+    }
+
+    /** Loads one HERE tile: phone cache first (if younger than 30 days), else the Map Attributes API. */
+    private void loadHere(final HereTiles ht, final String key) {
+        hereLoading = true;
+        try {
+            net2.execute(() -> {
+                try {
+                    long now = System.currentTimeMillis();
+                    HereTiles.Tile c = ht.loadDisk(key);
+                    if (c != null && now - c.fetchedAt < HereTiles.MAX_AGE) return;
+                    String body = HereLimit.fetchTile(key);
+                    ht.put(key, body, System.currentTimeMillis());
+                    de.mib2mods.aafahrzeug.core.AppLog.log("HERE: Kachel " + key + " geladen (" + (body.length() / 1024) + " kB, "
+                        + (System.currentTimeMillis() - now) + " ms, " + ht.diskTiles() + " Kacheln im Handy-Speicher)");
+                } catch (Exception e) {
+                    ht.failed(key, System.currentTimeMillis());
+                    HereGate.error(String.valueOf(e.getMessage()), System.currentTimeMillis());
+                    HereLimit.tileStatus = "Kachel " + key + ": " + HereLimit.scrub(String.valueOf(e.getMessage()));
+                    de.mib2mods.aafahrzeug.core.AppLog.log("HERE: " + HereLimit.tileStatus);
+                } finally {
+                    hereLoading = false;
+                }
+            });
+        } catch (Exception e) {
+            hereLoading = false;
+        }
     }
 
     public static android.content.Context appCtx;
@@ -312,27 +417,53 @@ public final class LimitService extends Service implements LocationListener {
         return u.openConnection();
     }
 
-    /** Tries every Overpass server once, starting with the last one that worked. */
-    static List<OsmLimit.Way> fetchAny(double lat, double lon) throws Exception {
+    /**
+     * Tries the Overpass servers, last working one first, servers in backoff last.
+     * Returns the raw JSON answer for the bbox.
+     */
+    static String fetchAny(String bbox) throws Exception {
         StringBuilder errs = new StringBuilder();
-        for (int i = 0; i < OVERPASS.length; i++) {
-            int k = (server + i) % OVERPASS.length;
+        boolean serverAnswered = false;
+        long now = System.currentTimeMillis();
+        Integer[] order = new Integer[OVERPASS.length];
+        for (int i = 0; i < order.length; i++) order[i] = (server + i) % OVERPASS.length;
+        java.util.Arrays.sort(order, (a, b) -> Boolean.compare(srvSkip[a] > now, srvSkip[b] > now));   // stable
+        int tried = 0;
+        for (int k : order) {
+            if (srvSkip[k] > now && tried >= 2) continue;   // backoff: only if fewer than 2 others were tried
+            tried++;
             long t0 = System.currentTimeMillis();
             try {
-                List<OsmLimit.Way> w = fetch(OVERPASS[k], lat, lon);
-                if (k != server) de.mib2mods.aafahrzeug.core.AppLog.log("OSM: Server " + host(OVERPASS[k]) + " antwortet (" + w.size() + " Strassen, " + (System.currentTimeMillis() - t0) + " ms)");
+                String body;
+                try {
+                    body = fetch(OVERPASS[k], bbox);
+                } catch (java.io.IOException se) {
+                    // Bindung ans Mobilfunknetz verweigert -> sofort ohne Bindung wiederholen
+                    if (!de.mib2mods.aafahrzeug.core.Net.bindFailed(se)) throw se;
+                    body = fetch(OVERPASS[k], bbox);
+                }
+                if (k != server) de.mib2mods.aafahrzeug.core.AppLog.log("OSM: Server " + host(OVERPASS[k]) + " antwortet ("
+                    + (System.currentTimeMillis() - t0) + " ms)");
                 server = k;
-                return w;
+                srvFails[k] = 0;
+                srvSkip[k] = 0;
+                return body;
             } catch (Exception e) {
-                String m = host(OVERPASS[k]) + ": " + e.getClass().getSimpleName() + (e.getMessage() == null ? "" : " " + e.getMessage())
+                String em = e.getMessage() == null ? "" : e.getMessage();
+                if (em.startsWith("HTTP") || em.startsWith("keine JSON")) serverAnswered = true;
+                srvFails[k]++;
+                srvSkip[k] = System.currentTimeMillis() + Math.min(15 * 60_000L, 60_000L << Math.min(srvFails[k] - 1, 4));
+                String m = host(OVERPASS[k]) + ": " + e.getClass().getSimpleName() + " " + em
                     + " nach " + (System.currentTimeMillis() - t0) + " ms";
                 de.mib2mods.aafahrzeug.core.AppLog.log("OSM-Fehler " + m);
                 if (errs.length() > 0) errs.append("; ");
                 errs.append(m);
             }
         }
-        throw new java.io.IOException(de.mib2mods.aafahrzeug.core.Net.INSTANCE.internet() == null
-            ? "kein Mobilfunk-Internet: " + errs : errs.toString());
+        // HTTP 429/502/504 or an error page = the servers are reachable but overloaded/throttled
+        throw new java.io.IOException((serverAnswered ? "OSM-Server ueberlastet, halte Cache: "
+            : de.mib2mods.aafahrzeug.core.Net.INSTANCE.internet() == null ? "OSM nicht erreichbar (kein Internet): "
+            : "OSM nicht erreichbar: ") + errs);
     }
 
     static String host(String url) {
@@ -343,16 +474,34 @@ public final class LimitService extends Service implements LocationListener {
         }
     }
 
-    static List<OsmLimit.Way> fetch(String overpass, double lat, double lon) throws Exception {
-        String q = "[out:json][timeout:12];way(around:" + RADIUS + "," + lat + "," + lon + ")[highway~\"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|road)$\"];out tags geom;";
-        HttpURLConnection c = de.mib2mods.aafahrzeug.core.Net.open(overpass);
+    static final String QUERY_HW = "[highway~\"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|road)$\"]";
+
+    /** One server, one bbox; POST, and once GET if the answer is no JSON (some mirrors mishandle POST). */
+    static String fetch(String overpass, String bbox) throws Exception {
+        String q = "[out:json][timeout:25];(way(" + bbox + ")" + QUERY_HW + ";"
+            + "way(" + bbox + ")[landuse~\"^(residential|commercial|industrial|retail)$\"];);out tags geom;";
+        String body = request(overpass, q, true);
+        if (!body.trim().startsWith("{")) body = request(overpass, q, false);
+        if (!body.trim().startsWith("{")) {
+            // answer 200 with an XML/HTML error page (rate limit, runtime error)
+            String head = body.replaceAll("<[^>]*>", " ").replaceAll("\\s+", " ").trim();
+            throw new java.io.IOException("keine JSON-Antwort: " + (head.length() > 120 ? head.substring(0, 120) : head));
+        }
+        return body;
+    }
+
+    static String request(String overpass, String q, boolean post) throws Exception {
+        String enc = URLEncoder.encode(q, "UTF-8");
+        HttpURLConnection c = de.mib2mods.aafahrzeug.core.Net.open(post ? overpass : overpass + "?data=" + enc);
         c.setConnectTimeout(8000);
-        c.setReadTimeout(15000);
-        c.setDoOutput(true);
+        c.setReadTimeout(30000);
         c.setRequestProperty("User-Agent", "AppConnectPlus/" + BuildConfig.VERSION_NAME + " (Android Auto car app)");
-        c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-        try (OutputStream o = c.getOutputStream()) {
-            o.write(("data=" + URLEncoder.encode(q, "UTF-8")).getBytes("UTF-8"));
+        if (post) {
+            c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+            try (OutputStream o = c.getOutputStream()) {
+                o.write(("data=" + enc).getBytes("UTF-8"));
+            }
         }
         if (c.getResponseCode() != 200) throw new java.io.IOException("HTTP " + c.getResponseCode());
         ByteArrayOutputStream b = new ByteArrayOutputStream();
@@ -361,21 +510,38 @@ public final class LimitService extends Service implements LocationListener {
             int n;
             while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
         }
-        JSONArray el = new JSONObject(b.toString("UTF-8")).getJSONArray("elements");
-        List<OsmLimit.Way> r = new ArrayList<>();
+        return b.toString("UTF-8");
+    }
+
+    /** Overpass JSON -> ways (with maxspeed tags) and built-up landuse polygons. */
+    static void parse(String body, List<OsmLimit.Way> r, List<OsmLimit.Area> areas) throws Exception {
+        JSONArray el = new JSONObject(body).getJSONArray("elements");
         for (int i = 0; i < el.length(); i++) {
             JSONObject e = el.getJSONObject(i);
             JSONArray g = e.optJSONArray("geometry");
             JSONObject t = e.optJSONObject("tags");
             if (g == null || t == null || g.length() < 2) continue;
             double[] la = new double[g.length()], lo = new double[g.length()];
+            int n = 0;
             for (int k = 0; k < g.length(); k++) {
-                la[k] = g.getJSONObject(k).getDouble("lat");
-                lo[k] = g.getJSONObject(k).getDouble("lon");
+                JSONObject p = g.optJSONObject(k);   // null for nodes outside an "out geom" bbox clip
+                if (p == null) continue;
+                la[n] = p.getDouble("lat");
+                lo[n] = p.getDouble("lon");
+                n++;
+            }
+            if (n < 2) continue;
+            if (n < la.length) {
+                la = java.util.Arrays.copyOf(la, n);
+                lo = java.util.Arrays.copyOf(lo, n);
+            }
+            if (!t.has("highway")) {           // landuse polygon = built-up area
+                if (n >= 4) areas.add(new OsmLimit.Area(la, lo));
+                continue;
             }
             r.add(new OsmLimit.Way(e.optLong("id"), la, lo, t.optString("highway", null), t.optString("maxspeed", null),
-                t.optString("maxspeed:forward", null), t.optString("maxspeed:backward", null), t.optString("oneway", null)));
+                t.optString("maxspeed:forward", null), t.optString("maxspeed:backward", null), t.optString("oneway", null),
+                t.optString("maxspeed:type", t.optString("zone:maxspeed", t.optString("source:maxspeed", null)))));
         }
-        return r;
     }
 }

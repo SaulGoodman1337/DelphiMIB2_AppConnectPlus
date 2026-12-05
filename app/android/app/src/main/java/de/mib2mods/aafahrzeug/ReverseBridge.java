@@ -1,0 +1,126 @@
+package de.mib2mods.aafahrzeug;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.util.ArrayDeque;
+
+/**
+ * Listener for the aa-proxy-rs "companion reverse bridge" (log line
+ * "WS remote=&lt;phone&gt;:9998 local=127.0.0.1:80"): the dongle itself connects to
+ * the phone on TCP 9998 and pipes that connection to its own web server
+ * (port 80, WebSocket /ws). Needed because Android Auto joins the dongle WLAN
+ * with a WifiNetworkSpecifier: that network belongs to Android Auto only,
+ * other apps cannot open sockets into it (log 05.12.2026: "kein Dongle im WLAN
+ * gefunden", dongle log without a single "[ws] incoming ws message"). An
+ * incoming connection on a listening socket works for every app.
+ *
+ * The listener runs for the whole app process. Accepted connections wait in a
+ * small queue until DongleLink takes one and speaks the WebSocket upgrade over it;
+ * when that WebSocket closes, the dongle connects again.
+ *
+ * Conflict: the aa-proxy companion app listens on the same port; only one of
+ * both can get it (status then says so). Pure Java, host-tested.
+ */
+public final class ReverseBridge {
+    public static final int PORT = 9998;
+    private static ReverseBridge instance;
+
+    private final int port;
+    private final ArrayDeque<Socket> queue = new ArrayDeque<>();
+    private volatile String status = "noch nicht gestartet";
+    private volatile long lastAccept;
+    private volatile int accepted;
+    private volatile ServerSocket server;
+    private volatile boolean stop;
+
+    ReverseBridge(int port) {
+        this.port = port;
+    }
+
+    /** Starts the listener once per process (idempotent). */
+    public static synchronized ReverseBridge get() {
+        if (instance == null) {
+            instance = new ReverseBridge(PORT);
+            instance.start();
+        }
+        return instance;
+    }
+
+    void start() {
+        Thread t = new Thread(this::loop, "reverse-bridge-" + port);
+        t.setDaemon(true);
+        t.start();
+    }
+
+    void shutdown() {
+        stop = true;
+        try { if (server != null) server.close(); } catch (IOException ignored) { }
+        synchronized (queue) {
+            for (Socket s : queue) try { s.close(); } catch (IOException ignored) { }
+            queue.clear();
+        }
+    }
+
+    private void loop() {
+        while (!stop) {
+            try (ServerSocket ss = new ServerSocket()) {
+                ss.setReuseAddress(true);
+                ss.bind(new InetSocketAddress(port));   // all interfaces, incl. the dongle WLAN
+                server = ss;
+                status = "wartet auf den Dongle (Port " + port + ")";
+                while (!stop) {
+                    Socket s = ss.accept();
+                    s.setTcpNoDelay(true);
+                    s.setKeepAlive(true);
+                    lastAccept = System.currentTimeMillis();
+                    accepted++;
+                    status = "Dongle " + s.getInetAddress().getHostAddress() + " verbunden (Port " + port + ", " + accepted + " Verbindungen)";
+                    synchronized (queue) {
+                        queue.addLast(s);
+                        while (queue.size() > 2) {      // keep the newest; old ones may be stale
+                            try { queue.removeFirst().close(); } catch (IOException ignored) { }
+                        }
+                        queue.notifyAll();
+                    }
+                }
+            } catch (IOException e) {
+                if (stop) return;
+                String m = String.valueOf(e.getMessage());
+                status = m.contains("in use") || m.contains("EADDRINUSE")
+                    ? "Port " + port + " belegt (aa-proxy Companion-App laeuft? bitte beenden)"
+                    : "Port " + port + ": " + m;
+                try { Thread.sleep(10_000); } catch (InterruptedException ie) { return; }
+            }
+        }
+    }
+
+    /** Next open connection from the dongle, waiting up to timeoutMs; null if none came. */
+    public Socket take(long timeoutMs) {
+        long end = System.currentTimeMillis() + timeoutMs;
+        synchronized (queue) {
+            for (;;) {
+                while (!queue.isEmpty()) {
+                    Socket s = queue.removeLast();
+                    if (!s.isClosed()) return s;
+                }
+                long left = end - System.currentTimeMillis();
+                if (left <= 0) return null;
+                try { queue.wait(left); } catch (InterruptedException e) { return null; }
+            }
+        }
+    }
+
+    public String status() {
+        return status;
+    }
+
+    public long lastAccept() {
+        return lastAccept;
+    }
+
+    public int accepted() {
+        return accepted;
+    }
+}

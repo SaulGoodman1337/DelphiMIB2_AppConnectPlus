@@ -19,6 +19,15 @@ object Net {
 
     fun internet(): Network? {
         val cm = app.getSystemService(ConnectivityManager::class.java) ?: return null
+        // Standardnetz mit bestätigtem Internet (Heim-WLAN, Mobilfunk) -> gar nicht binden.
+        // Nur wenn das Standardnetz kein Internet hat (Dongle-WLAN bei Wireless AA),
+        // gezielt ein anderes Netz nehmen. (1.0.25: Bindung an Mobilfunk trotz Heim-WLAN
+        // -> "Unable to resolve host", weil Android der App Mobilfunk verweigerte.)
+        cm.activeNetwork?.let { a ->
+            val c = cm.getNetworkCapabilities(a)
+            if (c != null && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return null
+        }
         var fallback: Network? = null
         @Suppress("DEPRECATION")
         for (n in cm.allNetworks) {
@@ -31,10 +40,31 @@ object Net {
         return fallback
     }
 
+    /**
+     * Gesperrt seit 1.0.24-Test (04.12. 22:49): Bindung an das Mobilfunknetz
+     * scheitert mit "Binding socket to network ... EPERM", wenn Android der App
+     * im Hintergrund Mobilfunk verweigert (Datensparmodus / Hintergrunddaten
+     * aus). Dann für [BIND_OFF_MS] ohne Bindung über das Standardnetz.
+     */
+    @Volatile private var bindOffUntil = 0L
+    private const val BIND_OFF_MS = 5 * 60_000L
+
+    @JvmStatic
+    fun bindFailed(e: Throwable): Boolean {
+        val m = e.message ?: return false
+        if (e is java.net.UnknownHostException || m.contains("Binding socket to network") || m.contains("EPERM")) {
+            if (System.currentTimeMillis() > bindOffUntil)
+                AppLog.log("Netz: Bindung ans Mobilfunknetz verweigert (${m.take(80)}) – nutze Standardnetz")
+            bindOffUntil = System.currentTimeMillis() + BIND_OFF_MS
+            return true
+        }
+        return false
+    }
+
     @JvmStatic
     fun open(url: String): HttpURLConnection {
         val u = URL(url)
-        val n = internet()
+        val n = if (System.currentTimeMillis() < bindOffUntil) null else internet()
         val c = (n?.openConnection(u) ?: u.openConnection()) as HttpURLConnection
         c.connectTimeout = 15000
         c.readTimeout = 30000

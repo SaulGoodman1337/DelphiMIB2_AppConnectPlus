@@ -16,9 +16,16 @@ final class OsmLimit {
         final long id;
         final double[] lat, lon;
         final String highway, maxspeed, fwd, bwd;
+        /** maxspeed:type / zone:maxspeed / source:maxspeed (e.g. "DE:urban"), used when maxspeed is missing. */
+        final String implicit;
         final boolean oneway;
 
         Way(long id, double[] lat, double[] lon, String highway, String maxspeed, String fwd, String bwd, String oneway) {
+            this(id, lat, lon, highway, maxspeed, fwd, bwd, oneway, null);
+        }
+
+        Way(long id, double[] lat, double[] lon, String highway, String maxspeed, String fwd, String bwd, String oneway, String implicit) {
+            this.implicit = implicit;
             this.id = id;
             this.lat = lat;
             this.lon = lon;
@@ -31,16 +38,90 @@ final class OsmLimit {
         }
     }
 
+    /** Built-up area polygon (landuse residential/commercial/industrial/retail, closed way). */
+    static final class Area {
+        final double[] lat, lon;
+
+        Area(double[] lat, double[] lon) {
+            this.lat = lat;
+            this.lon = lon;
+        }
+
+        boolean contains(double y, double x) {
+            boolean in = false;
+            for (int i = 0, j = lat.length - 1; i < lat.length; j = i++) {
+                if ((lat[i] > y) != (lat[j] > y)
+                    && x < (lon[j] - lon[i]) * (y - lat[i]) / (lat[j] - lat[i]) + lon[i]) in = !in;
+            }
+            return in;
+        }
+    }
+
+    static final double URBAN_DIST = 120; // m: residential streets this close count as built-up area
+
+    /**
+     * Inside a built-up area (German "innerorts")? True when the position lies in a
+     * landuse polygon or at least two other residential/living_street ways are within
+     * URBAN_DIST - OSM rarely maps the Ortstafel boundary, these two signals are reliable.
+     */
+    static boolean urban(List<Way> ways, List<Area> areas, Way self, double lat, double lon) {
+        if (areas != null) for (Area a : areas) if (a.contains(lat, lon)) return true;
+        int n = 0;
+        for (Way w : ways) {
+            if (w == self || !("residential".equals(w.highway) || "living_street".equals(w.highway))) continue;
+            if (dist(w, lat, lon) <= URBAN_DIST && ++n >= 2) return true;
+        }
+        return false;
+    }
+
+    static double dist(Way w, double lat, double lon) {
+        double kx = Math.cos(Math.toRadians(lat)) * 111320.0, ky = 110540.0, best = Double.MAX_VALUE;
+        for (int i = 0; i + 1 < w.lat.length; i++) {
+            double ax = (w.lon[i] - lon) * kx, ay = (w.lat[i] - lat) * ky;
+            double bx = (w.lon[i + 1] - lon) * kx, by = (w.lat[i + 1] - lat) * ky;
+            double dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+            double t = len2 == 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2));
+            double px = ax + t * dx, py = ay + t * dy;
+            best = Math.min(best, Math.sqrt(px * px + py * py));
+        }
+        return best;
+    }
+
     static final class Match {
         final Way way;
         final double dist;
         final Integer limit; // km/h, FREE, or null = way has no usable maxspeed
+        final boolean implied; // limit derived from implicit tags / road class, not from maxspeed
 
         Match(Way w, double d, Integer l) {
+            this(w, d, l, false);
+        }
+
+        Match(Way w, double d, Integer l, boolean implied) {
             way = w;
             dist = d;
             limit = l;
+            this.implied = implied;
         }
+    }
+
+    /**
+     * Limit when the way has no maxspeed: the implicit tag (DE:urban, DE:rural,
+     * DE:zone30 ...) if present, else 50 for residential roads (German default
+     * inside built-up areas, where residential ways practically always are).
+     * Other road classes: 50 inside a built-up area, else 100 (StVO §3);
+     * motorways without tag = no limit.
+     */
+    static Integer implied(Way w, boolean urban) {
+        Integer v = parse(w.implicit);
+        if (v != null) return v;
+        String h = w.highway == null ? "" : w.highway;
+        if (h.equals("residential")) return 50;
+        if (h.equals("living_street")) return 7;
+        if (h.startsWith("motorway")) return FREE;
+        if (h.startsWith("trunk") || h.startsWith("primary") || h.startsWith("secondary") || h.startsWith("tertiary")
+            || h.equals("unclassified") || h.equals("road")) return urban ? 50 : 100;
+        return null;
     }
 
     /** km/h, FREE (0) for no limit, null if unknown/variable. */
@@ -91,6 +172,10 @@ final class OsmLimit {
      * limits; driving against a oneway is penalised strongly.
      */
     static Match match(List<Way> ways, double lat, double lon, double bearing, double speed) {
+        return match(ways, null, lat, lon, bearing, speed);
+    }
+
+    static Match match(List<Way> ways, List<Area> areas, double lat, double lon, double bearing, double speed) {
         double kx = Math.cos(Math.toRadians(lat)) * 111320.0, ky = 110540.0;
         boolean useCourse = bearing >= 0 && speed >= 3;
         Match best = null;
@@ -118,9 +203,14 @@ final class OsmLimit {
                 if (score < bestScore) {
                     bestScore = score;
                     String v = forward ? (w.fwd != null ? w.fwd : w.maxspeed) : (w.bwd != null ? w.bwd : w.maxspeed);
-                    best = new Match(w, dist, parse(v));
+                    Integer lim = parse(v);
+                    best = new Match(w, dist, lim);
                 }
             }
+        }
+        if (best != null && best.limit == null) {
+            Integer imp = implied(best.way, urban(ways, areas, best.way, lat, lon));
+            if (imp != null) best = new Match(best.way, best.dist, imp, true);
         }
         return best;
     }

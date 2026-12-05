@@ -3,9 +3,13 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd); src=$here/../app/src/main/java/de/mib2mods/aafahrzeug
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
-javac -d "$t" "$src/OsmLimit.java" "$here/OsmLimitTest.java" "$src/WsLink.java" "$here/WsLinkTest.java" "$src/RadioFiles.java" "$here/RadioFilesTest.java" \
-  "$src/DirectTransport.java" "$here/DirectTransportTest.java"
+javac -d "$t" "$src/OsmLimit.java" "$here/OsmLimitTest.java" "$src/OsmTiles.java" "$here/OsmTilesTest.java" "$src/ReverseBridge.java" "$here/ReverseBridgeTest.java" "$src/WsLink.java" "$here/WsLinkTest.java" "$src/RadioFiles.java" "$here/RadioFilesTest.java" \
+  "$src/DirectTransport.java" "$here/DirectTransportTest.java" "$src/HereTiles.java" "$here/HereTilesTest.java" "$src/HereGate.java" "$here/HereGateTest.java"
 java -cp "$t" de.mib2mods.aafahrzeug.OsmLimitTest
+java -cp "$t" de.mib2mods.aafahrzeug.OsmTilesTest
+java -cp "$t" de.mib2mods.aafahrzeug.HereTilesTest
+java -cp "$t" de.mib2mods.aafahrzeug.HereGateTest
+java -cp "$t" de.mib2mods.aafahrzeug.ReverseBridgeTest
 java -cp "$t" de.mib2mods.aafahrzeug.WsLinkTest
 java -cp "$t" de.mib2mods.aafahrzeug.RadioFilesTest
 # WLAN-Direktverbindung gegen das echte aaappd v3 (fuer den Host gebaut)

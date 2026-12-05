@@ -119,16 +119,57 @@ class DongleLink private constructor(private val app: Context) {
     }
 
     /** Sucht den Dongle (siehe Klassenkommentar) und haelt die Verbindung offen. */
+    /** Rueckverbindung des Dongles (aa-proxy-rs reverse bridge, Handy-Port 9998), siehe ReverseBridge. */
+    private val bridge: de.mib2mods.aafahrzeug.ReverseBridge = de.mib2mods.aafahrzeug.ReverseBridge.get()
+
+    fun bridgeStatus(): String = bridge.status()
+
+    /**
+     * Weg 0 (ab 1.0.29, bevorzugt): Der Dongle verbindet sich selbst zum Handy (Port 9998) und
+     * reicht die Verbindung an seinen Webserver weiter. Funktioniert auch, wenn Android Auto das
+     * Dongle-WLAN fuer sich allein angefordert hat (WifiNetworkSpecifier) und die App dort keine
+     * eigenen Verbindungen aufbauen darf.
+     */
+    private fun viaBridge(waitMs: Long): WsLink? {
+        for (i in 0 until 3) {
+            val sock = bridge.take(if (i == 0) waitMs else 1500) ?: return null
+            val addr = sock.inetAddress?.hostAddress ?: "Dongle"
+            var w: WsLink? = null
+            try {
+                w = WsLink(sock, addr, "/ws", 3000)
+                val r = w.request(TOPIC, "?", 3000)
+                if (r.startsWith("ok") || r.startsWith("err")) {
+                    ws = w; wsHost = "bridge"; host = "$addr (Rueckverbindung 9998)"
+                    if (Prefs.lastDongle != "bridge") {
+                        AppLog.log("Dongle ueber Rueckverbindung 9998 erreicht: $addr ($r)")
+                    }
+                    hookInfo = r
+                    return w
+                }
+                w.close()
+            } catch (e: SocketTimeoutException) {
+                w?.close()
+                host = "$addr (Rueckverbindung)"
+                if (w != null) throw IOException("Dongle $addr ueber Rueckverbindung erreicht, aber der Hook mib2link antwortet nicht (mitm aus oder Hook nicht geladen?)")
+            } catch (e: Exception) {
+                try { w?.close() ?: sock.close() } catch (_: Exception) { }
+                AppLog.log("Rueckverbindung 9998: ${e.javaClass.simpleName} ${e.message}")
+            }
+        }
+        return null
+    }
+
     @Synchronized
     @Throws(IOException::class)
     private fun conn(): WsLink {
-        val n = wifi()
-        if (n == null) {
-            drop(); host = "-"
-            throw IOException("kein WLAN: Android Auto laeuft nicht ueber den Dongle (Kabel?)")
-        }
         if (!LinkManager.aaConnected) throw IOException("Android Auto ist nicht verbunden: keine Verbindung zum Radio")
         ws?.let { return it }
+        val n = wifi()
+        viaBridge(if (n == null) 4000 else 600)?.let { return it }
+        if (n == null) {
+            drop(); host = "-"
+            throw IOException("kein Dongle erreichbar: kein eigenes WLAN und keine Rueckverbindung vom Dongle (" + bridge.status() + ")")
+        }
         var wsOnly: String? = null
         for (t in candidates(n)) {
             var w: WsLink? = null
@@ -155,7 +196,7 @@ class DongleLink private constructor(private val app: Context) {
         host = wsOnly ?: "-"
         throw IOException(
             if (wsOnly != null) "Dongle $wsOnly gefunden, aber der Hook mib2link antwortet nicht (nicht installiert oder mitm aus?)"
-            else "kein Dongle im WLAN gefunden (aa-proxy-rs Webserver auf Port 80?)"
+            else "kein Dongle gefunden: WLAN-Suche erfolglos, Rueckverbindung: " + bridge.status()
         )
     }
 

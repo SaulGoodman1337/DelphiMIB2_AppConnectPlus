@@ -64,4 +64,42 @@ object Prefs {
     var dashConfig: String
         get() = sp.getString("dash_cfg", "") ?: ""
         set(v) = sp.edit().putString("dash_cfg", v).apply()
+
+    /** VZE-Aktionen (Gateway schreiben, Schilder senden) erlaubt. Standard aus. */
+    var vzeArmed: Boolean
+        get() = sp.getBoolean("vze_armed", false)
+        set(v) = sp.edit().putBoolean("vze_armed", v).apply()
+
+    /** VZE automatisch: bei Auto-Bluetooth/AA im Hintergrund Kamera mit OSM-Tempo spielen. */
+    var vzeAuto: Boolean
+        get() = sp.getBoolean("vze_auto", false)
+        set(v) = sp.edit().putBoolean("vze_auto", v).apply()
+
+    /** HERE-API-Schluessel (nur lokal gespeichert, nie im Repo/Log); leer = nur OpenStreetMap. */
+    var hereKey: String
+        get() = sp.getString("here_key", "") ?: ""
+        set(v) = sp.edit().putString("here_key", v.trim()).apply()
+
+    /** Frame-Vorlage fuer das Testschild (leer = Vorbelegung). */
+    var vzeTemplate: String
+        get() = sp.getString("vze_tpl", "") ?: ""
+        set(v) = sp.edit().putString("vze_tpl", v).apply()
+
+    /** Routing-Regeln, eine je Zeile: slot src dst rx tx (leer = Vorbelegung). */
+    var vzeRules: String
+        get() = sp.getString("vze_rules", "") ?: ""
+        set(v) = sp.edit().putString("vze_rules", v).apply()
+
+    var vzeSpeed: Int
+        get() = sp.getInt("vze_speed", 50)
+        set(v) = sp.edit().putInt("vze_speed", v).apply()
+
+    var vzeIntervalMs: Int
+        get() = sp.getInt("vze_iv", 500)
+        set(v) = sp.edit().putInt("vze_iv", v).apply()
+
+    /** Bei NRC 0x31 das Routing-Prüfbyte automatisch suchen (0x00..0xFF). */
+    var vzeAutoCheck: Boolean
+        get() = sp.getBoolean("vze_autochk", true)
+        set(v) = sp.edit().putBoolean("vze_autochk", v).apply()
 }

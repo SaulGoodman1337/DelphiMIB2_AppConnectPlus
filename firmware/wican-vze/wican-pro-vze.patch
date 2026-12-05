@@ -1,0 +1,56 @@
+diff --git a/main/CMakeLists.txt b/main/CMakeLists.txt
+index 6ce4381..8b0fc33 100644
+--- a/main/CMakeLists.txt
++++ b/main/CMakeLists.txt
+@@ -28,6 +28,7 @@ set(srcs
+     "console.c"
+     "hw_config.c"
+     "dev_status.c"
++    "vze_cam.c"
+     "obd2_standard_pids.c"
+     "smartconnect.c"
+     "vehicle.c"
+diff --git a/main/main.c b/main/main.c
+index 4b14c93..ceba772 100644
+--- a/main/main.c
++++ b/main/main.c
+@@ -50,6 +50,7 @@
+ #include "realdash.h"
+ #include "slcan.h"
+ #include "can.h"
++#include "vze_cam.h"
+ #include "ble.h"
+ #include "gvret.h"
+ #include "sleep_mode.h"
+@@ -275,6 +276,15 @@ static void can_tx_task(void *pvParameters)
+ 		uint8_t* msg_ptr = ucTCP_RX_Buffer.ucElement;
+ 		int temp_len = ucTCP_RX_Buffer.usLen;
+ 
++		/* VZE-Kamera: Textbefehl "VZE <km/h>" (BLE/WLAN, jedes Protokoll) abfangen */
++		if(temp_len >= 3 && (msg_ptr[0] | 0x20) == 'v' && (msg_ptr[1] | 0x20) == 'z' && (msg_ptr[2] | 0x20) == 'e')
++		{
++			char tmp[16] = {0};
++			memcpy(tmp, msg_ptr + 3, (temp_len - 3) < 15 ? (temp_len - 3) : 15);
++			vze_cam_set_speed((uint8_t)atoi(tmp));
++			continue;
++		}
++
+ 		if(config_server_ws_connected())
+ 		{
+ 			if(ucTCP_RX_Buffer.dev_channel == DEV_WIFI_WS)
+@@ -402,6 +412,7 @@ static void can_rx_task(void *pvParameters)
+ 		// }
+         while(can_receive(&rx_msg, 0) ==  ESP_OK)
+         {
++			vze_cam_on_rx(&rx_msg);
+ //        	num_msg++;
+ 
+         	process_led(1);
+@@ -1087,6 +1098,7 @@ void app_main(void)
+ 
+ 	if (can_rx_task_stack != NULL && can_tx_task_stack != NULL && obd_rx_task_stack != NULL) 
+ 	{
++		vze_cam_init();
+ 		xTaskCreateStatic(can_rx_task, "can_rx_task", can_task_stack_depth_words, (void*)AF_INET, 5, 
+ 						can_rx_task_stack, &can_rx_task_buffer);
+ 		xTaskCreateStatic(can_tx_task, "can_tx_task", can_task_stack_depth_words, (void*)AF_INET, 5, 

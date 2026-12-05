@@ -50,6 +50,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         askPermissions()
+        de.mib2mods.aafahrzeug.vze.VzeAutoService.start(this, "App geöffnet")
         val startTab = intent.getIntExtra("tab", 0)
         setContent {
             AppTheme(dynamic = Prefs.sp.getBoolean("dynamic_color", false)) {
