@@ -75,6 +75,11 @@ object Prefs {
         get() = sp.getBoolean("vze_auto", false)
         set(v) = sp.edit().putBoolean("vze_auto", v).apply()
 
+    /** HERE-API-Schluessel (nur lokal gespeichert, nie im Repo/Log); leer = nur OpenStreetMap. */
+    var hereKey: String
+        get() = sp.getString("here_key", "") ?: ""
+        set(v) = sp.edit().putString("here_key", v.trim()).apply()
+
     /** Frame-Vorlage fuer das Testschild (leer = Vorbelegung). */
     var vzeTemplate: String
         get() = sp.getString("vze_tpl", "") ?: ""

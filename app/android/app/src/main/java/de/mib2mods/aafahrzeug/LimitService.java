@@ -76,6 +76,7 @@ public final class LimitService extends Service implements LocationListener {
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService net = Executors.newSingleThreadExecutor();
+    private final ExecutorService net2 = Executors.newSingleThreadExecutor();   // HERE requests, independent of OSM tile loads
     private final ExecutorService radio = Executors.newSingleThreadExecutor();
     private volatile OsmTiles tiles;
     private volatile boolean loading;
@@ -190,6 +191,7 @@ public final class LimitService extends Service implements LocationListener {
         } catch (Exception ignored) {
         }
         net.shutdownNow();
+        net2.shutdownNow();
         radio.shutdownNow();
         current = null;
         status = "aus";
@@ -243,7 +245,12 @@ public final class LimitService extends Service implements LocationListener {
         OsmLimit.Match m = OsmLimit.match(ways, areas, l.getLatitude(), l.getLongitude(),
             l.hasBearing() ? l.getBearing() : -1, l.hasSpeed() ? l.getSpeed() : 0);
         String v = m == null ? null : OsmLimit.text(m.limit);
-        if (m == null) status = ways.isEmpty() ? (loading ? "lade OSM" : lastErr != null ? lastErr : "keine Strassen im Umkreis (OSM leer)") : "keine Strasse in der Naehe";
+        // HERE (professional map data) is the main source when a key is set; OSM fills gaps
+        Integer here = HereLimit.get(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : -1, net2);
+        if (here != null) {
+            v = OsmLimit.text(here);
+            status = "HERE " + HereLimit.status;
+        } else if (m == null) status = ways.isEmpty() ? (loading ? "lade OSM" : lastErr != null ? lastErr : "keine Strassen im Umkreis (OSM leer)") : "keine Strasse in der Naehe";
         else if (lastErr != null && !loading && v != null) status = "OSM " + m.way.highway + " (aus Cache; " + lastErr.split(":")[0] + ")";
         else if (v == null) status = "Strasse ohne maxspeed (" + m.way.highway + ")";
         else status = "OSM " + m.way.highway + (m.implied ? " (implizit)" : "") + ", " + Math.round(m.dist) + " m";
