@@ -19,6 +19,7 @@ import org.json.JSONObject;
  */
 final class HereLimit {
     static volatile String status = "aus (kein Schluessel)";
+    static volatile String tileStatus = "";
     private static volatile Integer value;        // km/h, OsmLimit.FREE, or null
     private static volatile double vLat = 999, vLon = 999, qLat = 999, qLon = 999;
     private static volatile long vTime, qTime, failUntil;
@@ -101,10 +102,7 @@ final class HereLimit {
             fails++;
             failUntil = System.currentTimeMillis() + Math.min(600_000L, 15_000L << Math.min(fails - 1, 5));
             status = "Fehler " + e.getClass().getSimpleName();
-            String key = de.mib2mods.aafahrzeug.core.Prefs.INSTANCE.getHereKey();
-            String m = String.valueOf(e.getMessage());
-            if (!key.isEmpty()) m = m.replace(key, "***");   // never log the key
-            de.mib2mods.aafahrzeug.core.AppLog.log("HERE: " + e.getClass().getSimpleName() + " " + m);
+            de.mib2mods.aafahrzeug.core.AppLog.log("HERE: " + e.getClass().getSimpleName() + " " + scrub(String.valueOf(e.getMessage())));
         } finally {
             busy = false;
         }
@@ -152,6 +150,87 @@ final class HereLimit {
             return a == null ? "" : a.optString("street", "");
         } catch (Exception e) {
             return "";
+        }
+    }
+
+    /** Removes the API key from a text before it is shown or logged. */
+    static String scrub(String m) {
+        String key = de.mib2mods.aafahrzeug.core.Prefs.INSTANCE.getHereKey();
+        return key.isEmpty() || m == null ? m : m.replace(key, "***");
+    }
+
+    /**
+     * One tile of the Map Attributes API v8: layers SPEED_LIMITS_FCn + ROAD_GEOM_FCn
+     * (key "fc_tileId", see HereTiles). Throws with a readable message on HTTP errors.
+     */
+    static String fetchTile(String key) throws Exception {
+        int fc = HereTiles.fc(key);
+        String url = "https://smap.hereapi.com/v8/maps/attributes?in=tile:" + HereTiles.id(key)
+            + "&layers=SPEED_LIMITS_FC" + fc + ",ROAD_GEOM_FC" + fc
+            + "&apiKey=" + java.net.URLEncoder.encode(de.mib2mods.aafahrzeug.core.Prefs.INSTANCE.getHereKey(), "UTF-8");
+        HttpURLConnection c = de.mib2mods.aafahrzeug.core.Net.open(url);
+        c.setConnectTimeout(8000);
+        c.setReadTimeout(20000);
+        c.setRequestProperty("User-Agent", "AppConnectPlus/" + BuildConfig.VERSION_NAME);
+        c.setRequestProperty("Accept-Encoding", "gzip");
+        int code = c.getResponseCode();
+        if (code != 200) {
+            String m = code == 401 || code == 403 ? "Schluessel abgelehnt oder Map Attributes API nicht freigeschaltet (HTTP " + code + ")"
+                : code == 429 ? "Kontingent/Rate erreicht (HTTP 429)" : "HTTP " + code;
+            throw new java.io.IOException(m);
+        }
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        InputStream raw = c.getInputStream();
+        try (InputStream in = "gzip".equalsIgnoreCase(c.getContentEncoding()) ? new java.util.zip.GZIPInputStream(raw) : raw) {
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+        }
+        String body = b.toString("UTF-8");
+        java.util.List<OsmLimit.Way> test = new java.util.ArrayList<>();
+        parseTile(body, fc, test);   // fail here (and back off) instead of caching a body we cannot read
+        tileStatus = "Kachel " + key + ": " + test.size() + " Strassen";
+        return body;
+    }
+
+    /**
+     * Map Attributes answer: {"Tiles":[{"Rows":[{...}, ...]}, ...]}, one entry per layer.
+     * Rows of both layers are joined by LINK_ID: SPEED_LIMITS has FROM_REF_SPEED_LIMIT /
+     * TO_REF_SPEED_LIMIT / UNIT, ROAD_GEOM has LAT / LON (delta-encoded 1e-5 deg).
+     * Links without speed-limit row are skipped (they would only add unknown roads).
+     */
+    static void parseTile(String body, int fc, java.util.List<OsmLimit.Way> ways) throws Exception {
+        JSONObject root = new JSONObject(body);
+        JSONArray tiles = root.optJSONArray("Tiles");
+        if (tiles == null) tiles = root.optJSONArray("tiles");
+        if (tiles == null) throw new Exception("unerwartete Antwort: " + (body.length() > 200 ? body.substring(0, 200) : body));
+        java.util.Map<String, JSONObject> geom = new java.util.HashMap<>(), speed = new java.util.HashMap<>();
+        for (int i = 0; i < tiles.length(); i++) {
+            JSONObject t = tiles.getJSONObject(i);
+            JSONArray rows = t.optJSONArray("Rows");
+            if (rows == null) rows = t.optJSONArray("rows");
+            if (rows == null) continue;
+            for (int j = 0; j < rows.length(); j++) {
+                JSONObject r = rows.getJSONObject(j);
+                String id = r.optString("LINK_ID", "");
+                if (id.isEmpty()) continue;
+                if (r.has("LAT") && r.has("LON")) geom.put(id, r);
+                if (r.has("FROM_REF_SPEED_LIMIT") || r.has("TO_REF_SPEED_LIMIT")) speed.put(id, r);
+            }
+        }
+        for (java.util.Map.Entry<String, JSONObject> e : speed.entrySet()) {
+            JSONObject g = geom.get(e.getKey());
+            if (g == null) continue;
+            JSONObject s = e.getValue();
+            long id;
+            try {
+                id = Long.parseLong(e.getKey().trim());
+            } catch (NumberFormatException ex) {
+                continue;
+            }
+            OsmLimit.Way w = HereTiles.way(id, g.optString("LAT", ""), g.optString("LON", ""),
+                s.optString("FROM_REF_SPEED_LIMIT", ""), s.optString("TO_REF_SPEED_LIMIT", ""), s.optString("UNIT", "K"), fc);
+            if (w != null) ways.add(w);
         }
     }
 }
