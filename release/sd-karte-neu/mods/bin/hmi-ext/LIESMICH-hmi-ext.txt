@@ -73,3 +73,7 @@ Aktualisieren (ab 05.12.2026): Ist die Erweiterung schon installiert und das Jar
 hat eine andere Groesse als das im Radio, aktualisiert boot.sh beim Start automatisch (danach
 Auto-Neustart). Abschalten: leere Datei mods/config/schalter/HMI_NO_AUTOUPDATE. Im GEM
 ("AA Start-Schalter") steht dann "HMI-Erweiterung aktualisieren" mit beiden Groessen.
+
+aaradio v3.5 (05.12.2026): Sender einstellen ueber selectStation statt ueber das Sprach-Ereignis
+(das loeste HMI-Ereignis 218 und damit den Sprung ins VW-Radiomenue aus). ViewGuard deckt das
+ganze Fenster ab. aakeys.cfg: RADIO = radio+aa:65539 (KEYCODE_RADIO ans Handy).
