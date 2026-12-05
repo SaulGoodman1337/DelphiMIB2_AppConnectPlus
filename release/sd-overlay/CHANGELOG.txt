@@ -3,12 +3,23 @@ MIB2 Delphi SD-Overlay – Changelog
 Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
 Die 11 AP-geprüften Dateien werden nie angefasst.
 
-Stand 04.12.2026, 22:42 – aktuelle Pakete
+Stand 05.12.2026, 11:08 – aktuelle Pakete
   mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
   mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-05 11:08  gesamttest: aaradio v3.4 + aakeys v4 (HMI-Jar dc80815f), radio=3 wieder Standard
+  - aa.cfg: radio=3 (Daniel: Vor/Zurueck springen von Sender zu Sender). radio=4 (Durchstimmen)
+    bleibt im GEM waehlbar. RC53-AA6X Standard, RC52 Rueckfall, unveraendert.
+  - HMI-Jar dc80815f (565922 B, HMI-Thread n7xiz0 3be56a8 / ACP eed0619):
+    aaradio v3.3: nach der Tuner-Umschaltung kommt AA wieder nach vorne (Ereignis 6100018).
+    aaradio v3.4: kein Sprung ins VW-Radiomenue bei Quellenwechsel (neue Klasse ViewGuard).
+    aakeys v4: RADIO-Taste -> AA-Radio (VW-Tuner im Hintergrund, AA bleibt vorne);
+    langer Druck auf eine umbelegte Taste = Original-VW-Funktion.
+  - mods/config/aakeys.cfg: long=1, x:15 = radio. GEM "AA Tasten": Schalter "Lang druecken =
+    VW-Funktion", remap und Logger als Umschalter (Patch menu-aakeys-long-radio).
+  - HMI-Erweiterung wird beim Start neu installiert, danach Auto-Neustart.
 2026-12-04 22:42  gesamttest: RC53-AA6X + aaradio v3.2 (Fixes aus Radio-Test 641e0a69), therm/nettest-Updates
   - AA: mods/bin/aa/AndroidAuto.RC53-AA6X (sha 3865f3d2...b300) Standard, Schalter AA_RC53;
     RC52-AA6W Rueckfall, RC51 entfernt. aa.cfg radio=4 (neu): Pfeile in AA stimmen die Frequenz

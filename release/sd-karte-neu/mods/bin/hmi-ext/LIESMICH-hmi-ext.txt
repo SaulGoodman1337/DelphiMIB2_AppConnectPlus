@@ -58,3 +58,10 @@ aaradio v3.2 (04.12.2026, passend zu RC53): Play holt die Quelle wirklich zum Tu
 (requestContext(1) wie Sprachbefehl "Radio", dann UKW/MW-Taste), Pause gibt die Quelle an
 Android Auto zurueck. Der echte Zustand (spielt/Pause, aktueller Sender) steht in
 /ramdisk/sdmods/aa_radio.state und wird von RC53 ans Handy gemeldet.
+
+aaradio v3.3/v3.4 (04.12.2026): Nach der Tuner-Umschaltung kommt AA wieder nach vorne
+(Service-Ereignis 6100018), der Sprung ins VW-Radiomenue wird unterdrueckt (ViewGuard).
+
+aakeys v4 (04.12.2026): RADIO-Taste am Radio (x:15 = radio) oeffnet das AA-Radio, AA bleibt
+vorne, der VW-Tuner spielt im Hintergrund. long=1: umbelegte Taste lang druecken = Original-
+VW-Funktion, kurz druecken = Umbelegung. GEM "AA Tasten": Schalter "Lang druecken = VW-Funktion".
