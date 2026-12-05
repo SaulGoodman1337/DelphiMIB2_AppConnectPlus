@@ -6,7 +6,7 @@ package de.mib2mods.aafahrzeug;
  * error - OSM takes over. Key/quota errors (HTTP 401/403/429) suspend HERE for 10 min instead of
  * asking again at every position; other errors only back off per request/tile.
  */
-final class HereGate {
+public final class HereGate {
     static final long SUSPEND_MS = 10 * 60_000L;
     private static volatile long suspendUntil;
     private static volatile String reason = "";
@@ -30,7 +30,7 @@ final class HereGate {
         return hasKey && now >= suspendUntil;
     }
 
-    static void reset() {
+    public static void reset() {
         suspendUntil = 0;
         reason = "";
     }
