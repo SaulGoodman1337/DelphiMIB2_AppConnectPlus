@@ -16,9 +16,16 @@ final class OsmLimit {
         final long id;
         final double[] lat, lon;
         final String highway, maxspeed, fwd, bwd;
+        /** maxspeed:type / zone:maxspeed / source:maxspeed (e.g. "DE:urban"), used when maxspeed is missing. */
+        final String implicit;
         final boolean oneway;
 
         Way(long id, double[] lat, double[] lon, String highway, String maxspeed, String fwd, String bwd, String oneway) {
+            this(id, lat, lon, highway, maxspeed, fwd, bwd, oneway, null);
+        }
+
+        Way(long id, double[] lat, double[] lon, String highway, String maxspeed, String fwd, String bwd, String oneway, String implicit) {
+            this.implicit = implicit;
             this.id = id;
             this.lat = lat;
             this.lon = lon;
@@ -35,12 +42,31 @@ final class OsmLimit {
         final Way way;
         final double dist;
         final Integer limit; // km/h, FREE, or null = way has no usable maxspeed
+        final boolean implied; // limit derived from implicit tags / road class, not from maxspeed
 
         Match(Way w, double d, Integer l) {
+            this(w, d, l, false);
+        }
+
+        Match(Way w, double d, Integer l, boolean implied) {
             way = w;
             dist = d;
             limit = l;
+            this.implied = implied;
         }
+    }
+
+    /**
+     * Limit when the way has no maxspeed: the implicit tag (DE:urban, DE:rural,
+     * DE:zone30 ...) if present, else 50 for residential roads (German default
+     * inside built-up areas, where residential ways practically always are).
+     * Other classes stay unknown: tertiary/unclassified can be urban (50) or
+     * rural (100), guessing would show wrong signs.
+     */
+    static Integer implied(Way w) {
+        Integer v = parse(w.implicit);
+        if (v != null) return v;
+        return "residential".equals(w.highway) ? Integer.valueOf(50) : null;
     }
 
     /** km/h, FREE (0) for no limit, null if unknown/variable. */
@@ -118,7 +144,8 @@ final class OsmLimit {
                 if (score < bestScore) {
                     bestScore = score;
                     String v = forward ? (w.fwd != null ? w.fwd : w.maxspeed) : (w.bwd != null ? w.bwd : w.maxspeed);
-                    best = new Match(w, dist, parse(v));
+                    Integer lim = parse(v);
+                    best = lim != null ? new Match(w, dist, lim) : new Match(w, dist, implied(w), implied(w) != null);
                 }
             }
         }
