@@ -206,7 +206,7 @@ key_min() {
     dpi|credits|fps|make|model|hu_make|hu_model) echo 8 ;;
     profile) echo 9 ;; navtrace) echo 10 ;; phonetrace) echo 11 ;;
     copy) echo 16 ;; vsync|buffers|prio) echo 17 ;; media) echo 20 ;; rxprio) echo 25 ;; afocus) echo 26 ;; gps) echo 28 ;; bt) echo 29 ;;
-    touch|touch_to|ui|ui_l|ui_t|ui_r|ui_b|ui_theme|ui_hide|myou|guid48|bye) echo 31 ;; radio) echo 32 ;; cmedia) echo 33 ;; huui) echo 35 ;; trace) echo 36 ;; vr_media|ping_to|fuel|car_name) echo 37 ;; gps_lead|gps_rate|phone_gps|nav_back) echo 38 ;; compass|call_avail|sdu|ui_upd) echo 39 ;; car) echo 41 ;; link) echo 42 ;; logbuf|cpu) echo 45 ;; jitter) echo 47 ;; pace) echo 50 ;; vim) echo 54 ;;
+    touch|touch_to|ui|ui_l|ui_t|ui_r|ui_b|ui_theme|ui_hide|myou|guid48|bye) echo 31 ;; radio) echo 32 ;; cmedia) echo 33 ;; huui) echo 35 ;; trace) echo 36 ;; vr_media|ping_to|fuel|car_name) echo 37 ;; gps_lead|gps_rate|phone_gps|nav_back) echo 38 ;; compass|call_avail|sdu|ui_upd) echo 39 ;; car) echo 41 ;; link) echo 42 ;; logbuf|cpu) echo 45 ;; jitter) echo 47 ;; pace) echo 50 ;; vim) echo 54 ;; par) echo 55 ;;
     *) echo 0 ;;
     esac
 }
@@ -319,7 +319,7 @@ allowed() {
     afocus=[0-3]) return 0 ;;
     gps=[01]) return 0 ;;                         # GPS-Logger (ab RC28)
     bt=[01]) return 0 ;;                          # BT-/Kanal-Logger (ab RC29)
-    touch=[012]|ui=[01]|guid48=[01]|bye=[01]|radio=[01234]|cmedia=[01]|huui=[012]|trace=[01]|vr_media=[01]|phone_gps=[012]|nav_back=[012]|compass=[01]|call_avail=[01]|sdu=[01]|ui_upd=[01]|car=[01]|link=[01]|logbuf=[01]|cpu=[012]|jitter=[01]|pace=0|pace=[2-9][0-9]|pace=1[0-4][0-9]|pace=150|vim=[0123]|gps_rate=[0-9]|gps_rate=10|gps_lead=0|gps_lead=[1-9][0-9][0-9]|gps_lead=1[0-9][0-9][0-9]|gps_lead=2000|fuel=[0-9]|fuel=1[0-2]|ping_to=0|ping_to=[1-9][0-9][0-9][0-9]|ping_to=[12][0-9][0-9][0-9][0-9]|ping_to=30000|ui_theme=[012]|ui_hide=[0-7]|myou=[023]) return 0 ;;   # AA 6.x (ab RC31)
+    touch=[012]|ui=[01]|guid48=[01]|bye=[01]|radio=[01234]|cmedia=[01]|huui=[012]|trace=[01]|vr_media=[01]|phone_gps=[012]|nav_back=[012]|compass=[01]|call_avail=[01]|sdu=[01]|ui_upd=[01]|car=[01]|link=[01]|logbuf=[01]|cpu=[012]|jitter=[01]|pace=0|pace=[2-9][0-9]|pace=1[0-4][0-9]|pace=150|vim=[0123]|par=[5-9][0-9][0-9][0-9]|par=1[0-9][0-9][0-9][0-9]|par=20000|gps_rate=[0-9]|gps_rate=10|gps_lead=0|gps_lead=[1-9][0-9][0-9]|gps_lead=1[0-9][0-9][0-9]|gps_lead=2000|fuel=[0-9]|fuel=1[0-2]|ping_to=0|ping_to=[1-9][0-9][0-9][0-9]|ping_to=[12][0-9][0-9][0-9][0-9]|ping_to=30000|ui_theme=[012]|ui_hide=[0-7]|myou=[023]) return 0 ;;   # AA 6.x (ab RC31)
     touch_to=[3-9][0-9][0-9]|touch_to=[1-9][0-9][0-9][0-9]|touch_to=10000) return 0 ;;
     ui_[ltrb]=[0-9]|ui_[ltrb]=[1-9][0-9]|ui_[ltrb]=1[0-9][0-9]|ui_[ltrb]=2[0-3][0-9]|ui_[ltrb]=240) return 0 ;;
     profile=[01]|phonetrace=[01]|media=[01]|navtrace=[012]) return 0 ;;
@@ -345,7 +345,7 @@ do_set() {
 }
 
 do_unset() {
-    case "$1" in dpi|credits|fps|copy|vsync|buffers|prio|rxprio|afocus|gps|bt|touch|touch_to|ui|ui_l|ui_t|ui_r|ui_b|ui_theme|ui_hide|myou|guid48|bye|radio|cmedia|huui|trace|vr_media|ping_to|fuel|gps_lead|gps_rate|phone_gps|nav_back|compass|call_avail|sdu|ui_upd|car|link|logbuf|cpu|jitter|pace|vim|profile|navtrace|phonetrace|media) ;;
+    case "$1" in dpi|credits|fps|copy|vsync|buffers|prio|rxprio|afocus|gps|bt|touch|touch_to|ui|ui_l|ui_t|ui_r|ui_b|ui_theme|ui_hide|myou|guid48|bye|radio|cmedia|huui|trace|vr_media|ping_to|fuel|gps_lead|gps_rate|phone_gps|nav_back|compass|call_avail|sdu|ui_upd|car|link|logbuf|cpu|jitter|pace|vim|par|profile|navtrace|phonetrace|media) ;;
     *) say "FEHLER: $1 nicht erlaubt"; return 1 ;; esac
     cfg_edit "$1" "" unset && say "aa.cfg: $1 auskommentiert (eingebauter Standard)"
 }
@@ -391,6 +391,14 @@ do_proto() {
         case "$1" in 61|62) say "HINWEIS: $PV ist eine Testoption (Standard bleibt aus). Wirkt nach Neustart von Android Auto." ;; esac
         return 0 ;;
     *) say "FEHLER: proto off|6|7|61"; return 1 ;;
+    esac
+}
+
+do_kbd() {  # RC55 keyboard preset
+    case "$1" in
+    on)  do_set dpi 130 && do_set par 11800 || return 1; say "Tastatur breit: dpi 130, par 11800 (wirkt ab RC55 nach Neustart)." ;;
+    off) do_set dpi 110 || return 1; do_unset par 2>/dev/null; say "Tastatur wie bisher: dpi 110, par aus." ;;
+    *) say "FEHLER: kbd on|off"; return 1 ;;
     esac
 }
 
@@ -1073,7 +1081,7 @@ chint() {
     case "$1=$2" in
     touch=0) echo " aus" ;; touch=1) echo " abbrechen (CANCEL)" ;; touch=2) echo " loslassen statt Abbruch" ;;
     touch_to=4000) echo " an (nach 4 s ohne Ereignis)" ;;
-    ui=0|guid48=0|bye=0|myou=0|radio=0|cmedia=0) echo " aus" ;; radio=1) echo " nur mitschreiben" ;; huui=0|trace=0|vr_media=0|ping_to=0|fuel=0|gps_lead=0|gps_rate=0|phone_gps=0|nav_back=0|compass=0|call_avail=0|sdu=0|ui_upd=0|car=0|link=0|logbuf=0|cpu=0|jitter=0|pace=0|vim=0) echo " aus" ;; vim=1) echo " Fahrstatus, Gang P, Handbremse" ;; vim=2) echo " + Tempo und Gyro 0 (Standard)" ;; vim=3) echo " + GPS-Tempo/Kurs 0 (wie aa-proxy)" ;; pace=*) echo " ${1#pace=} ms spaeter, gleichmaessiger" ;; jitter=1) echo " an" ;; compass=1|call_avail=1|sdu=1|ui_upd=1|car=1|link=1|logbuf=1) echo " an" ;; cpu=1) echo " AA Kern 2, HMI Kern 1" ;; cpu=2) echo " AA Kern 1, HMI Kern 2" ;; nav_back=1) echo " nur bei aktiver Zielfuehrung" ;; nav_back=2) echo " immer" ;; gps_rate=1) echo " wie das Radio liefert" ;; gps_rate=*) echo " Meldungen pro Sekunde" ;; gps_lead=*) echo " ms voraus" ;; phone_gps=1) echo " Handy-GPS statt Auto-GPS" ;; phone_gps=2) echo " Handy-GPS, auch ohne Gyro vom Auto" ;; vr_media=1) echo " an" ;; ping_to=*) echo " ms" ;; fuel=1) echo " Benzin" ;; fuel=3) echo " Diesel" ;; fuel=7) echo " Autogas" ;; fuel=8) echo " Erdgas" ;; trace=1) echo " an (alle Kanaele, aatrace.log)" ;; huui=1) echo " nur mitschreiben" ;; huui=2) echo " mitschreiben und bestaetigen" ;; radio=2) echo " antworten, Senderliste (ab RC34)" ;; radio=3) echo " v2, Pfeile springen Sender (ab RC51)" ;; radio=4) echo " v2, Pfeile stimmen Frequenz durch (ab RC53)" ;; ui=1|guid48=1|bye=1) echo " an" ;; cmedia=1) echo " an (anmelden und loggen)" ;;
+    ui=0|guid48=0|bye=0|myou=0|radio=0|cmedia=0) echo " aus" ;; radio=1) echo " nur mitschreiben" ;; huui=0|trace=0|vr_media=0|ping_to=0|fuel=0|gps_lead=0|gps_rate=0|phone_gps=0|nav_back=0|compass=0|call_avail=0|sdu=0|ui_upd=0|car=0|link=0|logbuf=0|cpu=0|jitter=0|pace=0|vim=0) echo " aus" ;; par=10000) echo " quadratisch (wie Radio)" ;; par=11800) echo " Tastatur breit, mit dpi 130 (empfohlen)" ;; par=10900) echo " halber Weg" ;; par=8500) echo " Gegenrichtung (nur Test)" ;; vim=1) echo " Fahrstatus, Gang P, Handbremse" ;; vim=2) echo " + Tempo und Gyro 0 (Standard)" ;; vim=3) echo " + GPS-Tempo/Kurs 0 (wie aa-proxy)" ;; pace=*) echo " ${1#pace=} ms spaeter, gleichmaessiger" ;; jitter=1) echo " an" ;; compass=1|call_avail=1|sdu=1|ui_upd=1|car=1|link=1|logbuf=1) echo " an" ;; cpu=1) echo " AA Kern 2, HMI Kern 1" ;; cpu=2) echo " AA Kern 1, HMI Kern 2" ;; nav_back=1) echo " nur bei aktiver Zielfuehrung" ;; nav_back=2) echo " immer" ;; gps_rate=1) echo " wie das Radio liefert" ;; gps_rate=*) echo " Meldungen pro Sekunde" ;; gps_lead=*) echo " ms voraus" ;; phone_gps=1) echo " Handy-GPS statt Auto-GPS" ;; phone_gps=2) echo " Handy-GPS, auch ohne Gyro vom Auto" ;; vr_media=1) echo " an" ;; ping_to=*) echo " ms" ;; fuel=1) echo " Benzin" ;; fuel=3) echo " Diesel" ;; fuel=7) echo " Autogas" ;; fuel=8) echo " Erdgas" ;; trace=1) echo " an (alle Kanaele, aatrace.log)" ;; huui=1) echo " nur mitschreiben" ;; huui=2) echo " mitschreiben und bestaetigen" ;; radio=2) echo " antworten, Senderliste (ab RC34)" ;; radio=3) echo " v2, Pfeile springen Sender (ab RC51)" ;; radio=4) echo " v2, Pfeile stimmen Frequenz durch (ab RC53)" ;; ui=1|guid48=1|bye=1) echo " an" ;; cmedia=1) echo " an (anmelden und loggen)" ;;
     ui_theme=0) echo " automatisch" ;; ui_theme=1) echo " hell" ;; ui_theme=2) echo " dunkel" ;;
     ui_t=0) echo " kein Rand" ;; ui_t=*) echo " Pixel Rand oben" ;;
     ui_hide=0) echo " alles zeigen" ;; ui_hide=1) echo " Uhr aus" ;; ui_hide=3) echo " Uhr + Akku aus" ;; ui_hide=7) echo " Uhr + Akku + Empfang aus" ;;
@@ -1174,7 +1182,9 @@ do_gen() {
         item "Stabile Werte setzen (RC17: dpi 110, credits 4, copy 3)" "defaults"
         scr "AA Bild und Leistung" "AA Einstellungen"
         CPARENT="AA Bild und Leistung"
-        choices dpi DPI "160" 100 110 120 130 140 160
+        choices dpi DPI "160" 100 110 120 125 130 135 140 160
+        choices par "Pixel-Seitenverhaeltnis par (RC55, Tastatur)" "aus" 8500 10000 10900 11800
+        item "Tastatur breit setzen (RC55: dpi 130, par 11800)" "kbd on"
         choices credits Credits "4" 1 2 4 8
         choices fps FPS "60" 30 60
         choices copy "Bildkopie copy" "0" 0 1 2 3 4
@@ -1564,6 +1574,7 @@ unset)    do_unset "$1"; rc=$? ;;
 ident)    do_ident "$1"; rc=$? ;;
 proto)    do_proto "$1"; rc=$? ;;
 defaults) do_defaults; rc=$? ;;
+kbd)      do_kbd "$1"; rc=$? ;;
 restart)  do_restart "$1"; rc=$? ;;
 switch)   do_switch "$1" "$2"; rc=$? ;;
 log)      do_log "$1"; exit $? ;;
@@ -1609,8 +1620,8 @@ catalog)  CAT=1; do_gen; exit $? ;;
 *)        echo "Unbekannt: $cmd"; exit 2 ;;
 esac
 rc=${rc:-0}
-case "$cmd" in variant|set|unset|ident|proto|defaults) [ $rc = 0 ] && pending ;; esac
-case "$cmd" in set|unset|ident|proto|defaults)
+case "$cmd" in variant|set|unset|ident|proto|defaults|kbd) [ $rc = 0 ] && pending ;; esac
+case "$cmd" in set|unset|ident|proto|defaults|kbd)
     [ $rc = 0 ] && echo "Wirksam nach '>> Aenderungen anwenden' (AA-Neustart) oder beim naechsten Radiostart." ;;
 esac
 do_gen >/dev/null 2>&1
