@@ -117,7 +117,7 @@ public final class Component implements Runnable {
     private long favUntil;
 
     public void run() {
-        Log.i("aaradio v3.6 running (no retune of the playing station, direct tune, view guard window, play/pause, state)");
+        Log.i("aaradio v3.7 running (AA start does not steal the tuner, no retune of the playing station, direct tune, view guard window, play/pause, state)");
         lastReq = read(REQ);            /* never replay a request from before this start */
         long nextList = 0;
         for (;;) {
@@ -135,6 +135,7 @@ public final class Component implements Runnable {
                 if (pendingKhz != 0) pending(now);
                 if (favKhz != 0 && pendingKhz == 0) favPending(now);
                 publishState();
+                watchStart(now);
                 if (refocusUntil != 0) refocus(now);
                 if (now >= nextList) {
                     nextList = now + 2000;
@@ -158,6 +159,8 @@ public final class Component implements Runnable {
         }
         String verb = line.substring(a + 1, b);
         int v = toInt(line.substring(b + 1).trim());
+        if (verb.equals("pause") || (verb.equals("mute") && v != 0)) aaOwner = 0;
+        else if (verb.equals("play") || verb.equals("tune") || verb.equals("source") || verb.equals("mute")) aaOwner = 1;
         if (verb.equals("source")) {
             if (!tunerReady(WB_FM)) activate(WB_FM, line);
             return;
@@ -217,6 +220,87 @@ public final class Component implements Runnable {
         } else {
             Log.i2("aaradio: ignored ", line);
         }
+    }
+
+    /*
+     * v3.7 (Daniel 05.12. 23:55 "radio pausiert und wieder gestartet als AA ready war"):
+     * logs 23:5x: at AA connect the phone asks AUDIOFOCUS_GAIN for ~150 ms
+     * (media.log 534.855 "A req=1 vw=3", 535.002 "A req=4"). The VW
+     * entertainment manager answers with a source change to Android Auto
+     * (context 1 -> 8, radio.log 535.407 "V vw playing=0"), the tuner stops.
+     * ~7.5 s later the phone sends 801C play for the AA radio app and aaradio
+     * takes context 1 back -> audible gap. Now: if the tuner was playing and the
+     * context goes 1 -> 8 within RECLAIM_WINDOW_MS of a new AA session
+     * (aahmi.AaSession.videoUp from aakeys, fallback aa_vis 0->1), and the last
+     * AA radio action was not "pause", request context 1 again at once.
+     * Once per session; off with switch mods/config/schalter/AARADIO_NO_RECLAIM.
+     */
+    static final String NO_RECLAIM = "AARADIO_NO_RECLAIM";
+    static final long RECLAIM_WINDOW_MS = 10000, OWN_PAUSE_MS = 3000;
+    private boolean visWas;
+    private long visEdge, sessionSeen, flipAt, pauseAt;
+    private int lastCtx = -1, playBand = -1, flipBand = -1;
+    private int aaOwner = -1;           /* -1 unknown, 1 last AA radio action played, 0 paused */
+    private boolean reclaimDone;
+
+    void watchStart(long now) {
+        int ctx = context();
+        int wb = step(now, aaVisible(), ctx, ctx == CTX_TUNER ? waveband() : -1, aahmi.AaSession.videoUp);
+        if (wb >= 0) activate(wb, "AA start reclaim");
+    }
+
+    /** Decision core (host-testable). Returns the waveband to take back, else -1. */
+    int step(long now, boolean vis, int ctx, int wb, long videoUp) {
+        if (vis && !visWas) visEdge = now;
+        visWas = vis;
+        long start = videoUp != 0 ? videoUp : visEdge;  /* aakeys off: picture edge */
+        if (start != sessionSeen) {
+            sessionSeen = start;
+            reclaimDone = false;
+        }
+        if (ctx == CTX_TUNER) {
+            playBand = (wb == WB_FM || wb == WB_AM) ? wb : -1;
+        } else if (ctx == CTX_AA && lastCtx == CTX_TUNER && playBand >= 0) {
+            flipAt = now;
+            flipBand = playBand;
+        }
+        if (ctx != -1) lastCtx = ctx;
+        if (flipAt == 0) return -1;
+        if (now - flipAt > RECLAIM_WINDOW_MS || ctx != CTX_AA) {
+            flipAt = 0;
+            return -1;
+        }
+        if (reclaimDone || start == 0) return -1;
+        long d = flipAt - start;
+        if (d < -RECLAIM_WINDOW_MS || d > RECLAIM_WINDOW_MS) return -1;
+        reclaimDone = true;
+        long f = flipAt;
+        flipAt = 0;
+        StringBuffer m = new StringBuffer("aaradio: AA start took the source from the tuner (");
+        m.append(f - start);
+        m.append(" ms after session start) ");
+        int r = -1;
+        if (f - pauseAt < OWN_PAUSE_MS) {
+            m.append("- own pause, kept");
+        } else if (aaOwner == 0) {
+            m.append("- last AA radio action was pause, kept");
+        } else if (switchOn(NO_RECLAIM)) {
+            m.append("- switch AARADIO_NO_RECLAIM, kept");
+        } else {
+            m.append("- tuner requested back");
+            r = flipBand;
+        }
+        Log.i(m.toString());
+        return r;
+    }
+
+    static boolean switchOn(String name) {
+        String r = Log.cardRoot();
+        if (r == null) return false;
+        StringBuffer p = new StringBuffer(r);
+        p.append("/mods/config/schalter/");
+        p.append(name);
+        return new File(p.toString()).exists();
     }
 
     int pendingKhz() { return pendingKhz; }
@@ -357,6 +441,7 @@ public final class Component implements Runnable {
     /** AA pause: hand the source back to Android Auto, only if the tuner has it. */
     void pause(String why) {
         pendingKhz = 0;
+        pauseAt = System.currentTimeMillis();
         if (context() != CTX_TUNER) {
             Log.i2("aaradio: pause, tuner not active ", why);
             return;

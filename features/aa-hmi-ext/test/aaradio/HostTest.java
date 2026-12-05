@@ -99,6 +99,33 @@ public final class HostTest {
         g.changeView();
         eq("after the window tile/key pass again", I(views[0]), I(2));
         eq("guard delegates", I(g.targetId()), I(7));
+        /* v3.7: AA start reclaim */
+        long t = 1000000;
+        Component r = new Component();
+        eq("tuner plays", I(r.step(t, false, 1, 1, 0)), I(-1));
+        eq("AA video up, ctx still 1", I(r.step(t + 1500, false, 1, 1, t + 1500)), I(-1));
+        eq("ctx 1->8 at AA start -> FM back", I(r.step(t + 1700, true, 8, -1, t + 1500)), I(1));
+        eq("only once per session", I(r.step(t + 2000, true, 1, 1, t + 1500)), I(-1));
+        eq("second flip same session kept", I(r.step(t + 2500, true, 8, -1, t + 1500)), I(-1));
+        Component r2 = new Component();
+        r2.step(t, false, 1, 0, 0);
+        eq("flip before video edge waits", I(r2.step(t + 200, false, 8, -1, 0)), I(-1));
+        eq("video edge 1 s later -> AM back", I(r2.step(t + 1200, true, 8, -1, t + 1200)), I(0));
+        Component r3 = new Component();
+        r3.step(t, false, 1, 1, 0);
+        r3.step(t + 100, true, 1, 1, t + 100);
+        eq("flip 30 s after session start = user choice", I(r3.step(t + 30000, true, 8, -1, t + 100)), I(-1));
+        Component r4 = new Component();
+        r4.request("1 pause 98400");
+        r4.step(t, false, 1, 1, 0);
+        eq("last AA action pause -> kept", I(r4.step(t + 500, true, 8, -1, t + 400)), I(-1));
+        Component r5 = new Component();
+        r5.step(t, false, 2, -1, 0);
+        eq("tuner not playing -> nothing", I(r5.step(t + 500, true, 8, -1, t + 400)), I(-1));
+        Component r6 = new Component();
+        r6.step(t, false, 1, 1, 0);
+        r6.step(t + 100, false, 8, -1, 0);
+        eq("flip without session, window over", I(r6.step(t + 100 + Component.RECLAIM_WINDOW_MS + 1, true, 8, -1, t + 100 + Component.RECLAIM_WINDOW_MS + 1)), I(-1));
         System.out.println("aaradio host test: " + n + " checks ok");
     }
 }
