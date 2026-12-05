@@ -1,0 +1,37 @@
+package de.mib2mods.aafahrzeug;
+
+import java.io.File;
+import java.nio.file.Files;
+
+/** Host test: HERE single results are reused per 55 m cell + heading sector, persist, expire after 30 days. */
+public class HereCellCacheTest {
+    static int n;
+
+    static void eq(Object a, Object b, String what) {
+        n++;
+        if (a == null ? b != null : !a.equals(b)) throw new AssertionError(what + ": got " + a + ", want " + b);
+    }
+
+    public static void main(String[] a) throws Exception {
+        File f = new File(Files.createTempDirectory("hcc").toFile(), "cells.txt");
+        long now = 1_800_000_000_000L;
+        HereCellCache c = new HereCellCache(f);
+        eq(c.get(51.2360, 7.6100, 0, now), null, "empty");
+        c.put(51.23602, 7.61003, 0, 50, now);          // driving north
+        c.put(51.23602, 7.61003, 180, 70, now);        // other direction
+        c.put(51.30020, 7.70020, 90, HereCellCache.NONE, now);
+        eq(c.get(51.23620, 7.61030, 10, now), 50, "same cell, similar heading");
+        eq(c.get(51.23620, 7.61030, 185, now), 70, "same cell, opposite heading");
+        eq(c.get(51.23620, 7.61030, 90, now), null, "other sector not cached");
+        eq(c.get(51.23620, 7.61030, -1, now) != null, true, "unknown heading takes any sector");
+        eq(c.get(51.24000, 7.61003, 0, now), null, "other cell");
+        eq(c.get(51.30022, 7.70022, 90, now), HereCellCache.NONE, "no limit is cached too");
+        HereCellCache r = new HereCellCache(f);         // app restart
+        eq(r.size(), 3, "loaded from file");
+        eq(r.get(51.23620, 7.61030, 0, now + 1000), 50, "persisted");
+        eq(r.get(51.23620, 7.61030, 0, now + HereCellCache.MAX_AGE + 1), null, "expired after 30 days");
+        r.put(51.23602, 7.61003, 0, 60, now + 5000);   // limit changed
+        eq(new HereCellCache(f).get(51.23602, 7.61003, 0, now + 6000), 60, "newest line wins");
+        System.out.println("HereCellCacheTest OK (" + n + " checks)");
+    }
+}

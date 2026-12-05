@@ -31,6 +31,12 @@ import java.util.Set;
  * Pure Java (host-tested): the JSON parsing is passed in as {@link Parser}.
  */
 final class HereTiles {
+    /**
+     * OFF: the Map Attributes API is only in the HERE Enterprise plan since March 2025 (HERE KB
+     * "cannot access HERE Route Matching or Map Attributes API"); with a Base-Plan key every tile
+     * request fails. Code kept for an Enterprise key; single requests + HereCellCache are used instead.
+     */
+    static final boolean ENABLED = false;
     static final long MAX_AGE = 30L * 24 * 3600_000;
     static final long DISK_LIMIT = 200L * 1024 * 1024;
 

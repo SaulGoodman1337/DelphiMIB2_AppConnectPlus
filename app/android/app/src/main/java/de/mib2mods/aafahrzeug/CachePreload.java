@@ -70,7 +70,11 @@ public final class CachePreload {
         long now = System.currentTimeMillis();
         long[] o = new OsmTiles(new File(c.getFilesDir(), "osm"), null).stats(now);
         StringBuilder b = new StringBuilder(fmt("OSM", o));
-        if (HereLimit.enabled()) b.append(" · ").append(fmt("HERE", new HereTiles(new File(c.getFilesDir(), "here"), null).stats(now)));
+        if (HereLimit.enabled()) {
+            HereCellCache cc = HereLimit.cache;
+            if (cc == null) cc = HereLimit.cache = new HereCellCache(new File(c.getFilesDir(), "here_cells.txt"));
+            b.append(" · HERE ").append(cc.size()).append(" Straßenstellen gespeichert (je 30 Tage, sparen Abfragen)");
+        }
         return b.toString();
     }
 
@@ -106,10 +110,10 @@ public final class CachePreload {
         try {
             OsmTiles osm = new OsmTiles(new File(c.getFilesDir(), "osm"), LimitService::parse);
             List<String> ok = OsmTiles.region(lat, lon, RADIUS_KM * 1000.0);
-            String hereErr = HereLimit.enabled() && !HereGate.tilesUsable(true, System.currentTimeMillis())
+            String hereErr = HereTiles.ENABLED && HereLimit.enabled() && !HereGate.tilesUsable(true, System.currentTimeMillis())
                 ? (HereGate.why(true, System.currentTimeMillis()) + HereGate.tileWhy(System.currentTimeMillis())) : null;
             int hereOk = 0, hereFailRow = 0;
-            HereTiles here = HereGate.tilesUsable(HereLimit.enabled(), System.currentTimeMillis()) ? new HereTiles(new File(c.getFilesDir(), "here"), HereLimit::parseTile) : null;
+            HereTiles here = HereTiles.ENABLED && HereGate.tilesUsable(HereLimit.enabled(), System.currentTimeMillis()) ? new HereTiles(new File(c.getFilesDir(), "here"), HereLimit::parseTile) : null;
             List<String> hk = here == null ? java.util.Collections.emptyList() : HereTiles.region(lat, lon, RADIUS_KM * 1000.0);
             int total = ok.size() + hk.size();
             int done = 0;

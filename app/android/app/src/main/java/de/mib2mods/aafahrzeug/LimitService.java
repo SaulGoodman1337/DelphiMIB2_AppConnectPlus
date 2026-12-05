@@ -140,6 +140,7 @@ public final class LimitService extends Service implements LocationListener {
         appCtx = getApplicationContext();
         tiles = new OsmTiles(new java.io.File(getFilesDir(), "osm"), LimitService::parse);
         hereTiles = new HereTiles(new java.io.File(getFilesDir(), "here"), HereLimit::parseTile);
+        HereLimit.cache = new HereCellCache(new java.io.File(getFilesDir(), "here_cells.txt"));
         HereUsage.apply();   // monthly HERE usage from the account (stored), checked by HereGate
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Tempolimit", NotificationManager.IMPORTANCE_LOW));
@@ -227,7 +228,7 @@ public final class LimitService extends Service implements LocationListener {
         }
         if (HereLimit.enabled()) HereUsage.maybeRefresh(net2, false);
         HereTiles ht = hereTiles;
-        if (ht != null && !hereLoading && HereGate.tilesUsable(HereLimit.enabled(), System.currentTimeMillis())) {
+        if (HereTiles.ENABLED && ht != null && !hereLoading && HereGate.tilesUsable(HereLimit.enabled(), System.currentTimeMillis())) {
             String k = ht.nextMissing(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : -1,
                 l.hasSpeed() ? l.getSpeed() : 0, System.currentTimeMillis());
             if (k != null) loadHere(ht, k);
@@ -264,13 +265,13 @@ public final class LimitService extends Service implements LocationListener {
         HereTiles ht = hereTiles;
         if (ht != null && HereLimit.usable()) {
             List<OsmLimit.Way> hw = new ArrayList<>();
-            ht.around(l.getLatitude(), l.getLongitude(), hw);
+            if (HereTiles.ENABLED) ht.around(l.getLatitude(), l.getLongitude(), hw);
             OsmLimit.Match hm = OsmLimit.match(hw, l.getLatitude(), l.getLongitude(),
                 l.hasBearing() ? l.getBearing() : -1, l.hasSpeed() ? l.getSpeed() : 0);
             if (hm != null && hm.limit != null && !hm.implied) {
                 here = hm.limit;
                 hereSrc = "HERE Kachel " + hm.way.highway.replace("here_", "").toUpperCase(java.util.Locale.ROOT) + ", " + Math.round(hm.dist) + " m";
-            } else if (!ht.covered(l.getLatitude(), l.getLongitude())) {
+            } else if (!HereTiles.ENABLED || !ht.covered(l.getLatitude(), l.getLongitude())) {
                 here = HereLimit.get(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : -1, net2);
                 if (here != null) hereSrc = "HERE " + HereLimit.status;
             }

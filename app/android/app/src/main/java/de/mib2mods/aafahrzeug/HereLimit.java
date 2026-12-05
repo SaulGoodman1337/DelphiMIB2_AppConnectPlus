@@ -20,6 +20,9 @@ import org.json.JSONObject;
 public final class HereLimit {
     public static volatile String status = "aus (kein Schluessel)";
     public static volatile String tileStatus = "";
+    /** Persistent cache of single-request results (set by LimitService); null = memory only. */
+    static volatile HereCellCache cache;
+    static volatile int cacheHits, requests;
     private static volatile Integer value;        // km/h, OsmLimit.FREE, or null
     private static volatile double vLat = 999, vLon = 999, qLat = 999, qLon = 999;
     private static volatile long vTime, qTime, failUntil;
@@ -52,6 +55,20 @@ public final class HereLimit {
             return null;
         }
         if (!usable()) return null;
+        HereCellCache cc = cache;
+        Integer cached = cc == null ? null : cc.get(lat, lon, bearing, now);
+        if (cached != null) {   // road driven before: no HERE transaction
+            cacheHits++;
+            value = cached == HereCellCache.NONE ? null : cached;
+            vLat = lat;
+            vLon = lon;
+            vTime = now;
+            qLat = lat;
+            qLon = lon;
+            qTime = now;
+            status = (value == null ? "kein Tempolimit" : OsmLimit.text(value)) + " aus Cache (" + cacheHits + " Treffer, " + requests + " Abfragen)";
+            return value;
+        }
         if (!busy && now >= failUntil && (dist(lat, lon, qLat, qLon) > 120 || now - qTime > 20_000)) {
             busy = true;
             qLat = lat;
@@ -96,6 +113,9 @@ public final class HereLimit {
             String body = b.toString("UTF-8");
             Integer v = parse(body, bearing);
             fails = 0;
+            requests++;
+            HereCellCache cc = cache;
+            if (cc != null) cc.put(lat, lon, bearing, v == null ? HereCellCache.NONE : v, System.currentTimeMillis());
             value = v;
             vLat = lat;
             vLon = lon;
@@ -262,12 +282,14 @@ public final class HereLimit {
             failUntil = 0;
             fetch(l.getLatitude(), l.getLongitude(), -1);
             status = "Test Einzelabfrage: " + status;
-            String k = HereTiles.key(5, l.getLatitude(), l.getLongitude());
-            try {
-                fetchTile(k);
-                tileStatus = "Test " + tileStatus;
-            } catch (Exception e) {
-                tileStatus = "Test Kachel: " + scrub(String.valueOf(e.getMessage()));
+            if (HereTiles.ENABLED) {
+                String k = HereTiles.key(5, l.getLatitude(), l.getLongitude());
+                try {
+                    fetchTile(k);
+                    tileStatus = "Test " + tileStatus;
+                } catch (Exception e) {
+                    tileStatus = "Test Kachel: " + scrub(String.valueOf(e.getMessage()));
+                }
             }
             de.mib2mods.aafahrzeug.core.AppLog.log("HERE-Test: " + status + " | " + tileStatus);
             HereUsage.maybeRefresh(Runnable::run, true);

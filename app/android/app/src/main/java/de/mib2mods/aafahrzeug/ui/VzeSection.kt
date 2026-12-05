@@ -152,7 +152,7 @@ fun VzeSection() {
             label = { Text("HERE-API-Schlüssel (optional, bessere Tempolimits)") },
             visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
         Hint(if (hk.isBlank()) "Ohne Schlüssel: Tempolimit nur aus OpenStreetMap. Schlüssel kostenlos auf platform.here.com (REST, API-Key). Bleibt nur auf diesem Handy."
-             else remember(hereTick) { "HERE ist Hauptquelle (Kacheln, im Handy gespeichert), OpenStreetMap Rückfall. Status: ${de.mib2mods.aafahrzeug.HereLimit.status} ${de.mib2mods.aafahrzeug.HereLimit.tileStatus}" })
+             else remember(hereTick) { "HERE ist Hauptquelle (Einzelabfragen, Ergebnisse 30 Tage im Handy gespeichert), OpenStreetMap Rückfall. Status: ${de.mib2mods.aafahrzeug.HereLimit.status} ${de.mib2mods.aafahrzeug.HereLimit.tileStatus}" })
         if (hk.isNotBlank()) {
             val tctx = LocalContext.current
             OutlinedButton(onClick = { de.mib2mods.aafahrzeug.HereLimit.selfTest(tctx); hereTick++ }) { Text("HERE testen (ohne Fahrt)") }
@@ -191,7 +191,7 @@ fun VzeSection() {
                 if (preloading) de.mib2mods.aafahrzeug.CachePreload.stop()
                 else de.mib2mods.aafahrzeug.CachePreload.start(cctx, true)
                 cacheTick++
-            }) { Text(if (preloading) "Vorladen stoppen" else "Umgebung vorladen (${de.mib2mods.aafahrzeug.CachePreload.RADIUS_KM} km, WLAN)") }
+            }) { Text(if (preloading) "Vorladen stoppen" else "OSM-Umgebung vorladen (${de.mib2mods.aafahrzeug.CachePreload.RADIUS_KM} km, WLAN)") }
         }
         Hint("Kartencache: $cacheInfo. Kacheln gelten 30 Tage, danach werden sie beim Vorbeifahren automatisch neu geladen (bis dahin bleibt die alte nutzbar). Fehlende Kacheln lädt die App selbst: aktuelle Position, Nachbarn bis 800 m und 0,6/1,5/3 km voraus (ab 80 km/h auch 5 km)." +
             de.mib2mods.aafahrzeug.CachePreload.status.let { if (it.isEmpty()) "" else " Vorladen: $it" })
