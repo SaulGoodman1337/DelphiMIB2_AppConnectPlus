@@ -30,7 +30,7 @@ import java.util.Set;
 final class OsmTiles {
     static final double TLAT = 0.02, TLON = 0.03;
     static final long MAX_AGE = 30L * 24 * 3600_000;   // older tiles are refreshed, but still used until then
-    static final long DISK_LIMIT = 60L * 1024 * 1024;  // bytes; oldest tiles are deleted beyond this
+    static final long DISK_LIMIT = 200L * 1024 * 1024;  // bytes; oldest tiles are deleted beyond this
 
     interface Parser {
         void parse(String body, List<OsmLimit.Way> ways, List<OsmLimit.Area> areas) throws Exception;
@@ -93,12 +93,29 @@ final class OsmTiles {
         double mLat = 1 / 110540.0, mLon = 1 / (Math.cos(Math.toRadians(lat)) * 111320.0);
         if (bearing >= 0 && speed >= 3) {
             double b = Math.toRadians(bearing);
-            for (double d : new double[] { 600, 1500 })
+            for (double d : ahead(speed))
                 k.add(key(lat + Math.cos(b) * d * mLat, lon + Math.sin(b) * d * mLon));
         }
-        for (double[] o : new double[][] { { 400, 0 }, { -400, 0 }, { 0, 400 }, { 0, -400 } })
+        for (double[] o : new double[][] { { 800, 0 }, { -800, 0 }, { 0, 800 }, { 0, -800 }, { 800, 800 }, { 800, -800 }, { -800, 800 }, { -800, -800 } })
             k.add(key(lat + o[0] * mLat, lon + o[1] * mLon));
         return new ArrayList<>(k);
+    }
+
+    /** All tiles within radius (m) of the point, nearest first (for "Umgebung vorladen"). */
+    static List<String> region(double lat, double lon, double radius) {
+        double mLat = 1 / 110540.0, mLon = 1 / (Math.cos(Math.toRadians(lat)) * 111320.0);
+        int y0 = ty(lat - radius * mLat), y1 = ty(lat + radius * mLat), x0 = tx(lon - radius * mLon), x1 = tx(lon + radius * mLon);
+        List<double[]> c = new ArrayList<>();
+        for (int y = y0; y <= y1; y++)
+            for (int x = x0; x <= x1; x++) {
+                double cy = (y + 0.5) * TLAT, cx = (x + 0.5) * TLON;
+                double d = Math.hypot((cy - lat) / mLat, (cx - lon) / mLon);
+                if (d <= radius + 1600) c.add(new double[] { d, y, x });
+            }
+        c.sort((a, b) -> Double.compare(a[0], b[0]));
+        List<String> r = new ArrayList<>();
+        for (double[] e : c) r.add(key((int) e[1], (int) e[2]));
+        return r;
     }
 
     /** Next tile to fetch (missing or older than MAX_AGE, not in failure backoff), or null. */
@@ -180,6 +197,31 @@ final class OsmTiles {
 
     synchronized boolean anyLoaded(double lat, double lon) {
         return mem.get(key(lat, lon)) != null;
+    }
+
+    /** Distances (m) ahead in the driving direction that are loaded in advance. */
+    static double[] ahead(double speed) {
+        return speed >= 22 ? new double[] { 600, 1500, 3000, 5000 } : new double[] { 600, 1500, 3000 };
+    }
+
+    /** Disk cache: [tiles, bytes, expired tiles (older than MAX_AGE)]. */
+    long[] stats(long now) {
+        File[] f = dir == null ? null : dir.listFiles();
+        long n = 0, b = 0, old = 0;
+        if (f != null) for (File x : f) {
+            if (!x.getName().endsWith(".json")) continue;
+            n++;
+            b += x.length();
+            if (now - x.lastModified() > MAX_AGE) old++;
+        }
+        return new long[] { n, b, old };
+    }
+
+    /** True if the tile is on the phone and younger than MAX_AGE. */
+    boolean freshOnDisk(String k, long now) {
+        if (dir == null) return false;
+        File f = new File(dir, k + ".json");
+        return f.isFile() && now - f.lastModified() <= MAX_AGE;
     }
 
     int diskTiles() {

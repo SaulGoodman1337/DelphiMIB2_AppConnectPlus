@@ -79,6 +79,8 @@ public final class LimitService extends Service implements LocationListener {
     private final ExecutorService net2 = Executors.newSingleThreadExecutor();   // HERE requests, independent of OSM tile loads
     private final ExecutorService radio = Executors.newSingleThreadExecutor();
     private volatile OsmTiles tiles;
+    private volatile HereTiles hereTiles;
+    private volatile boolean hereLoading;
     private volatile boolean loading;
     private volatile Location last;
     private String requested = "-";
@@ -137,6 +139,7 @@ public final class LimitService extends Service implements LocationListener {
         super.onCreate();
         appCtx = getApplicationContext();
         tiles = new OsmTiles(new java.io.File(getFilesDir(), "osm"), LimitService::parse);
+        hereTiles = new HereTiles(new java.io.File(getFilesDir(), "here"), HereLimit::parseTile);
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Tempolimit", NotificationManager.IMPORTANCE_LOW));
         Notification n = new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_speed)
@@ -221,6 +224,12 @@ public final class LimitService extends Service implements LocationListener {
                 l.hasSpeed() ? l.getSpeed() : 0, System.currentTimeMillis());
             if (k != null) load(k);
         }
+        HereTiles ht = hereTiles;
+        if (ht != null && !hereLoading && HereLimit.enabled()) {
+            String k = ht.nextMissing(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : -1,
+                l.hasSpeed() ? l.getSpeed() : 0, System.currentTimeMillis());
+            if (k != null) loadHere(ht, k);
+        }
         evaluate(l);
     }
 
@@ -245,11 +254,28 @@ public final class LimitService extends Service implements LocationListener {
         OsmLimit.Match m = OsmLimit.match(ways, areas, l.getLatitude(), l.getLongitude(),
             l.hasBearing() ? l.getBearing() : -1, l.hasSpeed() ? l.getSpeed() : 0);
         String v = m == null ? null : OsmLimit.text(m.limit);
-        // HERE (professional map data) is the main source when a key is set; OSM fills gaps
-        Integer here = HereLimit.get(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : -1, net2);
+        // HERE (professional map data) is the main source when a key is set; OSM fills gaps.
+        // 1. HERE tiles (cached on the phone), 2. single HERE reverse-geocode request only where no
+        // tile is loaded yet (saves quota), 3. OSM.
+        Integer here = null;
+        String hereSrc = null;
+        HereTiles ht = hereTiles;
+        if (ht != null && HereLimit.enabled()) {
+            List<OsmLimit.Way> hw = new ArrayList<>();
+            ht.around(l.getLatitude(), l.getLongitude(), hw);
+            OsmLimit.Match hm = OsmLimit.match(hw, l.getLatitude(), l.getLongitude(),
+                l.hasBearing() ? l.getBearing() : -1, l.hasSpeed() ? l.getSpeed() : 0);
+            if (hm != null && hm.limit != null && !hm.implied) {
+                here = hm.limit;
+                hereSrc = "HERE Kachel " + hm.way.highway.replace("here_", "").toUpperCase(java.util.Locale.ROOT) + ", " + Math.round(hm.dist) + " m";
+            } else if (!ht.covered(l.getLatitude(), l.getLongitude())) {
+                here = HereLimit.get(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : -1, net2);
+                if (here != null) hereSrc = "HERE " + HereLimit.status;
+            }
+        }
         if (here != null) {
             v = OsmLimit.text(here);
-            status = "HERE " + HereLimit.status;
+            status = hereSrc;
         } else if (m == null) status = ways.isEmpty() ? (loading ? "lade OSM" : lastErr != null ? lastErr : "keine Strassen im Umkreis (OSM leer)") : "keine Strasse in der Naehe";
         else if (lastErr != null && !loading && v != null) status = "OSM " + m.way.highway + " (aus Cache; " + lastErr.split(":")[0] + ")";
         else if (v == null) status = "Strasse ohne maxspeed (" + m.way.highway + ")";
@@ -338,6 +364,32 @@ public final class LimitService extends Service implements LocationListener {
                 loading = false;
             }
         });
+    }
+
+    /** Loads one HERE tile: phone cache first (if younger than 30 days), else the Map Attributes API. */
+    private void loadHere(final HereTiles ht, final String key) {
+        hereLoading = true;
+        try {
+            net2.execute(() -> {
+                try {
+                    long now = System.currentTimeMillis();
+                    HereTiles.Tile c = ht.loadDisk(key);
+                    if (c != null && now - c.fetchedAt < HereTiles.MAX_AGE) return;
+                    String body = HereLimit.fetchTile(key);
+                    ht.put(key, body, System.currentTimeMillis());
+                    de.mib2mods.aafahrzeug.core.AppLog.log("HERE: Kachel " + key + " geladen (" + (body.length() / 1024) + " kB, "
+                        + (System.currentTimeMillis() - now) + " ms, " + ht.diskTiles() + " Kacheln im Handy-Speicher)");
+                } catch (Exception e) {
+                    ht.failed(key, System.currentTimeMillis());
+                    HereLimit.tileStatus = "Kachel " + key + ": " + HereLimit.scrub(String.valueOf(e.getMessage()));
+                    de.mib2mods.aafahrzeug.core.AppLog.log("HERE: " + HereLimit.tileStatus);
+                } finally {
+                    hereLoading = false;
+                }
+            });
+        } catch (Exception e) {
+            hereLoading = false;
+        }
     }
 
     public static android.content.Context appCtx;

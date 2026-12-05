@@ -150,7 +150,22 @@ fun VzeSection() {
             label = { Text("HERE-API-Schlüssel (optional, bessere Tempolimits)") },
             visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
         Hint(if (hk.isBlank()) "Ohne Schlüssel: Tempolimit nur aus OpenStreetMap. Schlüssel kostenlos auf platform.here.com (REST, API-Key). Bleibt nur auf diesem Handy."
-             else "HERE ist Hauptquelle, OpenStreetMap Rückfall. Status: ${de.mib2mods.aafahrzeug.HereLimit.status}")
+             else "HERE ist Hauptquelle (Kacheln, im Handy gespeichert), OpenStreetMap Rückfall. Status: ${de.mib2mods.aafahrzeug.HereLimit.status} ${de.mib2mods.aafahrzeug.HereLimit.tileStatus}")
+        // Kartencache: Stand, Ablauf (30 Tage), Umgebung vorladen im WLAN
+        val cctx = LocalContext.current
+        var cacheTick by remember { mutableStateOf(0) }
+        androidx.compose.runtime.LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(2000); cacheTick++ } }
+        val cacheInfo = remember(cacheTick) { de.mib2mods.aafahrzeug.CachePreload.summary(cctx) }
+        val preloading = remember(cacheTick) { de.mib2mods.aafahrzeug.CachePreload.running() }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = {
+                if (preloading) de.mib2mods.aafahrzeug.CachePreload.stop()
+                else de.mib2mods.aafahrzeug.CachePreload.start(cctx, true)
+                cacheTick++
+            }) { Text(if (preloading) "Vorladen stoppen" else "Umgebung vorladen (${de.mib2mods.aafahrzeug.CachePreload.RADIUS_KM} km, WLAN)") }
+        }
+        Hint("Kartencache: $cacheInfo. Kacheln gelten 30 Tage, danach werden sie beim Vorbeifahren automatisch neu geladen (bis dahin bleibt die alte nutzbar). Fehlende Kacheln lädt die App selbst: aktuelle Position, Nachbarn bis 800 m und 0,6/1,5/3 km voraus (ab 80 km/h auch 5 km)." +
+            de.mib2mods.aafahrzeug.CachePreload.status.let { if (it.isEmpty()) "" else " Vorladen: $it" })
         var auto by remember { mutableStateOf(Prefs.vzeAuto) }
         val actx = androidx.compose.ui.platform.LocalContext.current
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
