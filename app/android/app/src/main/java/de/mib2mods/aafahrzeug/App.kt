@@ -31,6 +31,7 @@ class App : Application() {
         de.mib2mods.aafahrzeug.vze.VzeMx.init(this)
         FlashService.channel(this)
         LinkManager.init(this)
+        de.mib2mods.aafahrzeug.widget.WidgetUpdater.resumeIfPlaced(this)
         ReverseBridge.get()   // Port 9998 sofort oeffnen: der Dongle verbindet sich von sich aus zum Handy
         AppLog.log("AppConnect+ ${BuildConfig.VERSION_NAME} gestartet")
     }
