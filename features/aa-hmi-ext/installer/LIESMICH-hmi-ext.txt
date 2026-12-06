@@ -38,3 +38,50 @@ FM-Senderliste des VW-Radios nach /ramdisk/sdmods/aa_radio.list und schaltet bei
 einer Senderwahl in AA (/ramdisk/sdmods/aa_radio.req) den VW-Tuner um, ueber
 denselben Weg wie die VW-Sprachbedienung ("Sender 98,4"). Geht nur, wenn das
 VW-Radio auf FM steht. Abschalten: mods/config/schalter/HMI_OFF_aaradio.Component.
+
+aaradio v2 (ab 04.12.2026): Ton fuer das AA-Radio. Waehlt man in AA einen Sender
+und die VW-Quelle ist nicht "Radio UKW" (normal: Android Auto), schaltet die
+Erweiterung zuerst wie die UKW-Taste der VW-Radiokachel auf den Tuner
+(ASLRadioAPI.activateWaveband(1)), wartet bis UKW aktiv ist (max. 4 s) und
+stellt dann den Sender ein. Der Ton kommt dann vom VW-Tuner. Log-Zeilen
+"aaradio: switch VW source ..." und "aaradio: tune ... context=1 waveband=1".
+
+aaradio v3 (ab 04.12.2026, passend zu RC52): UKW und Mittelwelle. Die VW-Speichertasten
+werden als AA-Favoriten gemeldet (/ramdisk/sdmods/aa_radio.fav), Sendertipp auch auf MW
+(schaltet den VW-Tuner auf MW), Favorit setzen/entfernen aus AA.
+
+aaradio v3.1 (04.12.2026): Die Play-Taste im AA-Radio schaltet die VW-Quelle auf den
+Tuner (Band des letzten AA-Senders) und stellt diesen Sender neu ein. Pause wird nur
+geloggt, der VW-Tuner spielt weiter.
+
+aaradio v3.2 (04.12.2026, passend zu RC53): Play holt die Quelle wirklich zum Tuner
+(requestContext(1) wie Sprachbefehl "Radio", dann UKW/MW-Taste), Pause gibt die Quelle an
+Android Auto zurueck. Der echte Zustand (spielt/Pause, aktueller Sender) steht in
+/ramdisk/sdmods/aa_radio.state und wird von RC53 ans Handy gemeldet.
+
+aaradio v3.3/v3.4 (04.12.2026): Nach der Tuner-Umschaltung kommt AA wieder nach vorne
+(Service-Ereignis 6100018), der Sprung ins VW-Radiomenue wird unterdrueckt (ViewGuard).
+
+aakeys v4 (04.12.2026): RADIO-Taste am Radio (x:15 = radio) oeffnet das AA-Radio, AA bleibt
+vorne, der VW-Tuner spielt im Hintergrund. long=1: umbelegte Taste lang druecken = Original-
+VW-Funktion, kurz druecken = Umbelegung. GEM "AA Tasten": Schalter "Lang druecken = VW-Funktion".
+
+aakeys v4.1 (05.12.2026): MEDIA am Radio fuehrt auf den AA-Startbildschirm (x:1 = screen+aa:3),
+unter CarPlay weiter nur nach vorne.
+
+Aktualisieren (ab 05.12.2026): Ist die Erweiterung schon installiert und das Jar auf der Karte
+hat eine andere Groesse als das im Radio, aktualisiert boot.sh beim Start automatisch (danach
+Auto-Neustart). Abschalten: leere Datei mods/config/schalter/HMI_NO_AUTOUPDATE. Im GEM
+("AA Start-Schalter") steht dann "HMI-Erweiterung aktualisieren" mit beiden Groessen.
+
+aaradio v3.5 (05.12.2026): Sender einstellen ueber selectStation statt ueber das Sprach-Ereignis
+(das loeste HMI-Ereignis 218 und damit den Sprung ins VW-Radiomenue aus). ViewGuard deckt das
+ganze Fenster ab. aakeys.cfg: RADIO = radio+aa:65539 (KEYCODE_RADIO ans Handy).
+
+aaradio v3.6 / aaapp v4 (05.12.2026, Jar 7211c8fb): aaradio stellt nicht neu ein, wenn der
+Sender schon laeuft. aaapp kopiert die gepoolten DSI-Argumente (keine falschen Bluetooth-
+Beschriftungen, keine Log-Flut mehr). aacar loggt MidFrequent hoechstens alle 60 s.
+
+aaradio v3.7 (06.12.2026): Startet Android Auto und nimmt dem VW-Tuner die Quelle weg (Kontext 1 -> 8
+innerhalb 10 s nach Sitzungsstart), holt aaradio den Tuner sofort zurueck. Das Radio pausiert beim
+AA-Start nicht mehr. Abschalten: leere Datei mods/config/schalter/AARADIO_NO_RECLAIM.
