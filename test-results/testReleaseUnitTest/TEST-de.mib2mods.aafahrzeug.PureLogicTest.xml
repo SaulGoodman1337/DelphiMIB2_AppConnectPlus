@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.mib2mods.aafahrzeug.PureLogicTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:08:47" hostname="runnervm5g69j" time="0.132">
+  <properties/>
+  <testcase name="formula" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.021"/>
+  <testcase name="radioValues" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.031"/>
+  <testcase name="bapSign" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.045"/>
+  <testcase name="udsParse" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.008"/>
+  <testcase name="gatewayRouting" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.003"/>
+  <testcase name="elmMulti" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.001"/>
+  <testcase name="cfgFile" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.015"/>
+  <testcase name="elmErrors" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.001"/>
+  <testcase name="elmSingle" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.0"/>
+  <testcase name="obdCommandRoundTrip" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
