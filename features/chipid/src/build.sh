@@ -3,7 +3,7 @@
 # Mit SDP alternativ: ntoarmv7-gcc -O2 -marm -o chipid chipid.c && ntoarmv7-strip chipid
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-out=${1:-$here/../../../release/sd-overlay/chipid}
+out=${1:-$here/../../../sd-karte/mods/bin/chipid}
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 T="--target=armv7a-none-eabi -marm -mcpu=cortex-a15 -mfloat-abi=soft"
 clang $T -fPIC -fno-builtin -w -c "$here/libc_stub.c" -o "$tmp/stub.o"

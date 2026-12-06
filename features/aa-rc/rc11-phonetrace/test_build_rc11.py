@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks for build_rc11.py (copied from release/rc10-navtrace). Usage:
+"""Checks for build_rc11.py (copied from aa-rc/rc10-navtrace). Usage:
   test_build_rc11.py AndroidAuto.RC9-Profiler libautoreceiver.so.1
 Needs clang/ld.lld/llvm-objcopy (blob rebuild) and unicorn (emulation)."""
 import os

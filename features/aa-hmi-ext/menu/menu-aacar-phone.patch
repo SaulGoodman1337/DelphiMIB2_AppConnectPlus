@@ -1,5 +1,5 @@
---- a/release/sd-overlay/menu/menu.sh
-+++ b/release/sd-overlay/menu/menu.sh
+--- a/sd-karte/mods/bin/menu/menu.sh
++++ b/sd-karte/mods/bin/menu/menu.sh
 @@ -18,6 +18,7 @@
  #   menu.sh car show 0|1|2         Fahrzeugwerte in der MFA (mods/aacar.cfg): aus|immer|abwechselnd
  #   menu.sh car test 0|1|2         MFA-Testbild: aus|Lineal|Zeichentest

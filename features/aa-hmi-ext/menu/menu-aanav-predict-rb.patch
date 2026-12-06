@@ -1,5 +1,5 @@
---- a/release/sd-overlay/menu/menu.sh	2026-12-03 07:13:35.247731657 +0000
-+++ b/release/sd-overlay/menu/menu.sh	2026-12-03 07:13:35.248967712 +0000
+--- a/sd-karte/mods/bin/menu/menu.sh	2026-12-03 07:13:35.247731657 +0000
++++ b/sd-karte/mods/bin/menu/menu.sh	2026-12-03 07:13:35.248967712 +0000
 @@ -19,6 +19,8 @@
  #   menu.sh nav dir_cw 0|1         Pfeilrichtung im Kombi spiegeln
  #   menu.sh nav leave 0|1          nach Zielfuehrungsende Navi-Seite im Kombi verlassen (Test)

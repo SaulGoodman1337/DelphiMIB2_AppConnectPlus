@@ -1,6 +1,6 @@
 # RC51-AA6V: Radio-Schnittstelle v2 (Sender im AA-Radio)
 
-Basis: RC50-AA6U (release/rc50-aa6u, bitgleich nachgebaut, blob 45dfb7d6). Neu nur radio.c, six.c, cfg.c.
+Basis: RC50-AA6U (aa-rc/rc50-aa6u, bitgleich nachgebaut, blob 45dfb7d6). Neu nur radio.c, six.c, cfg.c.
 
 ## Warum
 Fahrt 02.12. (RC34, radio=2, v1): Das Handy öffnet in allen 5 Sitzungen den Radio-Kanal, AA zeigt das Radio-Symbol, aber keine Sender, und vom Handy kommt keine einzige Nachricht. Android Auto ab 16.2 nutzt die Radio-Schnittstelle v2, ab 17.3 liest es nur noch RadioService.bands.

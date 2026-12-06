@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emulates the RC10 nav trace inside the real RC10 or RC11 binary (copied from release/rc10-navtrace; only NAV_PTR changed for RC11) (unicorn, ARMv7),
+"""Emulates the RC10 nav trace inside the real RC10 or RC11 binary (copied from aa-rc/rc10-navtrace; only NAV_PTR changed for RC11) (unicorn, ARMv7),
 with the real libautoreceiver.so.1 mapped next to it.
 
 Usage: emu_rc10.py AndroidAuto.RC10-NavTrace libautoreceiver.so.1

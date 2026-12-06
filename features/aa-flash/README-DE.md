@@ -16,7 +16,7 @@ Version, wenn ein Image eine Reboot-Schleife ausloest.
 ## Ablauf
 
 1. Die App entpackt das ZIP auf dem Handy und laedt jede Datei ueber den Tunnel
-   (Binaerbefehle 0x4D34 OPENW/WRITE/CLOSE, siehe `release/rc43-aa6m/link.c`) nach
+   (Binaerbefehle 0x4D34 OPENW/WRITE/CLOSE, siehe `aa-rc/rc43-aa6m/link.c`) nach
    `<Karte>/aaflash/up_<zeit>/<pfad>`. Zum Schluss legt sie `READY` an.
    Ohne `READY` gilt der Upload als abgebrochen und wird beim naechsten Start geloescht.
 2. Beim naechsten Radiostart kopiert sich `delphi.sh` nach `/ramdisk/delphi-run.sh` und

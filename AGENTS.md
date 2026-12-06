@@ -8,7 +8,7 @@ Begleit-Repo (Submodul `privat/`). Feste Regeln von Daniel:
   zurückgestellte Thema. Nichts darf nur in Threads oder Projektordnern liegen. Das Backlog (privat/docs/BACKLOG.md) bei jedem Statuswechsel pflegen.
 - Patches als installierbare SD-Karten-Pakete; als Release `sd-<name>-<datum>` mit `Kanal: stabil|test` im Text anhängen.
   Neue Funktionen im gesamttest standardmäßig an und im GEM-Menü schaltbar. Logs direkt auf die SD-Karte.
-- Build-Bauteile (VW-Jars, OEM-extbin-Teil, QNX-Toolchain, fertige RC-Binaries) liegen öffentlich im Repo unter `build-deps/` bzw. `release/` über Git LFS (Entscheidung Daniel, 06.12.2026). Sie sind die Eingabe für `.github/workflows/build-sd.yml`.
+- Build-Bauteile (VW-Jars, OEM-Dateien, QNX-Toolchain) liegen öffentlich im Repo unter `build-deps/`; fertige Binaries liegen nicht im Repo, sie entstehen im Build aus `features/` (Entscheidung Daniel, 06.12.2026). Sie sind die Eingabe für `.github/workflows/build-sd.yml`.
 - Nie ins Repo: aa-proxy-Config-Export, Schlüssel, Tokens, Gerätedumps (fs0.bin), Persistenz-Datenbanken, Full-Backups, Logs mit persönlichen Daten.
 - Logs mit persönlichen Daten, Gerätedumps und Persistenz-DBs bleiben privat.
 

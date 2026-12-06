@@ -76,7 +76,7 @@ Ohne die neuen Schlüssel verhält sich RC17 wie RC16 (alles ARM-Code). Datei `A
 
 ## RC14-FastCopy (Vorgänger)
 
-Status: **Prüfstand-Kandidat, nicht am Gerät getestet, kein Release.** Mit `copy=0` (Standard) verhält sich RC14 wie RC13-PhoneTrace. Basis ist das RC13-Binary und der RC13-Quellstand des Phone-Threads (Commit 4f75d2d, `release/rc11-phonetrace`). Nav- und Telefon-Trace sind unverändert, siehe dort.
+Status: **Prüfstand-Kandidat, nicht am Gerät getestet, kein Release.** Mit `copy=0` (Standard) verhält sich RC14 wie RC13-PhoneTrace. Basis ist das RC13-Binary und der RC13-Quellstand des Phone-Threads (Commit 4f75d2d, `aa-rc/rc11-phonetrace`). Nav- und Telefon-Trace sind unverändert, siehe dort.
 
 ## Warum
 Profile vom Gerät (RC12, 30.11.2026, nur Sekunden mit Bildbewegung):

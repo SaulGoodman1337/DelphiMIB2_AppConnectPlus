@@ -61,4 +61,4 @@ sh build_blob.sh                                                 # aa.bin, aa.sy
 python3 build_rc11.py /pfad/AndroidAuto.RC9-Profiler out/        # out/AndroidAuto.RC11-PhoneTrace, out/mods/aa/aa.cfg
 python3 test_build_rc11.py /pfad/AndroidAuto.RC9-Profiler /pfad/libautoreceiver.so.1
 ```
-Eingabe ist RC9-Profiler wie bei RC10 (RC10 ersetzt das RC9-Segment ebenfalls). `cfg.c`, `pipeline.c`, `nav.c`, `rc9.sym`, `rc10.sym`, `emu_rc10.py` stammen aus `release/rc10-navtrace` (Commit 162c0cc).
+Eingabe ist RC9-Profiler wie bei RC10 (RC10 ersetzt das RC9-Segment ebenfalls). `cfg.c`, `pipeline.c`, `nav.c`, `rc9.sym`, `rc10.sym`, `emu_rc10.py` stammen aus `aa-rc/rc10-navtrace` (Commit 162c0cc).

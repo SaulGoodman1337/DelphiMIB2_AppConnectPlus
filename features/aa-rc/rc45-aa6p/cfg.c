@@ -1,5 +1,5 @@
 /* RC11 (= RC10 + phone trace switch): Android Auto settings from an SD card config file.
- * Copied from release/rc10-navtrace/cfg.c; only the phonetrace keys are new.
+ * Copied from aa-rc/rc10-navtrace/cfg.c; only the phonetrace keys are new.
  *
  * Freestanding Thumb-2 code placed at fixed addresses in AndroidAuto (OEM
  * SHA-256 797264de...1e0) on top of RC7-Pipeline. It calls only functions

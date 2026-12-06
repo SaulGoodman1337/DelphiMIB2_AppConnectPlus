@@ -7,7 +7,7 @@ repo=$(cd "$here/../../.." && pwd)
 SH=${SH:-mksh}
 t=$(mktemp -d -p "${HOME:-/root}"); trap 'rm -rf "$t"' EXIT
 C=$t/card; mkdir -p $C/mods/backup $C/mods/log $t/dev
-cp $repo/release/sd-overlay/backup/backup.sh $repo/release/sd-overlay/backup/LIESMICH-backup.txt $C/mods/backup/
+cp $repo/sd-karte/mods/bin/backup/backup.sh $repo/sd-karte/mods/bin/backup/LIESMICH-backup.txt $C/mods/backup/
 cc -DHOST -O2 -w -o $C/mods/backup/mibdump $here/../src/mibdump.c
 head -c $((8*1024*1024)) /dev/urandom > $t/dev/fs0
 head -c $((3*1024*1024)) /dev/urandom > $t/dev/fs0p0
@@ -54,5 +54,5 @@ n=$(ls $C/backup | wc -l)
 $SH $C/mods/backup/backup.sh start fs0 > /dev/null; waitdone
 grep -q "zu wenig Platz" $C/mods/log/backup.status && ok "Platzpruefung bricht ab" || { bad "Platzpruefung"; cat $C/mods/log/backup.status; }
 [ "$(ls $C/backup | wc -l)" = $n ] && ok "kein Ordner bei Platzmangel" || bad "Ordner trotz Platzmangel"
-grep -n -E '(^|[^a-z_])(printf|head|tail|sed) ' $repo/release/sd-overlay/backup/backup.sh | grep -v '^ *[0-9]*: *#' && bad "printf/head/tail/sed im Radio-Skript" || ok "nur echo/awk"
+grep -n -E '(^|[^a-z_])(printf|head|tail|sed) ' $repo/sd-karte/mods/bin/backup/backup.sh | grep -v '^ *[0-9]*: *#' && bad "printf/head/tail/sed im Radio-Skript" || ok "nur echo/awk"
 echo "$pass ok, $fail fehlgeschlagen"; [ $fail = 0 ]

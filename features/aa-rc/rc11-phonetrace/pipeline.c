@@ -1,8 +1,8 @@
-/* Copied unchanged from release/rc9-profiler/pipeline.c.
+/* Copied unchanged from aa-rc/rc9-profiler/pipeline.c.
  * RC9: RC7 two-slot decode/render pipeline (issue #27) plus an optional
  * profiler that logs one line per second to the SD card.
  *
- * Same logic as release/rc7-pipeline/pipeline.c, now compiled as Thumb-2 so
+ * Same logic as aa-rc/rc7-pipeline/pipeline.c, now compiled as Thumb-2 so
  * that the profiler fits into the OEM decode function bytes 0x126b88..0x126edb.
  * Included by aa.c after cfg.c (uses struct cfg / cfg_get()).
  *

@@ -2,10 +2,10 @@
 """RC11 phone trace: RC10-NavTrace (nav trace, issue #5) plus an optional
 Android Auto PhoneStatus trace (issue #10). Isolated bench candidate, not
 device-tested. Same construction as build_rc10.py (copied from
-release/rc10-navtrace, commit 162c0cc), new blob and state layout.
+aa-rc/rc10-navtrace, commit 162c0cc), new blob and state layout.
 
 Input is the exact RC9-Profiler binary (AndroidAuto.RC9-Profiler, built by
-release/rc9-profiler/build_rc9.py from the OEM AndroidAuto). The appended RC9
+aa-rc/rc9-profiler/build_rc9.py from the OEM AndroidAuto). The appended RC9
 code segment is replaced by the RC11 blob (RC10 sources plus phone.c, four
 new config keys in total), every RC9 call site is re-pointed to the new symbol addresses,
 and one more ARM bl is redirected: GalReceiver::start at 0x11eb94.

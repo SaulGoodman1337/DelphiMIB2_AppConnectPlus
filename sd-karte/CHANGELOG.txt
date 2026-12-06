@@ -339,7 +339,7 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   * Entfernt: AA-Varianten RC8 bis RC43 samt Schaltern AA_RC8..AA_RC43, Protokoll-
     Bibliotheken v6/v61, vbench + RUN_VBENCH, restest, wlanign + WLAN_NO_IGNITION,
     aa/README-RC20.md. Es bleiben RC44 (Rueckfall), RC45 (Standard), OEM, v62, v7.
-  * Liste und Gruende: release/sd-overlay/ENTFERNT-gesamttest-20261202.md im Repo.
+  * Liste und Gruende: reverse-engineering (Notiz entfernt, siehe Git-Historie).
     Der volle Stand liegt als mib2-sd-image-gesamttest-voll-rc45-20261202.zip daneben.
 
 2026-12-02 18:35  gesamttest: HMI-Jar 0d4475c (Logging gesammelt, gegen SD-Lag)

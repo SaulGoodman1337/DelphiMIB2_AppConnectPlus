@@ -1,6 +1,6 @@
 /* RC10 nav trace (issue #5). RC11-RC13 changes: phone_gal() call in
  * nav_gal_start, ARM thread entry (RC12), vtable check accepts AndroidAuto
- * PLT addresses and log in /sdc1/mods/log (RC13) (copied from release/rc10-navtrace, commit 162c0cc): announce the OEM NavigationStatusEndpoint of
+ * PLT addresses and log in /sdc1/mods/log (RC13) (copied from aa-rc/rc10-navtrace, commit 162c0cc): announce the OEM NavigationStatusEndpoint of
  * libautoreceiver to the phone and log what the phone sends. Log only: no
  * cluster, DSI, BAP or datapool write.
  *

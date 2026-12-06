@@ -4,5 +4,5 @@
 #   QNX_HOST=<sdk>/x86 QNX_TARGET=<sdk>/qnx6 PATH=$QNX_HOST/usr/bin:$PATH ./build-qnx.sh [ausgabeverz]
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-out=${1:-$here/../../../release/sd-overlay/chipid}
+out=${1:-$here/../../../sd-karte/mods/bin/chipid}
 ntoarmv7-gcc -O2 -marm -Wall -o "$out/chipid" "$here/chipid.c" && ntoarmv7-strip "$out/chipid"
