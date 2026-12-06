@@ -89,6 +89,19 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- Kompaktanzeige als Startbildschirm-Widget (erscheint in AA, sobald Google den Widget-Bereich freischaltet) -->
+        <receiver
+            android:name=".widget.KompaktWidget"
+            android:exported="true"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/kompakt_widget_info" />
+        </receiver>
+
         <receiver
             android:name=".update.InstallReceiver"
             android:exported="false" />

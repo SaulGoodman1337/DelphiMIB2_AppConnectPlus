@@ -43,34 +43,55 @@ final class HereCellCache {
         return String.valueOf((int) Math.round(((bearing % 360) + 360) % 360 / 45.0) % 8);
     }
 
-    /** Cell size factor: 1 = 55 m, 2 = 110 m, 4 = 220 m (Werkzeuge > VZE). */
-    static int sizeFactor(int meters) {
-        return meters >= 200 ? 4 : meters >= 100 ? 2 : 1;
+    /** Cell sizes (m) searched when reading, smallest = most exact first; the configured size is added via {@link #extra}. */
+    static final int[] SIZES = { 20, 30, 40, 55, 80, 110, 165, 220, 330 };
+    /** Configured (possibly custom) cell size in metres, so cells written with it are found again after a restart. */
+    static volatile int extra = 55;
+
+    /** Configured size clamped to 10..2000 m. */
+    static int sizeMeters(int meters) {
+        return Math.max(10, Math.min(2000, meters));
     }
 
-    /** Factor to use now: the setting, or 4 (220 m) at motorway speed when "Autobahn automatisch groesser" is on. */
+    /** Size to use now: the setting, or at least 220 m at motorway speed when "Autobahn automatisch groesser" is on. */
     static int effective(int setting, boolean autoMotorway, double speedMs) {
-        return autoMotorway && speedMs >= 25 ? 4 : setting;   // 25 m/s = 90 km/h
+        return autoMotorway && speedMs >= 25 ? Math.max(setting, 220) : setting;   // 25 m/s = 90 km/h
+    }
+
+    /** Key prefix per size; 55/110/220 m keep the old names (1, m2_, m4_), so existing caches stay valid. */
+    private static String label(int m) {
+        return m == 55 ? "" : m == 110 ? "m2_" : m == 220 ? "m4_" : "c" + m + "_";
     }
 
     private static String base(double lat, double lon, int m) {
-        return (m == 1 ? "" : "m" + m + "_") + (long) Math.floor(lat / (CLAT * m)) + "_" + (long) Math.floor(lon / (CLON * m)) + "_";
+        double f = m / 55.0;
+        return label(m) + (long) Math.floor(lat / (CLAT * f)) + "_" + (long) Math.floor(lon / (CLON * f)) + "_";
     }
 
     static String key(double lat, double lon, double bearing) {
-        return key(lat, lon, bearing, 1);
+        return key(lat, lon, bearing, 55);
     }
 
+    /** m = cell size in metres. */
     static String key(double lat, double lon, double bearing, int m) {
         return base(lat, lon, m) + sector(bearing);
     }
 
     /**
      * Cached value for the position (null = not cached or expired), smallest cell first (most exact),
-     * then 110 m and 220 m cells. Unknown heading also accepts any sector.
+     * then the larger ones. Unknown heading also accepts any sector.
      */
     synchronized Integer get(double lat, double lon, double bearing, long now) {
-        for (int m : new int[] { 1, 2, 4 }) {
+        int ex = extra;
+        int[] sizes = SIZES;
+        boolean has = false;
+        for (int z : sizes) if (z == ex) has = true;
+        if (!has) {
+            sizes = java.util.Arrays.copyOf(SIZES, SIZES.length + 1);
+            sizes[SIZES.length] = ex;
+            java.util.Arrays.sort(sizes);
+        }
+        for (int m : sizes) {
             long[] e = map.get(key(lat, lon, bearing, m));
             if (e == null && bearing < 0) {
                 String b = base(lat, lon, m);
@@ -82,7 +103,7 @@ final class HereCellCache {
     }
 
     synchronized void put(double lat, double lon, double bearing, int value, long now) {
-        put(lat, lon, bearing, value, now, 1);
+        put(lat, lon, bearing, value, now, 55);
     }
 
     synchronized void put(double lat, double lon, double bearing, int value, long now, int m) {

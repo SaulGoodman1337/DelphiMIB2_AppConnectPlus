@@ -40,18 +40,30 @@ public class HereCellCacheTest {
         eq(u.size(), 0, "cleared");
         eq(f.exists(), false, "file deleted");
         // cell size 55/110/220 m and motorway automatic
-        eq(HereCellCache.sizeFactor(55), 1, "55 m");
-        eq(HereCellCache.sizeFactor(110), 2, "110 m");
-        eq(HereCellCache.sizeFactor(220), 4, "220 m");
-        eq(HereCellCache.effective(1, true, 30), 4, "motorway speed -> 220 m");
-        eq(HereCellCache.effective(1, false, 30), 1, "auto off");
-        eq(HereCellCache.effective(2, true, 15), 2, "town speed keeps setting");
+        eq(HereCellCache.sizeMeters(5), 10, "min 10 m");
+        eq(HereCellCache.sizeMeters(40), 40, "40 m");
+        eq(HereCellCache.sizeMeters(9999), 2000, "max 2000 m");
+        eq(HereCellCache.effective(55, true, 30), 220, "motorway speed -> 220 m");
+        eq(HereCellCache.effective(330, true, 30), 330, "larger setting kept");
+        eq(HereCellCache.effective(55, false, 30), 55, "auto off");
+        eq(HereCellCache.effective(110, true, 15), 110, "town speed keeps setting");
         HereCellCache big = new HereCellCache(null);
-        big.put(51.2001, 7.6001, 0, 130, now, 4);
+        big.put(51.2001, 7.6001, 0, 130, now, 220);
         eq(big.get(51.2015, 7.6025, 0, now), 130, "220 m cell covers ~150 m away");
         eq(big.get(51.2040, 7.6001, 0, now), null, "outside the 220 m cell");
-        big.put(51.2001, 7.6001, 0, 100, now, 1);
+        big.put(51.2001, 7.6001, 0, 100, now, 55);
         eq(big.get(51.2002, 7.6002, 0, now), 100, "small cell wins over big cell");
+        HereCellCache sm = new HereCellCache(null);
+        sm.put(51.20003, 7.60003, 0, 70, now, 20);
+        eq(sm.get(51.20004, 7.60004, 0, now), 70, "20 m cell found");
+        eq(sm.get(51.2010, 7.6001, 0, now), null, "20 m cell is small");
+        HereCellCache.extra = 73;
+        sm.put(51.20003, 7.60003, 0, 90, now, 73);
+        eq(sm.get(51.20003, 7.60003, 0, now), 70, "smaller cell still wins");
+        HereCellCache cu = new HereCellCache(null);
+        cu.put(51.3001, 7.7001, 0, 60, now, 73);
+        eq(cu.get(51.3003, 7.7002, 0, now), 60, "custom 73 m cell found");
+        HereCellCache.extra = 55;
         System.out.println("HereCellCacheTest OK (" + n + " checks)");
     }
 }
