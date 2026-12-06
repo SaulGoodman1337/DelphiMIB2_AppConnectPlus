@@ -33,6 +33,25 @@ jobs:
           test "$(sha256sum "$RUNNER_TEMP/MIBHMI.jar" | cut -c1-64)" = "$(cut -c1-64 build-deps/hmi/MIBHMI.jar.sha256)" || { echo "MIBHMI.jar: Hash stimmt nicht"; exit 1; }
           cp "$RUNNER_TEMP/MIBHMI.jar" build-deps/hmi/MIBHMI.jar
           echo "Eingaben vorhanden und geprüft"
+      - name: QNX-Toolchain vorbereiten (ARM, gcc 4.4.2)
+        run: |
+          set -eu
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libc6:i386 libstdc++6:i386 >/dev/null
+          tar xzf build-deps/qnx-toolchain.tgz -C "$RUNNER_TEMP"
+          # Im Tarball fehlen die Ausfuehrungsrechte an bin/ und cc1 (Erfahrung 05.12.): nachsetzen.
+          find "$RUNNER_TEMP/sdk" -path '*/bin/*' -type f -exec chmod +x {} +
+          find "$RUNNER_TEMP/sdk" -name cc1 -exec chmod +x {} +
+          export QNX_HOST=$RUNNER_TEMP/sdk/x86 QNX_TARGET=$RUNNER_TEMP/sdk/qnx6
+          PATH=$QNX_HOST/usr/bin:$PATH
+          printf 'int main(void){return 0;}\n' > "$RUNNER_TEMP/probe.c"
+          # Immer -marm (Thumb fuehrt zu SIGILL auf dem Radio).
+          ntoarmv7-gcc -marm -c "$RUNNER_TEMP/probe.c" -o "$RUNNER_TEMP/probe.o"
+          echo "QNX_HOST=$QNX_HOST" >> "$GITHUB_ENV"
+          echo "QNX_TARGET=$QNX_TARGET" >> "$GITHUB_ENV"
+          echo "$QNX_HOST/usr/bin" >> "$GITHUB_PATH"
+          echo "Toolchain lauffaehig: $(ntoarmv7-gcc --version | head -1)"
       - name: HMI-Erweiterung bauen
         run: |
           set -eu
