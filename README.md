@@ -12,7 +12,8 @@ Gebaut wird ausschließlich auf GitHub Actions. Im Repo liegen keine fertigen Bi
 an den [Releases](https://github.com/SaulGoodman1337/DelphiMIB2_AppConnectPlus/releases), und die App lädt SD-Pakete und ihre
 eigenen Updates von dort. Reverse Engineering, Firmware-Befunde und Dekompilate liegen im Schwesterrepo
 [DelphiMIB2_ReverseEngineering](https://github.com/SaulGoodman1337/DelphiMIB2_ReverseEngineering), eingehängt als Submodul
-`reverse-engineering/`.
+`reverse-engineering/`. Die OEM-Flashdateien der Steuergeräte des Golf 7 GTD (zugeordnet nach VCDS-Autoscan, entschlüsselt) liegen in
+[Golf7GTD_Steuerger-te_Firmwarefiles](https://github.com/SaulGoodman1337/Golf7GTD_Steuerger-te_Firmwarefiles), eingehängt als Submodul `steuergeraete-firmware/`.
 
 > **Teststand.** Die meisten Funktionen sind im Emulator, per Host-Test oder statisch geprüft und teils auf dem Radio bestätigt.
 > Was am Gerät bestätigt ist, steht in `sd-karte/CHANGELOG.txt` und in den README-Dateien der Bausteine unter `features/`.

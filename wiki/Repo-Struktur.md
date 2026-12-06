@@ -13,6 +13,7 @@ features/             weitere Bausteine: bt-audio, bt-persist, cpupin, dcan2, ch
 build-deps/           Build-Bauteile, die nicht aus Quellen entstehen (siehe Abschnitt Bauen)
 tools/                QNX-Toolchain-Helfer (qnx_cc.py, stage_qnx_sdk.py, check_qnx_sdk.py, compare_qnx_abi.py)
 reverse-engineering/  Submodul: Analysen, Dekompilate, Firmware-Befunde (eigenes Repo)
+steuergeraete-firmware/ Submodul: OEM-Flashdateien der Golf-7-Steuergeräte, entschlüsselt (eigenes Repo)
 .github/workflows/    app-apk, build-sd, build-blobs, qnx-probe
 AGENTS.md             verbindliche Regeln für Änderungen (AP-Schutz, Datenschutz, Build)
 ```

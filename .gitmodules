@@ -2,3 +2,7 @@
 	path = reverse-engineering
 	url = https://github.com/SaulGoodman1337/DelphiMIB2_ReverseEngineering
 	branch = main
+[submodule "steuergeraete-firmware"]
+	path = steuergeraete-firmware
+	url = https://github.com/SaulGoodman1337/Golf7GTD_Steuerger-te_Firmwarefiles
+	branch = main
