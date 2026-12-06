@@ -17,7 +17,6 @@ eingehängt als Submodul `reverse-engineering/` (`git submodule update --init`).
 app/android/          Android-App AppConnect+ (Gradle, Kotlin/Compose). CI baut die APK -> Release app-v<version>
 sd-karte/ Kartenaufbau mit neuer Struktur (mods/bin, mods/config, mods/config/schalter, mods/log), delphi.sh, boot.sh,
                       Werkzeuge move.py/xform.py. Pfadtabelle: reverse-engineering/docs/firmware-system/sd-karte-struktur.md
-sd-karte/   bisherige Kartenquelle (Profile, CHANGELOG.txt, LIESMICH) als Basis der neuen Struktur
 features/aa-rc/rc46-aa6q/    aktueller AndroidAuto-Patch (C-Quellen des Blobs, build_rc46.py, Emulator-Tests, aa.cfg)
 features/aa-rc/rc45-aa6p/    Vorgänger-Patch (im Image als Rückfall enthalten)
 features/             übrige Bausteine des Images, je Ordner einer:
@@ -25,7 +24,6 @@ features/             übrige Bausteine des Images, je Ordner einer:
                       aa-link (App<->Radio-Kanal über den Dongle), aa-flash (Flash über die App + Rollback),
                       cpupin, dcan2, bt-audio, bt-persist, chipid, full-backup, ssh-dropbear, wlan-no-ignition
 tools/                QNX-Toolchain-Helfer (qnx_cc.py, stage_qnx_sdk.py, check_qnx_sdk.py)
-releases/<tag>/       Nutzlast für neue Releases (siehe unten)
 ```
 
 ## Bauen
@@ -36,7 +34,7 @@ Benötigt (nicht im Repo, weil proprietär oder groß; liegt im privaten Repo bz
 - `MIBHMI.jar` (jxe2jar-konvertierte HMI H29.319.115) für `features/aa-hmi-ext/tools/package.py`.
 
 Ablauf: AndroidAuto-Blob mit `build_rc46.py` bauen, HMI-Erweiterung mit `package.py`, dann das Kartenverzeichnis nach
-`release/sd-karte-neu` und `reverse-engineering/docs/firmware-system/sd-karte-struktur.md` zusammenstellen (Änderungen: `sd-karte/CHANGELOG.txt`).
+`sd-karte` und `reverse-engineering/docs/firmware-system/sd-karte-struktur.md` zusammenstellen (Änderungen: `sd-karte/CHANGELOG.txt`).
 Jedes Paket braucht `delphi.sh` v2 (features/aa-flash), `mods/boot.sh`, `VERSION.txt`.
 
 ## SD-Paket bauen (GitHub Actions)
@@ -50,8 +48,7 @@ Actions -> `build-sd` -> Run workflow. Eingaben: Tag (z. B. `sd-gesamttest-rc59-
 | `sd-<name>-<datum>` | SD-Karten-Paket als `.zip` im Kartenformat. Release-Text enthält `Kanal: stabil` oder `Kanal: test`. Die App listet alle `sd-*`, neueste zuerst |
 | `app-v<version>` | APK; die App aktualisiert sich darüber selbst |
 
-Neues Release: Ordner `releases/<tag>/` mit `TITLE`, `BODY.md`, `files/` (und optional `SHA256SUMS`) auf `main`
-committen; der Workflow `.github/workflows/publish-release.yml` legt das Release an.
+Neues Release: Actions -> build-sd -> Run workflow (Tag, Kanal). Der Workflow baut alles aus den Quellen und legt das Release an; im Repo liegen keine Release-Dateien.
 
 ## Regeln (vollständig in AGENTS.md)
 
