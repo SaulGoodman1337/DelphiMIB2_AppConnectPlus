@@ -42,6 +42,9 @@ class DashRenderer(private val density: Float = 1f) {
         var lastHist = 0L
     }
 
+    /** true = keine Startanimation und keine Daempfung (Schnappschuss fuers Startbildschirm-Widget). */
+    var instant = false
+
     private val anims = HashMap<String, Anim>()
     private var pageKey = ""
     private var pageStart = 0L
@@ -117,6 +120,12 @@ class DashRenderer(private val density: Float = 1f) {
 
     /** Wert fuer den Zeiger inkl. Startanimation und Daempfung. */
     private fun step(a: Anim, target: Double?, lo: Double, hi: Double, now: Long, dt: Double): Double {
+        if (instant) {
+            val g = (target ?: lo).coerceIn(lo, hi)
+            a.shown = g
+            if (target != null) a.peak = target
+            return g
+        }
         val t = (now - pageStart) / 1000.0
         val sweep = when {
             t < 0.6 -> lo + (hi - lo) * ease(t / 0.6)
