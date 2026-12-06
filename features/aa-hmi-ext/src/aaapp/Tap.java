@@ -27,11 +27,20 @@ final class Tap implements DSIProxyInterceptor {
         try {
             if (method < 0 || method >= MAX) return true;
             if (typeName == null) typeName = type;
+            else if (!typeName.equals(type)) return true;   /* another listener type: not ours */
             if (args != null && args.length > 0) {
                 first[method] = args[0];
                 second[method] = args.length > 1 ? args[1] : null;
             }
-            all[method] = args;
+            /* v4: the OEM pools the argument array (ObjArrayPool) and reuses it for other
+               notifications after delivery, so keeping the reference showed foreign values
+               (vehicle data under "Bluetooth updateUserFriendlyName"). Copy it. */
+            Object[] c = null;
+            if (args != null) {
+                c = new Object[args.length];
+                System.arraycopy(args, 0, c, 0, args.length);
+            }
+            all[method] = c;
             count[method]++;
         } catch (Throwable e) {
         }

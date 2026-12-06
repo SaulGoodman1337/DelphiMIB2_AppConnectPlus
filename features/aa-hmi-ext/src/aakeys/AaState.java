@@ -22,6 +22,7 @@ final class AaState implements DSIProxyInterceptor {
             if (a instanceof Boolean && args.length == 2) {
                 video = ((Boolean) a).booleanValue();
                 videoSeen = true;
+                aahmi.AaSession.video(video);
                 Component.note(video ? "AA videoAvailable=1" : "AA videoAvailable=0");
             } else if (a instanceof CallState[]) {
                 CallState[] c = (CallState[]) a;

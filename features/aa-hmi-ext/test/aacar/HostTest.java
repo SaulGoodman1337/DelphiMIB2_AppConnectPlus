@@ -40,6 +40,15 @@ public class HostTest {
         check(t.before("x", 0, 9999, args) && t.overflow == 1, "tap out of range");
         check(t.before("x", 0, 3, null) && t.count[3] == 1, "tap null args");
 
+        /* rvc (dynamic reversing lines) */
+        check(Rvc.text(-4900, 0).equals("steer_deg10=-4900\nvis=0\n"), "rvc file text");
+        check(Config.parse("").rvc && !Config.parse("rvc=0\n").rvc, "rvc default on, rvc=0 off");
+        check(Component.LISTENERS[Component.FIRST_RVC_LISTENER][1].equals("CarParking"), "rvc listeners appended");
+        check(Rvc.vis(Boolean.TRUE, 1) == 1, "rvc vis on: engaged + valid");
+        check(Rvc.vis(Boolean.TRUE, 0) == 0 && Rvc.vis(Boolean.TRUE, 2) == 0, "rvc vis off: invalid flag");
+        check(Rvc.vis(Boolean.FALSE, 1) == 0 && Rvc.vis(null, 1) == 0, "rvc vis off: released / never sent");
+        check(Component.LISTENERS[Component.GENERAL][1].equals("GeneralVehicleStates"), "rvc reverse gear from GeneralVehicleStates tap");
+
         /* values */
         Values v = new Values();
         check(v.get("oil").equals("--") && v.render("Oel {oil}").equals("Oel --"), "empty");
@@ -50,6 +59,13 @@ public class HostTest {
         check(v.get("out").equals("--"), "temperature state invalid");
         v.put(Values.KOMBI_COOL, temp(1, 89.6f), 2);
         check(v.get("cool").equals("--"), "dsi validity invalid");
+        v.put(Values.KOMBI_OIL, temp(2, 50f), 1);
+        check(v.get("oil").equals("<50") && v.render("Oel {oil}").equals("Oel <50"), "oil state 2 -> <50 (03.12.)");
+        v.put(Values.KOMBI_OIL, temp(2, 192f), 1);
+        check(v.get("oil").equals("--"), "oil state 2 with 192 -> -- (test 03.12. evening)");
+        v.put(Values.KOMBI_OIL, temp(2, 77f), 1);
+        check(v.get("oil").equals("--"), "oil state 2 with 77 -> --");
+        v.put(Values.KOMBI_OIL, temp(1, 95.4f), 1);
         BCTankLevel tank = new BCTankLevel();
         tank.state = 1;
         tank.tankLevelValue = 37;

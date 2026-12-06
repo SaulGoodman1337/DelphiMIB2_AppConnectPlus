@@ -111,3 +111,45 @@ Die Standardseite zeigt deshalb nur Werte, die ankommen: `Oel {oil}  Wasser {coo
 - Seiten, Wechsel und Testbilder
 - `Tap` (gibt immer `true` zurück, Grenzen)
 - `ClusterHook.overrideAll` und die 70-Byte-Kürzung
+
+## Lenkwinkel für dynamische Rückfahrlinien (rvc=1, 03.12.2026)
+
+Anfrage aus dem Thread „Dynamische Rückfahrlinien per Lenkwinkel“. aa_car wird nur einmal pro Sekunde
+geschrieben, damit ruckelt das Overlay. Neu ist ein eigener Daemon-Thread `aacar-rvc` mit Priorität
+MIN_PRIORITY+1. Er liest alle 40 ms den letzten Wert, den der passive VehicleStates-Tap für
+`updateDynamicVehicleInfoHighFrequent` gesehen hat. Es gibt kein Abo, und die OEM-Zustellung bleibt
+unverändert.
+
+Ändert sich `wheelAngle` oder `vis`, schreibt der Thread `/ramdisk/sdmods/rvc` (nur RAM, über .part
+und rename) mit diesem Inhalt:
+
+    steer_deg10=<wheelAngle*10>
+    vis=0|1
+
+`vis` kommt aus dem Rückwärtsgang-Signal `DSIGeneralVehicleStatesListener.updateReverseGear(boolean
+engaged, int validity)`. Diese Meldung sieht der bereits vorhandene passive GeneralVehicleStates-Tap,
+weil die OEM-HMI sie selbst abonniert (`OpsVpsHsmTarget`, `HsmTargetCarViewOption`). Nativ kommt sie
+von CarServices (`CAN_ReverseGearChanged` → `RefSWDispatcher::sendReverseGearChanged`). `vis=1` gilt,
+solange `engaged=true` und `validity==1` (ATTRVALIDFLAG_VALID) ist, sonst `vis=0`. Der Thread prüft
+das alle 40 ms und schreibt die Datei sofort bei einer Änderung. Jede einzelne Rückwärtsgang-Meldung
+steht ungedrosselt mit Millisekunden-Zeitstempel im aacar.log:
+
+    <s> rvc reverse engaged=true v=1 vis=1 t_ms=<ms>
+
+CarServices hält das Kamerabild nach dem Auslegen per Timer noch einige Sekunden. Die Linien
+verschwinden deshalb etwas früher als das Bild.
+
+Der Lenkwinkel wird nur übernommen, wenn die ViewOption für wheelAngle gültig ist. Sonst bleibt der
+letzte Wert stehen (am Anfang 0).
+Alle 10 s steht im aacar.log die Rate der HighFrequent-Meldungen pro Sekunde
+(`rvc HighFrequent rate/s= … vis=`).
+
+Zusätzlich hängt aacar an `DSICarParkingSystemListener` („CarParking“) und
+`DSIDisplayManagementListener` („DisplayMgmt“). Jede Änderung dieser beiden wird ohne Drosselung
+geloggt, als zusätzliche Befundquelle (Kamera-/Display-Zustand).
+
+GEM: `menu/menu-aacar-rvc.patch`, Seite „AA Lenkwinkel (Rückfahrlinien)“.
+
+## Log-Volumen (05.12.2026)
+In der Fahrt vom 05.12. wurde aacar.log in 80 min rund 1 MB groß, davon 193 KB allein `updateDynamicVehicleInfoMidFrequent`. Ab jetzt gilt für MidFrequent dieselbe Mindestpause wie für HighFrequent (60 s, bzw. log_ms, falls größer).
+aaapp (hmi-ext.log): Die Tap-Klasse hatte das Argument-Array der OEM-Zustellung gespeichert. Die OEM gibt dieses Array nach der Zustellung in einen Pool zurück (ObjArrayPool) und verwendet es für andere Meldungen wieder. Deshalb standen Fahrzeugwerte unter "aaapp Bluetooth updateUserFriendlyName" und der Wert wechselte ständig, also wurde jede Zeile neu geloggt. Ab aaapp v4 wird das Array kopiert, und Meldungen eines fremden Listener-Typs werden ignoriert. Geloggt wird weiterhin nur eine Änderung.

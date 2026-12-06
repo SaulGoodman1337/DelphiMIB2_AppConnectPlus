@@ -71,6 +71,39 @@ Probe loggen nur Änderungen, das Nachsenden füllt das Log also nicht.
 
 GEM: `menu/menu-aanav-resend.patch` (Seite „AA Kombi-Pfeile Anzeige“ mit leave und resend).
 
+## Fahrt 03.12.: Nachlauf und falsche Kreisverkehr-Ausfahrt
+
+Auswertung: nav.log, gps.log, hmi-ext.log der Fahrt 03.12. (Variante RC45, Jar a17ef5f).
+
+**Nachlauf.** Das Radio selbst verzögert kaum. Zwischen dem Eintreffen einer AA-Meldung in nav.log
+und dem Schreiben ins Kombi liegen bei allen acht Manöverwechseln gleichbleibend 13,0 bis 13,2 s
+Uhrversatz der beiden Logs. Das ist der Startversatz der Logs, die Verarbeitung dauert also unter
+1 s (aanav fragt alle 250 ms ab). Der Nachlauf kommt von AA. Beispiel Rechtsabbiegen: Laut GPS
+dreht der Kurs bei 725,9 bis 727,9 s von 140° auf 197°, AA meldet bei 726,9 und 728,7 s noch „20 m“
+und erst bei 730,0 s „0 m“. AA liegt also 2 bis 3 s hinter der echten Position und meldet die
+Entfernung nur alle 1 bis 2 s in 10-m-Schritten. Nach dem Kreisverkehr (verlassen bei etwa 704 s)
+kam das nächste Manöver erst bei 711 s.
+
+Gegenmaßnahme `predict=1` (Standard): Zwischen zwei AA-Meldungen zieht aanav von der zuletzt
+gemeldeten Entfernung die gefahrene Strecke ab. Die Strecke ist GPS-Tempo aus gps.log mal
+(Alter der Meldung + `predict_lead_ms`, Standard 1000 ms), höchstens 6 s. Das Ergebnis wird unter
+1 km auf 10 m abgerundet, darüber auf 100 m, und fällt nie unter 0. Jede neue AA-Meldung startet die
+Rechnung neu. Die DSI-Geschwindigkeit ist auf diesem Auto nicht zugänglich, deshalb kommt das Tempo
+aus dem GPS-Log (Wert gilt 3 s). Ohne GPS-Log oder im Stand bleibt die AA-Entfernung unverändert.
+Hinweis: Das Kombi bekommt die Entfernung über die NAVSD-Formatierung (cnvDistance2KilometersExt).
+In probe sieht man darum Stufen von 20 m unter 1 km.
+
+**Falsche Ausfahrt.** AA schickte für den Kreisverkehr Typ 34 mit Ausfahrt 2 und **ohne Winkel**
+(nav.log 457,8 s). Die alte Schätzung „Ausfahrt × 90°“ machte daraus geradeaus. Laut GPS fuhr der
+Wagen aber mit Kurs 244° ein und mit Kurs 142° heraus, also nach links (−100°). Die 2. Ausfahrt war
+in diesem Kreisverkehr die linke. Die Ausfahrtnummer allein sagt nichts über die Richtung, das hängt
+von der Zahl und Lage der Arme ab. Neu mit `rb_guess=0` (Standard): Ohne Winkel zeigt das Kombi das
+neutrale Kreisverkehr-Symbol (mainElement 29 PREPARE_ROUNDABOUT, kein Pfeil), und `rb_text=1`
+setzt die Nummer vor den Straßennamen, also „2. Ausf. 54 Volmestraße“. Kommt ein Winkel, wird wie
+bisher die echte Richtung gezeigt. `rb_guess=1` stellt die alte Schätzung wieder her.
+
+GEM: `menu/menu-aanav-predict-rb.patch` (Seite „AA Kombi-Pfeile Anzeige“).
+
 ## Abbildung (Annahmen markiert)
 | AA 1.3 (Ereignis) | Kombi |
 |---|---|
