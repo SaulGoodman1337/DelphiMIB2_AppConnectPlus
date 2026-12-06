@@ -353,6 +353,13 @@ Radio hängen dann beide im Dongle-WLAN; die App verbindet gebunden an dieses WL
 keine Änderung nötig). Zu beobachten: Ruckeln im AA-Video (weniger Durchsatz als 5 GHz) und
 Bluetooth-Störungen (gleiches Band). Der Hotspot-Weg bleibt in der App als Alternative erhalten.
 
+**Befund 03.12.2026 20:18 (Radio im aa-proxy-WLAN, App findet es nicht):** `wlan.log` zeigt
+aaappd 3 läuft und `ip=10.0.0.18`, `NET 5.TXT` zeigt 7313/7315 im LISTEN, aber in der
+WLAN-Firewall steht nur die SSH-Regel (Port 22); vor dem OEM-Block „from ! 192.168.1.0/24“
+fehlen die Regeln für 7313/7315. Ursache: `wlan.sh` suchte pfctl nur in festen Pfaden, nicht
+im PATH (ssh-fw.sh nutzt `command -v pfctl`), und brach dann still ab. Behoben in wlan.sh
+(PATH zuerst, Fehler im Log, Regel nach dem Laden geprüft); braucht ein neues Karten-ZIP.
+
 ## VZE automatisch nur bei wachem Auto (CarGate)
 
 `VzeAutoService` startet und laeuft nur, solange das Auto wach ist: Auto-Radio per Bluetooth verbunden (nur bei
