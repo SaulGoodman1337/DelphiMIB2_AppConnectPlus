@@ -1,0 +1,139 @@
+# RC57-AA7B: Control-Kanal-Wrapper pro AA-Sitzung (Link/Flash ab Sitzung 2)
+
+Basis RC56-AA7A (alles von RC56 unverändert, auch guidduck/dpi/par/vim). Status: **gebaut, Emulator geprüft
+(emu_rc57 18, emu_rc42 50 angepasst, emu_rc20..56 wie bei RC56 grün), nicht am Radio.**
+AndroidAuto.RC57-AA7B sha256 `20993ee614791da5a81d9464c979f5fb739b5334c34fcb6793b2b5342b687a18` (563636 B),
+aa.bin sha256 `869a4c1ffee6fa56bb19e1a47e5500dd754ed217e6e9956aa0a95e5fa54da357`. Keine neue Aufrufstelle,
+keine neuen aa.cfg-Schlüssel.
+
+## Anlass
+Fahrt 05.12.2026 (`docs/fahrt-20261205-auswertung.md`): Flash über den App-Tunnel schlug fehl (Hook btx=8 brx=0,
+kein aalink.log), ab 17:05 kamen 2114x „Sending unexpected message on channel 0“, Handy-Akku (Typ 23) und
+U-Zeilen fehlten ab der zweiten AA-Sitzung.
+
+## Ursache (bewiesen aus den Zählern im aa6.log/aatrace.log)
+Der Controller (Steuerkanal 0) liegt im GalReceiver bei +0xd20. Der GalReceiver wird **pro AA-Sitzung neu
+gebaut** (im Log gal 0x1ce048 -> 0x1ce150), der Controller damit auch, mit der originalen Lib-vtable.
+RC31..RC56 setzten den vtable-Wrapper (`six_route`) aber nur **einmal pro Prozess** (erste Sitzung). Ab
+Sitzung 2 gingen 0x4d32/0x4d34 (App-Link), Typ 23 (Akku) und alle unbekannten Typen direkt an die Lib. Die
+Lib kennt sie nicht, antwortet -253 und der MessageRouter loggt „unexpected message on channel 0“. Der
+Tunnel-Hook schickt also (btx=8), das Radio antwortet nie (brx=0). Zusätzlich zeigte `s->ctl` beim Beenden
+auf den alten Controller (ByeBye las dort).
+
+## Was RC57 macht
+- `nav.c`: `nav_gal_start` ruft nach `six_gal` jetzt `six_ctl(c, gal)` bei **jedem** GalReceiver::start.
+- `six.c six_ctl`: Steht am Controller die Lib-vptr (lib+LIB_SIX_CTL_VPTR), wird sie auf die eigene
+  Kopie `ctl_vt` umgestellt, `s->ctl` aktualisiert, `ctl_n` hochgezählt und im aa6.log
+  `R ctl rewrap n=<Anzahl> gal=<adr> ctl=<adr>` geschrieben. Ist schon gewickelt (erste Sitzung über
+  six_gal), nur `s->ctl` setzen. Fremde vptr: nichts anfassen, `E ctl vptr=… (expected …)` loggen,
+  Wrapper für diese Sitzung aus (kein Absturzrisiko).
+- `link.c link_session` (nur mit link=1): aalink.log wird jetzt schon beim Sitzungsstart geöffnet und
+  bekommt `S session control wrapper=1 rewraps=<n>`. Damit sieht man auf der Karte sofort, ob der
+  Wrapper in jeder Sitzung saß, auch wenn die App nichts schickt. Die Lib-vtable bleibt unverändert.
+
+## Prüfen nach der Fahrt
+- aalink.log: pro AA-Sitzung eine `S session`-Zeile, ab Sitzung 2 `rewraps>=1`.
+- aa6.log: `R ctl rewrap n=1` bei der zweiten Sitzung, kein `E ctl vptr`.
+- Kein „Sending unexpected message on channel 0“ mehr im slog, Handy-Akku-Zeilen `B` auch ab Sitzung 2.
+- App-Flash/Tunnel: Hook zeigt brx>0.
+
+## Einstellungen
+Keine neuen. RC57 wird Standard, RC56 bleibt Fallback (gleiche aa.cfg).
+
+# RC56-AA7A: Navi-Ansage macht Musik nur leiser statt Pause (guidduck=)
+
+Basis RC55-AA6Z (alles von RC55 unverändert, auch dpi/par/vim). Status: **gebaut, Emulator geprüft
+(emu_rc56 13, emu_rc26 12, emu_rc27 10, emu_rc25 12, emu_rc37..54, radio/bt/gps alle grün), nicht am Radio.**
+AndroidAuto.RC56-AA7A sha256 `c0accecbbc179b3c4905b9bf43376ad4755791093ad5c2fa68fce8e0be7544c6`, aa.bin sha256 `3c615356…`. Keine neue Aufrufstelle.
+
+## Anlass
+Daniel (05.12.): „Lassen sich Navi-Ansagen mit Spotify mischen? Es nervt, dass Spotify immer stoppt“, auf
+Nachfrage: „Ja, Spotify wird gestoppt“ (also echte Pause). Analyse: `docs/analysis/navi-ansagen-spotify-mischen.md`.
+
+## Was RC56 macht
+- **Ansage-Erkennung:** Der Daten-Callback des Guidance-Sinks (vtable 0x175de4, seit RC25 `rx_guid_data`)
+  ruft zusätzlich `gd_mark`: Zeitstempel der letzten Ansage-Daten in `cfg_state.gd_last`. Jede neue Ansage
+  (erste Daten nach > 1,5 s Pause) steht im media.log als `G on n=<Nr> gap_ms~<Abstand>` und im
+  Ereignisring als `G`. Danach laufen rx_prio und der OEM-Callback 0x128b84 unverändert.
+- **guidduck=1:** Meldet VW AA während einer Ansage (Ansage-Daten in den letzten 2,5 s) einen Verlust (3)
+  oder kurzen Verlust (5), schickt `af_set` dem Handy stattdessen LOSS_TRANSIENT_CAN_DUCK (4). Android-Apps
+  (Spotify) spielen dann leiser weiter, statt zu pausieren. media.log zeigt das als `A focus=3 … sent=4`.
+  Außerhalb von Ansagen gilt unverändert afocus (RC26/RC27).
+- Grenze: Nimmt man genau während einer Ansage die Quelle weg (z. B. UKW antippen), läuft Spotify leise
+  weiter, bis VW wieder Fokus meldet. Selten, im Log an `sent=4` ohne folgendes GAIN erkennbar.
+
+## Umsetzung
+- `cfg.c`: Schlüssel `guidduck` (0/1) nach `par`, Felder `gd_last`, `gd_n` direkt nach `buf`;
+  `BUF_SIZE` 1476 → 1464, `struct cfg` bleibt 0x70c (static assert).
+- `crash.c`: `rx_guid_data` als eigener naked-Wrapper (gd_mark, rx_prio, dann bx 0x128b84).
+- `focus.c`: `gd_mark`, `gd_active`, Ducking-Zweig in `af_set`. Keine Division (Blob hat kein
+  __aeabi_uidiv), gap_ms ist `µs >> 10` (≈ ms).
+
+## Einstellungen
+aa.cfg (gesamttest, neue Funktion an): `guidduck=1`. GEM „AA Einstellungen > AA Audio und Logger“:
+„Navi-Ansage: Musik leiser statt Pause guidduck (RC56)“ aus/0/1 (`menu_rc56.py` auf menu.sh mit RC55-Stand).
+
+## Was am Radio zu prüfen ist
+1. Spotify an, Zielführung starten: bei jeder Ansage bleibt Spotify an (leiser oder kurz still), kein Pause-Symbol.
+2. media.log: pro Ansage `G on n=..`; wenn VW dabei Fokus meldet, `A vw=3 …` und `A focus=3 … sent=4`.
+3. Pausiert Spotify trotzdem und steht **keine** `A vw=`-Zeile neben der `G`-Zeile, kommt die Pause nicht
+   vom Radio-Fokus → Logs schicken (dann Handy-Seite/Spotify-Einstellung prüfen).
+
+Bauen: `sh build_blob.sh`, dann `python3 build_rc56.py AndroidAuto.RC19-ZeroCopy <Ordner>`.
+Test: `python3 emu_rc56.py <AndroidAuto.RC56-AA7A> libautoreceiver.so.1`.
+
+---
+
+# RC55-AA6Z: Tastatur-Fix per Pixel-Seitenverhältnis (par=) + dpi 130
+
+Basis RC54-AA6Y (alles von RC54 unverändert, auch vim=). Neu: Schlüssel `par=` in `cfg.c`. Keine neue
+Aufrufstelle, kein neuer Thread, kein neuer Zustand. Status: **gebaut, statisch geprüft, nicht am Radio.**
+
+## Anlass
+Daniel (05.12.): Tastatur bei dpi 110 zu schmal, dpi 130 allein macht AA zu groß. „Fix das dpi Problem
+irgendwie“, „Bau direkt was“. Ursache und Rechnung: `docs/aa-tastatur-skalierung.md`.
+
+Kurz: Gboard nimmt ab smallest width 600 dp sein Tablet-Layout (schmaler Tastenblock). Die Höhe in dp ist
+480 × 160 / dpi. Sie muss unter 600 dp, also dpi > 128. Ohne Verzerrung bedeutet das zwangsläufig
+„alles so groß wie dpi 130“, weil das Panel nur 480 Pixel hoch ist. RC55 entkoppelt Breite und Höhe:
+
+- `dpi=130`: Höhe 591 dp, Gboard nimmt das Telefon-Layout über die volle Breite.
+- `par=11800` (pixelAspectRatioE4): Das Handy rechnet mit Pixeln, die 1,18-mal so breit wie hoch sind, und
+  legt deshalb waagerecht 1,18-mal mehr dp an. Die Breite liegt bei etwa 1160 dp wie heute bei dpi 110.
+  Folge: Elemente sind so breit wie bei dpi 110 und nur in der Höhe ca. 18 % größer (Schrift etwas schmaler).
+
+## Umsetzung
+`cfg_video` (Hook auf `VideoSink::addSupportedConfiguration`, Aufruf 0x125010) bekommt das OEM-Argument
+`aspect` schon übergeben. Der OEM-Code setzt es fest auf 10000 (`movw r3, #0x2710` bei 0x124fa4,
+Stack-Argument `[sp+0xc]`). RC55 ersetzt es durch `par`, wenn der Schlüssel gesetzt ist (5000..20000).
+
+- `K_PAR` ist der letzte Zahlen-Schlüssel vor `K_STR0`, „par“ steht in `keys[]` direkt nach „vim“.
+- `BUF_SIZE` 1480 → 1476, damit `struct cfg` gleich groß bleibt (0x70c). Geprüft: `offsetof(vim)` = 0x6d0
+  in RC54 und RC55.
+- Disassembly `cfg_video` (aa.bin sha 1cc22545): `ldr r0,[r0,#0xcc]` (= num[50] = K_PAR), `cmp r0,#0`,
+  `movne r4,r0`, `str r4,[sp,#0xc]` → 4. Stack-Argument von addSupportedConfiguration = aspect.
+
+## Einstellungen
+aa.cfg (gesamttest-Standard, neue Funktion an): `dpi=130`, `par=11800`.
+GEM „AA Einstellungen > AA Bild und Leistung“: DPI (neu auch 125/135), „Pixel-Seitenverhaeltnis par“
+(8500, 10000, 10900, 11800, Standard = aus) und „Tastatur breit setzen (RC55: dpi 130, par 11800)“.
+Zurück zum alten Bild: DPI 110 und par „Standard“ (oder `menu.sh kbd off`).
+
+## Was am Radio zu prüfen ist
+1. Maps-Suche öffnen: keine Taste „Tastatur ausblenden“, keine `!`/`?`-Tasten, Tasten über die volle Breite.
+2. Kreise (Profilbild, runde Knöpfe) rund? Wenn alles **breiter** gezogen statt schmaler aussieht, legt das
+   Handy par andersherum aus → par 8500 probieren.
+3. Touch trifft (Tasten am linken/rechten Rand antippen). Das Handy rechnet par selbst in die Touch-Umrechnung
+   ein (DHU-Option `pixelaspectratio`); am Radio ändert sich an Touch nichts.
+4. Wirkt par gar nicht (Bild wie bei dpi 130 ohne par), ignoriert das Handy das Feld. Dann bleibt nur
+   dpi 125-130 als Kompromiss.
+
+## Build
+`sh build_blob.sh` (aa.bin sha 1cc22545f90b3a0d3d723f2acb6b3d6eecaa3a10953951e5cfa4174e19e5cf1e), dann
+`python3 build_rc55.py AndroidAuto.RC19-ZeroCopy <out>` → AndroidAuto.RC55-AA6Z
+sha 9bb01e0ed2ccff1c747e5c59c253a8a04d81ca9eafe193dc370c2c65d759ab54, 562676 Byte.
+GEM: `python3 menu_rc55.py menu.sh` nach menu_rc54.py.
+
+AP-Schutz: keine Systemdatei berührt. Wie alle RCs läuft die Variante aus `mods/bin/aa` per Overlay.
+Emulator-Suite nicht gelaufen (libautoreceiver.so.1 lag in diesem Container nicht vor). Die Änderung
+betrifft nur einen Wert in einem schon gehookten Aufruf.

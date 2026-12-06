@@ -179,23 +179,143 @@ static void catch_sigs(void)
     sigaction(SIGHUP, &sa, NULL);
 }
 
-/* nur lesen: WBS-Status alle 1 s, jede Aenderung ins Log */
+/* ---- Diagnose ohne Debugger (2026-12-05 abends, "kein Ton beim Telefonieren") ----
+ * PS_PHN_Audio.cpp: der SCO-Aufbau-Handler 0x33f048 ruft PS_GEMDiag_updateWBSActive(Byte 20)
+ * und setAudioConnected(addr, 1) (0x33e350); der Abbau-Handler 0x33f08c setzt WBS=0 und
+ * setAudioConnected(addr, 0). setAudioConnected legt den Zustand pro HFP-Instanz in der
+ * std::map<u8 Instanz, u8 verbunden> bei 0x004fc418 ab (operator[] 0x33f518). Dinkum-Layout:
+ * map+4 = Kopf (gleichzeitig nil), Knoten: +0 links, +4 Eltern, +8 rechts, +0xc Schluessel,
+ * +0xd Wert. Gelesen wird nur ueber /proc/<pid>/as (O_RDONLY), kein Halt, kein Breakpoint.
+ * Damit sieht der Monitor JEDES SCO (auch Schmalband/CVSD, dort bleibt WBS=0) mit ms-Zeit. */
+#define AUDIO_MAP  0x004fc418u
+#define POLL_MS    100
+
+static unsigned long long now_ms(void)
+{
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (unsigned long long)t.tv_sec * 1000u + (unsigned long long)(t.tv_nsec / 1000000);
+}
+
+static void stamp_ms(const char *what)
+{
+    struct timespec t;
+    struct tm *tm;
+    time_t s;
+    char b[32];
+    clock_gettime(CLOCK_REALTIME, &t);
+    s = t.tv_sec;
+    tm = localtime(&s);
+    strftime(b, sizeof b, "%Y-%m-%d %H:%M:%S", tm);
+    printf("%s.%03ld [btaudio] %s\n", b, t.tv_nsec / 1000000, what);
+    fflush(stdout);
+}
+
+/* SCO-Zustand je Instanz 0/1 (-1 = nicht in der map). 0 = ok, -1 = Lesefehler/kaputt */
+static int audio_state(int fd, int st[2])
+{
+    unsigned head, node, stack[8], n = 0, w[4], guard = 0;
+    st[0] = st[1] = -1;
+    if (rd(fd, AUDIO_MAP + 4, &head, 4) || head == 0) return -1;
+    if (rd(fd, head + 4, &node, 4)) return -1;        /* Wurzel = head->parent */
+    /* in-order ueber hoechstens 8 Knoten (es gibt 1-2 Instanzen) */
+    while ((node != head && node != 0) || n) {
+        if (++guard > 32) return -1;
+        if (node != head && node != 0) {
+            if (n >= 8) return -1;
+            stack[n++] = node;
+            if (rd(fd, node, &node, 4)) return -1;
+            continue;
+        }
+        node = stack[--n];
+        if (rd(fd, node, w, 16)) return -1;
+        {
+            unsigned key = w[3] & 0xff, val = (w[3] >> 8) & 0xff;
+            if (key < 2) st[key] = (int)val;
+        }
+        node = w[2];
+    }
+    return 0;
+}
+
+/* nach jedem SCO-Abbau: DTS-Trace-Puffer (Shared Memory der OEM-Trace-Bibliothek, enthaelt
+ * PhoneServer-Meldungen wie "setAudioConnected", "SCO activity without HFP connection")
+ * als Rohabzug auf die Karte. Nur lesen, hoechstens DTS_MAX Abzuege pro Lauf. */
+#define DTS_MAX 6
+static int dts_dumps;
+
+static void dts_dump(const char *why)
+{
+    const char *dir = getenv("BTAUDIO_DTS");
+    DIR *d;
+    struct dirent *e;
+    char m[192];
+    int files = 0;
+    long total = 0;
+    if (!dir || !*dir || dts_dumps >= DTS_MAX) return;
+    if (!(d = opendir("/dev/shmem"))) { stamp_ms("DTS: /dev/shmem nicht lesbar"); return; }
+    dts_dumps++;
+    while ((e = readdir(d)) != NULL) {
+        char src[96], dst[192], buf[4096];
+        int in, out;
+        ssize_t k;
+        if (strncmp(e->d_name, "DTS_", 4) != 0) continue;
+        snprintf(src, sizeof src, "/dev/shmem/%s", e->d_name);
+        snprintf(dst, sizeof dst, "%s/%02d-%s-%s.bin", dir, dts_dumps, why, e->d_name);
+        if ((in = open(src, O_RDONLY)) < 0) continue;
+        if ((out = open(dst, O_WRONLY | O_CREAT | O_TRUNC, 0644)) < 0) { close(in); continue; }
+        while ((k = read(in, buf, sizeof buf)) > 0 && total < (8L << 20)) {
+            if (write(out, buf, k) != k) break;
+            total += k;
+        }
+        close(out);
+        close(in);
+        files++;
+    }
+    closedir(d);
+    snprintf(m, sizeof m, "DTS: Abzug %d (%s) %d Dateien %ld Byte -> %s", dts_dumps, why, files, total, dir);
+    stamp_ms(m);
+}
+
+/* nur lesen: alle 100 ms WBS-Flag und SCO je Instanz; jede Aenderung mit ms-Zeit ins Log */
 static int mon(int fd)
 {
-    int last = -2, v;
-    char m[128];
-    stamp("Monitor: WBS-Status (GEM Telephone/WBS activity) wird alle 1 s gelesen");
+    int lastw = -2, v, st[2], last[2] = { -2, -2 }, i, maperr = 0;
+    unsigned long long up[2] = { 0, 0 }, t;
+    char m[160];
+    stamp_ms("Monitor v2: alle 100 ms WBS-Flag 0x503154 und SCO je HFP-Instanz (map 0x4fc418), nur lesend");
     while (!quit) {
-        if (wbs_flag(fd, &v)) { stamp("Monitor: PhoneServer nicht mehr lesbar - Ende"); return 6; }
-        if (v != last) {
+        if (wbs_flag(fd, &v)) { stamp_ms("Monitor: PhoneServer nicht mehr lesbar - Ende"); return 6; }
+        t = now_ms();
+        if (audio_state(fd, st)) {
+            if (!maperr++) stamp_ms("Monitor: SCO-map nicht lesbar (nur WBS-Flag)");
+            st[0] = st[1] = -1;
+        }
+        for (i = 0; i < 2; i++) {
+            if (st[i] == last[i]) continue;
+            if (st[i] == 1) {
+                up[i] = t;
+                snprintf(m, sizeof m, "SCO inst=%d AUF  WBS=%d (%s)", i, v, v == 1 ? "Breitband mSBC 16 kHz" : "Schmalband CVSD 8 kHz");
+                stamp_ms(m);
+            } else if (last[i] == 1) {
+                snprintf(m, sizeof m, "SCO inst=%d AB   nach %llu ms", i, up[i] ? t - up[i] : 0ULL);
+                stamp_ms(m);
+                dts_dump(i ? "sco1ab" : "sco0ab");
+            } else if (last[i] != -2) {
+                snprintf(m, sizeof m, "SCO inst=%d Zustand %d", i, st[i]);
+                stamp_ms(m);
+            }
+            last[i] = st[i];
+        }
+        if (v != lastw) {
             snprintf(m, sizeof m, "WBS aktiv=%d%s", v,
                      v == 1 ? "  -> Gespraech in BREITBAND (mSBC 16 kHz)" :
-                     last == 1 ? "  -> Gespraech beendet / Schmalband" :
-                     last == -2 ? "  (Startwert)" : "  -> Schmalband (CVSD 8 kHz) oder kein Gespraech");
-            stamp(m);
-            last = v;
+                     lastw == 1 ? "  -> Gespraech beendet / Schmalband" :
+                     lastw == -2 ? "  (Startwert)" : "  -> Schmalband (CVSD 8 kHz) oder kein Gespraech");
+            stamp_ms(m);
+            lastw = v;
         }
-        sleep(1);
+        usleep(POLL_MS * 1000);
     }
     return 0;
 }
@@ -365,6 +485,11 @@ int main(int argc, char **argv)
         if (fd < 0) { printf("FEHLER open %s: %s\n", p, strerror(errno)); return 2; }
         return report(fd, pid);
     }
+    if (strcmp(cmd, "dts") == 0) {          /* Abzug von Hand (GEM) */
+        dts_dumps = 0;
+        dts_dump("hand");
+        return 0;
+    }
     if (strcmp(cmd, "mon") == 0) {
         fd = open(p, O_RDONLY);
         if (fd < 0) { printf("FEHLER open %s: %s\n", p, strerror(errno)); return 2; }
@@ -397,6 +522,6 @@ int main(int argc, char **argv)
         return rc;
     }
 #endif
-    printf("btaudio status|mon|hook\n");
+    printf("btaudio status|mon|dts|hook\n");
     return 1;
 }
