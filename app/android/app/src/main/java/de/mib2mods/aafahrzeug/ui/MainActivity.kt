@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import de.mib2mods.aafahrzeug.core.Prefs
+import de.mib2mods.aafahrzeug.update.UpdateCheck
 
 /**
  * Handy-App: vier Bereiche unten (Start, Pakete, Dashboard, Werkzeuge).
@@ -52,6 +53,8 @@ class MainActivity : ComponentActivity() {
         askPermissions()
         de.mib2mods.aafahrzeug.vze.VzeAutoService.start(this, "App geöffnet")
         val startTab = intent.getIntExtra("tab", 0)
+        // Update-Pruefung beim App-Start (nur Kaltstart, nicht bei Drehen o. ae.)
+        if (savedInstanceState == null) UpdateCheck.checkApp()
         setContent {
             AppTheme(dynamic = Prefs.sp.getBoolean("dynamic_color", false)) {
                 var tab by rememberSaveable { mutableIntStateOf(startTab) }
@@ -66,6 +69,7 @@ class MainActivity : ComponentActivity() {
                     },
                 ) { pad ->
                     Box(Modifier.fillMaxSize().padding(pad)) {
+                        UpdateDialog(onSd = { tab = 1 })
                         AnimatedContent(tab, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "tab") { t ->
                             when (t) {
                                 0 -> HomeTab(onOpenPackages = { tab = 1 })
@@ -78,6 +82,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        UpdateCheck.foreground = true
+    }
+
+    override fun onStop() {
+        UpdateCheck.foreground = false
+        super.onStop()
     }
 
     private fun askPermissions() {

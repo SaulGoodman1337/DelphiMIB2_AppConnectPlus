@@ -89,6 +89,10 @@ jobs:
         run: |
           set -eu
           out=$(cat "$RUNNER_TEMP/karte.path")
+          # Release-Tag in VERSION.txt: die App vergleicht ihn beim Tunnel-Aufbau mit dem neuesten
+          # sd-Release und fragt nach einem Update (UpdateCheck/UpdateLogic). Erste Zeile bleibt Freitext.
+          sed -i '/^Release:/d' "$out/VERSION.txt"
+          printf 'Release: %s\n' "${{ github.event.inputs.tag }}" >> "$out/VERSION.txt"
           cd "$out" && find . -type f ! -name SHA256SUMS.txt -exec sha256sum {} + > SHA256SUMS.txt
           zipname="$RUNNER_TEMP/mib2-sd-${{ github.event.inputs.tag }}.zip"
           cd "$out" && zip -qr "$zipname" .

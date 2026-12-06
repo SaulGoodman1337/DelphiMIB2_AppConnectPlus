@@ -67,6 +67,7 @@ import de.mib2mods.aafahrzeug.tools.RadioTools
 import de.mib2mods.aafahrzeug.update.AppUpdater
 import de.mib2mods.aafahrzeug.update.Release
 import de.mib2mods.aafahrzeug.update.Releases
+import de.mib2mods.aafahrzeug.update.UpdateCheck
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -93,12 +94,14 @@ fun PackagesTab() {
     var showTest by remember { mutableStateOf(Prefs.showTest) }
     var autoReboot by remember { mutableStateOf(Prefs.autoReboot) }
     var appProgress by remember { mutableStateOf(-1) }
+    var autoApp by remember { mutableStateOf(Prefs.updateCheckApp) }
+    var autoSd by remember { mutableStateOf(Prefs.updateCheckSd) }
 
     fun load() {
         loading = true
         scope.launch {
             try {
-                releases = withContext(Dispatchers.IO) { Releases.fetch() }
+                releases = withContext(Dispatchers.IO) { UpdateCheck.releases(force = true) }
                 error = null
             } catch (e: Exception) {
                 error = "Releases nicht abrufbar: ${e.message}"
@@ -176,7 +179,7 @@ fun PackagesTab() {
         val sd = releases.orEmpty().filter { it.isSd && (showTest || it.channel != "test") }
         if (releases != null && sd.isEmpty()) item { Hint("Noch keine SD-Pakete als Release veröffentlicht (Tag sd-…).") }
         items(sd, key = { it.tag }) { r ->
-            ReleaseCard(r, enabled = !fp.running) { confirm = "„${r.name}“ (${mb(r.size)}) laden und aufs Radio übertragen?" to { FlashService.fromRelease(ctx, r.downloadUrl, r.name) } }
+            ReleaseCard(r, enabled = !fp.running) { confirm = "„${r.name}“ (${mb(r.size)}) laden und aufs Radio übertragen?" to { UpdateCheck.markFlashed(r.tag); FlashService.fromRelease(ctx, r.downloadUrl, r.name) } }
         }
         item {
             OutlinedButton(onClick = { pick.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }, enabled = !fp.running, modifier = Modifier.fillMaxWidth()) {
@@ -201,6 +204,15 @@ fun PackagesTab() {
                         }, enabled = appProgress < 0) { Text("Herunterladen und installieren") }
                     }
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Beim App-Start auf Updates prüfen", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Switch(autoApp, { autoApp = it; Prefs.updateCheckApp = it })
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Bei Verbindung zum Radio SD-Image prüfen", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Switch(autoSd, { autoSd = it; Prefs.updateCheckSd = it })
+                }
+                Hint("Übersprungene Versionen werden nicht mehr angeboten, neuere schon.")
             }
         }
     }

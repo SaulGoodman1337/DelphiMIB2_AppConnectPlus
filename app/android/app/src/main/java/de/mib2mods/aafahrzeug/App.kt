@@ -30,6 +30,7 @@ class App : Application() {
         ObdSource.init(this)
         de.mib2mods.aafahrzeug.vze.VzeMx.init(this)
         FlashService.channel(this)
+        de.mib2mods.aafahrzeug.update.UpdateCheck.channel(this)
         LinkManager.init(this)
         ReverseBridge.get()   // Port 9998 sofort oeffnen: der Dongle verbindet sich von sich aus zum Handy
         AppLog.log("AppConnect+ ${BuildConfig.VERSION_NAME} gestartet")

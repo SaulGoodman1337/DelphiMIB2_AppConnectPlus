@@ -143,4 +143,19 @@ object Prefs {
     var vzeAutoCheck: Boolean
         get() = sp.getBoolean("vze_autochk", true)
         set(v) = sp.edit().putBoolean("vze_autochk", v).apply()
+
+    /** Automatische Update-Pruefung beim App-Start (App) bzw. beim Tunnel-Aufbau (SD-Image). Standard an. */
+    var updateCheckApp: Boolean
+        get() = sp.getBoolean("upd_app", true)
+        set(v) = sp.edit().putBoolean("upd_app", v).apply()
+    var updateCheckSd: Boolean
+        get() = sp.getBoolean("upd_sd", true)
+        set(v) = sp.edit().putBoolean("upd_sd", v).apply()
+    /** Vom Nutzer uebersprungene Versionen (App-Version bzw. SD-Tag), werden nicht mehr angeboten. */
+    var updateSkipApp: String
+        get() = sp.getString("upd_skip_app", "") ?: ""
+        set(v) = sp.edit().putString("upd_skip_app", v).apply()
+    var updateSkipSd: String
+        get() = sp.getString("upd_skip_sd", "") ?: ""
+        set(v) = sp.edit().putString("upd_skip_sd", v).apply()
 }

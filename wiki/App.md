@@ -22,6 +22,14 @@ Ausführliche Beschreibung mit Begründungen und Prüfplan: [`app/android/README
 - Während des Flashs ruhen Statusfrage und Werteabruf, damit die Bandbreite dem Upload gehört.
 - `delphi.sh` v2 auf dem Radio legt das neue Paket an und fällt bei einer Reboot-Schleife auf den alten Stand zurück.
 - Releases-Quelle: `sd-<name>-<datum>` (SD-Paket) und `app-v<version>` (APK). Die App fragt die GitHub-API beim Öffnen der Paketseite und auf Knopfdruck.
+- **Automatische Update-Prüfung (seit 06.12.2026, ab der nächsten APK):**
+  - *App:* Bei jedem Kaltstart fragt die App im Hintergrund den neuesten Tag `app-v…` ab. Ist er neuer als die installierte Version, kommt ein Dialog mit „Jetzt aktualisieren“ (APK laden, Android-Installer), „Später“ (beim nächsten Start wieder fragen) und „Diese Version überspringen“.
+  - *SD-Image:* Steht der Tunnel zum Radio zum ersten Mal in einer AA-Sitzung, liest die App `VERSION.txt` der Karte (macht sie ohnehin) und vergleicht die Zeile `Release: <tag>` mit dem neuesten `sd-…`-Release. Den Kanal bestimmt der Schalter „Test“ auf der Paketseite. Bei neuerem Image: Dialog (App offen) oder Benachrichtigung (App im Hintergrund). „Jetzt übertragen“ startet den normalen Flash (Download über Mobilfunk, Upload nach `aaflash/`, Aktivierung beim nächsten Radiostart mit Rückfall).
+  - Karten ohne `Release:`-Zeile (alle Bauten bis rc59) gelten als „Stand unbekannt“: Das neueste Image wird einmal angeboten. Mit „Überspringen“ ist Ruhe bis zum nächsten neueren Release.
+  - Ist die Karte neuer als alles in der gefilterten Liste (z. B. Test-Image bei ausgeschaltetem Test-Kanal), wird nie ein älteres Image angeboten (Vergleich über das Datum `yyyyMMdd` am Tag-Ende).
+  - Ein per App übertragenes Image wird 12 Stunden lang nicht erneut angeboten (die Karte zeigt den neuen Stand erst nach dem Radio-Neustart).
+  - Offline oder bei Fehlern passiert nichts außer einer Logzeile (`Update-Prüfung …` in debug.log). Die Prüfung läuft auf einem eigenen Hintergrund-Scope, Statusfrage und Werteabruf zum Radio warten nicht darauf. GitHub-API: 10 Minuten Cache, also weit unter 60 Abrufen pro Stunde.
+  - Beide Prüfungen sind auf der Paketseite unter „App-Update“ abschaltbar (Standard an). Code: `update/UpdateCheck.kt`, `update/UpdateLogic.java` (Hosttest `UpdateLogicTest`), `ui/UpdateDialog.kt`.
 
 ### Fahrzeugwerte und Datenquellen
 - Radio: `values.txt` der HMI-Komponente aaapp, `aa_car`, `aa_battery` (Akku des Handys).
