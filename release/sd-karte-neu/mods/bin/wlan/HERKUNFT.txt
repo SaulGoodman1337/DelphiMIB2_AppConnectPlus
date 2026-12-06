@@ -1,0 +1,3 @@
+aaappd (ARM-ELF, sha256 938793a3...) ist das Binary aus SaulGoodman1337/DelphiMIB2_AppConnectPlus,
+Branch claude/project-thread-04g8tp, app/radio/aaappd/sd/mods/bin/wlan/ (Commit ab7837b).
+Quelle und Build dort. Auf der Karte liegt es neben wlan.sh.

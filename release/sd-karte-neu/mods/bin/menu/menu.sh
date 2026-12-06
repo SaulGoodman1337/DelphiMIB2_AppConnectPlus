@@ -19,10 +19,14 @@
 #   menu.sh nav dir_cw 0|1         Pfeilrichtung im Kombi spiegeln
 #   menu.sh nav leave 0|1          nach Zielfuehrungsende Navi-Seite im Kombi verlassen (Test)
 #   menu.sh nav resend 0|1         Kombi-Pfeil alle 3 s erneut senden (sonst nur bei Aenderung)
+#   menu.sh nav predict 0|1        Entfernung zwischen AA-Meldungen mit GPS-Tempo herunterzaehlen
+#   menu.sh nav rb_guess 0|1       Kreisverkehr ohne Winkel: 0 neutrales Symbol + Ausfahrtnummer, 1 Richtung raten
 #   menu.sh nav dest 0|1           Entfernung/Restzeit zum Ziel im Kombi (AA 1.7)
 #   menu.sh nav force_rg 0|1       Kombi-Zielfuehrung "aktiv" melden ohne Navi-Kartendaten (sonst Kompass)
-#   menu.sh wlanign on|off|status  WLAN ohne Zuendung (mods/wlanign, Schalter WLAN_NO_IGNITION)
-#   menu.sh btwb on|off|status     Bluetooth-Telefonie Breitband WBS/mSBC (mods/bin/btaudio, Schalter BT_WIDEBAND)
+#   menu.sh wlanign on|off|status  WLAN ohne Zuendung (mods/bin/wlanign, Schalter WLAN_NO_IGNITION)
+#   menu.sh nettest status         Durchsatz-Messung (mods/bin/nettest, Schalter NET_TEST)
+#   menu.sh therm                  Chiptemperatur + Drosselschwellen + Ende therm.log (mods/bin/therm, Schalter THERM_LOG)
+#   menu.sh btwb status|dts         Bluetooth-Telefonie: Breitband ab Werk, Monitor (btaudio v2), dts = Telefon-Trace sichern
 #   menu.sh car show 0|1|2         Fahrzeugwerte in der MFA (mods/config/aacar.cfg): aus|immer|abwechselnd
 #   menu.sh car test 0|1|2         MFA-Testbild: aus|Lineal|Zeichentest
 #   menu.sh car log 0|1            Fahrzeugwerte-Logger (mods/log/aacar.log)
@@ -34,9 +38,8 @@
 #   menu.sh app status|rdk 0|1     Status der Bruecke / Reifendruck-SET aus der App erlauben (mods/aaapp.cfg)
 #   menu.sh app pan 0|1            Verbindung zur App: 1 = Bluetooth-PAN (Handy-Tethering), 0 = nur WLAN
 #   menu.sh app cmd pan_connect|bt_info   Befehl an die hmi-ext-Komponente aaapp (Antwort im GEM)
-#   menu.sh app patch check|apply|undo    PAN-Patch im RAM des PhoneServer (check = nur lesen + probe)
-#   menu.sh app pan_patch 0|1      PAN-Patch automatisch beim Start (mods/aaapp.cfg, Standard 0)
 #   menu.sh keys rule <T:K> on|off einzelne Regel in mods/config/aakeys.cfg an/aus (z. B. 4:50, *:1)
+#   menu.sh keys long 0|1          1 = langer Druck auf eine umbelegte Taste = Original-VW-Funktion
 #   menu.sh hmilat start [sek] [notiz] | result | dauer   Touch-/HMI-Latenz messen (mods/bin/hmilat, nur lesend)
 #   menu.sh cp set|unset <k> [v]   CarPlay-Einstellung in mods/config/cp.cfg (fps video vsync buffers copy prio rxprio profile)
 #   menu.sh cp enable on|off       CarPlay-Mods (Schalter ENABLE_CP)
@@ -44,6 +47,7 @@
 #   menu.sh cp restart [force]     CarPlay neu starten (liest mods/bin/cp neu; force: auch mit iPhone)
 #   menu.sh cp status              CarPlay-Zustand
 #   menu.sh restart [force]        Android Auto neu starten (force: auch mit Telefon)
+#   menu.sh rvc show [s]|start|down|stop|status|set <k> <v>|test   Rueckfahrkamera dynamische Linien (mods/bin/rvcdyn, Stufe 2 nativ)
 #   menu.sh backup start fs0|voll  Full-Backup auf die Karte (mods/bin/backup, nur lesend): fs0 oder fs0 + eMMC
 #   menu.sh backup status|verify|list|check   Fortschritt, letztes Backup pruefen, Liste, Platz
 #   menu.sh reboot                 Radio jetzt neu starten (mods/bin/reboot/reboot.sh, VIPCmd tdev r 4)
@@ -200,7 +204,7 @@ key_min() {
     dpi|credits|fps|make|model|hu_make|hu_model) echo 8 ;;
     profile) echo 9 ;; navtrace) echo 10 ;; phonetrace) echo 11 ;;
     copy) echo 16 ;; vsync|buffers|prio) echo 17 ;; media) echo 20 ;; rxprio) echo 25 ;; afocus) echo 26 ;; gps) echo 28 ;; bt) echo 29 ;;
-    touch|touch_to|ui|ui_l|ui_t|ui_r|ui_b|ui_theme|ui_hide|myou|guid48|bye) echo 31 ;; radio) echo 32 ;; cmedia) echo 33 ;; huui) echo 35 ;; trace) echo 36 ;; vr_media|ping_to|fuel|car_name) echo 37 ;; gps_lead|gps_rate|phone_gps|nav_back) echo 38 ;; compass|call_avail|sdu|ui_upd) echo 39 ;; car) echo 41 ;; link) echo 42 ;; logbuf|cpu) echo 45 ;;
+    touch|touch_to|ui|ui_l|ui_t|ui_r|ui_b|ui_theme|ui_hide|myou|guid48|bye) echo 31 ;; radio) echo 32 ;; cmedia) echo 33 ;; huui) echo 35 ;; trace) echo 36 ;; vr_media|ping_to|fuel|car_name) echo 37 ;; gps_lead|gps_rate|phone_gps|nav_back) echo 38 ;; compass|call_avail|sdu|ui_upd) echo 39 ;; car) echo 41 ;; link) echo 42 ;; logbuf|cpu) echo 45 ;; jitter) echo 47 ;; pace) echo 50 ;; vim) echo 54 ;; par) echo 55 ;; guidduck) echo 56 ;;
     *) echo 0 ;;
     esac
 }
@@ -313,7 +317,7 @@ allowed() {
     afocus=[0-3]) return 0 ;;
     gps=[01]) return 0 ;;                         # GPS-Logger (ab RC28)
     bt=[01]) return 0 ;;                          # BT-/Kanal-Logger (ab RC29)
-    touch=[012]|ui=[01]|guid48=[01]|bye=[01]|radio=[012]|cmedia=[01]|huui=[012]|trace=[01]|vr_media=[01]|phone_gps=[012]|nav_back=[012]|compass=[01]|call_avail=[01]|sdu=[01]|ui_upd=[01]|car=[01]|link=[01]|logbuf=[01]|cpu=[012]|gps_rate=[0-9]|gps_rate=10|gps_lead=0|gps_lead=[1-9][0-9][0-9]|gps_lead=1[0-9][0-9][0-9]|gps_lead=2000|fuel=[0-9]|fuel=1[0-2]|ping_to=0|ping_to=[1-9][0-9][0-9][0-9]|ping_to=[12][0-9][0-9][0-9][0-9]|ping_to=30000|ui_theme=[012]|ui_hide=[0-7]|myou=[023]) return 0 ;;   # AA 6.x (ab RC31)
+    touch=[012]|ui=[01]|guid48=[01]|bye=[01]|radio=[01234]|cmedia=[01]|huui=[012]|trace=[01]|vr_media=[01]|phone_gps=[012]|nav_back=[012]|compass=[01]|call_avail=[01]|sdu=[01]|ui_upd=[01]|car=[01]|link=[01]|logbuf=[01]|cpu=[012]|jitter=[01]|pace=0|pace=[2-9][0-9]|pace=1[0-4][0-9]|pace=150|vim=[0123]|guidduck=[01]|par=[5-9][0-9][0-9][0-9]|par=1[0-9][0-9][0-9][0-9]|par=20000|gps_rate=[0-9]|gps_rate=10|gps_lead=0|gps_lead=[1-9][0-9][0-9]|gps_lead=1[0-9][0-9][0-9]|gps_lead=2000|fuel=[0-9]|fuel=1[0-2]|ping_to=0|ping_to=[1-9][0-9][0-9][0-9]|ping_to=[12][0-9][0-9][0-9][0-9]|ping_to=30000|ui_theme=[012]|ui_hide=[0-7]|myou=[023]) return 0 ;;   # AA 6.x (ab RC31)
     touch_to=[3-9][0-9][0-9]|touch_to=[1-9][0-9][0-9][0-9]|touch_to=10000) return 0 ;;
     ui_[ltrb]=[0-9]|ui_[ltrb]=[1-9][0-9]|ui_[ltrb]=1[0-9][0-9]|ui_[ltrb]=2[0-3][0-9]|ui_[ltrb]=240) return 0 ;;
     profile=[01]|phonetrace=[01]|media=[01]|navtrace=[012]) return 0 ;;
@@ -339,7 +343,7 @@ do_set() {
 }
 
 do_unset() {
-    case "$1" in dpi|credits|fps|copy|vsync|buffers|prio|rxprio|afocus|gps|bt|touch|touch_to|ui|ui_l|ui_t|ui_r|ui_b|ui_theme|ui_hide|myou|guid48|bye|radio|cmedia|huui|trace|vr_media|ping_to|fuel|gps_lead|gps_rate|phone_gps|nav_back|compass|call_avail|sdu|ui_upd|car|link|logbuf|cpu|profile|navtrace|phonetrace|media) ;;
+    case "$1" in dpi|credits|fps|copy|vsync|buffers|prio|rxprio|afocus|gps|bt|touch|touch_to|ui|ui_l|ui_t|ui_r|ui_b|ui_theme|ui_hide|myou|guid48|bye|radio|cmedia|huui|trace|vr_media|ping_to|fuel|gps_lead|gps_rate|phone_gps|nav_back|compass|call_avail|sdu|ui_upd|car|link|logbuf|cpu|jitter|pace|vim|par|guidduck|profile|navtrace|phonetrace|media) ;;
     *) say "FEHLER: $1 nicht erlaubt"; return 1 ;; esac
     cfg_edit "$1" "" unset && say "aa.cfg: $1 auskommentiert (eingebauter Standard)"
 }
@@ -385,6 +389,14 @@ do_proto() {
         case "$1" in 61|62) say "HINWEIS: $PV ist eine Testoption (Standard bleibt aus). Wirkt nach Neustart von Android Auto." ;; esac
         return 0 ;;
     *) say "FEHLER: proto off|6|7|61"; return 1 ;;
+    esac
+}
+
+do_kbd() {  # RC55 keyboard preset
+    case "$1" in
+    on)  do_set dpi 130 && do_set par 11800 || return 1; say "Tastatur breit: dpi 130, par 11800 (wirkt ab RC55 nach Neustart)." ;;
+    off) do_set dpi 110 || return 1; do_unset par 2>/dev/null; say "Tastatur wie bisher: dpi 110, par aus." ;;
+    *) say "FEHLER: kbd on|off"; return 1 ;;
     esac
 }
 
@@ -440,6 +452,14 @@ do_switch() {
     HIDE_STATUS)
         sw_set HIDE_STATUS $W
         say "OEM-Statusbilder ausblenden: $W. Wirkt ab dem naechsten Radiostart." ;;
+    THERM_LOG)
+        [ -f $XBIN/therm/therm.sh ] || { say "FEHLER: mods/bin/therm fehlt auf der Karte"; return 1; }
+        sw_set THERM_LOG $W
+        say "Thermik-Logger (THERM_LOG): $W. Wirkt ab dem naechsten Radiostart (mods/log/therm.log); aus = endet innerhalb 5 s." ;;
+    HKP_HILFE)
+        [ -f $XBIN/therm/therm.sh ] || { say "FEHLER: mods/bin/therm fehlt auf der Karte"; return 1; }
+        sw_set HKP_HILFE $W
+        say "HKP-Befehlsliste beim Start (HKP_HILFE): $W. Einmal 'HKPCmd help', nur lesend (mods/log/hkp.log)." ;;
     HMI_LAT)
         [ -f $XBIN/hmilat/hmilat.sh ] || { say "FEHLER: mods/bin/hmilat fehlt auf der Karte"; return 1; }
         sw_set HMI_LAT $W
@@ -477,6 +497,14 @@ do_switch() {
         [ -f $XBIN/starter/install-starter.sh ] || { say "FEHLER: mods/bin/starter fehlt"; return 1; }
         sw_set INSTALL_STARTER $W; [ "$W" = on ] && sw_clean INSTALL_STARTER
         say "Starter-Installation/-Update: $W. Laeuft beim naechsten Radiostart (mit Hinweisbild)." ;;
+    WLAN_DIREKT)
+        [ -f $XBIN/wlan/wlan.sh ] || { say "FEHLER: mods/bin/wlan fehlt auf der Karte"; return 1; }
+        sw_set WLAN_DIREKT $W
+        say "WLAN-Direktverbindung zur App (WLAN_DIREKT): $W. Wirkt ab dem naechsten Radiostart (mods/log/wlan.log)." ;;
+    NET_TEST)
+        [ -f $XBIN/nettest/nettest.sh ] || { say "FEHLER: mods/bin/nettest fehlt auf der Karte"; return 1; }
+        sw_set NET_TEST $W
+        say "Durchsatz-Messung (NET_TEST): $W. Wirkt ab dem naechsten Radiostart (iperf-Server Port 5001, mods/log/nettest.log)." ;;
     *) say "FEHLER: Schalter $S nicht im Menue"; return 1 ;;
     esac
 }
@@ -505,6 +533,7 @@ do_log() {
     cp)    F=$M/log/cp-profile.log ;;
     cpstart) F=$M/log/cp-starter.log ;;
     app)   F=$RUN/aaapp/aaappd.log ;;
+    wlan)  F=$M/log/wlan.log ;;
     hmi)   F=$M/log/hmi-ext.log ;;
     backup) F=$M/log/backup.log ;;
     chipid) F=$M/log/chipid.log ;;
@@ -512,11 +541,12 @@ do_log() {
     gps)   F=$M/log/$(gps_logname) ;;
     bt)    F=$M/log/bt.log ;;
     aa6)   F=$M/log/$(logname aa6 aa6.log) ;;
+    aalink) F=$M/log/$(logname link aalink.log) ;;
     radio) F=$M/log/radio.log ;;
     cmedia) F=$M/log/cmedia.log ;;
     btpers) F=$M/log/btpers.log ;;
     btaudio) F=$M/log/btaudio.log ;;
-    *) echo "FEHLER: log crash|boot|menu|car|keys|cp|cpstart|app|hmi|backup|gps|bt|aa6|radio|cmedia|btpers|btaudio"; return 1 ;;
+    *) echo "FEHLER: log crash|boot|menu|car|keys|cp|cpstart|app|hmi|backup|gps|bt|aa6|aalink|radio|cmedia|btpers|btaudio"; return 1 ;;
     esac
     [ -f "$F" ] || { echo "$F gibt es (noch) nicht."; return 0; }
     echo "== $F ($(fsize $F) Bytes), letzte 60 Zeilen:"
@@ -582,7 +612,7 @@ NAVCFG_REL=config/aanav.cfg
 nav_get() { O=$CFG; CFG=$M/$NAVCFG_REL; cfg_get "$1"; CFG=$O; }
 do_nav() {
     need_card
-    case "$1=$2" in test=[012]|dir_cw=[01]|dest=[01]|force_rg=[01]|bargraph=[01]|leave=[01]|resend=[01]) ;; *) say "FEHLER: nav test 0|1|2, nav dir_cw|dest|force_rg|bargraph|leave|resend 0|1"; return 1 ;; esac
+    case "$1=$2" in test=[012]|dir_cw=[01]|dest=[01]|force_rg=[01]|bargraph=[01]|leave=[01]|resend=[01]|predict=[01]|rb_guess=[01]) ;; *) say "FEHLER: nav test 0|1|2, nav dir_cw|dest|force_rg|bargraph|leave|resend|predict|rb_guess 0|1"; return 1 ;; esac
     [ -f $M/$NAVCFG_REL ] || { say "FEHLER: mods/config/aanav.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
     O=$CFG; CFG=$M/$NAVCFG_REL; NORAM=1
     cfg_edit "$1" "$2" set; r=$?
@@ -604,6 +634,10 @@ do_nav() {
     leave=0) say "Kombi: Navi-Seite bleibt nach der Zielfuehrung stehen." ;;
     resend=1) say "Kombi: Pfeil, Entfernung und Zielfuehrungszustand werden alle 3 s erneut gesendet." ;;
     resend=0) say "Kombi: Pfeil wird nur bei einer Aenderung gesendet." ;;
+    predict=1) say "Kombi: Entfernung wird zwischen den AA-Meldungen mit dem GPS-Tempo heruntergezaehlt." ;;
+    predict=0) say "Kombi: Entfernung nur so, wie AA sie meldet." ;;
+    rb_guess=0) say "Kombi: Kreisverkehr ohne Winkel zeigt das neutrale Kreisverkehr-Symbol und die Ausfahrtnummer vor dem Strassennamen." ;;
+    rb_guess=1) say "Kombi: Kreisverkehr ohne Winkel: Richtung wird aus der Ausfahrtnummer geraten (1 rechts, 2 geradeaus, 3 links)." ;;
     esac
     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
     [ "$1" = test ] && [ "$2" != 0 ] && say "Der Test laeuft nur, wenn die VW-Navigation keine Route fuehrt."
@@ -617,7 +651,7 @@ CARCFG_REL=config/aacar.cfg
 car_get() { O=$CFG; CFG=$M/$CARCFG_REL; cfg_get "$1"; CFG=$O; }
 do_car() {
     need_card
-    case "$1=$2" in show=[012]|test=[012]|log=[01]|phone=[01]) ;; *) say "FEHLER: car show 0|1|2, car test 0|1|2, car log 0|1 oder car phone 0|1"; return 1 ;; esac
+    case "$1=$2" in show=[012]|test=[012]|log=[01]|phone=[01]|rvc=[01]) ;; *) say "FEHLER: car show 0|1|2, car test 0|1|2, car log 0|1, car phone 0|1 oder car rvc 0|1"; return 1 ;; esac
     [ -f $M/$CARCFG_REL ] || { say "FEHLER: mods/config/aacar.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
     O=$CFG; CFG=$M/$CARCFG_REL; NORAM=1
     cfg_edit "$1" "$2" set; r=$?
@@ -634,6 +668,8 @@ do_car() {
     log=1) say "Fahrzeugwerte-Logger an: mods/log/aacar.log (Seite AA Logs)." ;;
     phone=0) say "Telefonmenue im Kombi zeigt wieder die normalen Favoriten." ;;
     phone=1) say "Telefonmenue im Kombi zeigt die Werteliste (list1..list6 in mods/config/aacar.cfg). Auswahl ruft nie an; bei Anruf echte Anzeige." ;;
+    rvc=1) say "Lenkwinkel fuer die Rueckfahrlinien: alle 40 ms nach /ramdisk/sdmods/rvc (nur RAM)." ;;
+    rvc=0) say "Lenkwinkel fuer die Rueckfahrlinien aus (rvcdyn nimmt dann aa_car, 1 x pro Sekunde)." ;;
     esac
     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
     hmi_on || say "HINWEIS: die HMI-Erweiterung ist noch nicht installiert (Seite AA Schalter)."
@@ -650,9 +686,9 @@ do_keys() {
               say "aakeys an (wirkt nach dem naechsten Radiostart)."; return 0 ;;
     comp=off) : > $XSW/HMI_OFF_aakeys.Component; sync 2>/dev/null; log "aakeys aus"
               say "aakeys komplett aus (wirkt nach dem naechsten Radiostart). Alle Tasten wie von VW."; return 0 ;;
-    remap=[01]|log=[01]) ;;
+    remap=[01]|log=[01]|long=[01]) ;;
     rule=*) keys_rule "$2" "$3"; return $? ;;
-    *) say "FEHLER: keys remap 0|1, keys log 0|1, keys rule <T:K> on|off oder keys comp on|off"; return 1 ;;
+    *) say "FEHLER: keys remap 0|1, keys log 0|1, keys long 0|1, keys rule <T:K> on|off oder keys comp on|off"; return 1 ;;
     esac
     [ -f $M/$KEYCFG_REL ] || { say "FEHLER: mods/config/aakeys.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
     O=$CFG; CFG=$M/$KEYCFG_REL; NORAM=1
@@ -664,6 +700,8 @@ do_keys() {
     remap=1) say "Tasten-Umbelegung an (Regeln in mods/config/aakeys.cfg, nur wenn Android Auto verbunden)." ;;
     log=0) say "Tasten-Logger aus." ;;
     log=1) say "Tasten-Logger an: mods/log/aakeys.log (Seite AA Tasten)." ;;
+    long=1) say "Langer Druck = Original-VW-Funktion, kurzer Druck = Umbelegung (wirkt beim Loslassen)." ;;
+    long=0) say "Langer Druck aus: umbelegte Tasten wirken sofort beim Druecken, nie VW." ;;
     esac
     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
     hmi_on || say "HINWEIS: die HMI-Erweiterung ist noch nicht installiert (Seite AA Schalter)."
@@ -718,27 +756,14 @@ do_app() {
     off) sw_set ENABLE_AAAPP off; ksh $A stop >> $M/log/aaapp.log 2>&1
          say "AA-Fahrzeug-App aus (Bruecke beendet, Firewall-Regel entfernt)." ;;
     status) ksh $A status; return 0 ;;
-    rdk|pan|pan_patch) case "$2" in 0|1) ;; *) say "FEHLER: app $1 0|1"; return 1 ;; esac
+    rdk|pan) case "$2" in 0|1) ;; *) say "FEHLER: app $1 0|1"; return 1 ;; esac
          F=$M/aaapp.cfg
          [ -f $F ] || { say "FEHLER: mods/aaapp.cfg fehlt"; return 1; }
          awk -v k="$1" -v v="$2" '$0 ~ "^" k "=" { print k "=" v; n=1; next } { print } END { if (!n) print k "=" v }' $F > $F.part && mv -f $F.part $F && sync 2>/dev/null
-         if [ "$1" = pan_patch ]; then
-              if [ "$2" = 1 ]; then say "PAN-Patch beim Start: an. Wird nach dem naechsten Radiostart angewendet, sobald Bluetooth laeuft (nur mit Fahrzeug-App an)."
-              else say "PAN-Patch beim Start: aus. Ein schon angewendeter Patch bleibt bis zum Neustart oder 'PAN-Patch zuruecknehmen'."; fi
-         elif [ "$1" = rdk ]; then say "Reifendruck-SET aus der App: $( [ "$2" = 1 ] && echo erlaubt || echo gesperrt) (wirkt nach hoechstens 10 s)."
+         if [ "$1" = rdk ]; then say "Reifendruck-SET aus der App: $( [ "$2" = 1 ] && echo erlaubt || echo gesperrt) (wirkt nach hoechstens 10 s)."
          elif [ "$2" = 1 ]; then say "Verbindung ueber Bluetooth: Am Handy Bluetooth-Tethering einschalten. Das Radio verbindet sich innerhalb 1 Minute (oder 'PAN jetzt verbinden')."
               sw_on ENABLE_AAAPP || say "Achtung: Die Fahrzeug-App selbst ist noch aus. Oben 'Fahrzeug-App ... (waehlen = an)' waehlen, kein Neustart noetig."
          else say "Bluetooth-PAN aus, App nur noch ueber WLAN."; fi ;;
-    patch)
-         case "$2" in
-         check) echo "PAN-Patch pruefen (nur lesen):"; ksh $A patch_check 2>&1
-                echo "Schreibtest mit unveraendertem Originalwort:"; ksh $A patch_probe 2>&1 ;;
-         apply) sw_on ENABLE_AAAPP || { say "Die Fahrzeug-App ist aus. Erst oben 'Fahrzeug-App (ENABLE_AAAPP): aus (waehlen = an)' waehlen, dann nochmal."; return 1; }
-                app_loop; ksh $A patch_apply 2>&1
-                say "Danach in 'Status' auf bt.profiles achten: mit wirksamem Patch 1114114 statt 65538." ;;
-         undo)  mkdir -p $RUN/aaapp 2>/dev/null; ksh $A patch_undo 2>&1; say "PAN-Patch zurueckgenommen (PhoneServer wieder original)." ;;
-         *) say "FEHLER: app patch check|apply|undo"; return 1 ;;
-         esac ;;
     cmd) case "$2" in pan_connect|bt_info|ping) ;; *) say "FEHLER: app cmd pan_connect|bt_info|ping"; return 1 ;; esac
          R=$RUN/aaapp
          sw_on ENABLE_AAAPP || { say "Die Fahrzeug-App ist aus. Erst oben 'Fahrzeug-App (ENABLE_AAAPP): aus (waehlen = an)' waehlen, dann diesen Eintrag nochmal. Kein Neustart noetig."; return 1; }
@@ -751,7 +776,7 @@ do_app() {
              [ -n "$A" ] && { say "$A"; return 0; }
          done
          say "Keine Antwort von aaapp (HMI-Erweiterung mit aaapp installiert und Fahrzeug-App an?)" ; return 1 ;;
-    *) say "FEHLER: app on|off|status|rdk 0|1|pan 0|1|pan_patch 0|1|patch check|apply|undo|cmd <befehl>"; return 1 ;;
+    *) say "FEHLER: app on|off|status|rdk 0|1|pan 0|1|cmd <befehl>"; return 1 ;;
     esac
     return 0
 }
@@ -761,44 +786,42 @@ do_app() {
 btwb_state() {
     [ -f $XBIN/btaudio/btaudio.sh ] || { echo "fehlt"; return 2; }
     ksh $XBIN/btaudio/btaudio.sh status 2>&1 | awk -F= '$1=="hook" {h=$2} $1=="wbs_aktiv" {w=substr($2,1,1)} $1=="firmware" {f=$2}
-        END { if (f != "ok") print "Firmware passt nicht"; else print (h=="laeuft" ? "an" : "aus") ", letztes Gespraech WBS=" w }'
+        $1=="monitor" {m=substr($2,1,6)}
+        END { if (f != "ok") print "Firmware passt nicht"; else print "Monitor " (m=="laeuft" ? "laeuft" : "aus") ", letztes Gespraech WBS=" w }'
 }
 do_btwb() {
     need_card
     [ -f $XBIN/btaudio/btaudio.sh ] || { say "FEHLER: mods/bin/btaudio fehlt auf der Karte"; return 1; }
     case "$1" in
-    on)
-        sw_set BT_WIDEBAND on
-        ksh $XBIN/btaudio/btaudio.sh on 2>&1 | awk 'NR <= 3'
-        say "Breitband-Telefonie: an (Schalter BT_WIDEBAND). Wirkt beim naechsten Bluetooth-Start: Bluetooth aus/an oder Radio-Neustart." ;;
-    off)
-        sw_set BT_WIDEBAND off
-        ksh $XBIN/btaudio/btaudio.sh off 2>&1 | awk 'NR <= 3'
-        say "Breitband-Telefonie: aus. Original ab dem naechsten Bluetooth-Start/Radio-Neustart." ;;
+    on|off)
+        say "Breitband-Telefonie laeuft ab Werk (btaudio v2, kein Hook mehr). Es gibt nichts umzuschalten." ;;
+    dts)
+        ksh $XBIN/btaudio/btaudio.sh dts 2>&1 | awk 'NR <= 6'
+        say "Telefon-Trace gesichert nach mods/log/btdts (bitte mit mods/log schicken)." ;;
     status)
         ksh $XBIN/btaudio/btaudio.sh status 2>&1 | awk 'NR <= 8'
         echo "WBS aktiv=1 waehrend eines Gespraechs = Breitband (mSBC 16 kHz). Verlauf: mods/log/btaudio.log" ;;
-    *) say "FEHLER: btwb on|off|status"; return 1 ;;
+    *) say "FEHLER: btwb status|dts"; return 1 ;;
     esac
 }
 
-# ---------- WLAN ohne Zuendung (mods/wlanign) ----------
+# ---------- WLAN ohne Zuendung (mods/bin/wlanign) ----------
 # wlanign.sh status: Ausgabe "on (pid N)" / "off (pid N)" / Fehlertext, Exit 0 an, 1 aus, 2 Fehler
 wlanign_state() {
-    [ -f $M/wlanign/wlanign.sh ] || { echo "fehlt"; return 2; }
-    ksh $M/wlanign/wlanign.sh status 2>&1 | awk 'NR==1 { gsub(/["]/, ""); print substr($0, 1, 40) }'
+    [ -f $XBIN/wlanign/wlanign.sh ] || { echo "fehlt"; return 2; }
+    ksh $XBIN/wlanign/wlanign.sh status 2>&1 | awk 'NR==1 { gsub(/["]/, ""); print substr($0, 1, 40) }'
 }
 do_wlanign() {
     need_card
-    [ -f $M/wlanign/wlanign.sh ] || { say "FEHLER: mods/wlanign fehlt auf der Karte"; return 1; }
+    [ -f $XBIN/wlanign/wlanign.sh ] || { say "FEHLER: mods/bin/wlanign fehlt auf der Karte"; return 1; }
     case "$1" in
     on)
         sw_set WLAN_NO_IGNITION on
-        ksh $M/wlanign/wlanign.sh on 2>&1
+        ksh $XBIN/wlanign/wlanign.sh on 2>&1
         say "WLAN ohne Zuendung: an (Schalter WLAN_NO_IGNITION, auch nach Neustart)." ;;
     off)
         sw_set WLAN_NO_IGNITION off
-        ksh $M/wlanign/wlanign.sh off 2>&1
+        ksh $XBIN/wlanign/wlanign.sh off 2>&1
         say "WLAN ohne Zuendung: aus." ;;
     status)
         echo "WLAN ohne Zuendung: $(wlanign_state)"
@@ -946,6 +969,20 @@ do_status() {
     echo "Schalter:  ${S:- keine}"
     hmi_on && echo "HMI-Erweiterung: installiert" || echo "HMI-Erweiterung: nicht installiert"
     if command -v lsusb >/dev/null 2>&1 && aoa_active; then echo "Telefon:    im Android-Auto-Modus verbunden"; else echo "Telefon:    keins im AA-Modus"; fi
+    # Link-Diagnose (App -> Dongle -> Radio): Hook-Zeile aus aa6.log statt nur der letzten 60 Zeilen
+    F6=$M/log/$(logname aa6 aa6.log)
+    if [ -f "$F6" ]; then
+        HK=$(awk '/ I lib=.* hooks=/ { h=$0 } END { print h }' < "$F6")
+        HE=$(awk '/ E hook not set/ { n++; l=$0 } END { if (n) print n " x, zuletzt: " l }' < "$F6")
+        echo "AA-Hooks:   ${HK:-keine Zeile 'I lib=... hooks=' in $(logname aa6 aa6.log)}"
+        [ -n "$HE" ] && echo "Hook-Fehler: $HE (step 3 = Kanal-0-Wrapper fehlt: kein App-Link)"
+    fi
+    FL=$M/log/$(logname link aalink.log)
+    if [ -f "$FL" ]; then
+        awk '/ L #/ { l++ } / B op=/ { b++; lb=$0 } / E / { e++; le=$0 } END { printf "App-Link:   %d Text, %d Binaer, %d abgelehnt\n", l, b, e; if (lb != "") print "  letzte Binaeranfrage: " lb; if (le != "") print "  letzte Ablehnung: " le }' < "$FL"
+    else
+        echo "App-Link:   $(logname link aalink.log) fehlt (keine Nachricht der App im Radio angekommen)"
+    fi
     echo "aa.cfg (Karte, aktive Werte):"
     [ -f "$CFG" ] && awk '{ sub(/\r$/, "") } /^[ \t]*#/ || /^[ \t]*$/ { next } { print "   " $0 }' "$CFG"
     case "$(cfg_get copy)" in 4) echo "Hinweis: copy=4 (Zero-Copy) aktiv, wirkt ab RC19. Bei Abstuerzen in Fahrt copy=3 waehlen." ;; esac
@@ -971,8 +1008,8 @@ cat_flush() {
 ctitle() {
     case "$1" in
     "nav test") echo "Pfeiltest" ;; "nav dir_cw") echo "Pfeilrichtung" ;; "nav force_rg") echo "Pfeile oder Kompass" ;;
-    "nav dest") echo "Ziel-Entfernung + Restzeit" ;; "nav bargraph") echo "Annaeherungsbalken" ;; "nav leave") echo "Nach Zielende Navi-Seite verlassen" ;; "nav resend") echo "Pfeil nachsenden" ;;
-    "app pan") echo "Verbindung" ;; "app pan_patch") echo "PAN-Patch beim Start" ;; "app rdk") echo "Reifendruck-SET aus der App" ;;
+    "nav dest") echo "Ziel-Entfernung + Restzeit" ;; "nav bargraph") echo "Annaeherungsbalken" ;; "nav leave") echo "Nach Zielende Navi-Seite verlassen" ;; "nav resend") echo "Pfeil nachsenden" ;; "nav predict") echo "Entfernung mitzaehlen" ;; "nav rb_guess") echo "Kreisverkehr ohne Winkel" ;;
+    "app pan") echo "Verbindung" ;; "app rdk") echo "Reifendruck-SET aus der App" ;;
     *) echo "$1" | awk '{ print $NF }' ;;
     esac
 }
@@ -1042,7 +1079,7 @@ chint() {
     case "$1=$2" in
     touch=0) echo " aus" ;; touch=1) echo " abbrechen (CANCEL)" ;; touch=2) echo " loslassen statt Abbruch" ;;
     touch_to=4000) echo " an (nach 4 s ohne Ereignis)" ;;
-    ui=0|guid48=0|bye=0|myou=0|radio=0|cmedia=0) echo " aus" ;; radio=1) echo " nur mitschreiben" ;; huui=0|trace=0|vr_media=0|ping_to=0|fuel=0|gps_lead=0|gps_rate=0|phone_gps=0|nav_back=0|compass=0|call_avail=0|sdu=0|ui_upd=0|car=0|link=0|logbuf=0|cpu=0) echo " aus" ;; compass=1|call_avail=1|sdu=1|ui_upd=1|car=1|link=1|logbuf=1) echo " an" ;; cpu=1) echo " AA Kern 2, HMI Kern 1" ;; cpu=2) echo " AA Kern 1, HMI Kern 2" ;; nav_back=1) echo " nur bei aktiver Zielfuehrung" ;; nav_back=2) echo " immer" ;; gps_rate=1) echo " wie das Radio liefert" ;; gps_rate=*) echo " Meldungen pro Sekunde" ;; gps_lead=*) echo " ms voraus" ;; phone_gps=1) echo " Handy-GPS statt Auto-GPS" ;; phone_gps=2) echo " Handy-GPS, auch ohne Gyro vom Auto" ;; vr_media=1) echo " an" ;; ping_to=*) echo " ms" ;; fuel=1) echo " Benzin" ;; fuel=3) echo " Diesel" ;; fuel=7) echo " Autogas" ;; fuel=8) echo " Erdgas" ;; trace=1) echo " an (alle Kanaele, aatrace.log)" ;; huui=1) echo " nur mitschreiben" ;; huui=2) echo " mitschreiben und bestaetigen" ;; radio=2) echo " antworten, Senderliste (ab RC34)" ;; ui=1|guid48=1|bye=1) echo " an" ;; cmedia=1) echo " an (anmelden und loggen)" ;;
+    ui=0|guid48=0|bye=0|myou=0|radio=0|cmedia=0) echo " aus" ;; radio=1) echo " nur mitschreiben" ;; huui=0|trace=0|vr_media=0|ping_to=0|fuel=0|gps_lead=0|gps_rate=0|phone_gps=0|nav_back=0|compass=0|call_avail=0|sdu=0|ui_upd=0|car=0|link=0|logbuf=0|cpu=0|jitter=0|pace=0|vim=0|guidduck=0) echo " aus" ;; guidduck=1) echo " an: Musik bei Ansage leiser statt Pause (ab RC56)" ;; par=10000) echo " quadratisch (wie Radio)" ;; par=11800) echo " Tastatur breit, mit dpi 130 (empfohlen)" ;; par=10900) echo " halber Weg" ;; par=8500) echo " Gegenrichtung (nur Test)" ;; vim=1) echo " Fahrstatus, Gang P, Handbremse" ;; vim=2) echo " + Tempo und Gyro 0 (Standard)" ;; vim=3) echo " + GPS-Tempo/Kurs 0 (wie aa-proxy)" ;; pace=*) echo " ${1#pace=} ms spaeter, gleichmaessiger" ;; jitter=1) echo " an" ;; compass=1|call_avail=1|sdu=1|ui_upd=1|car=1|link=1|logbuf=1) echo " an" ;; cpu=1) echo " AA Kern 2, HMI Kern 1" ;; cpu=2) echo " AA Kern 1, HMI Kern 2" ;; nav_back=1) echo " nur bei aktiver Zielfuehrung" ;; nav_back=2) echo " immer" ;; gps_rate=1) echo " wie das Radio liefert" ;; gps_rate=*) echo " Meldungen pro Sekunde" ;; gps_lead=*) echo " ms voraus" ;; phone_gps=1) echo " Handy-GPS statt Auto-GPS" ;; phone_gps=2) echo " Handy-GPS, auch ohne Gyro vom Auto" ;; vr_media=1) echo " an" ;; ping_to=*) echo " ms" ;; fuel=1) echo " Benzin" ;; fuel=3) echo " Diesel" ;; fuel=7) echo " Autogas" ;; fuel=8) echo " Erdgas" ;; trace=1) echo " an (alle Kanaele, aatrace.log)" ;; huui=1) echo " nur mitschreiben" ;; huui=2) echo " mitschreiben und bestaetigen" ;; radio=2) echo " antworten, Senderliste (ab RC34)" ;; radio=3) echo " v2, Pfeile springen Sender (ab RC51)" ;; radio=4) echo " v2, Pfeile stimmen Frequenz durch (ab RC53)" ;; ui=1|guid48=1|bye=1) echo " an" ;; cmedia=1) echo " an (anmelden und loggen)" ;;
     ui_theme=0) echo " automatisch" ;; ui_theme=1) echo " hell" ;; ui_theme=2) echo " dunkel" ;;
     ui_t=0) echo " kein Rand" ;; ui_t=*) echo " Pixel Rand oben" ;;
     ui_hide=0) echo " alles zeigen" ;; ui_hide=1) echo " Uhr aus" ;; ui_hide=3) echo " Uhr + Akku aus" ;; ui_hide=7) echo " Uhr + Akku + Empfang aus" ;;
@@ -1143,7 +1180,9 @@ do_gen() {
         item "Stabile Werte setzen (RC17: dpi 110, credits 4, copy 3)" "defaults"
         scr "AA Bild und Leistung" "AA Einstellungen"
         CPARENT="AA Bild und Leistung"
-        choices dpi DPI "160" 100 110 120 130 140 160
+        choices dpi DPI "160" 100 110 120 125 130 135 140 160
+        choices par "Pixel-Seitenverhaeltnis par (RC55, Tastatur)" "aus" 8500 10000 10900 11800
+        item "Tastatur breit setzen (RC55: dpi 130, par 11800)" "kbd on"
         choices credits Credits "4" 1 2 4 8
         choices fps FPS "60" 30 60
         choices copy "Bildkopie copy" "0" 0 1 2 3 4
@@ -1169,6 +1208,7 @@ do_gen() {
         scr "AA Audio und Logger" "AA Einstellungen"
         CPARENT="AA Audio und Logger"
         choices afocus "Audiofokus afocus" "aus" 0 1 2 3
+        [ "$(vnum $(card_variant))" -ge 56 ] 2>/dev/null && choices guidduck "Navi-Ansage: Musik leiser statt Pause guidduck (RC56)" "aus" 0 1
         choices media "Medien-Infos media" "aus" 0 1
         choices gps "GPS-Logger gps" "aus" 0 1
         choices bt "Bluetooth-/Kanal-Logger bt" "aus" 0 1
@@ -1189,7 +1229,7 @@ do_gen() {
             choices myou "Material You myou" "aus" 0 2 3
             choices guid48 "Navi-Ansagen 48 kHz guid48" "aus" 0 1
             choices bye "Akkustand + sauber trennen bye" "aus" 0 1
-            [ "$(vnum $(card_variant))" -ge 32 ] 2>/dev/null && choices radio "Radio-Dienst radio (RC32/RC34, radio.log)" "aus" 0 1 2
+            [ "$(vnum $(card_variant))" -ge 32 ] 2>/dev/null && choices radio "Radio-Dienst radio (3/4 = v2 UKW+MW+Favoriten, radio.log)" "aus" 0 1 2 3 4
             [ "$(vnum $(card_variant))" -ge 33 ] 2>/dev/null && choices cmedia "Medien vom Auto anmelden und loggen cmedia (RC33, cmedia.log)" "aus" 0 1
             [ "$(vnum $(card_variant))" -ge 35 ] 2>/dev/null && choices huui "Design-Anfrage vom Handy huui (RC35, aa6.log)" "aus" 0 1 2
             [ "$(vnum $(card_variant))" -ge 36 ] 2>/dev/null && choices trace "Protokoll-Mitschnitt trace (RC36, aatrace.log)" "aus" 0 1
@@ -1207,6 +1247,7 @@ do_gen() {
                 choices gps_lead "Auto-Position vorausrechnen gps_lead (ms, gps.log)" "aus" 0 300 500 800 1200
                 choices nav_back "Bei Rueckkehr zu AA die Karte holen nav_back" "aus" 0 1 2
                 choices phone_gps "Nur zum Vergleich: Auto-GPS nicht anbieten phone_gps" "aus" 0 1 2
+                [ "$(vnum $(card_variant))" -ge 54 ] 2>/dev/null && choices vim "Video waehrend der Fahrt vim (RC54, vim.log)" "aus" 0 1 2 3
             fi
             if [ "$(vnum $(card_variant))" -ge 39 ] 2>/dev/null; then
                 scr "AA 6.x Zusatzmeldungen (RC39)" "AA 6.x$pw"
@@ -1217,8 +1258,11 @@ do_gen() {
                 choices ui_upd "Layout im Betrieb senden ui_upd (0x8009)" "aus" 0 1
                 [ "$(vnum $(card_variant))" -ge 41 ] 2>/dev/null && choices car "Fahrzeugwerte ans Handy car (RC41, carsens.log)" "aus" 0 1
                 [ "$(vnum $(card_variant))" -ge 42 ] 2>/dev/null && choices link "Handy-App ueber Dongle link (RC42, aalink.log)" "aus" 0 1
+                [ "$(vnum $(card_variant))" -ge 42 ] 2>/dev/null && item "Log aalink anzeigen ($(logname link aalink.log))" "log aalink"
                 [ "$(vnum $(card_variant))" -ge 45 ] 2>/dev/null && choices logbuf "Logs ueber RAM-Puffer logbuf (RC45, logio.log)" "aus" 0 1
                 [ "$(vnum $(card_variant))" -ge 45 ] 2>/dev/null && choices cpu "Kern-Aufteilung cpu (RC45, cpupin.log)" "aus" 0 1 2
+                [ "$(vnum $(card_variant))" -ge 47 ] 2>/dev/null && choices jitter "Ruckel-Messung jitter (RC47, jitter.log)" "aus" 0 1
+                [ "$(vnum $(card_variant))" -ge 50 ] 2>/dev/null && choices pace "Ausgabepuffer gegen Ruckeln pace (ms, RC50)" "aus" 0 40 60 80 100
             fi
             # Layout als Unterseite, damit AA 6.x unter ca. 10 Eintraegen bleibt
             scr "AA 6.x Layout (ui)" "AA 6.x$pw"
@@ -1232,12 +1276,15 @@ do_gen() {
 
         hub "AA Schalter" "AA-Mods"
 
-        if [ -f $XBIN/btpers/btpers.sh ] || [ -f $M/wlanign/wlanign.sh ] || [ -f $XBIN/btaudio/btaudio.sh ]; then
+        if [ -f $XBIN/btpers/btpers.sh ] || [ -f $XBIN/wlanign/wlanign.sh ] || [ -f $XBIN/btaudio/btaudio.sh ] || [ -f $XBIN/wlan/wlan.sh ] || [ -f $XBIN/nettest/nettest.sh ]; then
             scr "AA Bluetooth / WLAN" "AA Schalter"
+            [ -f $XBIN/wlan/wlan.sh ] && tog WLAN_DIREKT "WLAN-Direktverbindung zur App (aaappd 3, wlan.log, Neustart)"
+            [ -f $XBIN/nettest/nettest.sh ] && tog NET_TEST "Durchsatz-Messung (iperf-Server, nettest.log)"
+            [ -f $XBIN/nettest/nettest.sh ] && item "   Durchsatz-Messung: Zustand/Adresse anzeigen" "nettest status"
             [ -f $XBIN/btpers/btpers.sh ] && item "Bluetooth-Kopplung jetzt sichern" "btflush"
             [ -f $XBIN/btpers/btpers.sh ] && tog BT_PERSIST "Bluetooth-Kopplung/WLAN-Netze sichern (PersShell, btpers.log)"
         fi
-        if [ -f $M/wlanign/wlanign.sh ]; then
+        if [ -f $XBIN/wlanign/wlanign.sh ]; then
             WS=$(wlanign_state)
             case "$WS" in
             on*) item "WLAN ohne Zuendung: AN   (waehlen = aus)" "wlanign off" ;;
@@ -1246,9 +1293,8 @@ do_gen() {
             item "   WLAN ohne Zuendung: Zustand anzeigen ($WS)" "wlanign status"
         fi
         if [ -f $XBIN/btaudio/btaudio.sh ]; then
-            if [ -f $XSW/BT_WIDEBAND ]; then item "Telefon Breitband (WBS): AN   (waehlen = aus)" "btwb off"
-            else item "Telefon Breitband (WBS): aus   (waehlen = an)" "btwb on"; fi
-            item "   Breitband: Zustand anzeigen ($(btwb_state))" "btwb status"
+            item "Telefon Breitband: ab Werk an (Monitor, $(btwb_state))" "btwb status"
+            item "   Telefon-Trace sichern (mods/log/btdts)" "btwb dts"
             item "   Breitband: Log anzeigen (btaudio.log)" "log btaudio"
         fi
 
@@ -1257,7 +1303,12 @@ do_gen() {
         tog AA_NO_RESTART "AA beim Start nicht neu starten"
         tog AA_FORCE_RESTART "AA beim Start immer neu starten"
         if [ -f $XBIN/hmi-ext/install-hmi-ext.sh ]; then
-            if hmi_on; then tog UNINSTALL_HMI_EXT "HMI-Erweiterung entfernen (beim Start)"
+            if hmi_on; then
+                HJI=$(ls -l /extbin/apps/hmi/HMI/jar/TestInterface-H29.319.115.jar 2>/dev/null | awk '{print $5; exit}')
+                HJK=$(awk -F= '$1=="NEW_JAR" {print $2}' < $XBIN/hmi-ext/sizes.txt 2>/dev/null)
+                if [ "$HJI" != "$HJK" ]; then tog INSTALL_HMI_EXT "HMI-Erweiterung aktualisieren (Radio ${HJI:-?} B, Karte ${HJK:-?} B)"
+                else item "   HMI-Erweiterung aktuell (${HJI} B): Log anzeigen" "log hmi-ext"; fi
+                tog UNINSTALL_HMI_EXT "HMI-Erweiterung entfernen (beim Start)"
             else tog INSTALL_HMI_EXT "HMI-Erweiterung installieren (beim Start)"; fi
         fi
         if [ -f $XBIN/starter/install-starter.sh ]; then
@@ -1272,6 +1323,9 @@ do_gen() {
         [ -x /extbin/apps/usr/bin/dumper ] && tog DUMPER "Core-Dumps (DUMPER)"
         tog WATCH "AA-Waechter (watch.log, alle 30 s)"
         [ -f $XBIN/diaglog/diag.sh ] && tog DIAG "Diagnose-Logger (mods/log, sloginfo/Prozesse, ab naechstem Start)"
+        [ -f $XBIN/therm/therm.sh ] && tog THERM_LOG "Thermik-Logger (Chiptemperatur, Drosselung, therm.log)"
+        [ -f $XBIN/therm/therm.sh ] && item "   Thermik: Temperatur jetzt anzeigen" "therm"
+        [ -f $XBIN/therm/therm.sh ] && tog HKP_HILFE "HKP-Befehlsliste beim Start (Luefter-Suche, hkp.log)"
         [ -f $XBIN/chipid/chipid ] && item "Chip-ID jetzt auslesen (nur lesend, chipid.log)" "readhw chipid"
         [ -f $XBIN/dcan2/dcan2read ] && item "DCAN jetzt auslesen (nur lesend, DCAN2+DCAN1, dcan.log)" "readhw dcan"
 
@@ -1300,7 +1354,7 @@ do_gen() {
         hub "AA Module" "AA-Mods"
         if [ -f $M/$NAVCFG_REL ]; then
             NT=$(nav_get test); NT=${NT:-0}; ND=$(nav_get dir_cw); ND=${ND:-1}
-            NE=$(nav_get dest); NE=${NE:-1}; NF=$(nav_get force_rg); NF=${NF:-1}; NB=$(nav_get bargraph); NB=${NB:-1}; NL=$(nav_get leave); NL=${NL:-1}; NR=$(nav_get resend); NR=${NR:-1}
+            NE=$(nav_get dest); NE=${NE:-1}; NF=$(nav_get force_rg); NF=${NF:-1}; NB=$(nav_get bargraph); NB=${NB:-1}; NL=$(nav_get leave); NL=${NL:-1}; NR=$(nav_get resend); NR=${NR:-1}; NP=$(nav_get predict); NP=${NP:-1}; NG=$(nav_get rb_guess); NG=${NG:-0}
             scr "AA Kombi-Pfeile (HMI-Erweiterung)" "AA Module"
             item "Normalbetrieb (test=0)$(mark "$NT" 0)" "nav test 0"
             item "Pfeiltest: dreht alle 4 s um 45 Grad (test=1)$(mark "$NT" 1)" "nav test 1"
@@ -1316,6 +1370,10 @@ do_gen() {
             scr "AA Kombi-Pfeile Anzeige" "AA Module"
             item "Pfeil alle 3 s nachsenden (resend=1)$(mark "$NR" 1)" "nav resend 1"
             item "Pfeil nur bei Aenderung senden (resend=0)$(mark "$NR" 0)" "nav resend 0"
+            item "Entfernung mit GPS-Tempo mitzaehlen (predict=1)$(mark "$NP" 1)" "nav predict 1"
+            item "Entfernung nur wie AA meldet (predict=0)$(mark "$NP" 0)" "nav predict 0"
+            item "Kreisverkehr: Symbol + Ausfahrtnummer (rb_guess=0)$(mark "$NG" 0)" "nav rb_guess 0"
+            item "Kreisverkehr: Richtung raten (rb_guess=1)$(mark "$NG" 1)" "nav rb_guess 1"
             item "Nach Zielende Navi-Seite verlassen (leave=1)$(mark "$NL" 1)" "nav leave 1"
             item "Navi-Seite nach Zielende stehen lassen (leave=0)$(mark "$NL" 0)" "nav leave 0"
         fi
@@ -1334,21 +1392,27 @@ do_gen() {
             item "Logger an (log=1)$(mark "$CL" 1)" "car log 1"
             item "Logger aus (log=0)$(mark "$CL" 0)" "car log 0"
             item "aacar.log anzeigen (letzte 60 Zeilen)" "log car"
+            CR=$(car_get rvc); CR=${CR:-1}
+            scr "AA Lenkwinkel (Rueckfahrlinien)" "AA Module"
+            item "Lenkwinkel schnell, alle 40 ms (rvc=1)$(mark "$CR" 1)" "car rvc 1"
+            item "Lenkwinkel aus (rvc=0)$(mark "$CR" 0)" "car rvc 0"
         fi
 
         if [ -f $M/$KEYCFG_REL ]; then
-            KR=$(keys_get remap); KR=${KR:-0}; KL=$(keys_get log); KL=${KL:-1}
+            KR=$(keys_get remap); KR=${KR:-0}; KL=$(keys_get log); KL=${KL:-1}; KG=$(keys_get long); KG=${KG:-1}
             scr "AA Tasten (Lenkrad/Radio)" "AA Module"
-            item "Umbelegung an (remap=1)$(mark "$KR" 1)" "keys remap 1"
-            item "Umbelegung aus, alle Tasten wie VW (remap=0)$(mark "$KR" 0)" "keys remap 0"
+            if [ "$KR" = 1 ]; then item "Umbelegung (remap): AN   (waehlen = aus, alle Tasten wie VW)" "keys remap 0"
+            else item "Umbelegung (remap): aus   (waehlen = an)" "keys remap 1"; fi
+            if [ "$KG" = 1 ]; then item "Lang druecken = VW-Funktion: AN   (waehlen = aus)" "keys long 0"
+            else item "Lang druecken = VW-Funktion: aus   (waehlen = an)" "keys long 1"; fi
             keys_rules > $MD/keys.rules 2>/dev/null
             while IFS='|' read RK RS RD; do
                 [ -n "$RK" ] || continue
                 if [ "$RS" = on ]; then item "$RK $RD: AN   (waehlen = aus)" "keys rule $RK off"
                 else item "$RK $RD: aus   (waehlen = an)" "keys rule $RK on"; fi
             done < $MD/keys.rules
-            item "Tasten-Logger an (log=1)$(mark "$KL" 1)" "keys log 1"
-            item "Tasten-Logger aus (log=0)$(mark "$KL" 0)" "keys log 0"
+            if [ "$KL" = 1 ]; then item "Tasten-Logger: AN   (waehlen = aus)" "keys log 0"
+            else item "Tasten-Logger: aus   (waehlen = an)" "keys log 1"; fi
             if [ -f $XSW/HMI_OFF_aakeys.Component ]; then
                 item "aakeys ist AUS   (waehlen = an, ab Neustart)" "keys comp on"
             else
@@ -1372,13 +1436,6 @@ do_gen() {
             item "Reifendruck-SET aus der App erlaubt (rdk=1)$(mark "$AR" 1)" "app rdk 1"
             item "Reifendruck-SET aus der App gesperrt (rdk=0)$(mark "$AR" 0)" "app rdk 0"
             item "WLAN-Adresse anzeigen" "net"
-            PP=$(awk -F= '/^pan_patch=/ { print $2; exit }' 2>/dev/null < $M/aaapp.cfg); PP=${PP:-0}
-            scr "AA PAN-Patch" "AA-Fahrzeug-App (Handy-App in AA)"
-            item "PAN-Patch pruefen (nur lesen)" "app patch check"
-            item "PAN-Patch jetzt anwenden" "app patch apply"
-            item "PAN-Patch zuruecknehmen" "app patch undo"
-            item "PAN-Patch beim Start an (pan_patch=1)$(mark "$PP" 1)" "app pan_patch 1"
-            item "PAN-Patch beim Start aus (pan_patch=0)$(mark "$PP" 0)" "app pan_patch 0"
         fi
 
         if [ -f $M/$CPCFG_REL ]; then
@@ -1414,6 +1471,19 @@ do_gen() {
             cpc profile "Profil-Log" "aus" 0 1
         fi
 
+        if [ -f $XBIN/rvcdyn/rvcdyn.sh ]; then
+            RE=$(ksh $XBIN/rvcdyn/rvcdyn.sh get enable 1); RS=$(ksh $XBIN/rvcdyn/rvcdyn.sh get sign 1)
+            scr "Rueckfahrkamera Linien" "AA Module"
+            item "Linien 90 s anzeigen: danach R einlegen, lenken" "rvc show 90"
+            item "Dienst an (Standard, ab Start bereit)$(mark "$RE" 1)" "rvc set enable 1"
+            item "Dienst aus$(mark "$RE" 0)" "rvc set enable 0"
+            item "Lenkrichtung normal$(mark "$RS" 1)" "rvc set sign 1"
+            item "Lenkrichtung gespiegelt$(mark "$RS" -1)" "rvc set sign -1"
+            item "Linien sofort ausblenden" "rvc stop"
+            item "Status und Log anzeigen" "rvc status"
+            item "Alter Test Stufe 1 (iv, Varianten 1-6)" "rvc test"
+        fi
+
         if [ -f $XBIN/backup/backup.sh ]; then
             BS=$(awk 'NR==1 { gsub(/["%]/, ""); print substr($0, 1, 44) }' 2>/dev/null < $M/log/backup.status)
             scr "Backup: ${BS:-noch keins}" "AA Module"
@@ -1440,7 +1510,8 @@ do_gen() {
         [ -f $M/log/hmi-ext.log ] && item "hmi-ext.log (HMI-Erweiterung)" "log hmi"
         [ -f $M/log/aacar.log ] && item "aacar.log (Fahrzeugwerte)" "log car"
         [ -f $M/log/aakeys.log ] && item "aakeys.log (Tasten)" "log keys"
-        [ -f $M/aaapp/aaapp.sh ] && item "aaappd.log (Fahrzeug-App)" "log app"
+        [ -f $M/log/wlan.log ] && item "wlan.log (WLAN-Direktverbindung)" "log wlan"
+        [ -f $XBIN/wlan/wlan.sh ] && item "aaappd.log (WLAN-Direkt, RAM)" "log app"
         [ -f $M/log/cp-profile.log ] && item "cp-profile.log (CarPlay)" "log cp"
         [ -f $M/log/cp-starter.log ] && item "cp-starter.log (CarPlay-Starter)" "log cpstart"
         [ -f $M/log/backup.log ] && item "backup.log (Full-Backup)" "log backup"
@@ -1495,6 +1566,7 @@ unset)    do_unset "$1"; rc=$? ;;
 ident)    do_ident "$1"; rc=$? ;;
 proto)    do_proto "$1"; rc=$? ;;
 defaults) do_defaults; rc=$? ;;
+kbd)      do_kbd "$1"; rc=$? ;;
 restart)  do_restart "$1"; rc=$? ;;
 switch)   do_switch "$1" "$2"; rc=$? ;;
 log)      do_log "$1"; exit $? ;;
@@ -1504,11 +1576,16 @@ net)      do_net; exit $? ;;
 ssh)      do_ssh "$1"; rc=$? ;;
 nav)      do_nav "$1" "$2"; rc=$? ;;
 wlanign)  do_wlanign "$1"; rc=$? ;;
+therm)    if [ -f $XBIN/therm/therm.sh ]; then ksh $XBIN/therm/therm.sh once 2>&1; rc=0; else say "FEHLER: mods/bin/therm fehlt auf der Karte"; rc=1; fi ;;
+nettest)  if [ -f $XBIN/nettest/nettest.sh ]; then echo "Durchsatz-Messung: $(ksh $XBIN/nettest/nettest.sh status 2>&1)"; rc=0; else say "FEHLER: mods/bin/nettest fehlt auf der Karte"; rc=1; fi ;;
 btwb)     do_btwb "$1"; rc=$? ;;
 car)      do_car "$1" "$2"; rc=$? ;;
 keys)     do_keys "$1" "$2" "$3"; rc=$? ;;
 cp)       do_cp "$1" "$2" "$3"; rc=$? ;;
 app)      do_app "$1" "$2"; rc=$? ;;
+rvc)      [ -n "$SD" ] && [ -f $XBIN/rvcdyn/rvcdyn.sh ] || { echo "FEHLER: mods/bin/rvcdyn fehlt auf der Karte"; exit 1; }
+          log "Rueckfahrkamera-Linien: $*"
+          ksh $XBIN/rvcdyn/rvcdyn.sh "$1" "$2" "$3"; rc=$? ;;
 hmilat)   need_card
           [ -f $XBIN/hmilat/hmilat.sh ] || { echo "FEHLER: mods/bin/hmilat fehlt auf der Karte"; exit 1; }
           case "$1" in
@@ -1535,8 +1612,8 @@ catalog)  CAT=1; do_gen; exit $? ;;
 *)        echo "Unbekannt: $cmd"; exit 2 ;;
 esac
 rc=${rc:-0}
-case "$cmd" in variant|set|unset|ident|proto|defaults) [ $rc = 0 ] && pending ;; esac
-case "$cmd" in set|unset|ident|proto|defaults)
+case "$cmd" in variant|set|unset|ident|proto|defaults|kbd) [ $rc = 0 ] && pending ;; esac
+case "$cmd" in set|unset|ident|proto|defaults|kbd)
     [ $rc = 0 ] && echo "Wirksam nach '>> Aenderungen anwenden' (AA-Neustart) oder beim naechsten Radiostart." ;;
 esac
 do_gen >/dev/null 2>&1

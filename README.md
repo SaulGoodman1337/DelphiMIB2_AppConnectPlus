@@ -38,6 +38,10 @@ Ablauf: AndroidAuto-Blob mit `build_rc46.py` bauen, HMI-Erweiterung mit `package
 `release/sd-karte-neu` und `docs/sd-karte-struktur.md` zusammenstellen (Änderungen: `release/sd-overlay/CHANGELOG.txt`).
 Jedes Paket braucht `delphi.sh` v2 (features/aa-flash), `mods/boot.sh`, `VERSION.txt`.
 
+## SD-Paket bauen (GitHub Actions)
+
+Actions -> `build-sd` -> Run workflow. Eingaben: Tag (z. B. `sd-gesamttest-rc59-20261206`) und Kanal (`stabil` oder `test`). Der Workflow baut die HMI-Erweiterung aus `features/aa-hmi-ext` mit den Bauteilen in `build-deps/` und legt das Release mit dem ZIP an.
+
 ## Releases
 
 | Tag-Präfix | Inhalt |
@@ -52,4 +56,4 @@ committen; der Workflow `.github/workflows/publish-release.yml` legt das Release
 
 - AP-Schutz nie auslösen: die 11 Pfade in AGENTS.md nie ändern oder überlagern.
 - Neue Funktionen im gesamttest standardmäßig an und im GEM-Menü schaltbar; Logs direkt auf die SD-Karte.
-- Nie in dieses Repo: Logs, Gerätedumps, Persistenz-Datenbanken, Secrets (aa-proxy-Export, Schlüssel, Tokens), Firmware.
+- Nie in dieses Repo: Logs mit persönlichen Daten, Gerätedumps, Persistenz-Datenbanken, Secrets (aa-proxy-Export, Schlüssel, Tokens). Build-Bauteile liegen in `build-deps/` (Git LFS).

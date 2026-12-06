@@ -8,8 +8,11 @@ jars=$1; apps=$2; out=$3
 oemjar=$apps/hmi/HMI/jar/TestInterface-H29.319.115.jar
 oemprops=$apps/hmi/HMI/config/bundles.properties
 cls=$(mktemp -d); trap 'rm -rf "$cls"' EXIT
-javac -source 8 -target 8 -nowarn -Xlint:-options \
-  -bootclasspath "$apps/J9/lib/jclFoundation11/classes.zip" \
+# Bootclasspath: J9-classes.zip der Firmware, falls vorhanden; sonst --release 8 (JDK-API, reicht fuer den Quelltext).
+bootcp="$apps/J9/lib/jclFoundation11/classes.zip"
+if [ -f "$bootcp" ]; then boot="-source 8 -target 8 -bootclasspath $bootcp"; else boot="--release 8"; fi
+# shellcheck disable=SC2086
+javac $boot -nowarn -Xlint:-options \
   -cp "$jars/MIBHMI.jar:$jars/delphi.jar" -d "$cls" \
   $(find "$here/src" -name '*.java')
 python3 "$here/tools/downgrade.py" $(find "$cls" -name '*.class') >/dev/null

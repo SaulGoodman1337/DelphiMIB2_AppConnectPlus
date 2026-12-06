@@ -1,0 +1,62 @@
+# SD-Karten-Paket aus Repo-Quellen bauen. Nur per Hand: Actions -> build-sd -> Run workflow.
+# Eingaben: tag (z. B. sd-gesamttest-rc59-20261206), kanal (stabil|test).
+# Bauteile in build-deps/: MIBHMI.jar in Teilen (hmi/MIBHMI.parts, zusammengesetzt und per Hash geprüft),
+# delphi.jar, TestInterface + bundles.properties (oem), QNX-Toolchain (qnx-toolchain.tgz, nicht im Build-Pfad).
+# Kein classes.zip noetig: build.sh nutzt --release 8, wenn keine J9-classes.zip vorhanden ist.
+name: build-sd
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release-Tag, z.B. sd-gesamttest-rc59-20261206'
+        required: true
+      kanal:
+        description: 'stabil oder test'
+        required: true
+        default: 'test'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Eingaben prüfen
+        run: |
+          set -eu
+          test -f build-deps/oem/TestInterface-H29.319.115.jar || { echo "fehlt: OEM-Jar"; exit 1; }
+          test -f build-deps/hmi/MIBHMI.parts/SHA256SUMS || { echo "fehlt: MIBHMI-Teile"; exit 1; }
+          (cd build-deps/hmi/MIBHMI.parts && sha256sum -c SHA256SUMS)
+          cat build-deps/hmi/MIBHMI.parts/part-* > "$RUNNER_TEMP/MIBHMI.jar"
+          test "$(sha256sum "$RUNNER_TEMP/MIBHMI.jar" | cut -c1-64)" = "$(cut -c1-64 build-deps/hmi/MIBHMI.jar.sha256)" || { echo "MIBHMI.jar: Hash stimmt nicht"; exit 1; }
+          cp "$RUNNER_TEMP/MIBHMI.jar" build-deps/hmi/MIBHMI.jar
+          echo "Eingaben vorhanden und geprüft"
+      - name: HMI-Erweiterung bauen
+        run: |
+          set -eu
+          apps=$RUNNER_TEMP/apps
+          mkdir -p "$apps/hmi/HMI/jar" "$apps/hmi/HMI/config" "$apps/J9/lib/jclFoundation11"
+          cp build-deps/oem/TestInterface-H29.319.115.jar "$apps/hmi/HMI/jar/"
+          cp build-deps/oem/bundles.properties "$apps/hmi/HMI/config/"
+          # Kein J9-classes.zip noetig: build.sh faellt auf --release 8 zurueck.
+          out=$RUNNER_TEMP/karte; mkdir -p "$out"
+          cp -a release/sd-karte-neu/. "$out/"
+          sh features/aa-hmi-ext/build.sh build-deps/hmi "$apps" "$out"
+          echo "$out" > "$RUNNER_TEMP/karte.path"
+      - name: ZIP und Prüfsummen
+        run: |
+          set -eu
+          out=$(cat "$RUNNER_TEMP/karte.path")
+          cd "$out" && find . -type f ! -name SHA256SUMS.txt -exec sha256sum {} + > SHA256SUMS.txt
+          zipname="$RUNNER_TEMP/mib2-sd-${{ github.event.inputs.tag }}.zip"
+          cd "$out" && zip -qr "$zipname" .
+          printf 'Kanal: %s\n\nSD-Paket aus Repo-Quellen, gebaut von GitHub Actions.\nZIP-SHA-256: %s\n' "${{ github.event.inputs.kanal }}" "$(sha256sum "$zipname" | cut -c1-64)" > "$RUNNER_TEMP/BODY.md"
+          echo "$zipname" > "$RUNNER_TEMP/zip.path"
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh release create "${{ github.event.inputs.tag }}" --target "$GITHUB_SHA" --title "${{ github.event.inputs.tag }}" --notes-file "$RUNNER_TEMP/BODY.md" "$(cat "$RUNNER_TEMP/zip.path")"
