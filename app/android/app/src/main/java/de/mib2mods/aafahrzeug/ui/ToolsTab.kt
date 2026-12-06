@@ -101,14 +101,26 @@ fun ToolsTab() {
                 Hint(if (st.tunnel) "Radio verbunden über Dongle ${st.dongle}." else "Radio-Funktionen gehen nur, solange Android Auto über den Dongle läuft.")
             }
         }
+        item { GroupLabel("Radio", "Verbindung zum Radio, Einstellungen, Schalter und Logs auf der SD-Karte") }
+        item { LinkSection() }
         item { CfgSection(st.tunnel) }
         item { SwitchSection(st.tunnel) }
         item { LogSection(st.tunnel) }
+        item { GroupLabel("Fahrzeug & Tempolimit", "OBD-Adapter und Tempolimitschild im Tacho") }
         item { ObdSection() }
         item { VzeSection() }
-        item { LinkSection() }
+        item { GroupLabel("App", "Aussehen und Fehlersuche") }
         item { LookSection() }
         item { DiagSection() }
+    }
+}
+
+/** Überschrift einer Gruppe von Bereichen im Werkzeuge-Tab. */
+@Composable
+private fun GroupLabel(title: String, sub: String) {
+    Column(Modifier.padding(start = 4.dp, top = 10.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

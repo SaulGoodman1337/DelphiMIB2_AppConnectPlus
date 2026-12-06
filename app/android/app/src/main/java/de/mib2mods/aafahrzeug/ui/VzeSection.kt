@@ -1,6 +1,7 @@
 package de.mib2mods.aafahrzeug.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,6 +10,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Traffic
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -77,6 +80,7 @@ fun BluetoothPermissionGate(): Boolean {
  * Testschild senden. Alles nur nach "Scharf schalten" und mit Bestätigung.
  */
 @Composable
+@Composable
 fun VzeSection() {
     val status by VzeMx.status.collectAsState()
     val busy by VzeMx.busy.collectAsState()
@@ -95,9 +99,125 @@ fun VzeSection() {
     val tplErr = BapSign.check(tpl)
     val spd = speed.toIntOrNull()?.takeIf { it in 5..250 }
 
-    Section("VZE über MX+ (Tempolimitschild)", Icons.Rounded.Traffic, subtitle = status, collapsible = true, startOpen = false) {
-        Hint("Schickt das Tempolimit als VZE-Schild an den Tacho: Gateway-Routing (Diagnose-CAN → Kombi-Bus) einrichten und BAP-Frames über den MX+ senden. Nutzt den OBD-Adapter aus dem Bereich darüber; OBD-Pollen pausiert dabei.")
+    var hk by remember { mutableStateOf(Prefs.hereKey) }
+    var auto by remember { mutableStateOf(Prefs.vzeAuto) }
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Section("Tempolimit-Schild automatisch", Icons.Rounded.Traffic, subtitle = if (auto) "an – ${de.mib2mods.aafahrzeug.LimitService.describe()}" else "aus", collapsible = true, startOpen = false) {
+        Hint("Startet von selbst, sobald sich das Handy per Bluetooth mit dem Auto verbindet oder Android Auto startet: verbindet den MX+ im Hintergrund, spielt die Kamera und zeigt das Tempolimit (HERE, sonst OpenStreetMap, per GPS) als Schild. Einstellungen dazu: „Tempolimit-Quellen“ und „Kartencache“. Bei Zündung aus wartet es und endet nach 10 min ohne MX+.")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Scharf schalten (Gateway/Schild senden erlauben)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Switch(armed, { armed = it; Prefs.vzeArmed = it })
+        }
+        val actx = androidx.compose.ui.platform.LocalContext.current
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Switch(auto, {
+                auto = it; Prefs.vzeAuto = it
+                if (it) de.mib2mods.aafahrzeug.vze.VzeAutoService.start(actx, "eingeschaltet")
+                else de.mib2mods.aafahrzeug.vze.VzeAutoService.stop(actx, "ausgeschaltet")
+            }, enabled = armed)
+            Text(if (auto) "VZE automatisch an" else "VZE automatisch aus")
+        }
+        val pm = actx.getSystemService(android.os.PowerManager::class.java)
+        val battOk = pm?.isIgnoringBatteryOptimizations(actx.packageName) == true
+        val bgLoc = android.os.Build.VERSION.SDK_INT < 29 || actx.checkSelfPermission(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = {
+                @android.annotation.SuppressLint("BatteryLife")
+                val i = android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + actx.packageName))
+                try { actx.startActivity(i) } catch (_: Exception) { }
+            }, enabled = !battOk) { Text(if (battOk) "Akku: frei ✓" else "Akku-Optimierung aus") }
+            OutlinedButton(onClick = {
+                val i = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + actx.packageName))
+                try { actx.startActivity(i) } catch (_: Exception) { }
+            }, enabled = !bgLoc) { Text(if (bgLoc) "Standort immer ✓" else "Standort: immer erlauben") }
+        }
+        Hint("Einmalig nötig: Akku-Optimierung aus (sonst verbietet Android den Start im Hintergrund) und Standort \"Immer erlauben\" (Berechtigungen > Standort). Aktuell: Limit ${de.mib2mods.aafahrzeug.LimitService.describe()}")
+    }
+    Section("Tempolimit-Quellen (HERE / OSM)", Icons.Rounded.Traffic, subtitle = if (hk.isBlank()) "nur OpenStreetMap" else "HERE + OSM-Rückfall", collapsible = true, startOpen = false) {
+        var hereTick by remember { mutableStateOf(0) }
+        androidx.compose.runtime.LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(2000); hereTick++ } }
+        OutlinedTextField(hk, { hk = it.trim(); Prefs.hereKey = it; de.mib2mods.aafahrzeug.HereGate.reset() }, Modifier.fillMaxWidth(), singleLine = true,
+            label = { Text("HERE-API-Schlüssel (optional, bessere Tempolimits)") },
+            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+        Hint(if (hk.isBlank()) "Ohne Schlüssel: Tempolimit nur aus OpenStreetMap. Schlüssel kostenlos auf platform.here.com (REST, API-Key). Bleibt nur auf diesem Handy."
+             else remember(hereTick) { "HERE ist Hauptquelle (Einzelabfragen, Ergebnisse 30 Tage im Handy gespeichert), OpenStreetMap Rückfall. Status: ${de.mib2mods.aafahrzeug.HereLimit.status} ${de.mib2mods.aafahrzeug.HereLimit.tileStatus}" })
+        if (hk.isNotBlank()) {
+            val tctx = LocalContext.current
+            OutlinedButton(onClick = { de.mib2mods.aafahrzeug.HereLimit.selfTest(tctx); hereTick++ }) { Text("HERE testen (ohne Fahrt)") }
+        }
+        if (hk.isNotBlank()) {
+            // Monatsgrenze: Verbrauch aus dem HERE-Konto (Usage API, OAuth-Zugang aus credentials.properties)
+            var kid by remember { mutableStateOf(Prefs.hereKeyId) }
+            var ksec by remember { mutableStateOf(Prefs.hereKeySecret) }
+            var org by remember { mutableStateOf(Prefs.hereOrg) }
+            var lim by remember { mutableStateOf(Prefs.hereLimit.toString()) }
+            OutlinedTextField(kid, { kid = it.trim(); Prefs.hereKeyId = it }, Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text("HERE Access Key ID (here.access.key.id)") })
+            OutlinedTextField(ksec, { ksec = it.trim(); Prefs.hereKeySecret = it }, Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text("HERE Access Key Secret (here.access.key.secret)") },
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(org, { org = it.trim(); Prefs.hereOrg = it }, Modifier.width(170.dp), singleLine = true,
+                    label = { Text("Org-ID (org…)") })
+                OutlinedTextField(lim, { lim = it.filter(Char::isDigit).take(6); it.toIntOrNull()?.let { v -> Prefs.hereLimit = v; de.mib2mods.aafahrzeug.HereUsage.apply() } },
+                    Modifier.width(140.dp), singleLine = true, label = { Text("Grenze/Monat") })
+            }
+            OutlinedButton(onClick = { de.mib2mods.aafahrzeug.HereUsage.maybeRefresh(java.util.concurrent.Executors.newSingleThreadExecutor(), true) }) { Text("Verbrauch abrufen") }
+            var uTick by remember { mutableStateOf(0) }
+            androidx.compose.runtime.LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(3000); uTick++ } }
+            Hint(remember(uTick) { de.mib2mods.aafahrzeug.HereUsage.describe() } +
+                ". Gratis sind 30 000 Transaktionen/Monat. Ab der Grenze nutzt die App bis Monatsende nur OSM. Die Werte kommen aus deinem HERE-Konto (alle 30 min, HERE aktualisiert stündlich).")
+        }
+        if (hk.isNotBlank()) CellSizeSetting()
+    }
+    Section("Kartencache", Icons.Rounded.Traffic, subtitle = "OSM-Kacheln + HERE-Ergebnisse", collapsible = true, startOpen = false) {
+        // Kartencache: Stand, Ablauf (30 Tage), Umgebung vorladen im WLAN
+        val cctx = LocalContext.current
+        var cacheTick by remember { mutableStateOf(0) }
+        androidx.compose.runtime.LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(2000); cacheTick++ } }
+        val cacheInfo = remember(cacheTick) { de.mib2mods.aafahrzeug.CachePreload.summary(cctx) }
+        val preloading = remember(cacheTick) { de.mib2mods.aafahrzeug.CachePreload.running() }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = {
+                if (preloading) de.mib2mods.aafahrzeug.CachePreload.stop()
+                else de.mib2mods.aafahrzeug.CachePreload.start(cctx, true)
+                cacheTick++
+            }) { Text(if (preloading) "Vorladen stoppen" else "OSM-Umgebung vorladen (${de.mib2mods.aafahrzeug.CachePreload.RADIUS_KM} km, WLAN)") }
+        }
+        Hint("Kartencache: $cacheInfo. Kacheln gelten 30 Tage, danach werden sie beim Vorbeifahren automatisch neu geladen (bis dahin bleibt die alte nutzbar). Fehlende Kacheln lädt die App selbst: aktuelle Position, Nachbarn bis 800 m und 0,6/1,5/3 km voraus (ab 80 km/h auch 5 km)." +
+            de.mib2mods.aafahrzeug.CachePreload.status.let { if (it.isEmpty()) "" else " Vorladen: $it" })
+        // Cache-Dauer und Cache leeren
+        val dayOpts = listOf(7, 30, 90, 180, 0)
+        fun dayTxt(d: Int) = if (d == 0) "unbegrenzt" else "$d Tage"
+        var osmDays by remember { mutableStateOf(Prefs.osmCacheDays) }
+        var hereDays by remember { mutableStateOf(Prefs.hereCacheDays) }
+        Text("OSM-Kacheln speichern: ${dayTxt(osmDays)}", style = MaterialTheme.typography.bodySmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            for (d in dayOpts) TextButton(onClick = { osmDays = d; Prefs.osmCacheDays = d; de.mib2mods.aafahrzeug.CachePreload.applySettings() }) {
+                Text(if (d == 0) "∞" else "$d", fontWeight = if (d == osmDays) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal)
+            }
+        }
+        if (hk.isNotBlank()) {
+            Text("HERE-Ergebnisse speichern: ${dayTxt(hereDays)}", style = MaterialTheme.typography.bodySmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                for (d in dayOpts) TextButton(onClick = { hereDays = d; Prefs.hereCacheDays = d; de.mib2mods.aafahrzeug.CachePreload.applySettings() }) {
+                    Text(if (d == 0) "∞" else "$d", fontWeight = if (d == hereDays) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal)
+                }
+            }
+        }
+        var confirmClear by remember { mutableStateOf(false) }
+        val clrCtx = LocalContext.current
+        OutlinedButton(onClick = { confirmClear = true }) { Text("Cache leeren") }
+        if (confirmClear) AlertDialog(onDismissRequest = { confirmClear = false },
+            title = { Text("Cache leeren?") },
+            text = { Text("Löscht alle gespeicherten OSM-Kacheln und HERE-Ergebnisse auf diesem Handy. Danach wird beim Fahren neu geladen (HERE kostet dann wieder Abfragen).") },
+            confirmButton = { TextButton(onClick = { de.mib2mods.aafahrzeug.CachePreload.clearAll(clrCtx); confirmClear = false }) { Text("Leeren") } },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Abbrechen") } })
+        Hint("Abgelaufene OSM-Kacheln bleiben nutzbar und werden beim Vorbeifahren erneuert. Abgelaufene HERE-Ergebnisse werden neu abgefragt. Unbegrenzt spart am meisten, bekommt aber geänderte Tempolimits erst nach \"Cache leeren\" mit.")
+    }
+    Section("VZE Experten (MX+, Gateway, Testschild)", Icons.Rounded.Traffic, subtitle = status, collapsible = true, startOpen = false) {
         val btOk = BluetoothPermissionGate()
+        Hint("Schickt das Tempolimit als VZE-Schild an den Tacho: Gateway-Routing (Diagnose-CAN → Kombi-Bus) einrichten und BAP-Frames über den MX+ senden. Nutzt den OBD-Adapter aus dem Bereich darüber; OBD-Pollen pausiert dabei.")
         Hint("Schreibt ins Gateway! Vorher „Backup lesen“. Rückweg: „Routing zurücknehmen“ + Zündung aus/an.", color = Warn)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Scharf schalten", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
@@ -143,126 +263,6 @@ fun VzeSection() {
         }
         Hint("Kamera dauerhaft: zeigt das Tempo aus dem Feld unten als Schild, bis Stopp; verbindet nach Bluetooth-Abriss selbst neu. Tempo ändern = stoppen, Tempo eintragen, neu starten.")
 
-        Text("4. Automatisch (HERE / OpenStreetMap)", style = MaterialTheme.typography.titleSmall)
-        Hint("Startet von selbst, sobald sich das Handy per Bluetooth mit dem Auto verbindet oder Android Auto startet: verbindet den MX+ im Hintergrund, spielt die Kamera und zeigt das Tempolimit aus OpenStreetMap (GPS) als Schild. Bei Zündung aus wartet es und endet nach 10 min ohne MX+.")
-        var hereTick by remember { mutableStateOf(0) }
-        androidx.compose.runtime.LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(2000); hereTick++ } }
-        var hk by remember { mutableStateOf(Prefs.hereKey) }
-        OutlinedTextField(hk, { hk = it.trim(); Prefs.hereKey = it; de.mib2mods.aafahrzeug.HereGate.reset() }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text("HERE-API-Schlüssel (optional, bessere Tempolimits)") },
-            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
-        Hint(if (hk.isBlank()) "Ohne Schlüssel: Tempolimit nur aus OpenStreetMap. Schlüssel kostenlos auf platform.here.com (REST, API-Key). Bleibt nur auf diesem Handy."
-             else remember(hereTick) { "HERE ist Hauptquelle (Einzelabfragen, Ergebnisse 30 Tage im Handy gespeichert), OpenStreetMap Rückfall. Status: ${de.mib2mods.aafahrzeug.HereLimit.status} ${de.mib2mods.aafahrzeug.HereLimit.tileStatus}" })
-        if (hk.isNotBlank()) {
-            val tctx = LocalContext.current
-            OutlinedButton(onClick = { de.mib2mods.aafahrzeug.HereLimit.selfTest(tctx); hereTick++ }) { Text("HERE testen (ohne Fahrt)") }
-        }
-        if (hk.isNotBlank()) {
-            // Monatsgrenze: Verbrauch aus dem HERE-Konto (Usage API, OAuth-Zugang aus credentials.properties)
-            var kid by remember { mutableStateOf(Prefs.hereKeyId) }
-            var ksec by remember { mutableStateOf(Prefs.hereKeySecret) }
-            var org by remember { mutableStateOf(Prefs.hereOrg) }
-            var lim by remember { mutableStateOf(Prefs.hereLimit.toString()) }
-            OutlinedTextField(kid, { kid = it.trim(); Prefs.hereKeyId = it }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text("HERE Access Key ID (here.access.key.id)") })
-            OutlinedTextField(ksec, { ksec = it.trim(); Prefs.hereKeySecret = it }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text("HERE Access Key Secret (here.access.key.secret)") },
-                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(org, { org = it.trim(); Prefs.hereOrg = it }, Modifier.width(170.dp), singleLine = true,
-                    label = { Text("Org-ID (org…)") })
-                OutlinedTextField(lim, { lim = it.filter(Char::isDigit).take(6); it.toIntOrNull()?.let { v -> Prefs.hereLimit = v; de.mib2mods.aafahrzeug.HereUsage.apply() } },
-                    Modifier.width(140.dp), singleLine = true, label = { Text("Grenze/Monat") })
-            }
-            OutlinedButton(onClick = { de.mib2mods.aafahrzeug.HereUsage.maybeRefresh(java.util.concurrent.Executors.newSingleThreadExecutor(), true) }) { Text("Verbrauch abrufen") }
-            var uTick by remember { mutableStateOf(0) }
-            androidx.compose.runtime.LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(3000); uTick++ } }
-            Hint(remember(uTick) { de.mib2mods.aafahrzeug.HereUsage.describe() } +
-                ". Gratis sind 30 000 Transaktionen/Monat. Ab der Grenze nutzt die App bis Monatsende nur OSM. Die Werte kommen aus deinem HERE-Konto (alle 30 min, HERE aktualisiert stündlich).")
-        }
-        // Kartencache: Stand, Ablauf (30 Tage), Umgebung vorladen im WLAN
-        val cctx = LocalContext.current
-        var cacheTick by remember { mutableStateOf(0) }
-        androidx.compose.runtime.LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(2000); cacheTick++ } }
-        val cacheInfo = remember(cacheTick) { de.mib2mods.aafahrzeug.CachePreload.summary(cctx) }
-        val preloading = remember(cacheTick) { de.mib2mods.aafahrzeug.CachePreload.running() }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = {
-                if (preloading) de.mib2mods.aafahrzeug.CachePreload.stop()
-                else de.mib2mods.aafahrzeug.CachePreload.start(cctx, true)
-                cacheTick++
-            }) { Text(if (preloading) "Vorladen stoppen" else "OSM-Umgebung vorladen (${de.mib2mods.aafahrzeug.CachePreload.RADIUS_KM} km, WLAN)") }
-        }
-        Hint("Kartencache: $cacheInfo. Kacheln gelten 30 Tage, danach werden sie beim Vorbeifahren automatisch neu geladen (bis dahin bleibt die alte nutzbar). Fehlende Kacheln lädt die App selbst: aktuelle Position, Nachbarn bis 800 m und 0,6/1,5/3 km voraus (ab 80 km/h auch 5 km)." +
-            de.mib2mods.aafahrzeug.CachePreload.status.let { if (it.isEmpty()) "" else " Vorladen: $it" })
-        // Cache-Dauer und Cache leeren
-        val dayOpts = listOf(7, 30, 90, 180, 0)
-        fun dayTxt(d: Int) = if (d == 0) "unbegrenzt" else "$d Tage"
-        var osmDays by remember { mutableStateOf(Prefs.osmCacheDays) }
-        var hereDays by remember { mutableStateOf(Prefs.hereCacheDays) }
-        Text("OSM-Kacheln speichern: ${dayTxt(osmDays)}", style = MaterialTheme.typography.bodySmall)
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            for (d in dayOpts) TextButton(onClick = { osmDays = d; Prefs.osmCacheDays = d; de.mib2mods.aafahrzeug.CachePreload.applySettings() }) {
-                Text(if (d == 0) "∞" else "$d", fontWeight = if (d == osmDays) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal)
-            }
-        }
-        if (hk.isNotBlank()) {
-            Text("HERE-Ergebnisse speichern: ${dayTxt(hereDays)}", style = MaterialTheme.typography.bodySmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                for (d in dayOpts) TextButton(onClick = { hereDays = d; Prefs.hereCacheDays = d; de.mib2mods.aafahrzeug.CachePreload.applySettings() }) {
-                    Text(if (d == 0) "∞" else "$d", fontWeight = if (d == hereDays) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal)
-                }
-            }
-        }
-        if (hk.isNotBlank()) {
-            var cellM by remember { mutableStateOf(Prefs.hereCellM) }
-            var cellAuto by remember { mutableStateOf(Prefs.hereCellAuto) }
-            Text("HERE-Feldgröße: $cellM m (größer = weniger Abfragen, aber Wechsel bis zu einer Feldlänge später)", style = MaterialTheme.typography.bodySmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                for (m in listOf(55, 110, 220)) TextButton(onClick = { cellM = m; Prefs.hereCellM = m }) {
-                    Text("$m m", fontWeight = if (m == cellM) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal)
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Switch(cellAuto, { cellAuto = it; Prefs.hereCellAuto = it })
-                Text("Autobahn automatisch größer (ab 90 km/h 220 m)", style = MaterialTheme.typography.bodySmall)
-            }
-        }
-        var confirmClear by remember { mutableStateOf(false) }
-        val clrCtx = LocalContext.current
-        OutlinedButton(onClick = { confirmClear = true }) { Text("Cache leeren") }
-        if (confirmClear) AlertDialog(onDismissRequest = { confirmClear = false },
-            title = { Text("Cache leeren?") },
-            text = { Text("Löscht alle gespeicherten OSM-Kacheln und HERE-Ergebnisse auf diesem Handy. Danach wird beim Fahren neu geladen (HERE kostet dann wieder Abfragen).") },
-            confirmButton = { TextButton(onClick = { de.mib2mods.aafahrzeug.CachePreload.clearAll(clrCtx); confirmClear = false }) { Text("Leeren") } },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Abbrechen") } })
-        Hint("Abgelaufene OSM-Kacheln bleiben nutzbar und werden beim Vorbeifahren erneuert. Abgelaufene HERE-Ergebnisse werden neu abgefragt. Unbegrenzt spart am meisten, bekommt aber geänderte Tempolimits erst nach \"Cache leeren\" mit.")
-        var auto by remember { mutableStateOf(Prefs.vzeAuto) }
-        val actx = androidx.compose.ui.platform.LocalContext.current
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Switch(auto, {
-                auto = it; Prefs.vzeAuto = it
-                if (it) de.mib2mods.aafahrzeug.vze.VzeAutoService.start(actx, "eingeschaltet")
-                else de.mib2mods.aafahrzeug.vze.VzeAutoService.stop(actx, "ausgeschaltet")
-            }, enabled = armed)
-            Text(if (auto) "VZE automatisch an" else "VZE automatisch aus")
-        }
-        val pm = actx.getSystemService(android.os.PowerManager::class.java)
-        val battOk = pm?.isIgnoringBatteryOptimizations(actx.packageName) == true
-        val bgLoc = android.os.Build.VERSION.SDK_INT < 29 || actx.checkSelfPermission(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = {
-                @android.annotation.SuppressLint("BatteryLife")
-                val i = android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + actx.packageName))
-                try { actx.startActivity(i) } catch (_: Exception) { }
-            }, enabled = !battOk) { Text(if (battOk) "Akku: frei ✓" else "Akku-Optimierung aus") }
-            OutlinedButton(onClick = {
-                val i = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + actx.packageName))
-                try { actx.startActivity(i) } catch (_: Exception) { }
-            }, enabled = !bgLoc) { Text(if (bgLoc) "Standort immer ✓" else "Standort: immer erlauben") }
-        }
-        Hint("Einmalig nötig: Akku-Optimierung aus (sonst verbietet Android den Start im Hintergrund) und Standort \"Immer erlauben\" (Berechtigungen > Standort). Aktuell: Limit ${de.mib2mods.aafahrzeug.LimitService.describe()}")
-
         Text("3. Testschild", style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(speed, { speed = it.filter(Char::isDigit).take(3); it.toIntOrNull()?.let { v -> Prefs.vzeSpeed = v } },
@@ -291,6 +291,7 @@ fun VzeSection() {
             style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 10.sp))
         Hint("Komplett in debug.log (Werkzeuge > Logs > Exportieren).")
     }
+    }
 
     confirm?.let { (text, action) ->
         AlertDialog(
@@ -300,5 +301,40 @@ fun VzeSection() {
             confirmButton = { TextButton(onClick = { confirm = null; action() }) { Text("Ausführen") } },
             dismissButton = { TextButton(onClick = { confirm = null }) { Text("Abbrechen") } },
         )
+    }
+}
+
+/** Feldgröße für gespeicherte HERE-Ergebnisse: Auswahlliste mit Voreinstellungen und eigenem Wert. */
+@Composable
+private fun CellSizeSetting() {
+    val presets = listOf(20, 30, 40, 55, 80, 110, 165, 220, 330)
+    var cellM by remember { mutableStateOf(Prefs.hereCellM) }
+    var cellAuto by remember { mutableStateOf(Prefs.hereCellAuto) }
+    var menu by remember { mutableStateOf(false) }
+    var custom by remember { mutableStateOf(cellM !in presets) }
+    var text by remember { mutableStateOf(cellM.toString()) }
+    fun set(m: Int) { cellM = m.coerceIn(10, 2000); Prefs.hereCellM = cellM }
+    fun label(m: Int) = when {
+        m <= 20 -> "$m m (sehr fein, viele Abfragen)"
+        m < 55 -> "$m m (feiner als Standard)"
+        m == 55 -> "55 m (Standard)"
+        m == 220 -> "220 m (Autobahn)"
+        else -> "$m m"
+    }
+    Text("HERE-Feldgröße", style = MaterialTheme.typography.titleSmall)
+    Box {
+        OutlinedButton(onClick = { menu = true }) { Text(if (custom) "Eigener Wert: $cellM m" else label(cellM)) }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            for (m in presets) DropdownMenuItem(text = { Text(label(m)) }, onClick = { custom = false; set(m); text = m.toString(); menu = false })
+            DropdownMenuItem(text = { Text("Eigener Wert …") }, onClick = { custom = true; menu = false })
+        }
+    }
+    if (custom) OutlinedTextField(text, { t -> text = t.filter(Char::isDigit).take(4); text.toIntOrNull()?.let { set(it) } },
+        Modifier.width(170.dp), singleLine = true, label = { Text("Meter (10–2000)") },
+        isError = text.toIntOrNull()?.let { it !in 10..2000 } ?: true)
+    Hint("Die App speichert jedes HERE-Ergebnis pro Feld dieser Kantenlänge (und Fahrtrichtung). Kleiner = genauerer Schilderwechsel, aber mehr HERE-Abfragen. Größer = weniger Abfragen, Wechsel aber bis zu einer Feldlänge später. Bereits gespeicherte Felder anderer Größe bleiben nutzbar.")
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Switch(cellAuto, { cellAuto = it; Prefs.hereCellAuto = it })
+        Text("Autobahn automatisch größer (ab 90 km/h mindestens 220 m)", style = MaterialTheme.typography.bodySmall)
     }
 }

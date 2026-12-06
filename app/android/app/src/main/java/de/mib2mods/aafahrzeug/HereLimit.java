@@ -52,10 +52,10 @@ public final class HereLimit {
         return get(lat, lon, bearing, 0, ex);
     }
 
-    /** Cell size factor for storing results now (setting, larger at motorway speed). */
+    /** Cell size in metres for storing results now (setting, larger at motorway speed). */
     static int cellFactor(double speedMs) {
         de.mib2mods.aafahrzeug.core.Prefs p = de.mib2mods.aafahrzeug.core.Prefs.INSTANCE;
-        return HereCellCache.effective(HereCellCache.sizeFactor(p.getHereCellM()), p.getHereCellAuto(), speedMs);
+        return HereCellCache.effective(HereCellCache.sizeMeters(p.getHereCellM()), p.getHereCellAuto(), speedMs);
     }
 
     static Integer get(double lat, double lon, double bearing, double speedMs, java.util.concurrent.ExecutorService ex) {
@@ -66,6 +66,7 @@ public final class HereLimit {
         }
         if (!usable()) return null;
         HereCellCache cc = cache;
+        HereCellCache.extra = HereCellCache.sizeMeters(de.mib2mods.aafahrzeug.core.Prefs.INSTANCE.getHereCellM());
         Integer cached = cc == null ? null : cc.get(lat, lon, bearing, now);
         if (cached != null) {   // road driven before: no HERE transaction
             cacheHits++;
