@@ -1,0 +1,106 @@
+# SD-Karten-Paket aus Repo-Quellen bauen. Nur per Hand: Actions -> build-sd -> Run workflow.
+# Eingaben: tag (z. B. sd-gesamttest-rc59-20261206), kanal (stabil|test).
+# Bauteile in build-deps/: MIBHMI.jar in Teilen (hmi/MIBHMI.parts, zusammengesetzt und per Hash geprüft),
+# delphi.jar, TestInterface + bundles.properties (oem), QNX-Toolchain (qnx-toolchain.tgz, nicht im Build-Pfad).
+# Kein classes.zip noetig: build.sh nutzt --release 8, wenn keine J9-classes.zip vorhanden ist.
+name: build-sd
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release-Tag, z.B. sd-gesamttest-rc59-20261206'
+        required: true
+      kanal:
+        description: 'stabil oder test'
+        required: true
+        default: 'test'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Eingaben prüfen
+        run: |
+          set -eu
+          test -f build-deps/oem/TestInterface-H29.319.115.jar || { echo "fehlt: OEM-Jar"; exit 1; }
+          test -f build-deps/hmi/MIBHMI.parts/SHA256SUMS || { echo "fehlt: MIBHMI-Teile"; exit 1; }
+          (cd build-deps/hmi/MIBHMI.parts && sha256sum -c SHA256SUMS)
+          cat build-deps/hmi/MIBHMI.parts/part-* > "$RUNNER_TEMP/MIBHMI.jar"
+          test "$(sha256sum "$RUNNER_TEMP/MIBHMI.jar" | cut -c1-64)" = "$(cut -c1-64 build-deps/hmi/MIBHMI.jar.sha256)" || { echo "MIBHMI.jar: Hash stimmt nicht"; exit 1; }
+          cp "$RUNNER_TEMP/MIBHMI.jar" build-deps/hmi/MIBHMI.jar
+          echo "Eingaben vorhanden und geprüft"
+      - name: QNX-Toolchain vorbereiten (ARM, gcc 4.4.2)
+        run: |
+          set -eu
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libc6:i386 libstdc++6:i386 >/dev/null
+          tar xzf build-deps/qnx-toolchain.tgz -C "$RUNNER_TEMP"
+          # Im Tarball fehlen die Ausfuehrungsrechte an bin/ und cc1 (Erfahrung 05.12.): nachsetzen.
+          find "$RUNNER_TEMP/sdk" -path '*/bin/*' -type f -exec chmod +x {} +
+          find "$RUNNER_TEMP/sdk" -name cc1 -exec chmod +x {} +
+          export QNX_HOST=$RUNNER_TEMP/sdk/x86 QNX_TARGET=$RUNNER_TEMP/sdk/qnx6
+          PATH=$QNX_HOST/usr/bin:$PATH
+          printf 'int main(void){return 0;}\n' > "$RUNNER_TEMP/probe.c"
+          # Immer -marm (Thumb fuehrt zu SIGILL auf dem Radio).
+          ntoarmv7-gcc -marm -c "$RUNNER_TEMP/probe.c" -o "$RUNNER_TEMP/probe.o"
+          echo "QNX_HOST=$QNX_HOST" >> "$GITHUB_ENV"
+          echo "QNX_TARGET=$QNX_TARGET" >> "$GITHUB_ENV"
+          echo "$QNX_HOST/usr/bin" >> "$GITHUB_PATH"
+          echo "Toolchain lauffaehig: $(ntoarmv7-gcc --version | head -1)"
+      - name: HMI-Erweiterung bauen
+        run: |
+          set -eu
+          apps=$RUNNER_TEMP/apps
+          mkdir -p "$apps/hmi/HMI/jar" "$apps/hmi/HMI/config" "$apps/J9/lib/jclFoundation11"
+          cp build-deps/oem/TestInterface-H29.319.115.jar "$apps/hmi/HMI/jar/"
+          cp build-deps/oem/bundles.properties "$apps/hmi/HMI/config/"
+          # Kein J9-classes.zip noetig: build.sh faellt auf --release 8 zurueck.
+          out=$RUNNER_TEMP/karte; mkdir -p "$out"
+          cp -a sd-karte/. "$out/"
+          sh features/aa-hmi-ext/build.sh build-deps/hmi "$apps" "$out"
+          echo "$out" > "$RUNNER_TEMP/karte.path"
+      - name: AndroidAuto-Varianten und btaudio bauen (RC57/RC58 aus Quellen)
+        run: |
+          set -eu
+          # Fest auf LLVM 18: der Standard-clang des Runners (21) erzeugt andere Bytes (siehe build-blobs.yml).
+          sudo apt-get install -y -qq clang-18 lld-18 llvm-18 >/dev/null
+          b="$RUNNER_TEMP/llvm18"; mkdir -p "$b"
+          ln -sf "$(command -v clang-18)" "$b/clang"
+          ln -sf "$(command -v ld.lld-18)" "$b/ld.lld"
+          ln -sf "$(command -v llvm-objcopy-18)" "$b/llvm-objcopy"
+          ln -sf "$(command -v llvm-nm-18)" "$b/llvm-nm"
+          export PATH="$b:$PATH"
+          clang --version | head -1
+          out=$(cat "$RUNNER_TEMP/karte.path")
+          # Ganze Kette OEM -> RC9 -> RC13 -> RC19 -> RC57/RC58, jede Stufe per sha256 geprueft (bitgleich).
+          sh features/aa-rc/build.sh build-deps/oem/AndroidAuto.OEM "$RUNNER_TEMP/aarc"
+          mkdir -p "$out/mods/bin/aa"
+          cp build-deps/oem/AndroidAuto.OEM "$out/mods/bin/aa/AndroidAuto.OEM"
+          cp "$RUNNER_TEMP/aarc/AndroidAuto.RC57-AA7B" "$RUNNER_TEMP/aarc/AndroidAuto.RC58-AA7C" "$out/mods/bin/aa/"
+          # btaudio v2 mit QNX-Toolchain (-marm)
+          sh features/bt-audio/build.sh "$RUNNER_TEMP/btaudio"
+          cp "$RUNNER_TEMP/btaudio/btaudio" "$out/mods/bin/btaudio/btaudio"
+      - name: ZIP und Prüfsummen
+        run: |
+          set -eu
+          out=$(cat "$RUNNER_TEMP/karte.path")
+          # Release-Tag in VERSION.txt: die App vergleicht ihn beim Tunnel-Aufbau mit dem neuesten
+          # sd-Release und fragt nach einem Update (UpdateCheck/UpdateLogic). Erste Zeile bleibt Freitext.
+          sed -i '/^Release:/d' "$out/VERSION.txt"
+          printf 'Release: %s\n' "${{ github.event.inputs.tag }}" >> "$out/VERSION.txt"
+          cd "$out" && find . -type f ! -name SHA256SUMS.txt -exec sha256sum {} + > SHA256SUMS.txt
+          zipname="$RUNNER_TEMP/mib2-sd-${{ github.event.inputs.tag }}.zip"
+          cd "$out" && zip -qr "$zipname" .
+          printf 'Kanal: %s\n\nSD-Paket aus Repo-Quellen, gebaut von GitHub Actions.\nZIP-SHA-256: %s\n' "${{ github.event.inputs.kanal }}" "$(sha256sum "$zipname" | cut -c1-64)" > "$RUNNER_TEMP/BODY.md"
+          echo "$zipname" > "$RUNNER_TEMP/zip.path"
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh release create "${{ github.event.inputs.tag }}" --target "$GITHUB_SHA" --title "${{ github.event.inputs.tag }}" --notes-file "$RUNNER_TEMP/BODY.md" "$(cat "$RUNNER_TEMP/zip.path")"

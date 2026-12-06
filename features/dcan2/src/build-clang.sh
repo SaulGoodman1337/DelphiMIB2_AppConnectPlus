@@ -3,7 +3,7 @@
 # wie features/chipid. Mit SDP alternativ: build.sh (ntoarmv7-gcc -marm -O2).
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-out=${1:-$here/../../../release/sd-overlay/dcan2}
+out=${1:-$here/../../../sd-karte/mods/bin/dcan2}
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 T="--target=armv7a-none-eabi -marm -mcpu=cortex-a15 -mfloat-abi=soft"
 clang $T -fPIC -fno-builtin -w -c "$here/libc_stub.c" -o "$tmp/stub.o"

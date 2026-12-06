@@ -9,6 +9,7 @@ import de.mib2mods.aafahrzeug.core.Prefs
 import de.mib2mods.aafahrzeug.data.DataHub
 import de.mib2mods.aafahrzeug.data.RadioValues
 import de.mib2mods.aafahrzeug.flash.FlashState
+import de.mib2mods.aafahrzeug.update.UpdateCheck
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -48,7 +49,8 @@ data class LinkState(
  * das (Typ PROJECTION, auch bei Wireless AA ueber den Dongle). Dann:
  *   - alle 5 s Statusfrage an den Hook (DongleLink.probe), die Dongle-Suche
  *     laeuft dabei automatisch;
- *   - beim ersten aktiven Tunnel einmal Radio-Info und VERSION.txt lesen;
+ *   - beim ersten aktiven Tunnel einmal Radio-Info und VERSION.txt lesen,
+ *     danach SD-Update-Pruefung (UpdateCheck.checkSd, im Hintergrund);
  *   - solange jemand Werte braucht (Dashboard, Werte-Seite: [acquire]),
  *     alle 2 s die Wertedateien im RAM des Radios lesen.
  * Waehrend ein Paket auf die Karte geht, ruhen Statusfrage und Werte, damit
@@ -98,6 +100,7 @@ object LinkManager {
         } else if (!on) {
             loop?.cancel(); loop = null
             infoRead = false
+            UpdateCheck.resetSd()
             if (::app.isInitialized) DongleLink.get(app).dropDirect("Android Auto getrennt")
             _state.update { it.copy(tunnel = false, searching = false, status = "Warte auf Android Auto") }
         }
@@ -142,11 +145,14 @@ object LinkManager {
         try {
             val f = d.files()
             val info = f.info()
-            val ver = try { f.readText(RadioPaths.VERSION).trim().lineSequence().firstOrNull() ?: "" } catch (e: FileNotFoundException) { "keine VERSION.txt" }
+            val verTxt = try { f.readText(RadioPaths.VERSION) } catch (e: FileNotFoundException) { null }
+            val ver = verTxt?.trim()?.lineSequence()?.firstOrNull() ?: "keine VERSION.txt"
             RadioPaths.layoutV2 = try { f.exists(RadioPaths.PROBE_V2) } catch (e: Exception) { true }
             infoRead = true
             _state.update { it.copy(radio = info, card = ver) }
             AppLog.log("Radio: $info, Karte: $ver, Layout ${if (RadioPaths.layoutV2) 2 else 1}")
+            // SD-Update-Pruefung: eigener Scope, blockiert diese Schleife nicht (auch offline nicht)
+            UpdateCheck.checkSd(app, verTxt ?: "")
         } catch (e: Exception) {
             AppLog.log("Radio-Info nicht lesbar: ${e.message}")
         }

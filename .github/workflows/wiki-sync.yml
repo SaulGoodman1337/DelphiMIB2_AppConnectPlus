@@ -1,0 +1,29 @@
+# Veroeffentlicht den Ordner wiki/ in die GitHub-Wiki des Repos.
+# Voraussetzung: Die Wiki muss einmal angelegt sein (Seite "Home" in der Wiki-Oberflaeche speichern).
+name: wiki-sync
+on:
+  push:
+    branches: [main]
+    paths: ['wiki/**']
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wiki veroeffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.wiki.git" "$RUNNER_TEMP/wiki"
+          rsync -a --delete --exclude .git wiki/ "$RUNNER_TEMP/wiki/"
+          cd "$RUNNER_TEMP/wiki"
+          git config user.name SaulGoodman1337
+          git config user.email 4953452+SaulGoodman1337@users.noreply.github.com
+          git add -A
+          git diff --cached --quiet && { echo "keine Aenderung"; exit 0; }
+          git commit -q -m "Wiki aus wiki/ aktualisiert"
+          git push

@@ -1,0 +1,1231 @@
+MIB2 Delphi SD-Overlay – Changelog
+==================================
+Firmware MST2_EU_VW_P0879D. Alle Änderungen laufen im RAM oder in Nicht-AP-Dateien.
+Die 11 AP-geprüften Dateien werden nie angefasst.
+
+Stand 05.12.2026, 23:39 – aktuelle Pakete
+  mib2-sd-image-rc17-stable.zip     offiziell, stabil (RC17, copy=3)
+  mib2-sd-image-gesamttest.zip      alle neuen Funktionen auf einmal (RC28-GPS, copy=4, Proto 1.7, HMI-Erweiterung, CarPlay CP1)
+  mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
+
+---------------------------------------------------------------------------
+2026-12-06 01:05  gesamttest (Quellen): HMI-Erweiterung aus Quelltext mit aaradio v3.7
+  - aaradio v3.7: Startet Android Auto und nimmt dem VW-Tuner die Quelle weg (Kontext 1 -> 8 innerhalb 10 s
+    nach Sitzungsstart), holt aaradio den Tuner sofort zurueck. Aus: Schalter AARADIO_NO_RECLAIM.
+  - HMI-Quelltext auf main jetzt auf Stand aaradio v3.7 / aakeys v4.1 / aaapp v4 / aacar rvc.
+  - aacar.cfg im Build: show=2 und Seite mit Tempolimit/Handy-Akku wie im Paket rc58.
+2026-12-05 23:39  gesamttest: RC58-AA7C (Telefon-Fix guidduck) Standard, RC57 Rueckfall, Telefon-Diagnose btaudio v2, dpi=120, par=0
+  - AA: mods/bin/aa/AndroidAuto.RC58-AA7C (sha f534672c...3d6a) = RC57 + eine Aenderung in focus.c: guidduck
+    wandelt nur noch UNAUFGEFORDERTE VW-Verluste (unsol=1) in CAN_DUCK um. Bei Daniels Anruf ging die Antwort
+    auf die Fokus-Abgabe des Handys (unsol=0) als CAN_DUCK raus, danach kein Gespraechston. guidduck=1 bleibt.
+    Schalter AA_RC58, RC57-AA7B Rueckfall, RC56 entfernt. Im Emulator geprueft, nicht am Radio.
+  - btaudio v2: Breitband-Hook (Debugger am PhoneServer) wird nie mehr gestartet. Breitband laeuft ab Werk
+    (Fahrt 04.12.: ganzes Gespraech WBS=1 ohne Hook). Schalter BT_WIDEBAND nicht mehr im Paket, wird ignoriert.
+    Monitor alle 100 ms nur lesend: "SCO inst=N AUF WBS=1/0" und "SCO inst=N AB nach .. ms" im btaudio.log.
+    Nach jedem Abbau der Sprachverbindung (max. 6 pro Start) Trace /dev/shmem/DTS_* -> mods/log/btdts/.
+  - Anlass: kein Ton beim Telefonieren mit RC57 (05.12. abends). Ursache noch offen (Mikrofon der
+    AA-Sprachsitzung, guidduck am Gespraechsbeginn oder Handy). Test: ein Anruf aus der AA-Telefon-App
+    getippt, einer per Sprachbefehl, dann mods/log komplett schicken.
+  - GEM "AA Bluetooth / WLAN": "Telefon Breitband: ab Werk an (Monitor, ...)" (Zustand) und neu
+    "Telefon-Trace sichern (mods/log/btdts)".
+  - aa.cfg: dpi=120 (vorher 130) und par=0 (aus, Radio-Standard 10000), Daniel 05.12. 23:23.
+    Tastatur breit bleibt im GEM waehlbar (dpi 130 + par 11800).
+2026-12-05 21:30  gesamttest : RC57-AA7B Standard, RC56 Rueckfall, HMI-Jar 7211c8fb, PAN-Patch raus
+  - AA: mods/bin/aa/AndroidAuto.RC57-AA7B (sha 20993ee6...7a18) = RC56 + Control-Kanal-Wrapper bei jedem
+    GalReceiver::start. Ursache fuer Link/Flash brx=0 und "unexpected message on channel 0" ab der
+    2. AA-Sitzung. Keine neuen aa.cfg-Schluessel. Schalter AA_RC57, RC56 Rueckfall, RC55 entfernt.
+  - HMI-Jar 7211c8fb (566579 B) statt 8d7b71a1: aaradio v3.6 (kein Neueinstellen, wenn der Sender schon
+    laeuft), aaapp v4 (gepoolte DSI-Argumente kopiert: keine falschen BT-Beschriftungen, keine Log-Flut),
+    aacar MidFrequent-Log hoechstens alle 60 s. Wird beim Start automatisch aktualisiert.
+  - HMI_LAT standardmaessig aus (lieferte in drei Paketen kein Ergebnis), im GEM einschaltbar.
+  - RC56 (Basis von RC57): guidduck=1, Navi-Ansage macht Musik leiser statt Pause.
+  - aa.cfg: guidduck=1. Waehrend einer Navi-Ansage meldet das Radio dem Handy "kurz leiser"
+    (LOSS_TRANSIENT_CAN_DUCK) statt "Verlust": Spotify laeuft leiser weiter statt zu pausieren.
+    media.log: "G on n=.." pro Ansage, "A focus=3 ... sent=4" wenn geduckt. GEM "AA Audio und Logger".
+  - GEM-Status zeigt "AA-Hooks", "Hook-Fehler", "App-Link" + Eintrag "Log aalink anzeigen"
+    (Diagnose fuer Flashen ueber die App, brx=0).
+  - PAN-Patch entfernt (Daniel 05.12.): GEM-Seite "AA PAN-Patch" und Befehle app patch/pan_patch raus,
+    aaapp.cfg ohne pan_patch, pan=0 (Bluetooth-Tethering ging ohne Patch nie, pan0 war nie aktiv).
+  - btaudio (Breitband-Telefonie): Fehler behoben. Die Pruefung auf den PAN-Patch fand ihren eigenen
+    awk-Aufruf in "pidin ar" und meldete bei jedem Start "pspatch hook haengt schon am PhoneServer".
+    Deshalb lief der Breitband-Hook nie. Jetzt startet er mit BT_WIDEBAND (Schalter bleibt an).
+2026-12-05 16:59  gesamttest: RC55-AA6Z (Tastatur breit) Standard, RC54 Rueckfall
+  - AA: mods/bin/aa/AndroidAuto.RC55-AA6Z (sha 9bb01e0e...ab54) = RC54 + aa.cfg-Schluessel par=
+    (pixelAspectRatioE4 ans Handy). Schalter AA_RC55, RC54-AA6Y Rueckfall, RC53 entfernt.
+  - aa.cfg: dpi=130 (vorher 110) und par=11800: Telefon-Tastatur ueber die volle Breite.
+    Zurueck zum alten Bild: dpi=110 und par-Zeile auskommentieren; verzerrt falsch herum -> par=8500.
+  - GEM "AA Bild und Leistung": par-Auswahl, Voreinstellung "Tastatur breit", DPI auch 125/135.
+  - Nur statisch geprueft (Disassembly/Strukturlayout), nicht im Emulator, nicht am Radio.
+2026-12-05 16:55  gesamttest: RC54-AA6Y (Video waehrend der Fahrt), HMI-Jar 8d7b71a1 (aaradio v3.5), RADIO -> AA-Radio
+  - AA: mods/bin/aa/AndroidAuto.RC54-AA6Y (sha 3203613d...23a3) Standard, Schalter AA_RC54;
+    RC53-AA6X Rueckfall, RC52 entfernt. RC54 = RC53 + vim.c: Video waehrend der Fahrt im Radio
+    statt am Dongle (aa-proxy video_in_motion dort AUS lassen). aa.cfg vim=2: ans Handy Fahrstatus
+    "keine Einschraenkung", Gang P, Handbremse an, Tempo/Gyro 0; GPS bleibt echt. VW-Seite, Kombi
+    und HMI bekommen weiter echte Werte. Log mods/log/vim.log. GEM "AA 6.x GPS und Karte": vim 0-3.
+  - HMI-Jar 8d7b71a1 (566302 B, HMI-Thread n7xiz0 f83d172 / ACP 006c0fe) = cf5e4af9 + aaradio v3.5:
+    Sender ueber selectStation (kein Sprung ins VW-Radiomenue mehr, Ursache HMI-Ereignis 218 vom
+    Sprach-Ereignis), ViewGuard ganzes Fenster. Wird beim Start automatisch aktualisiert.
+  - aakeys.cfg: x:15 = radio+aa:65539 (RADIO: Tuner im Hintergrund + KEYCODE_RADIO ans Handy fuer
+    die AA-Radio-Ansicht; ungetestet, Ersatz aa:65537).
+2026-12-05 15:59  gesamttest: HMI-Jar cf5e4af9 (aakeys v4.1), HMI-Aktualisierung automatisch + im GEM
+  - Befund Test 3e596f3c: die HMI-Erweiterung wurde nicht aktualisiert, es lief weiter das alte Jar
+    (RADIO -> VW-Radio, langer Druck ohne Wirkung, Stop/Play springt ins Radiomenue). Im GEM gab es
+    bei installierter Erweiterung nur "entfernen", kein "aktualisieren".
+  - boot.sh: ist die Erweiterung installiert (OEM-Sicherung da) und weicht die Groesse des Jars im
+    Radio von sizes.txt NEW_JAR ab, wird automatisch aktualisiert (wie INSTALL_HMI_EXT, danach
+    Auto-Neustart). Abschalten: Schalter HMI_NO_AUTOUPDATE.
+  - GEM "AA Start-Schalter": "HMI-Erweiterung aktualisieren (Radio N B, Karte M B)" bzw.
+    "HMI-Erweiterung aktuell", "entfernen" bleibt.
+  - HMI-Jar cf5e4af9 (565946 B, HMI-Thread n7xiz0 9d539de / ACP 2022ccd) = dc80815f + aakeys v4.1:
+    MEDIA -> AA-Startbildschirm. mods/config/aakeys.cfg: x:1 = screen+aa:3.
+2026-12-05 11:08  gesamttest: aaradio v3.4 + aakeys v4 (HMI-Jar dc80815f), radio=3 wieder Standard
+  - aa.cfg: radio=3 (Daniel: Vor/Zurueck springen von Sender zu Sender). radio=4 (Durchstimmen)
+    bleibt im GEM waehlbar. RC53-AA6X Standard, RC52 Rueckfall, unveraendert.
+  - HMI-Jar dc80815f (565922 B, HMI-Thread n7xiz0 3be56a8 / ACP eed0619):
+    aaradio v3.3: nach der Tuner-Umschaltung kommt AA wieder nach vorne (Ereignis 6100018).
+    aaradio v3.4: kein Sprung ins VW-Radiomenue bei Quellenwechsel (neue Klasse ViewGuard).
+    aakeys v4: RADIO-Taste -> AA-Radio (VW-Tuner im Hintergrund, AA bleibt vorne);
+    langer Druck auf eine umbelegte Taste = Original-VW-Funktion.
+  - mods/config/aakeys.cfg: long=1, x:15 = radio. GEM "AA Tasten": Schalter "Lang druecken =
+    VW-Funktion", remap und Logger als Umschalter (Patch menu-aakeys-long-radio).
+  - HMI-Erweiterung wird beim Start neu installiert, danach Auto-Neustart.
+2026-12-04 22:42  gesamttest: RC53-AA6X + aaradio v3.2 (Fixes aus Radio-Test 641e0a69), therm/nettest-Updates
+  - AA: mods/bin/aa/AndroidAuto.RC53-AA6X (sha 3865f3d2...b300) Standard, Schalter AA_RC53;
+    RC52-AA6W Rueckfall, RC51 entfernt. aa.cfg radio=4 (neu): Pfeile in AA stimmen die Frequenz
+    durch (UKW 100 kHz, MW 9 kHz, mit Umlauf); radio=3 = Pfeile springen von Sender zu Sender.
+    RC53 meldet den echten Radiozustand (spielt/Pause, Sender) ans Handy.
+  - HMI-Jar 81a71269 (558384 B) = 636e374b + aaradio v3.2 (Quelle n7xiz0 a1096da = l7zeg2 25a338a,
+    vom SD-Thread kompiliert): Play holt die Quelle per requestContext(1) wirklich zum Tuner
+    (vorher kein Ton nach Start), Pause gibt sie an Android Auto zurueck, Zustand in
+    /ramdisk/sdmods/aa_radio.state.
+  - GEM: Radio-Dienst Werte 3 und 4 mit Beschriftung, Wertepruefung [0-4].
+  - therm.sh: atomare Startsperre (mkdir). nettest.sh: klare Meldung wenn wlan0 keine IPv4 hat
+    (Hotspot aus), spaetere Adressaenderungen werden geloggt.
+  - Befund: der "doppelte boot.sh-Lauf" im Log vom 04.12. abends waren zwei Starts (HMI-Installation
+    + Auto-Neustart); die Radio-Uhr steht nach jedem Start wieder auf 07:00:13. Kein Fehler.
+2026-12-04 20:19  gesamttest: HMI-Jar 636e374b mit aaradio v3.1 (Play schaltet VW-Radio ein)
+  - Fahrt 04.12.: die Play-Taste im AA-Radio sendet 0x801C mute=0; aaradio hat das bisher
+    ignoriert, Play hat den VW-Tuner nie eingeschaltet.
+  - aaradio v3.1: "mute 0" schaltet die VW-Quelle auf den Tuner (Band des letzten AA-Senders)
+    und stellt diesen Sender neu ein; "mute 1" (Pause) nur Log. Kein Blob-Wechsel.
+  - Jar 636e374b (557803 B) = ca9f8954 + nur aaradio/Component.class aus Quelle n7xiz0 5e28691
+    (= l7zeg2 0953b12). Gleiches Bauverfahren reproduziert die v3-Klasse in ca9f8954 bitgenau.
+  - HMI-Erweiterung wird beim Start neu installiert, danach Auto-Neustart.
+2026-12-04 08:47  gesamttest: HMI-Jar ca9f8954 mit aaradio v3 (passend zu RC52)
+  - Jar ca9f8954 (562124 B, HMI-Thread n7xiz0 3e3df38) = 4d06575a + aaradio v3:
+    UKW+MW, VW-Speichertasten als AA-Favoriten (/ramdisk/sdmods/aa_radio.fav),
+    Sendertipp auf MW mit Ton, Favorit setzen/entfernen. Nur aaradio/Component.class geaendert.
+  - HMI-Erweiterung wird beim Start neu installiert, danach Auto-Neustart.
+2026-12-04 08:46  gesamttest: RC52-AA6W neuer Standard, RC51-AA6V Rueckfall, RC50 entfernt
+  - AA: mods/bin/aa/AndroidAuto.RC52-AA6W (sha e9722f58...71b7), Schalter AA_RC52.
+    RC52 = RC51 + AA-Radio mit Mittelwelle, Favoriten = VW-Speichertasten, direkte Frequenzeingabe.
+  - mods/config/radio.txt: bis 40 Sender, auch MW/LW (kHz). aa.cfg unveraendert (radio=3).
+  - GEM: radio=3 heisst jetzt "v2 UKW+MW+Favoriten".
+  - Ohne das kommende HMI-Jar aaradio v3 gelten MW/Favoriten nur innerhalb der Sitzung, MW ohne Ton.
+  - Rueckfall: mods/config/schalter/AA_RC52 loeschen -> RC51.
+2026-12-04 08:34  gesamttest: Thermik-Logger therm (nur lesend) + GEM-Schalterfix
+  - mods/bin/therm (therm.sh, thermrd sha eb38b52e): MPU-Chiptemperatur je Minute
+    (Register 0x4A00232C wie dvfsmgr, kein DVFS-Client), Drossel-Ereignisse aus sloginfo,
+    Drosselschwellen beim Start -> mods/log/therm.log. Schalter THERM_LOG (an).
+  - Schalter HKP_HILFE (an): einmal "HKPCmd help" (nur lesend) -> mods/log/hkp.log (Lueftersuche).
+  - boot.sh-Block vor nettest; GEM "AA Diagnose": THERM_LOG, HKP_HILFE, "Thermik: Temperatur jetzt anzeigen".
+  - FIX GEM: Schalter WLAN_DIREKT und NET_TEST liessen sich nicht umschalten
+    ("FEHLER: Schalter ... nicht im Menue"), Faelle in do_switch ergaenzt.
+2026-12-04 08:26  gesamttest: Rueckfahrlinien (rvcdyn) Lenkrichtung umgedreht
+  - mods/config/rvcdyn.cfg: sign=-1 (Testfahrt 04.12.: mit +1 bogen die Linien falsch herum).
+    Binary ef67c686, Skript, Menue und boot.sh unveraendert.
+2026-12-04 08:22  gesamttest: HMI-Jar 4d06575a mit aaradio v2 (Ton fuers AA-Radio)
+  - Problem RC51-Test: Sender in AA sichtbar, aber kein Ton (VW-Quelle blieb Android Auto).
+  - aaradio v2: bei Sendertipp und VW-Quelle nicht Tuner/UKW zuerst
+    ASLRadioAPI.activateWaveband(1) (wie UKW-Taste der Radiokachel), warten bis
+    Tuner+UKW 400 ms aktiv (max. 4 s), dann Sender einstellen. Log mods/log/hmi-ext.log.
+  - Jar 4d06575a (560226 B, HMI-Thread n7xiz0 b4485bb): aaradio v2 + aacar rvc mit
+    Rueckwaertsgang (updateReverseGear) wie d2b6a3d0. Klassen identisch mit dem
+    Einzelklassen-Tausch d2b6a3d0 + aaradio/Component.class aus a75c1bf3.
+    sizes.txt NEW_JAR=560226. Die HMI-Erweiterung wird beim Start neu installiert, danach Auto-Neustart.
+2026-12-04 07:38  gesamttest: Durchsatz-Messung nettest (Handy <-> Radio-Funkmodul)
+  - mods/bin/nettest/nettest.sh: startet den OEM-iperf 2 (/extbin/apps/bin/iperf) als
+    Server mit SOCK=/dev/d_ugzzf auf Port 5001 (TCP+UDP). Firewall-Regel nur im RAM
+    (pfctl -R, nur die eigene Port-Regel). Log alle 30 s gesammelt nach mods/log/nettest.log.
+  - Schalter mods/config/schalter/NET_TEST (an), boot.sh startet nettest nach dem WLAN-Block.
+  - GEM "AA Bluetooth / WLAN": Schalter NET_TEST und "Durchsatz-Messung: Zustand/Adresse anzeigen".
+  - Zweck: Messung, ob AA direkt ueber den Radio-Hotspot (TCP statt Dongle) lohnt.
+    Am Handy eine iperf-2-App als Client gegen die angezeigte Radio-Adresse starten.
+2026-12-04 07:09  gesamttest: RC51-AA6V neuer Standard, RC50-AA6U Rueckfall, RC49 entfernt
+  - AA: mods/bin/aa/AndroidAuto.RC51-AA6V (sha 7914c262...1e60), Schalter AA_RC51.
+    RC51 = RC50 + Radio-Schnittstelle v2 (Android Auto ab 16.2): Bandgruppe UKW,
+    Senderliste, Favoriten (Herz), aktueller Sender.
+  - mods/config/aa.cfg: radio=3 (neu). Rest wie bisher (pace=0, jitter=1).
+  - GEM-Menue: Radio-Dienst kennt jetzt Wert 3 ("v2 fuer AA ab 16.2").
+  - Rueckfall: mods/config/schalter/AA_RC51 loeschen -> RC50.
+2026-12-03 23:00  gesamttest: Kompaktanzeige (aakompakt) komplett ausgebaut
+  - Daniel 03.12. 22:55: "Kannst du komplett ausbauen. Das ist so in der Form Quatsch."
+    Entfernt: mods/bin/aakompakt/, mods/config/aakompakt.cfg, boot.sh-Startzeile, GEM-Seiten
+    und menu.sh-Befehl "kompakt". RC50/RC49 schreiben aa_vis weiter (schadet nicht).
+
+2026-12-03 23:00  gesamttest: Kompaktanzeige (aakompakt) standardmaessig AUS
+  - Daniel 03.12. 22:52: das Overlay liegt ueber allem. aakompakt.cfg enable=0, Skript-Standard 0,
+    Binary d0bf7c28; GEM "Dienst aus (Standard)". boot.sh-Zeile bleibt, der Dienst endet bei enable=0 sofort.
+
+2026-12-03 23:00  gesamttest: RC50-AA6U Standard (Ausgabepuffer pace, aus), RC49 Rueckfall, RC47 entfernt
+  - RC50-AA6U (xrcoa7 ea20b35, sha d6bc6f52): wie RC49 plus aa.cfg-Schluessel pace=0|20..150 ms
+    (Ausgabepuffer gegen Ruckeln). Standard pace=0 = Verhalten exakt wie RC49 (Daniel: "Ja, aber
+    Standard aus"). Kontrollzeilen P in jitter.log.
+  - GEM: "Ausgabepuffer gegen Ruckeln pace (ms, RC50)" mit aus/40/60/80/100 (Seite jetzt 10 Eintraege).
+  - Schalter AA_RC50 (aktiv), AA_RC49 Rueckfall.
+
+2026-12-03 22:55  gesamttest: rvcdyn Binary ef67c686 (b2dyn7 b953c95), win_perm-Fix
+  - Wie aakompakt: kein SET VISIBLE/ZORDER mehr; das Fenster entsteht nur bei vis=1/force und
+    wird beim Ausblenden zerstoert. cfg, Menue und boot-Zeile unveraendert.
+
+2026-12-03 22:50  gesamttest: aakompakt Binary 00d9f899 (ACP 492abd6), win_perm-Fix
+  - screen-cda lehnt SET VISIBLE (pname 51) und ZORDER (pname 54) von normalen Clients ab
+    ("win_perm: unauthorized" im slog). aakompakt setzt beides nicht mehr und legt das Fenster
+    nur an, solange es sichtbar sein soll. cfg und Menue unveraendert.
+
+2026-12-03 22:45  gesamttest: nach Daniels Logs 22:33 (Auto-Neustart klappt, WLAN-Daten-Schreiben klappt)
+  - Befund: AUTO_REBOOT hat diesmal selbst neu gestartet (reboot.log "Neustart erfolgt").
+  - Befund: wlanhold schreibt die PhoneServer-Daten (Klemme S 0 -> 1, gate-Schutz aktiv).
+    Ein Test mit Zuendung aus war in diesem Log noch nicht dabei.
+  - RC49-AA6T Standard (xrcoa7 5d47ca4, sha 775f05c7): Fehlerkorrektur, aa_vis wurde mit RC48 nie 1.
+    RC47 Rueckfall, RC48 entfernt. aa.cfg unveraendert.
+  - rvcdyn (b2dyn7 97916d9, Binary ad35c85c) und aakompakt (6b39342, Binary 013f837d): Fenstername
+    DPY_PUBLIC_SPLASHSCREEN_TOPMOST wie OEM-iv, keine ZORDER (vorher lag das Fenster unter dem
+    Kamerabild). rvcdyn.cfg/aakompakt.cfg mit win_name und zorder=-1 ersetzt.
+  - HMI_LAT: Messung hing jetzt im Schnappschuss, also wieder bei einem pidin-Aufruf. Alle pidin-
+    Aufrufe laufen jetzt mit 8-s-Zeitlimit; haengt einer, steht es in hmilat-live.txt.
+
+2026-12-03 23:15  gesamttest: Kompaktanzeige ueber der AA-Wetterkachel (aakompakt) + RC48-AA6S Standard
+  - Neu mods/bin/aakompakt/ (nativer libscreen-Dienst + aakompakt.sh) und mods/config/aakompakt.cfg
+    (enable=1, gate=1). boot.sh startet "aakompakt.sh start" direkt nach rvcdyn. Schreibt nur
+    /ramdisk/aakompakt, mods/config/aakompakt.cfg und mods/log/aakompakt*. GEM: 3 Seiten unter AA Module.
+  - RC48-AA6S (xrcoa7 cd1a56d, sha cd1cfaf5): wie RC47, schreibt zusaetzlich /ramdisk/sdmods/aa_vis
+    (vis=, z=, t_ms=), damit aakompakt nur bei sichtbarer AA-Oberflaeche zeichnet. aa.cfg unveraendert.
+  - Schalter AA_RC48 (aktiv), AA_RC47 Rueckfall (Ruckel-Messung jitter bleibt in beiden), RC46 entfernt.
+
+2026-12-03 22:55  gesamttest: RC47-AA6R als Standard (Ruckel-Messung), RC46 Rueckfall, RC45 entfernt
+  - RC47-AA6R (xrcoa7 13c7d08, PR #81, sha c3c122bb): wie RC46 plus aa.cfg-Schluessel jitter=1.
+    Schreibt je Videobild Handy-Zeitstempel und Ankunftszeit nach mods/log/jitter.log (ueber den
+    RAM-Puffer, ca. 2-3 KB/s bei 60 Bildern/s). Auswertung: tools/jitter_eval.py (Repo).
+  - Schalter AA_RC47 (aktiv), AA_RC46 als Rueckfall; RC45-AA6P und AA_RC45 entfernt.
+  - aa.cfg: jitter=1 ergaenzt, alle uebrigen gesamttest-Werte unveraendert.
+  - GEM: "Ruckel-Messung jitter (RC47, jitter.log)" auf der Seite "AA 6.x Zusatzmeldungen".
+
+2026-12-03 22:40  gesamttest: WLAN ohne Zuendung, neuer Anlauf (wlanhold, Schalter an)
+  - Bisher: Code-Patch wlanign scheiterte am Radio immer mit "Server fault on msg pass"
+    (Codeseiten von PhoneServer schreibgeschuetzt), deshalb seit 02.12. nicht mehr im Image.
+  - Neu mods/bin/wlanign/ (wlanhold + wlanign.sh): haelt Klemme S in den DATEN von PhoneServer
+    auf 1 und verhindert das WLAN-Aus-Ereignis beim Abziehen der Zuendung (gate-Byte 0x503046).
+    Nur RAM, keine Datei geaendert, Neustart = OEM-Zustand. Vorher Versionspruefung im Code.
+  - Schalter mods/config/schalter/WLAN_NO_IGNITION AN, GEM "AA Bluetooth / WLAN" schaltbar.
+    Log mods/log/wlanign.log (nur bei Aenderungen).
+
+2026-12-03 22:15  gesamttest: HMI-Jar d2b6a3d0 (n7xiz0 da175a2), Rueckwaertsgang -> Linien sichtbar
+  - aacar setzt in /ramdisk/sdmods/rvc vis=1, solange der Rueckwaertsgang eingelegt ist
+    (updateReverseGear engaged und validity==1); damit zeigt rvcdyn die Linien beim Rueckwaertsfahren.
+  - Jede Gangmeldung ungedrosselt mit ms in aacar.log. aacar.cfg und GEM unveraendert.
+
+2026-12-03 22:05  gesamttest: rvcdyn Stufe 2 (nativer Dienst, Standard an)
+  - mods/bin/rvcdyn komplett ersetzt (b2dyn7 f70d2f3): neues Binary rvcdyn (37f46f11), rvcdyn.sh,
+    mods/config/rvcdyn.cfg mit enable=1. boot.sh startet "rvcdyn.sh start" (kehrt sofort zurueck).
+  - Lenkwinkel schnell aus dem Jar 3e39f869 (aacar rvc=1), sonst aa_car mit 1 Hz.
+  - vis=0, bis das Kamerasignal gefunden ist: Linien nur ueber GEM "Linien 90 s anzeigen".
+  - GEM-Seite "Rueckfahrkamera Linien": 90 s anzeigen, an/aus, Richtung +-1, Stopp, Status, Stufe-1-Test.
+  - Schreibt nur /ramdisk/rvcdyn und mods/log/rvcdyn-native.log.
+
+2026-12-03 21:55  gesamttest: HMI-Jar 3e39f869 (n7xiz0 ef5d141) fuer rvcdyn Stufe 2
+  - aacar schreibt den Lenkwinkel alle 40 ms (nur bei Aenderung) nach /ramdisk/sdmods/rvc
+    (steer_deg10=, vis=), nur RAM; CarParking/DisplayMgmt im aacar.log.
+  - aacar.cfg: rvc=1 ergaenzt (uebrige gesamttest-Werte show=2, page1 mit Limit/Handy bleiben).
+  - GEM: neue Seite "AA Lenkwinkel (Rueckfahrlinien)" unter AA Module, Befehl "menu.sh car rvc 0|1".
+  - Oel-Fix b48951be ist enthalten.
+
+2026-12-03 21:45  gesamttest: HMI-Jar b48951be (n7xiz0 b286719), Oeltemperatur
+  - "<50" nur noch, wenn das Kombi state 2 mit Wert <= 50 meldet; andere state-2-Werte (192, 77)
+    sind keine Messwerte und bleiben "--". Gestern "Oel <192" in der MFA.
+  - Wasser: dieses Kombi sendet kein Kuehlmittel (coolantTemp=false), bleibt "--" (nur per OBD).
+  - cfg-Dateien unveraendert.
+
+2026-12-03 21:35  gesamttest: Auto-Neustart und HMI_LAT nach Daniels Logs vom 03.12. abends
+  - AUTO_REBOOT: reboot.log meldete "laufende HMI hat noch kein aareboot", obwohl das laufende
+    Jar aareboot hat. Ursache: hmi-ext.log war nach dem Kartenwechsel neu angelegt, der
+    Startvermerk "aareboot v1 running" der laufenden HMI stand nur in der alten Datei.
+    reboot.sh stellt die Anforderung jetzt trotzdem (Vermerk nur noch Hinweis, Wartezeit 20 s);
+    holt aareboot sie nicht ab, meldet der 60-s-Rueckfall weiter "von Hand neu starten".
+  - HMI_LAT: Messung blieb zweimal nach "Vorbereitung" haengen, also im DVFS-Client-Teil.
+    Der DVFS-Client laeuft nur noch mit Schalter mods/config/schalter/HMI_LAT_DVFS (aus);
+    ohne ihn fehlen nur Takt/DVFS-Stufe/Temperatur. Weitere Zwischenschritte in hmilat-live.txt.
+  - WLAN-Direkt: wlan.sh 3000fb2c (App-Thread 8c28ffa). pfctl wurde nur an festen Pfaden gesucht,
+    nicht ueber PATH; wlan.sh brach still ab, Ports 7313/7315 blieben in der WLAN-Firewall zu
+    (NET 5.TXT: vor dem OEM-Block nur Port 22). Jetzt erst "command -v pfctl", Fehler in wlan.log.
+
+2026-12-03 20:05  gesamttest: HMI_LAT-Messung lieferte nie ein Log (Fix + Diagnose)
+  - Befund: boot.log meldete jeden Start "HMI_LAT: Messung startet in 45s", aber am 01.-03.12.
+    gab es weder hmilat.log noch hmilat-live.txt. Der verzoegerte Hintergrundjob selbst ueberlebt
+    (dasselbe Muster schreibt "Nachkontrolle (180 s)" zuverlaessig), alle Ausgaben gingen aber nach
+    /dev/null, und das erste Lebenszeichen kam erst NACH DVFS-Client (bis 10 s) und Schnappschuss.
+  - boot.sh: Ausgaben/Fehler von hmilat.sh jetzt nach mods/log/hmilat.err, in boot.log stehen
+    "HMI_LAT: Messung startet jetzt" und "hmilat.sh beendet (rc=..)".
+  - hmilat.sh: Lebenszeichen in hmilat-live.txt und hmilat.log sofort zu Beginn, Zwischenschritte
+    (DVFS, Schnappschuss) markiert. Feste /sdcN-Suche entfernt (Karte aus card bzw. eigenem Pfad).
+  - Neue sha nach diesem Eintrag; Inhalt sonst wie c5831dbd.
+
+2026-12-03 16:35  gesamttest: Rueckfahrkamera dynamische Linien, Stufe 1 (Test)
+  - Neu mods/bin/rvcdyn/ (rvcdyn.sh + 37 PNG) und mods/config/rvcdyn.cfg (AppConnectPlus
+    b2dyn7 067e703). Laeuft NUR auf Tastendruck im GEM: neue Seite "Rueckfahrkamera Linien
+    (Test)" unter AA Module (Test, Live 60 s, Stopp, Ergebnis, Variante 1-4, Lenkrichtung).
+  - Zeichnet per OEM-iv ueber das Kamerabild, Overlay endet nach 3-6 s selbst.
+    Schreibt nur /ramdisk/rvcdyn und mods/log/rvcdyn.log. Kein boot.sh-Eintrag.
+  - Braucht aacar feed=1 (gesetzt) fuer den Lenkwinkel.
+  - Kartenpfad wird aus dem eigenen Skriptpfad bestimmt (statt fester /sdcN-Suche).
+
+2026-12-03 16:25  gesamttest: WLAN-Direktverbindung zur App + HMI-Jar "Oel <50"
+  - Neu mods/bin/wlan/ (aaappd v3 + wlan.sh, aus DelphiMIB2_AppConnectPlus ab7837b):
+    aaappd laeuft auf dem WLAN-Stack des Radios, Port 7313 (HTTP) und 7315 (Direkt-TCP
+    fuer AppConnect+ ab 1.0.2). Programm-Kopie in /ramdisk, pf-Regeln nur im RAM.
+  - Schalter mods/config/schalter/WLAN_DIREKT (im gesamttest AN), im GEM unter
+    "AA Bluetooth / WLAN" schaltbar. boot.sh startet "wlan.sh --boot", Log mods/log/wlan.log.
+    Kein alter aaapp.sh/aaappd-v2-Start mehr auf der Karte (nur ein aaappd auf 7313).
+  - GEM "AA weitere Logs": wlan.log und aaappd.log anzeigbar.
+  - HMI-Jar ee726f61 (n7xiz0 5b067a3): Oel <= 50 Grad zeigt "<50" statt "--"
+    ({oil} in der MFA, v.oil in values.txt). cfg-Dateien unveraendert (gesamttest-Werte bleiben).
+
+2026-12-03 16:10  gesamttest: HMI-Jar 99fcf94 (Fahrt-Fixes 03.12.)
+  * HMI-Jar 556217 B (sha 5e607d72, n7xiz0 99fcf94 / AppConnectPlus e5773fc).
+  * aanav.cfg: rb_guess=0 (Kreisverkehr ohne Winkel: neutrales Symbol statt geratener
+    Richtung, Fahrt 3.12.: Ausfahrt 2 war links), rb_text=1 ("2. Ausf." vor dem
+    Strassennamen), predict=1 + predict_lead_ms=1000 (Entfernung zum Manoever mit dem
+    GPS-Tempo aus mods/log/gps.log herunterzaehlen; gps=1 bleibt an).
+  * GEM Seite 'AA Kombi-Pfeile Anzeige': predict und rb_guess.
+
+2026-12-03 00:05  gesamttest: NEUE KARTENSTRUKTUR (bin / config / log) + RC46-AA6Q
+  * mods/config/: alle Einstellungen (aa.cfg, aacar, aanav, aakeys, aaapp, cp.cfg,
+    radio.txt), mods/config/schalter/: alle Schalterdateien, mods/bin/: alle
+    Programme (aa, starter, cp, hmi-ext, menu, ssh, Werkzeuge), mods/log/: Logs.
+    /ssh aus der Kartenwurzel liegt jetzt in mods/bin/ssh. Pfadtabelle im Repo:
+    docs/sd-karte-struktur.md.
+  * RC46-AA6Q (sha 491f45a5, xrcoa7 26bd191) STANDARD (AA_RC46), RC45 Rueckfall.
+    Gleich wie RC45, liest aa.cfg und radio.txt aus mods/config (alt als Rueckfall).
+    RC44 entfernt.
+  * HMI-Jar 764a2f14 (n7xiz0 672cc71): liest mods/config und config/schalter
+    (alt als Rueckfall), BT-PAN-Teil aus aaapp entfernt. INSTALL_HMI_EXT an.
+  * AA-Starter v9 und CarPlay-Starter v2: erkennen neue und alte Struktur, werden
+    beim Start ueber INSTALL_STARTER / INSTALL_CP_STARTER aktualisiert. Beim ersten
+    Start laedt boot.sh die RC-Variante selbst, danach der neue Starter.
+  * Entfernt: mods/aaapp (aaappd, BT-PAN/WLAN-Bruecke, pspatch). Die HMI-Komponente
+    aaapp fuer die App bleibt (config/aaapp.cfg, schalter/ENABLE_AAAPP).
+  * Per PC bespielen: mods/ komplett ersetzen, /ssh in der Wurzel loeschen,
+    mods/log behalten. Per App: delphi.sh tauscht mods/ selbst, Logs bleiben.
+
+2026-12-02 19:50  gesamttest: cpupin-Startfehler behoben, gps_lead=800
+  * boot.sh: cpupin.sh wurde nur im Zweig 'AA ohne Starter' gestartet. Mit
+    installiertem Starter (Daniels Radio) lief die HMI/Touch-Seite der Kern-
+    Aufteilung deshalb nie (kein cpupin.log). Jetzt eigener Block nach dem
+    AA-Teil, immer wenn mods/cpupin da ist; Zeile 'CPUPIN:' in boot.log.
+  * aa.cfg gps_lead=800 (vorher 300). Messung 19:25: die Radio-Position ist beim
+    Eintreffen 0,4 bis 0,85 s alt.
+
+2026-12-02 19:35  gesamttest: HMI-Jar a17ef5f (Kombi-Pfeil wird nachgesendet)
+  * HMI-Jar 555120 B (sha a025e951, n7xiz0 a17ef5f): solange AA fuehrt, gehen Pfeil,
+    Strasse, Entfernung und Zustand alle 3 s erneut ans Kombi. aanav.cfg resend=1,
+    resend_ms=3000.
+  * GEM: neue Seite 'AA Kombi-Pfeile Anzeige' (resend, leave, leave_ms).
+
+2026-12-02 19:25  gesamttest: Tempolimit auf der Kombi-Seite
+  * aacar.cfg page1 beginnt jetzt mit 'Limit {limit}  Handy {aabatt}' (vorher stand
+    {limit} nur in der Telefonliste list1, deshalb war kein Tempolimit zu sehen).
+
+2026-12-02 19:15  gesamttest verschlankt (mods/ 44,8 MB -> 7,1 MB)
+  * Entfernt: AA-Varianten RC8 bis RC43 samt Schaltern AA_RC8..AA_RC43, Protokoll-
+    Bibliotheken v6/v61, vbench + RUN_VBENCH, restest, wlanign + WLAN_NO_IGNITION,
+    aa/README-RC20.md. Es bleiben RC44 (Rueckfall), RC45 (Standard), OEM, v62, v7.
+  * Liste und Gruende: reverse-engineering (Notiz entfernt, siehe Git-Historie).
+    Der volle Stand liegt als mib2-sd-image-gesamttest-voll-rc45-20261202.zip daneben.
+
+2026-12-02 18:35  gesamttest: HMI-Jar 0d4475c (Logging gesammelt, gegen SD-Lag)
+  * HMI-Jar 554810 B (sha 5cbd900d, n7xiz0 0d4475c): die HMI-Erweiterung schreibt
+    ihre Logs asynchron und gesammelt. aacar.cfg log_ms=10000.
+
+2026-12-02 18:25  gesamttest + rc22-crashlog: RC45-AA6P, Kern-Aufteilung, Diagnose gepuffert
+  * RC45-AA6P (sha 7ba2c976, xrcoa7 29d2d14), im gesamttest STANDARD (AA_RC45),
+    enthaelt RC44. logbuf=1: AA-Logs gehen ueber einen 128-KB-RAM-Puffer und einen
+    eigenen Schreib-Thread auf die Karte (langsame Karte bremst Ton/Bild nicht mehr),
+    Messung mods/log/logio.log. cpu=1: AA auf den zweiten Kern, HMI/Touch auf den
+    ersten (mods/cpupin/cpupin.sh, startet in boot.sh nach der RAM-Kopie von aa.cfg,
+    Log mods/log/cpupin.log). GEM: Eintraege logbuf und cpu.
+  * diag.sh: sloginfo- und Monitor-Zeilen sammeln sich im RAM und gehen alle 30 s
+    gesammelt auf die Karte (vorher alle 5/10 s mit sync). PID-Wechsel-Ereignisse
+    weiterhin sofort. Nach einem Radio-Neustart fehlen hoechstens 30 s slog/mon.
+  * rc22-crashlog: RC45 waehlbar. Rueckfall: mods/AA_RC45 loeschen -> RC44,
+    nur Kerne zurueck: cpu=0.
+
+2026-12-02 15:40  gesamttest + rc22-crashlog: RC44-AA6N (Absturz beim Wiederverbinden)
+  * RC44-AA6N (sha acc62c55, xrcoa7 2c00ff1), im gesamttest STANDARD (AA_RC44),
+    enthaelt RC43. Behebt den Absturz beim Wiederverbinden: car.c und gps_tick
+    riefen SensorSource::report* aus dem eigenen Thread auf ein schon zerstoertes
+    Objekt auf. Keine neuen aa.cfg-Schluessel, car=1 bleibt an.
+  * VERSION.txt: gesamttest 2026-12-02 RC44-AA6N. Komplettes ZIP fuer App-Flash.
+  * rc22-crashlog: RC44 waehlbar. Rueckfall: mods/AA_RC44 loeschen -> RC43.
+
+2026-12-02 13:40  gesamttest: RC43-AA6M + delphi.sh v2 (Pakete aus der App, Rueckfall)
+  * RC43-AA6M (sha f5770cfe), im gesamttest STANDARD (AA_RC43), enthaelt RC42 und
+    den SIGABRT-Logger (crash.log). link=1 nimmt jetzt auch Binaerbefehle der App
+    an (Steuerkanal 0x4d34, Antwort 0x4d33 ueber den Dongle-Hook mib2link 0.2):
+    Datei lesen/schreiben/loeschen, Ordner auflisten/anlegen, nur auf der Karte
+    und unter /ramdisk/sdmods, keine Pfade mit "..". Debug-Schluessel nav= (Pfeile,
+    Strasse, Entfernung ins Kombi ueber nav.log) und ram= (Testdateien fuer aacar).
+    Log mods/log/aalink.log (B-Zeilen).
+  * delphi.sh v2: Pakete, die die App nach aaflash/up_* hochlaedt, werden beim
+    naechsten Start aktiviert, der alte Stand liegt in aaflash/old. Probelauf:
+    erreicht das Radio dreimal nicht 150 s nach boot.sh, kommt beim 4. Start die
+    alte Version zurueck (sofort, wenn die App Rueckfall anfordert oder das
+    neue Paket kein mods/boot.sh hat).
+    Protokoll mods/log/flash.log.
+  * VERSION.txt in der Kartenwurzel (Anzeige in der App).
+  * Rueckfall: mods/AA_RC43 loeschen -> RC42.
+
+2026-12-02 12:05  gesamttest: HMI-Jar c5e5c4a (Telefonlisten seltener neu)
+  * HMI-Jar 553420 B (sha 9f09952e, n7xiz0 c5e5c4a). aacar.cfg phone_in=calls,
+    phone_ms=3000 (weniger Neuaufbau der Telefonlisten im Kombi).
+
+2026-12-02 10:35  gesamttest + rc22-crashlog: RC41-AA6C + RC42-AA6L
+  * RC41-AA6C (b2ead14): car=1, Fahrzeugwerte ans Handy (Feststellbremse,
+    Reichweite, Aussentemperatur, Licht) aus /ramdisk/sdmods/aa_car (aacar feed=1).
+    Log mods/log/carsens.log.
+  * RC42-AA6L (sha 1afbe0a4), im gesamttest STANDARD (AA_RC42), enthaelt RC41:
+    link=1, Nachrichten der Handy-App ueber den aa-proxy-Dongle (Steuerkanal
+    0x4d32), z. B. Tempolimit -> /ramdisk/sdmods/aaapp/limit.txt -> aacar {limapp}.
+    Log mods/log/aalink.log. Ohne Dongle-Hook ohne Wirkung.
+  * boot.sh legt /ramdisk/sdmods/aaapp und aalink an. GEM: Schalter car und link.
+  * rc22-crashlog: RC41/RC42 waehlbar. Rueckfall: mods/AA_RC42 (und AA_RC41) loeschen -> RC39.
+
+2026-12-02 10:15  gesamttest + rc22-crashlog: RC39-AA6F + HMI-Jar mit Fahrzeugwerte-Feed
+  * Neue Variante RC39-AA6F (sha 33e5aae5), im gesamttest STANDARD (AA_RC39).
+    compass=1 (Kurs aus GPS als Kompass-Sensor), call_avail=1, sdu=1 (Test,
+    bei Verbindungsabbruechen auf 0), ui_upd=1 (0x8009), ui_hide=1 (Uhr des
+    Handys aus). aa6.log Zeilen 'P sent'. GEM: Seite 'AA 6.x Zusatzmeldungen (RC39)'.
+  * HMI-Jar 553305 B (sha e89378c9, n7xiz0 cfc83b0): aacar schreibt jede Sekunde
+    /ramdisk/sdmods/aa_car (Vorbereitung RC40). aacar.cfg feed=1, Log 'feed:'.
+  * rc22-crashlog: RC39 waehlbar. Rueckfall: mods/AA_RC39 loeschen -> RC38.
+
+2026-12-02 09:20  gesamttest + rc22-crashlog: RC38-AA6G
+  * Neue Variante RC38-AA6G (sha 7ef9dd1d), im gesamttest STANDARD (AA_RC38).
+    Gegen die nachhinkende Position auf der AA-Karte: gps_rate=5 (5 Positionen
+    pro Sekunde, dazwischen weitergerechnet), gps_lead=300 (300 ms voraus).
+    nav_back=1: bei Rueckkehr zu AA waehrend aktiver Zielfuehrung einmal die
+    Navi-Taste ans Handy. phone_gps=0 (nur Vergleichsschalter). gps.log v3.
+  * aa.cfg aus dem RC38-Paket (fuel=3 bleibt). GEM: Seite 'AA 6.x GPS und Karte (RC38)'.
+  * rc22-crashlog: RC38 waehlbar. Rueckfall: mods/AA_RC38 loeschen -> RC37.
+
+2026-12-02 09:10  gesamttest: HMI-Jar mit aanav 'leave' + Kombi-Telefonzeilen
+  * HMI-Jar 550795 B (sha 3e8bfbd0, n7xiz0 06c53fd): nach dem Ende der
+    AA-Zielfuehrung meldet das Radio 2 s 'Navi aus', damit das Kombi die
+    Navi-Seite verlaesst. aanav.cfg leave=1, leave_ms=2000.
+  * aacar.cfg: phone_net=DSG {gbx} C, phone_dev=ÖL {oil} C (von Daniel gewuenscht).
+  * GEM Seite Kombi-Pfeile: 'leave' an/aus (menu.sh nav leave 0|1).
+
+2026-12-02 08:45  gesamttest: Bluetooth-Telefonie Breitband (btaudio, BT_WIDEBAND AN)
+  * mods/btaudio: Monitor (nur lesend) schreibt den WBS-Status jedes Telefonats nach
+    mods/log/btaudio.log; Hook (Debug-Breakpoint in PhoneServer PWR_StartBt) reiht beim
+    BT-Start SET_CONFIGURATION WBS_enable=1 fuer beide HFP-Instanzen ein. Nur RAM/Register.
+  * boot.sh: Block vor AndroidAuto (frueh). GEM: AA Bluetooth / WLAN -> Telefon Breitband.
+  * SBC-Bitpool (A2DP): nicht host-seitig aenderbar (Modul-Firmware), kein Mod.
+  * Analyse: docs/analysis/bt-audio-wideband.md. UNGETESTET auf dem Radio.
+
+2026-12-02 08:40  gesamttest: neues HMI-Jar (Kreisverkehr-Fix) + Diesel
+  * HMI-Jar 546983 B (sha 2b869a4d, n7xiz0 39b44b8, Basis czywk7 d04fb35):
+    aabatt + aaradio + aanav-Kreisverkehr-Fix (ohne Winkel: Ausfahrt*90 Grad,
+    3. Ausfahrt zeigt links statt geradeaus). Host-Tests alle ok.
+  * mods/aanav.cfg aus der Addon-Vorlage (dir_cw=0, nur Kommentare neu).
+  * aa.cfg fuel=3 (Diesel) jetzt auch im kanonischen gesamttest aktiv
+    (war bisher nur im fahrt3-ZIP).
+
+2026-12-02 08:25  gesamttest: Fix Kombi-Pfeile gespiegelt
+  * mods/aanav.cfg dir_cw=0 (vorher 1). Das Kombi zeigte die Abbiegeseite
+    gespiegelt (von Daniel auf der Fahrt am 02.12. bestaetigt).
+
+2026-12-02 07:20  gesamttest + rc22-crashlog: RC37-AA6S
+  * Neue Variante RC37-AA6S (sha c32b551f, Commit 7b26aa9), im gesamttest STANDARD
+    (AA_RC37). Neue Angaben in der Dienstliste ans Handy (vom Sicherheitsnetz
+    abgedeckt): vr_media=1 (Radio spielt bei Sprachbedienung weiter),
+    car_name=Golf (Name des Autos in AA), ping_to=8000 (toleranter bei
+    Funkaussetzern des Dongles), fuel (Kraftstoff fuer Maps, noch auskommentiert).
+  * GEM: Unterseite 'AA 6.x Auto-Angaben (RC37)'.
+  * rc22-crashlog: RC37 waehlbar.
+
+2026-12-02 07:10  gesamttest: hmilat-Fix (Touch-Latenz-Messung)
+  * hmilat.sh (ltr83q 7a6911a): DVFS-Lesen mit Zeitlimit, Zwischenstand direkt auf
+    die Karte, Start schon 45 s nach dem Radiostart (vorher 120 s, die Messung
+    kam am 02.12. nie zustande). HMI_LAT = "45 90", boot.sh-Standard 45, GEM-Texte.
+
+2026-12-02 01:00  gesamttest: vbench (Software-Decoder-Benchmark)
+  * mods/vbench + Schalter RUN_VBENCH (an): einmalig 90 s nach dem Radiostart
+    werden H.264/H.265/VP9/AV1-Testclips per Software dekodiert (~5 min),
+    Ergebnis mods/log/vbench.log. Der Schalter loescht sich selbst, das Ganze
+    laeuft also nur einmal. Waehrenddessen AA bitte NICHT nutzen (volle CPU).
+    Aendert nichts am Radio, nur Programm in /ramdisk.
+
+2026-12-02 00:55  gesamttest + rc22-crashlog: RC35-AA6U, RC36-AA6T
+  * RC35-AA6U: huui=2 beantwortet die Design-Anfrage des Handys (Videokanal,
+    Typ 0x8011, 731 Bytes, kannte das VW-Programm nicht -> Verdacht fuer die
+    Link-Neustarts alle ~27 s) mit einer leeren Bestaetigung 0x8012. Bricht die
+    Sitzung danach ab, kommt bis zum naechsten Start keine Antwort mehr (aa6.log 'H').
+  * RC36-AA6T (sha 0e99f45f), im gesamttest STANDARD (AA_RC36): trace=1 schreibt
+    den vollstaendigen Protokoll-Mitschnitt nach mods/log/aatrace.log (alle
+    Kanaele, beide Richtungen, je Typ 3 komplett, 27 gekuerzt, dann gezaehlt).
+  * GEM: huui 0/1/2 und trace 0/1 auf der Seite AA 6.x.
+  * Persistenz-Diagnose (btpers) und PAN-Hook v2 (pan_patch=0) sind enthalten.
+
+2026-12-02 00:50  gesamttest + rc22-crashlog: BT_PERSIST-Diagnose, PAN-Hook v2
+  * btpers.sh: zusaetzliche Diagnose. Kopiert die RAM-DB /ramdisk/pers_db.sql
+    nach mods/log/pers-ram*.sql, die Sicherungspartition /media/persistence_bkup
+    nach mods/log/pers-bkup.* und schreibt die PersistenceManager-Zeilen aus
+    sloginfo mit. Befund: /persistence/pers_db.sql.gz bleibt trotz neuer
+    Kopplungen bytegleich. Offen, ob der PersistenceManager nie schreibt oder
+    beim Start die Sicherung zurueckspielt.
+  * pspatch v2 + aaapp.sh: P2 des PAN-Patches laeuft als Debug-Breakpoint im
+    PhoneServer (pspatch hook), kein Schreiben in Code mehr. pan_patch=0, bis
+    das Kopplungsproblem geklaert ist, im GEM einschaltbar.
+
+2026-12-01 22:50  gesamttest: HMI-Jar mit aaradio (Senderwahl aus AA)
+  * HMI-Jar neu (546670 Bytes, czywk7 d04fb35) = aacar {aabatt} + neue Bruecke
+    aaradio: schreibt die VW-UKW-Senderliste nach /ramdisk/sdmods/aa_radio.list
+    und schaltet den VW-Tuner um, wenn RC34 (radio=2) eine Senderwahl vom
+    Handy in aa_radio.req schreibt. Standard an, aus mit
+    mods/HMI_OFF_aaradio.Component. Wirkt nach dem Radio-Neustart
+    (INSTALL_HMI_EXT + AUTO_REBOOT).
+
+2026-12-01 22:45  gesamttest + rc22-crashlog: RC34-AA6R2
+  * Neue Variante RC34-AA6R2 (sha 2d5b0ed1), im gesamttest STANDARD (AA_RC34):
+    radio=2 antwortet dem Handy (Radio-Status, Senderliste aus
+    mods/aa/radio.txt, Senderwahl bestaetigt -> /ramdisk/sdmods/aa_radio.req,
+    radio.log 'Q tune'). Der echte Tuner wird noch NICHT umgeschaltet.
+  * GEM: radio 0/1/2 auf der Seite AA 6.x.
+  * rc22-crashlog: RC34 waehlbar.
+
+2026-12-01 22:35  gesamttest: Handy-Akku in der MFA (aacar {aabatt})
+  * HMI-Jar neu (543178 Bytes, sha 870cfafa): aacar kennt {aabatt} = Akkustand
+    des Handys aus AA (RC31+ mit bye=1 schreibt /ramdisk/sdmods/aa_battery).
+    Aelter als 15 min = '--'. aacar.log: 'aa battery 83%'.
+  * aacar.cfg: 'Handy {aabatt}' als 4. Zeile auf Seite 1 und vorne in list1.
+  * HMI-Erweiterung wird beim naechsten Start neu installiert (INSTALL_HMI_EXT an).
+
+2026-12-01 22:30  gesamttest + rc22-crashlog: RC33-AA6M
+  * Neue Variante RC33-AA6M (sha 65990cd0), im gesamttest STANDARD (AA_RC33).
+    FIX gegenueber RC31/32: Die ChannelOpenResponse lief nie durch den Hook
+    (ChannelManager::queueOutgoing, lib-GOT 0x11b64c). Dadurch wurde die
+    Sicherheitsmarke aa6_sdr nie geloescht: Ab der 3. AA-Sitzung je Radiostart
+    lief nur noch die Original-Dienstliste (ui/myou aus), und bye=1 hat nie
+    ByeBye gesendet. RC33 hookt 0x11b64c zusaetzlich. Der Rueckfall nimmt
+    auch den Radio-Dienst raus.
+  * Neu cmedia=1: meldet den Dienst 'Medien vom Auto' (car_local_media_service)
+    an und loggt nach mods/log/cmedia.log, antwortet noch nicht.
+  * GEM (Menue 439fff6): cmedia auf der Seite AA 6.x (ab RC33), ui-Einstellungen
+    auf Unterseite "AA 6.x Layout (ui)", cmedia.log unter Logs.
+  * rc22-crashlog: RC33 waehlbar, #cmedia=1 vorbereitet.
+
+2026-12-01 22:20  GEM-Menue neu gegliedert + Seite AA 6.x (Menue 70392fa)
+  * Seiten mit hoechstens etwa 10 Eintraegen, wichtige Aktionen oben. Unter
+    AA-Mods direkt: Status, Neustart, 'Bluetooth-Kopplung jetzt sichern'.
+  * Neue Seite 'AA 6.x' unter Einstellungen (ab RC31): touch, touch_to, ui,
+    ui_theme, ui_t, ui_hide, myou, guid48, bye, radio (ab RC32), Log aa6.
+  * Logs: radio.log und btpers.log dazu. Selbst-Update der RAM-Kopie bleibt.
+
+2026-12-01 22:15  NEU: mib2-sd-image-BACKUP-stabil-20261201.zip (eingefroren)
+  * Backup-Karte = gesamttest d7ef77f (Fahrt 21:10 stabil: RC29-BT, 6.2,
+    afocus=0, copy=4) + aanav test=0 + BT_PERSIST + aktuelles Menue, pan_patch=0.
+    sha256 b6511ccd8f9d7e5dca6f3532d942ceb4396626edf69e10fa7b774746f7faf495.
+    Wird nicht mehr geaendert. Testkarte bleibt mib2-sd-image-gesamttest.zip.
+
+2026-12-01 22:10  gesamttest + rc22-crashlog: RC32-AA6R
+  * Neue Variante RC32-AA6R (sha 5cfab2be) = RC31-AA6 + Radio-Dienst Stufe 1:
+    meldet den AA-Radio-Dienst beim Handy an und loggt nach mods/log/radio.log,
+    ob das Handy den Radio-Kanal oeffnet (v1/v2). Im gesamttest STANDARD
+    (Schalter AA_RC32, radio=1). RC31 bleibt waehlbar.
+  * rc22-crashlog: RC32 waehlbar, #radio=1 vorbereitet.
+
+2026-12-01 22:05  BT_PERSIST + Menue: kein cksum auf dem Radio
+  * btpers.sh neu: Die Erkennung 'geaendert' nutzte cksum, das es auf dem Radio
+    nicht gibt. Jetzt Groesse+Zeit aus ls -l, Wartezeit bis 15 s. rc=255 von
+    PersShell ist normal (EV_PERSISTENCE_DO_FORCE_WRITEDOWN wird gemeldet).
+    Bestaetigt: Kopplung inkl. Link-Key liegt in /persistence/pers_db.sql.gz.
+  * menu.sh Selbst-Update: ebenfalls ohne cksum (awk-Pruefsumme).
+
+2026-12-01 22:00  gesamttest + rc22-crashlog: RC31-AA6
+  * Neue Variante RC31-AA6 (sha ad7c6cae, Basis RC30-Nav + six.c), im gesamttest
+    STANDARD (Schalter AA_RC31), braucht AA_PROTO=62 (gesetzt).
+    Funktionen aus AA 6.x, alle an: touch=1 (haengende Beruehrung abbrechen),
+    touch_to=4000, ui=1 (Layout/Theme ans Handy), ui_theme=0, myou=3
+    (Material You), guid48=1 (Navi-Ansagen 48 kHz), bye=1 (Handy-Akku loggen,
+    sauber trennen beim Ausschalten). Log mods/log/aa6.log.
+  * rc22-crashlog: RC31-AA6 waehlbar, RC31-Block in aa.cfg auskommentiert.
+  * Am Geraet ungetestet (Test morgen Abend).
+
+2026-12-01 21:55  Menue: Selbst-Update
+  * Wird die Karte im Betrieb neu bespielt, war die RAM-Kopie des Menues veraltet,
+    und neue Eintraege (z. B. 'Bluetooth-Kopplung jetzt sichern') fehlten bis zum
+    naechsten echten Radiostart. Jetzt prueft menu.sh bei jedem Aufruf aus dem
+    GEM, ob die Karte einen neueren Stand hat. Wenn ja, laedt es diesen und baut
+    die GEM-Seite neu (Log in menu.log). Wirkt ab dem ersten Start mit diesem Stand.
+
+2026-12-01 21:45  gesamttest: pan_patch=1 (alles an)
+  * PAN-Patch wieder an (Daniels Regel 'alles an'). Sicher durch das Zuruecknehmen:
+    Scheitert P2, wird P1 sofort zurueckgenommen, kein weiterer Versuch bis
+    zum naechsten Start. Die Kopplungsprobleme kamen von der Persistenz
+    (siehe BT_PERSIST), nicht vom PAN-Patch.
+
+2026-12-01 21:40  gesamttest + rc22-crashlog: BT_PERSIST
+  * Neues Modul BT_PERSIST (mods/btpers, Schalter mods/BT_PERSIST, Standard AN):
+    Kopplungen/Link-Keys und WLAN-Netze haelt der PersistenceManager im RAM und
+    schreibt sie erst beim ordentlichen Ausschalten auf den eMMC. Nach einem
+    Absturz oder Reset sind neue Kopplungen weg (passt zum kaputten Pairing
+    nach dem Vanilla-Start und vermutlich zu #50, WLAN-Passwort weg).
+    btpers ruft das OEM-Werkzeug PersShell -f auf: 3 min nach dem Start, 60 s
+    nach einem AA-/BT-Ereignis und alle 10 min. Log mods/log/btpers.log,
+    Schnappschuesse mods/log/pers-boot.* / pers-flush.*.
+  * GEM: Schalter BT_PERSIST und Aktion 'Bluetooth-Kopplung jetzt sichern'.
+  * Hinweis: WLAN_NO_IGNITION scheitert wie der PAN-P2-Schritt am Schreibschutz
+    des PhoneServer-Codes ('Server fault on msg pass') und wirkt nie. Harmlos.
+
+2026-12-01 21:20  gesamttest + rc22-crashlog: RC30-Nav
+  * Neue Variante RC30-Nav (sha b8e74326), im gesamttest STANDARD (Schalter
+    AA_RC30): RC29-BT mit allen Loggern, dazu loggt nav.c die Nachrichten
+    0x8003-0x8005 roh ('L type=' in nav.log). aa.cfg unveraendert.
+  * FIX Cluster-Navigation: mods/aanav.cfg test=0. Mit test=1 hat die MFA nur
+    den Testpfeil gezeigt und die echten AA-Daten ignoriert. Unter 6.1 kommen
+    dieselben 0x8006/0x8007 wie unter 1.7, aanav liest sie schon.
+  * rc22-crashlog: RC30-Nav waehlbar.
+  * Bluetooth: Das Overlay schreibt keine Kopplungsdaten und leitet sie auch
+    nicht um. Link-Keys liegen im PhoneServer/ALPS-Modul, gleich fuer vanilla
+    und Overlay. Einzige BT-Aenderung ist der PAN-Patch (Profiltabelle im RAM,
+    wird zurueckgenommen). Im gesamttest pan_patch=0.
+
+2026-12-01 21:00  gesamttest + rc22-crashlog (Test 20:35 ausgewertet)
+  * Proto 6.2 laeuft stabil (car 6.2 / phone 6.1, Video, Musik, kein Absturz).
+    6.2 ist damit als Neustart-Ursache raus. Standard bleibt AA_PROTO=62.
+  * Standard-Variante jetzt RC29-BT (Schalter AA_RC29, bt=1 -> mods/log/bt.log),
+    fuer das Kopplungsproblem mit dem Pixel / aa-proxy.
+  * FIX PAN-Patch: P2 (Code) geht auf dieser Firmware nicht ('Server fault').
+    Bisher blieb P1 trotzdem im PhoneServer stehen. Jetzt wird P1 dann sofort
+    zurueckgenommen, und bis zum naechsten Start gibt es keine weiteren
+    Versuche. Verdacht: Die Neustarts 19:04 und 20:42 kamen jeweils kurz nach
+    einem PAN-Patch-Versuch. pan_patch bleibt im gesamttest 0.
+  * Pairing 'PIN/Key falsch': Das passierte schon vor dem PAN-Patch.
+    Vermutlich ein veralteter Link-Key. Im Radio UND im Pixel die Kopplung
+    loeschen und neu koppeln. bt.log (RC29) zeigt jetzt jeden Schritt.
+
+2026-12-01 20:45  gesamttest + rc22-crashlog: RC29-BT dazu
+  * Neue Variante RC29-BT (mods/aa/AndroidAuto.RC29-BT, sha 53f74254): RC28-GPS v2
+    plus Bluetooth-/Kanal-Logger nach mods/log/bt.log (Pairing-Anfrage mit
+    Adresse, Antwort des Radios, Geraetename, jeder AA-Kanal). Fuer das
+    Kopplungsproblem mit 'aa-proxy (AAWireless 1)'. Neuer aa.cfg-Schluessel bt=0/1.
+  * gesamttest: Binaerdatei + bt=1 drin, im GEM waehlbar. Standard bleibt fuer
+    den laufenden 6.2-Eingrenzungstest RC28. Danach wird RC29 Standard.
+  * rc22-crashlog: RC29-BT waehlbar, #bt=1 vorbereitet.
+
+2026-12-01 20:40  gesamttest (Test 20:20 ausgewertet: kein Absturz mit afocus=0 + Proto 1.7)
+  * Test 20:20 lief 7 min ohne Neustart: Video 59-60 fps (copy=4), Musik mit
+    Cover, Navi. Der neue Link bei 418 s kam vom BT-Pairing-Versuch neben dem
+    aa-proxy-Dongle (OEM erlaubt nur ein AA-Geraet), kein Absturz.
+  * FIX DIAG startete nicht: Pfad mods/diaglog/diag.sh war beim Umbau auf
+    flache Logs kaputtgegangen (boot.sh + GEM-Schalter). Wieder korrekt.
+  * FIX aaapp PAN-Patch lief in einer Schleife (20 Versuche, jedes Mal
+    'Server fault' beim Schreiben in den BT-Server). Jetzt hoechstens 3
+    Versuche, dann Schluss bis zum naechsten Start. Im gesamttest pan_patch=0
+    (das Radio-BT bietet ohnehin kein PAN). Im GEM einschaltbar.
+  * Eingrenzung: AA_PROTO=62 (6.2) wieder an, afocus bleibt 0. Stuerzt es
+    jetzt ab, ist es 6.2. Sonst war es afocus=2.
+
+2026-12-01 20:15  gesamttest (Absturz 19:04 ausgewertet)
+  * awk-Abstuerze (Signal 6, awk.core) behoben: das awk des Radios bricht mit
+    Core ab, wenn es eine Datei lesen soll, die es nicht gibt (z. B. coresz,
+    bootcount beim ersten Start). Alle betroffenen Stellen in boot.sh, diag.sh
+    und menu.sh lesen jetzt per Umleitung (< Datei), awk startet dann gar nicht.
+  * Logs FLACH in mods/log (Daniels Wunsch): Core-Dumps (dumper -d mods/log,
+    *.core), Diagnose-Dateien bN-start.txt/-slog.log/-mon.log/-event.txt und
+    bootcount liegen direkt in mods/log, keine Unterordner core/ und diag/ mehr.
+  * Absturz 19:04: ganzes Radio startet ~5,5 s nach AA-Verbindung neu, direkt
+    nach Cover + Fokusanfrage des Telefons (req=1 -> Radio focus=1 -> Pause).
+    Die Antwort kam ueber den normalen OEM-Weg (drop=0), nicht ueber RC27.
+    AA selbst hat keinen Crash geloggt (crash.log nur 'armed').
+    Zum Eingrenzen Standard jetzt: afocus=0 und AA_PROTO=7 (Protokoll 1.7 wie
+    gestern stabil mit RC25). RC28 bleibt Variante. 6.2 und RC25 im GEM waehlbar.
+
+01.12.2026 19:50  gesamttest: wirklich alles an (Wunsch Daniel)
+  - Zusätzlich an: pan_patch=1 (PhoneServer-PAN-Patch im RAM beim Start, mit Fahrzeug-App),
+    aanav test=1 (Testpfeil dreht sich alle 4 s, nur ohne VW-Routenführung). Tastenumbelegung
+    (aakeys remap=1) war schon an.
+  - Chip-ID/DCAN bleiben nur manuell im GEM ("jetzt auslesen"), nie beim Start.
+
+01.12.2026 19:40  gesamttest: alles an, Logging maximal (Wunsch Daniel)
+  - NEU Diagnose-Logger (Schalter DIAG, an; Programm mods/diaglog/diag.sh). Schreibt sofort mit sync
+    auf die Karte, pro Radiostart eine Nummer N (mods/log/diag/bootcount):
+      mods/log/diag/bN-start.txt  Variante, Protokoll, Schalter, aa.cfg (RAM), Starter, CarPlay,
+                                  pidin ar/info, df, ls /tmp, sloginfo komplett
+      mods/log/diag/bN-slog.log   neue sloginfo-Zeilen alle 5 s
+      mods/log/diag/bN-mon.log    alle 10 s AA/CarPlay-PID, AA-Threads je Zustand, AA-Speicher, FreeMem
+      mods/log/diag/bN-event.txt  bei jedem AA/CarPlay-Start/-Ende/-Absturz: pidin, pidin ar,
+                                  letzte 200 sloginfo-Zeilen, ls /tmp
+      mods/log/sysinfo.log        pidin info (CPU/RAM), cpuinfo, asinfo, df, Blockgeräte (eMMC)
+    Je Datei max. 4 MB, die letzten 30 Starts bleiben. "DIAG" enthält "5 10" (Sekunden). Im GEM schaltbar.
+  - Core-Dumps direkt auf die Karte (siehe 19:15), dazu WATCH, DUMPER, crash.log, profile, nav,
+    phone, media, gps, aacar (log_ms 1000), aakeys, hmi-ext, hmilat, cp-profile: alles an.
+  - Eingeschaltet: AA_PROTO=62 (Protokoll 6.2, neuestes; Starter v8 wird beim 1. Start installiert,
+    danach AA-Neustart mit 6.2), afocus=2, Fahrzeug-App (ENABLE_AAAPP, aaapp on=1), WLAN ohne
+    Zündung (WLAN_NO_IGNITION), aacar show=2 (Werte abwechselnd mit Audiotext in der MFA),
+    CarPlay CP1, SSH, AUTO_REBOOT. Bleibt aus: pan_patch (erst nach PAN-Test), aanav test (Testpfeile
+    würden echte Pfeile verdecken), Tastenumbelegung, Chip-ID/DCAN (nur manuell im GEM).
+  - Zurück bei Problemen im GEM: Protokoll 1.7/OEM, Variante RC25, copy=3, oder einzelne Schalter aus.
+  - rc17-stable unverändert.
+
+01.12.2026 19:15  Core-Dumps direkt auf die SD-Karte (gesamttest, gesamttest-rc25, rc22-crashlog)
+  - Daniel: nach dem Absturz startet das Radio neu, /tmp ist dann leer. Deshalb biegt boot.sh
+    (mit DUMPER) den laufenden VW-dumper zur Laufzeit um: "slay dumper", dann derselbe dumper mit
+    denselben Optionen (-m) und -d <Karte>/mods/log/core. Nichts auf /extbin, keine AP-Datei.
+  - Startet procman den VW-dumper sofort neu oder klappt der Start nicht, bleibt bzw. kommt der
+    VW-Aufruf mit /tmp zurück; dann greift das Kopieren (Start + WATCH alle 5 s) wie bisher.
+  - boot.log zeigt "DUMPER: auf die Karte umgebogen: ..." oder den Grund für den Rückfall.
+  - FAT: Cores heißen <programm>.core, das geht auf der Karte. Nicht am Radio getestet.
+
+01.12.2026 19:00  Core-Dumps landen jetzt auf der SD-Karte (gesamttest, gesamttest-rc25, rc22-crashlog)
+  - Wunsch Daniel: Cores auf die Karte, nicht per SSH holen. VWs eigener dumper läuft schon mit
+    "-d /tmp" (RAM, nach dem Ausschalten weg), deshalb kann unser dumper nicht direkt auf die Karte.
+  - Neu: beim Start werden vorhandene /tmp/*.core sofort nach mods/log/core kopiert; mit WATCH
+    wird /tmp alle 5 s geprüft (vorher 30 s), fertige Cores (Größe 5 s stabil) kommen nach
+    mods/log/core. Meldung "CORE: <name> (<Bytes>) ..." in boot.log bzw. watch.log.
+  - Kein mv über Dateisystemgrenzen (kein /bin/cp nötig), in /tmp wird nichts gelöscht.
+  - Wichtig: Nach einem Hänger das Radio noch ca. 10 s an lassen, damit der Core fertig kopiert ist.
+
+01.12.2026 18:50  CarPlay-Installer repariert (gesamttest, gesamttest-rc25)
+  - Am Radio schlug INSTALL_CP_STARTER fehl: "mv: error spawning /bin/cp". mv von /ramdisk nach
+    /extbin geht über Dateisystemgrenzen und startet dafür /bin/cp, das es auf dem Radio nicht gibt.
+  - install-cp.sh schreibt den Starter jetzt mit cp direkt als /extbin/apps/bin/CarPlay.new und setzt
+    ihn per mv im selben Dateisystem ein (wie der AA-Starter-Installer). Kein rm, keine AP-Datei.
+  - Korrektur zu 18:40: Der Codec-Thread hat RC27 geprüft. Die Fokus-Antwort lief heute früh gar
+    nicht (req=4 ist eine Freigabe und wird nicht beantwortet); "A vw/focus" ist der normale OEM-Weg.
+    Die Ursache des Hängers bleibt offen. afocus=0 bleibt vorerst im gesamttest (schadet nicht).
+
+01.12.2026 18:40  gesamttest: afocus=0 (Audiofokus-Antwort aus) nach Daniels Logs von heute früh
+  - Befund aus den Logs: Gestern lief RC25 + Protokoll 1.7 + copy=4 über 30 Minuten (1851 s Profil).
+    Heute mit RC27: Video startet, 3 Bilder in der ersten Sekunde, bei 2,6 s antwortet RC27 dem
+    Handy mit dem VW-Fokus (media.log "A vw=3 ... A focus=3 sent=3"), danach kommt nichts mehr.
+    crash.log nur "armed", kein Signal: AA hing eher, als dass es abstürzte.
+  - chipid ist entlastet: lief bei jedem Start mit rc=0 und sauberen Werten (device_type=GP).
+  - "Abort (core dumped)" in boot.log entsteht bei jedem Start während der GEM-Seite (menu.sh gen),
+    vor AA und ohne Folgen für den Start. Core liegt in /tmp (dumper), noch nicht ausgewertet.
+  - Deshalb im gesamttest afocus=0 (RC28 verhält sich damit beim Fokus wie RC25). Im GEM wählbar.
+    Falls AA trotzdem hängt: im GEM Variante RC25-RxPrio wählen (gestern im Auto bestätigt).
+
+01.12.2026 18:15  RC28-GPS v2 (gesamttest, rc22-crashlog)
+  - Gleicher Name, neues Binary (sha bdb27c04…6d75, 511620 B). gps.log zeigt jetzt zusätzlich,
+    ob das Handy die Auto-Position abonniert: "P ..."-Zeilen und tx= in den L-Zeilen.
+  - Keine neuen aa.cfg-Schlüssel. Nur Prüfstand (Emulator), nicht am Radio getestet.
+
+01.12.2026 18:10  Tempolimit aus der Fahrzeug-App (gesamttest, gesamttest-rc25)
+  - HMI-Erweiterung aacar 33bf831 (PR #65), Jar 542781 B: {limit} nimmt jetzt Kamera > Fahrzeug-App
+    (Handy-GPS + OpenStreetMap) > Navi-Karte. Neu {limapp} = nur Fahrzeug-App.
+  - aaappd 7744c914: GET /s?limit=<5..300|frei>+<quelle> schreibt /ramdisk/sdmods/aaapp/limit.txt.
+    Auch in rc22-crashlog (gleiche Brücke). rc17-stable behält den alten aaappd (eingefroren).
+  - Für das App-Tempolimit muss die Brücke laufen: im GEM "Fahrzeug-App an" (ENABLE_AAAPP),
+    Standard bleibt AUS. pan=1 ist gesetzt, pan_patch bleibt 0 bis zum PAN-Test.
+  - Neues Jar: beim ersten Start einmal HMI-Installation + Neustart (INSTALL_HMI_EXT).
+
+01.12.2026 18:05  AA-Protokoll 6.2 (neuestes) und 6.1 im GEM wählbar, Starter v8
+  - Wunsch Daniel: das allerneueste Protokoll testen. mods/aa/lib/libautoreceiver.so.1.v62 fragt
+    6.2 an (Telefone mit AA 18.1+ antworten mit 6.2, ältere mit ihrem Maximum), .v61 fragt 6.1 an.
+    Reiner Byte-Patch der OEM-Lib, Layout gleich, nur im RAM (LD_LIBRARY_PATH).
+  - GEM: AA-Mods > AA Einstellungen > AA Protokoll > "6.2 (neuestes ...)". Schreibt AA_PROTO=62.
+    Nur mit RC21+. Standard bleibt wie bisher (gesamttest: AA_PROTO=7).
+  - Starter v8 (AA_PROTO 62/61 -> .v62/.v61). Wird über INSTALL_STARTER beim ersten Start
+    installiert (liegt in gesamttest, gesamttest-rc25, rc22-crashlog). Ohne v8 warnt das Menü.
+    Der v8-Starter trägt auch den v7-Marker: rc17-stable installiert ihn nicht zurück.
+  - rc17-stable (boot.sh = Stand 50c358d) unverändert.
+  - Nicht am Radio getestet. Zurück: im GEM "OEM 1.3" oder "1.7" wählen bzw. mods/AA_PROTO löschen.
+
+01.12.2026 17:55  GEM: "Chip-ID jetzt auslesen" / "DCAN jetzt auslesen" (nur gesamttest)
+  - Wunsch Daniel: nur manuell. Kein Lauf beim Start, kein Schalter. Im GEM unter AA-Mods >
+    AA Schalter. Läuft einmal sofort im laufenden System, nur lesend, im Hintergrund (das GEM
+    wartet höchstens 15 s), Ergebnis im GEM und in mods/log/chipid.log bzw. mods/log/dcan.log.
+  - DCAN: je Controller ein eigener Prozess, erst DCAN2, dann DCAN1 ("8 250 - 2/1").
+  - Binaries mit ntoarmv7-gcc 4.4.2 (-marm), identisch zu 06:00 (sha chipid 0b8eee1b,
+    dcan2read 60612ef0). Nicht in der Fahrzeug-App-Brücke freigegeben.
+  - Schalter LOG_CHIPID/LOG_DCAN entfallen (wurden seit 08:20 ohnehin nicht mehr gelesen).
+  - Korrektur zu 08:20: chipid lief nur beim Hochfahren, der Absturz kam aber beim Start
+    von AA. chipid ist damit als Ursache unwahrscheinlich, die Ursache ist offen. Verdacht:
+    alte Schalter auf der Karte (AA_RC27, AA_PROTO überleben das Drüberkopieren, höchste
+    Nummer gewinnt) bzw. halb kopierte Karte nach dem CHIPID-Namenskonflikt.
+    Beim Paketwechsel daher immer eine FRISCH FORMATIERTE Karte nehmen.
+
+01.12.2026 14:30  RC28-GPS: GPS-Logger (gesamttest Standard, im Menü in allen Paketen)
+  - RC28-GPS = RC27-AFReply + GPS-Logger (sha 81cd42dc…465f). Schaut nur zu, wenn
+    AndroidAuto die GPS-Position des Radios ans Handy gibt; das Handy bekommt dieselben Werte.
+    <Karte>/mods/log/gps.log: "L lat= lon= acc= alt= kmh10= brg= n=" (max. 1x/s),
+    "G use= view=" (Satelliten). Keine L-Zeilen = Radio hat keinen Fix.
+  - aa.cfg: neuer Schlüssel gps=0/1 (ab RC28), optional gps_log= (Dateiname in mods/log).
+    gesamttest: AA_RC28 + gps=1. rc22-crashlog: RC28 wählbar, gps auskommentiert.
+  - GEM-Menü: Seite "GPS-Logger gps", Log-Anzeige "log gps" (Menü-Thread 447bdb2).
+  - cfg2ram.awk ergänzt gps_log=<Karte>/mods/log/gps.log, wenn der Schlüssel fehlt.
+  - rc17-stable unverändert. Startskript (boot.sh) in keinem Paket geändert.
+  - Nur am Prüfstand (Emulator) getestet, noch nicht am Radio. Notfall: gps=0 oder AA_RC28 löschen.
+
+01.12.2026 09:00  HMI-Erweiterung neu: Tempolimit im Kombi (gesamttest, gesamttest-rc25)
+  - aacar 9ae366d (PR #64): neuer Platzhalter {limit} = aktuelles Tempolimit aus Kamera (VZE)
+    oder Kartendaten der Werksnavigation (VZA); {limnav}/{limcam} einzeln. "frei" nach
+    Aufhebungsschild, "--" wenn nichts bekannt. Android Auto liefert kein Tempolimit.
+  - mods/aacar.cfg neu: list1 beginnt mit "Limit {limit}".
+  - Neues Jar (542189 B). Wirkt erst nach Installation: INSTALL_HMI_EXT liegt im gesamttest,
+    das Jar wird beim ersten Start installiert, danach Neustart (Hinweisbild / AUTO_REBOOT).
+    Mit altem Jar steht im Kombi wörtlich "{limit}".
+  - Startskript unverändert; kein neuer Schritt beim Booten.
+
+01.12.2026 08:20  NOTFIX: Chip-Kennung und DCAN-Leser komplett entfernt (alle Pakete)
+  - Befund: Mit den Paketen von heute früh stürzte AA sofort ab und das Radio hing, auch mit
+    rc17-stable und RC25. Ohne Karte lief alles. Der einzige neue Schritt beim Start seit dem
+    funktionierenden Stand von gestern (22:16) war chipid: es liest physische Register
+    (0x4AE0C200.., 0x4A002134). Auf diesem Gerät legt das offenbar den Bus lahm.
+  - chipid und dcan2read samt boot.sh-Blöcken, Schaltern und GEM-Einträgen entfernt.
+    boot.sh von rc17-stable ist wieder Byte für Byte der Stand von gestern Abend.
+  - Auf der Karte bitte löschen: mods/chipid, mods/dcan2, mods/LOG_CHIPID (und mods/CHIPID, falls da).
+
+01.12.2026 07:25  AA-Fahrzeug-App: Radio-Brücke mit Menü- und Log-Zugriff (alle Pakete)
+  - aaappd neu (QNX-Toolchain): /m ruft das GEM-Menü (menu.sh) mit einer festen Liste erlaubter
+    Befehle auf, /l und /l?<name> liefern Logs aus mods/log. aaapp.sh startet aaappd mit -l und -m.
+  - pspatch neu gebaut (QNX-Toolchain). aaapp.cfg unverändert.
+  - Neu "menu.sh catalog": gibt alle GEM-Seiten (Variante, Einstellungen, Kennung, Protokoll, Schalter,
+    Kombi-Pfeile, AA-Fahrzeug-App, CarPlay) maschinenlesbar aus, aus demselben Code wie das GEM.
+    Damit zeigt die Fahrzeug-App dieselben Einstellungen wie das GEM. Logs und Backup nicht.
+
+01.12.2026 07:15  Fix: Namenskonflikt CHIPID-Schalter / chipid-Ordner (alle Pakete)
+  - FAT unterscheidet keine Groß-/Kleinschreibung: Die Schalterdatei mods/CHIPID und der Ordner
+    mods/chipid können nicht nebeneinander liegen (Windows meldet beim Kopieren einen Konflikt).
+    Dasselbe hätte DCAN2 (Schalter) gegen den Ordner dcan2 getroffen.
+  - Schalter umbenannt: CHIPID -> LOG_CHIPID (im Image an), DCAN2 -> LOG_DCAN (im Image aus).
+    GEM, boot.sh und LIESMICH angepasst. Alle Pakete auf solche Konflikte geprüft: keine weiteren.
+  - Karte mit Paket von 30.11. 23:35 oder später: die alte leere Datei mods/CHIPID vor dem
+    Kopieren löschen.
+
+01.12.2026 07:05  Alle eigenen Programme mit der QNX-Toolchain gebaut (alle Pakete)
+  - chipid, dcan2read und mibdump (Full-Backup) waren bisher ohne SDK mit clang gebaut. Jetzt alle
+    mit ntoarmv7-gcc 4.4.2 aus dem QNX-6.5-SDK (Linux-Host-Teil aus _build-staging), -O2 -marm,
+    gestrippt. Damit sind alle Programme auf der Karte mit der QNX-Toolchain gebaut.
+  - Alle Importe gegen die libc des Radios geprüft. mods/backup/SHA256SUMS neu.
+  - dcan2read aus der gemeinsamen Quelle (/mnt/project-files/dcan-read), Verhalten unverändert.
+  - Build-Skripte: features/{chipid,dcan2,full-backup}/src/build-qnx.sh.
+
+30.11.2026 23:55  RC27-AFReply: Musik-Fokus sofort beantworten (gesamttest, crashlog)
+  - Neue Variante RC27-AFReply = RC26 + Fix: AA hat VW-Fokusmeldungen still verworfen, solange die
+    AA-Sitzung noch nicht stand. RC27 loggt das und beantwortet die Fokus-Anfrage des Handys sofort
+    mit dem letzten VW-Fokus.
+  - afocus jetzt 0..3: 1 Verlust als vorübergehend melden, 2 sofort antworten, 3 beides.
+    gesamttest: afocus=2 (vorher 1), media=1 und rxprio=22 bleiben. crashlog: auskommentiert.
+  - Standard AA_RC27. Rückfall: mods/AA_RC27 löschen -> RC26 (dann RC25/24/23/22/17).
+  - GEM AA Einstellungen > Audiofokus: 0 / 1 / 2 / 3, bei 2/3 unter RC27 kommt ein Hinweis.
+  - SHA-256 RC27: f3247f78825a310d299e8ac62bad96f085927b08fb4e621e25b6ebd481ebde84
+
+30.11.2026 23:50  DCAN2-Lesen, nur lesend (alle Pakete, Standard AUS)
+  - Neu mods/dcan2/dcan2read (ARM): liest beim Start passiv die Statusregister des DCAN2-Controllers
+    (CTL, ERRC, BTR, MSGVAL 1-128, TXRQ/NEWDAT/INTPND über 8 Proben) und das rohe Fenster 0x00-0xA0.
+    Kein Schreibzugriff. ES (read-to-clear) und IF-Register werden nicht angefasst.
+  - Adresse korrigiert auf 0x48480000 (DCAN2 beim DRA74x laut TRM/Linux dra7.dtsi). Die Vorlage
+    hatte 0x481D0000, das ist die AM335x-Adresse.
+  - Nachtrag 00:00: liest jetzt BEIDE Controller, DCAN2 (0x48480000) und DCAN1 (0x4AE3C000), die das
+    VIP-Image beide referenziert. Je Controller ein eigener Lauf, damit ein Busfehler bei einem
+    nicht getakteten Baustein den anderen nicht mitnimmt. Ergebnis je Lauf "(DCANn rc=..)" im Log.
+  - Schalter DCAN2, im Image AUS. Einschalten im GEM unter AA Schalter, wirkt ab dem nächsten Start.
+    Ausgabe mods/log/dcan.log, anzeigen unter AA Logs > dcan.log.
+  - Noch nicht am Radio gelaufen.
+
+30.11.2026 23:35  Chip-Kennung bei jedem Start loggen (alle Pakete)
+  - Neu mods/chipid/chipid (ARM, nur lesend über mmap_device_memory): Die-ID 0..3
+    (0x4AE0C200/208/20C/210), ID_CODE (0x4AE0C204) und CTRL_CORE_STATUS (0x4A002134,
+    device_type GP/HS/EMU/TEST). boot.sh hängt bei jedem Start eine Zeile mit Zeit an
+    mods/log/chipid.log an.
+  - Schalter CHIPID (im Image an), GEM: AA Schalter. Log anzeigen: AA Logs > chipid.log.
+  - Hinweis: Die Werte sind eFuses ab Werk und ändern sich nicht.
+  - Noch nicht am Radio getestet.
+
+30.11.2026 23:25  AA-Fahrzeug-App v0.4: PAN-Patch für das Radio-Bluetooth (alle Pakete)
+  - Neu mods/aaapp/pspatch (ARM): schaltet PAN im Bluetooth des Radios frei, nur im RAM des
+    laufenden PhoneServer. Keine Datei wird geändert, nach einem Neustart ist alles original.
+    Vor jedem Schreiben prüft es Signatur und Original-Bytes.
+  - GEM-Seite AA-Fahrzeug-App: "PAN-Patch prüfen (nur lesen)", "PAN-Patch jetzt anwenden",
+    "PAN-Patch zurücknehmen", Schalter "PAN-Patch beim Start" (aaapp.cfg pan_patch, Standard 0).
+    Anwenden geht nur mit eingeschalteter Fahrzeug-App und HMI-Erweiterung (bt_reconf).
+  - Status zeigt bt.profiles: mit wirksamem Patch 1114114 statt 65538.
+  - mods/aaapp.cfg bitte auf der Karte ersetzen (neuer Schlüssel pan_patch). gesamttest: pan=1.
+  - gesamttest: HMI-Jar 541382 Bytes (aaapp v0.4 mit bt_reconf und bt.profiles).
+  - Noch nicht am Radio getestet. Erst "PAN-Patch prüfen" ausführen und das Ergebnis schicken.
+
+30.11.2026 23:20  Full-Backup auf die SD-Karte (alle Pakete)
+  - Neues Modul mods/backup (backup.sh + Programm mibdump, ARM). Nur lesend: nichts auf dem
+    Radio wird geschrieben, gemountet oder formatiert, keine AP-Datei beruehrt.
+  - GEM-Menue, neue Seite "Backup": "NUR fs0" (Flash /dev/fs0 + Partitionen, /ffs als tar) oder
+    "fs0 + eMMC" (zusaetzlich komplette eMMC /dev/mmc0 und /persistence als tar). Laeuft im
+    Hintergrund; Status mit MiB, %, MiB/s; danach werden alle Teile von der Karte zurueckgelesen.
+  - Ablage: backup/<datum>-<modus>/ auf der Karte, Teile zu 1024 MiB (FAT32), SHA-256 je Teil und
+    gesamt, freier Platz wird vorher geprueft. Log mods/log/backup.log.
+  - Anleitung zum Pruefen und Wiederherstellen: mods/backup/LIESMICH-backup.txt (liegt auch in
+    jedem Backup-Ordner).
+  - Nur am PC geprueft (Host-Test 17/17, Mock 19/19, GEM-Parser ohne Fehler), noch nicht am Radio.
+
+30.11.2026 23:10  Automatischer Neustart: Ursache gefunden, reboot.sh überarbeitet (gesamttest, crashlog)
+  - Befund aus den Logs von 22:16: Die HMI, die beim Installieren lief, hatte noch ein älteres Jar
+    OHNE aareboot (hmi-ext.log: nur aamedia/aanav/aacar/aakeys). Niemand hat die Anforderung
+    abgeholt. Erst das dabei installierte Jar enthält aareboot und läuft seit dem Neustart von Hand.
+  - reboot.sh prüft jetzt in mods/log/hmi-ext.log, ob die laufende HMI aareboot hat (wartet bis 30 s
+    auf deren Start). Ohne aareboot: sofort orange "Neustart nötig" statt 45 s grün warten.
+  - Mit aareboot: wartet bis 60 s und loggt, ob aareboot die Anforderung übernommen hat
+    (hmi_reboot.done) oder nicht. So sieht man beim nächsten Mal genau, wo es hängt.
+  - VIPCmd tdev r 4 entfernt (am Radio ohne Wirkung). PersShell rc=255 ist normal.
+  - gesamttest: HMI-Jar 540932 Bytes (aaapp fragt kein PAN mehr an, wenn das Radio PAN nicht
+    anbietet; das hat laut Log das Pixel getrennt). Dieses Update ist der echte Test des
+    automatischen Neustarts.
+
+30.11.2026 22:55  HMI-Erweiterung neu (nur gesamttest)
+  - Jar 540261 Bytes mit aaapp v0.3: Bluetooth-Abfragen laufen schon ab dem Start der
+    Erweiterung, Hinweise in /ramdisk/sdmods/aaapp/values.txt. cfg-Dateien unverändert.
+  - 23:00 Nachtrag: Jar 540758 Bytes, "Gekoppelte Telefone und Profile anzeigen" zeigt mehr Bluetooth-Details.
+
+30.11.2026 22:50  aaapp.sh: Bluetooth-PAN robuster (alle Pakete)
+  - dhcp.client startet nur noch, wenn pan0 wirklich verbunden ist oder die HMI-Seite PAN angefragt hat.
+  - GEM "Status" zeigt Bluetooth-Zustand des Radios, letzten PAN-Versuch und einen HINWEIS,
+    wenn Bluetooth am Radio aus ist oder die Zündung fehlt. Menü unverändert.
+
+30.11.2026 22:45  RC26-AFocus: Musik setzt nach dem Verbinden von selbst fort (gesamttest, crashlog)
+  - Neue Variante RC26-AFocus = RC25 + Audio-Fokus-Log ("A ..." in mods/log/media.log) und
+    neuer aa.cfg-Wert afocus=1: Fokus-Verlust wird dem Handy als "vorübergehend" gemeldet.
+    Gegen: Musik stoppt nach dem Verbinden, man muss 2-3 mal Play drücken.
+  - Standard jetzt AA_RC26. Rückfall: mods/AA_RC26 löschen -> RC25 (dann RC24/23/22/17).
+  - gesamttest: afocus=1, rxprio=22 und media=1 bleiben aktiv.
+    crashlog: afocus und rxprio auskommentiert (nur Variante neu).
+  - aa.cfg dokumentiert (afocus). GEM: AA Einstellungen > Audiofokus afocus (an/aus/Standard,
+    unter RC26 steht "erst ab RC26").
+  - SHA-256 RC26: 6fecbba9f527cbe56e8db6c8adcfc76cf16fded4c29a14835373bbe0059e8e0c
+
+30.11.2026 22:40  Fix aaapp.sh Syntaxfehler (alle Pakete)
+  - Am Radio: "aaapp.sh[108]: syntax error: `(' unexpected". In der QNX-Shell ist stop ein
+    eingebauter Alias, deshalb ging die Funktion stop() nicht. Umbenannt in app_start/app_stop,
+    sonst unverändert. Andere Skripte auf der Karte geprüft: keine weiteren solchen Namen.
+
+30.11.2026 22:35  GEM AA-Fahrzeug-App: wirkt ohne Neustart (alle Pakete)
+  - Fehler behoben: "PAN jetzt verbinden" / "Telefone anzeigen" meldeten
+    "FEHLER: /ramdisk/sdmods/aaapp fehlt", weil die App erst beim Radiostart eingerichtet wurde.
+  - "Fahrzeug-App an" startet jetzt sofort dasselbe wie beim Radiostart (Brücke, Firewall,
+    Bluetooth-Überwachung). Kein Neustart nötig.
+  - Ist die App aus, sagen die Einträge das jetzt klar und nennen den Eintrag zum Einschalten.
+
+30.11.2026 22:20  AA-Fahrzeug-App v0.2: Verbindung über Bluetooth-PAN (alle Pakete)
+  - Neues mods/aaapp/aaapp.sh: überwacht pan0 und holt per dhcp.client eine Adresse, wenn das
+    Handy Bluetooth-Tethering anbietet. Kein gemeinsames WLAN mehr nötig (Handy bleibt am aa-proxy).
+  - mods/aaapp.cfg neu mit pan, pan_addr, pan_role, pan_every. Bitte die Datei auf der Karte ersetzen.
+    gesamttest: pan=1, die anderen Pakete pan=0.
+  - GEM-Seite AA-Fahrzeug-App: Verbindung Bluetooth/WLAN, "PAN jetzt verbinden",
+    Telefone/Profile anzeigen. Neue Befehle menu.sh app pan und app cmd.
+  - Die App bleibt standardmäßig aus (ENABLE_AAAPP). Handy: Hotspot & Tethering > Bluetooth-Tethering an.
+  - aaappd unverändert.
+  - gesamttest: HMI-Erweiterung neu, Jar 539414 Bytes mit aaapp v0.2 (Java-Seite für PAN).
+    aacar.cfg, aanav.cfg, aakeys.cfg unverändert. Das Jar wird beim Start neu installiert
+    (gleichzeitig Test des automatischen Neustarts, siehe 22:15).
+
+30.11.2026 22:15  HMI-Erweiterung neu (nur gesamttest)
+  - Jar 537711 Bytes (vorher 531439), enthält jetzt zusätzlich die Komponente aaapp
+    (Gegenstück zur AA-Fahrzeug-App). aamedia, aanav, aacar, aakeys, aareboot unverändert.
+  - aacar.cfg, aanav.cfg, aakeys.cfg unverändert.
+  - Weil das Jar neu ist, installiert der Start es einmal neu. Das alte Jar mit aareboot läuft
+    dabei noch, also ist das gleichzeitig der Test für den automatischen Neustart.
+    Bitte danach mods/log/reboot.log und mods/log/hmi-ext.log schicken.
+
+30.11.2026 22:00  AA-Fahrzeug-App (Radio-Seite)
+  - Neues Modul mods/aaapp in allen drei Paketen, Schalter ENABLE_AAAPP (Standard AUS):
+    WLAN-Brücke aaappd (Port 7313) für die Android-Auto-App, läuft nur im RAM. Die
+    Firewall-Regel für den Port wird nur im RAM gesetzt. Einstellungen mods/aaapp.cfg,
+    Log mods/log/aaapp.log. Die Java-Seite kommt mit der HMI-Erweiterung.
+  - GEM-Menü: neue Seite "AA-Fahrzeug-App" (an/aus, Status, Logs). Noch nicht am Radio getestet.
+
+30.11.2026 21:35  Automatischer Neustart: neuer Weg über die HMI
+  - Am Radio bestätigt: "VIPCmd tdev r 4" startet nicht neu (grünes Bild, dann nach 40 s orange
+    "Neustart nötig").
+  - Neu: Komponente aareboot in der HMI-Erweiterung (Jar 531439 Bytes). Sie ruft auf Anforderung
+    DSIPowerManagement.rebootSystem() auf, den Neustart, den VW selbst nach einem Software-Update
+    benutzt. reboot.sh sichert vorher die Einstellungen (PersShell -f) und setzt die Anforderung
+    /ramdisk/sdmods/hmi_reboot.req. VIPCmd bleibt nur noch als zweiter Versuch für das Log.
+  - Wichtig: Das greift erst, wenn schon eine HMI-Version mit aareboot läuft. Beim ersten Update
+    auf diese Version kommt noch einmal das orange Bild, ab dem nächsten Update startet das
+    Radio selbst neu. Abschalten der Komponente: mods/HMI_OFF_aareboot.Component.
+
+30.11.2026 20:50  CarPlay optimiert (CP1-Video), nur Gesamttest
+  - Neues Modul mods/cp: CarPlay-Starter wie bei AA (Schalter ENABLE_CP, einmalig
+    INSTALL_CP_STARTER: /extbin/apps/bin/CarPlay -> Starter, Original als CarPlay.oem,
+    keine AP-Datei). Ohne Karte/ENABLE_CP oder nach >4 Starts pro Boot: Original.
+  - mods/cp/cp.cfg (hier an): fps=60, video=1 (libScreenStream CP1), vsync=0, buffers=3,
+    copy=3 (NEON), prio=21 (Bild-Thread, OEM 13), rxprio=1 (Audio 14->22, Timing 15->23),
+    profile=1 -> mods/log/cp-profile.log. Starter-Log mods/log/cp-starter.log.
+  - GEM-Menue: neue Seite "CarPlay" (alle Werte, CarPlay neu starten, Starter an/aus, Logs).
+  - Nur am PC geprueft (Emulation 12/12, Mock-Tests), noch nicht am Radio.
+
+30.11.2026 20:42  Kombi-Navigation: Ziel-Entfernung in km
+  - Gesamttest: HMI-Erweiterung aktualisiert (Jar 529846 Bytes). Die Ziel-Entfernung wird jetzt
+    in km angezeigt statt z. B. "697 m".
+
+30.11.2026 20:38  Menü: Neustart-Testeintrag entfernt
+  - Der Eintrag "Radio jetzt neu starten (Test)" ist raus. Es bleibt nur der automatische
+    Neustart nach einer HMI-Installation (AUTO_REBOOT, im Gesamttest an).
+
+30.11.2026 20:36  Kombi-Navigation: Ziel-Entfernung und Restzeit
+  - Gesamttest: HMI-Erweiterung aktualisiert (Jar 529827 Bytes). Neu in mods/aanav.cfg: dest=1
+    zeigt Ziel-Entfernung und Restzeit aus Android Auto (Protokoll 1.7) im Kombi. Die Navi-Probe
+    zeichnet zusätzlich f21/f22 auf.
+  - GEM-Menü, Seite "AA Kombi-Pfeile": neue Einträge für force_rg, dest und bargraph.
+    In allen drei Paketen.
+
+30.11.2026 20:33  Tasten-Umbelegung v3
+  - Gesamttest: HMI-Erweiterung aktualisiert (Jar 528958 Bytes), aakeys v3: Die Umbelegung
+    greift auch, wenn Android Auto im Hintergrund läuft. Neue mods/aakeys.cfg mit den im Auto
+    gemessenen Tasten-IDs.
+
+30.11.2026 20:31  Tasten-Umbelegung v2
+  - Gesamttest: HMI-Erweiterung aktualisiert (Jar 528771 Bytes), aakeys v2 nach dem ersten
+    Test im Auto, neue mods/aakeys.cfg (remap=1 bleibt an).
+  - GEM-Menü, Seite "AA Tasten": jede Regel aus mods/aakeys.cfg einzeln an/aus
+    (menu.sh keys rule <T:K> on|off). In allen drei Paketen.
+
+30.11.2026 20:30  Automatischer Neustart nach HMI-Installation
+  - Neu: mods/reboot/reboot.sh startet das Radio geordnet neu, über den VIP (Systemmanager):
+    /extbin/apps/bin/VIPCmd "tdev r 4" (Neustart-Ereignis, Grund MANUAL_RESET). Gefunden in der
+    VIP-Firmware von P0879D. Ändert keine Datei im Flash und keine AP-Datei. Der bisherige Weg
+    "shutdown -S reboot" schaltet das Radio nur aus.
+  - Schalter AUTO_REBOOT (Gesamttest und RC22-Crashlog: an): Nach einer erfolgreichen
+    HMI-Installation erscheint "Das Radio startet in 10 Sekunden automatisch neu", danach
+    startet es neu. Schleifenschutz: nur wenn der Schalter INSTALL_HMI_EXT umbenannt werden
+    konnte, und nach einem Auto-Neustart nie direkt ein zweiter (mods/log/reboot.pending).
+    Klappt der Neustart nicht, kommt nach 40 s wieder das Bild "Neustart nötig".
+  - GEM-Menü, Seite "AA Schalter": AUTO_REBOOT an/aus. Log: mods/log/reboot.log.
+  - Noch nicht am Radio getestet.
+  - Gesamttest: HMI-Erweiterung aktualisiert (Jar 526435 Bytes): Fahrzeugwerte auch auf der
+    Telefon-Startseite im Kombi (phone_net, neue Zeile in mods/aacar.cfg).
+
+30.11.2026 20:15  Tasten-Umbelegung (aakeys)
+  - Gesamttest: HMI-Erweiterung aktualisiert (Jar 525182 Bytes) mit der neuen Komponente aakeys:
+    Bei verbundenem Android Auto werden Tasten umbelegt (mods/aakeys.cfg, remap=1 an):
+    MEDIA am Radio -> Android Auto, Sprachtaste am Lenkrad -> Sprachassistent des Handys,
+    Telefontaste am Lenkrad -> AA-Telefon (bei einem Anruf weiter VW annehmen/auflegen).
+    remap=0 = Originalbelegung. Log: mods/log/hmi-ext.log (log=1).
+  - aacar: zusätzliche Diagnose phone_ms (Standard unverändert).
+  - GEM-Menü: neue Seite "AA Tasten (Lenkrad/Radio)" (Umbelegung an/aus, Log an/aus,
+    Komponente an/aus), sichtbar wenn mods/aakeys.cfg auf der Karte liegt; Eintrag unter
+    "AA Logs". In allen drei Paketen.
+
+30.11.2026 20:12  Fahrzeugwerte: flache Liste
+  - Gesamttest: HMI-Erweiterung aktualisiert (Jar 516147 Bytes). Die Werteliste im
+    Kombi-Telefonmenü ist jetzt eine flache Liste ohne Unterlisten, Temperaturen oben,
+    ohne Symbol (phone_icon=0), wie im Auto gewünscht.
+  - WICHTIG: neues mods/aacar.cfg auf die Karte kopieren und das alte überschreiben, sonst
+    bleibt die alte Liste mit "Mehr".
+
+30.11.2026 20:08  WLAN ohne Zündung (Issue #49)
+  - Neues Modul mods/wlanign in allen drei Paketen, Schalter WLAN_NO_IGNITION (Standard AUS,
+    noch nicht am Radio getestet). Patcht PhoneServer nur im RAM, damit das WLAN nicht mehr an
+    Klemme S hängt. Keine Datei im Flash und keine AP-Datei wird geändert, ein Radio-Neustart
+    stellt den Originalzustand her. Log: mods/log/wlanign.log.
+  - Wirkt ab dem nächsten Klemmenwechsel bzw. Start des WLAN-Moduls.
+  - GEM-Menü, Seite "AA Schalter": neuer Eintrag "WLAN ohne Zündung" mit Zustandsanzeige.
+    Einschalten setzt es sofort und beim nächsten Start, Ausschalten nimmt es sofort zurück.
+
+30.11.2026 20:05  Fahrzeugwerte in den Anruflisten
+  - Gesamttest: HMI-Erweiterung aktualisiert (Jar 515983 Bytes). Die Fahrzeugwerte erscheinen
+    auch in den Anruflisten des Kombi-Telefonmenüs, dazu eine Listendiagnose im
+    hmi-ext.log. Kompass-Fix (force_rg/force_info) bleibt enthalten.
+
+30.11.2026 20:02  Kombi-Navigation: Kompass-Fix
+  - Gesamttest: HMI-Erweiterung aktualisiert (Jar 514366 Bytes). Ohne VW-Kartendaten meldete
+    die VW-Software dem Kombi "Zielführung nicht aktiv", das Kombi blieb beim Kompass. Neu in
+    mods/aanav.cfg: force_rg=1 meldet "aktiv", solange AA führt und die VW-Navigation ruht;
+    force_info=1 unterdrückt dabei "keine Navigationsdaten"/"Navigation im Handy". Beide an.
+
+30.11.2026 19:56  Fahrzeugwerte im Kombi-Telefonmenü
+  - Gesamttest: HMI-Erweiterung aktualisiert (Jar 512747 Bytes). Neu: Werteliste im
+    Telefonmenü des Kombis (mods/aacar.cfg: phone=1, Unterlisten list1/list2, eigene Werte).
+    Die Navi-Probe (aanav) bleibt enthalten.
+  - GEM-Menü, Seite "AA Kombi-Werte (MFA)": zwei neue Einträge, Werteliste im Telefonmenü
+    an/aus (menu.sh car phone 0|1). In allen drei Paketen.
+
+30.11.2026 19:40  RC25-RxPrio
+  - Neue Variante RC25-RxPrio ist Standard im Gesamttest und im RC22-Crashlog-Paket
+    (Schalter AA_RC25). RC25 = RC24 plus neuer aa.cfg-Wert rxprio=10..40: Der Thread, der das
+    Handy-Audio über USB empfängt und an den DSP gibt, bekommt eine feste Priorität (gegen
+    seltene Kratzer/Hänger). Ergebnis steht als "# rxprio ..." in mods/log/crash.log.
+  - Gesamttest: rxprio=22 aktiv (über prio=21). RC22-Crashlog: rxprio auskommentiert (aus).
+  - GEM-Menü: neue Unterseite "rxprio" unter AA Einstellungen (aus/20/22/25, 22 empfohlen;
+    unter RC25 mit Hinweis "erst ab RC25"), Hinweiszeile zu copy=4. In allen drei Paketen.
+  - Gesamttest: HMI-Erweiterung aktualisiert (Jar 501062 Bytes) mit der Navi-Probe aus dem
+    Nav-Thread (aanav probe=1, schreibt nach mods/log/hmi-ext.log, was das Radio für die
+    Kombi-Navigation bekommt).
+  - Rückfall: mods/AA_RC25 löschen -> RC24 (dann RC23, RC22, RC17). Auf dem Prüfstand
+    getestet, noch nicht am Radio.
+
+30.11.2026 19:30  RC24-FocusFix
+  - Neue Variante RC24-FocusFix ist Standard im Gesamttest und im RC22-Crashlog-Paket
+    (Schalter AA_RC24). RC24 = RC23 plus Fix für den Absturz mit copy=4 beim Wechsel ins
+    Radiomenü (auch Standby und Durchsagen): Die VW-Abbaufunktion schwärzte den Bildpuffer per
+    memset, obwohl Zero-Copy die Decoder-Puffer schon freigegeben hatte. copy=4 bleibt an.
+  - Rückfall: mods/AA_RC24 löschen -> RC23, dann AA_RC23 -> RC22, dann AA_RC22 -> RC17.
+    aa.cfg ohne neue Schlüssel. Auf dem Prüfstand getestet, noch nicht am Radio.
+  - Gesamttest: HMI-Erweiterung aktualisiert (Jar 497354 Bytes): Werte, die das Fahrzeug nicht
+    liefert, zeigt die Fahrzeugwerte-Seite als "--" statt 0.
+
+30.11.2026 19:25  RC23-CfgHeap, Speicher im Wächter
+  - Neue Variante RC23-CfgHeap ist Standard im Gesamttest und im RC22-Crashlog-Paket
+    (Schalter AA_RC23): RC22 mit Absturz-Logger, dazu ein aa.cfg-Puffer von 16 KB auf dem Heap
+    (die Lesegrenze von 1711 Byte gilt nur noch bis RC22) und die Kanal-11-Absicherung für
+    Titel/Cover aus dem Medien-Thread. Rückfall: mods/AA_RC23 löschen -> RC22, zusätzlich
+    mods/AA_RC22 löschen -> RC17. aa.cfg bleibt wie bisher.
+  - AA-Wächter: jede Minute AA-Speicher (data + Summe der Thread-Stacks) und freier
+    System-RAM (FreeMem) in watch.log, nur wenn sich ein Wert um mehr als 256 KB ändert.
+
+30.11.2026 19:15  AA-Waechter (WATCH)
+  - Neuer Schalter WATCH: ein leichter Hintergrund-Waechter prüft alle 30 s das Systemlog auf
+    neue AA-Fehler ("run fault", SIGSEGV/SIGILL/SIGBUS/SIGABRT, "Starting link"), merkt
+    Wechsel der AA-Prozessnummer und kopiert neue /tmp/*.core nach mods/log/core. Er schreibt
+    nur bei Änderungen, mit Uhrzeit, nach mods/log/watch.log.
+  - Zweck: AA-Ausfälle nach Zündung aus/an erfassen, bei denen das Radio nicht neu startet und
+    die Start-Diagnose deshalb nicht läuft.
+  - Im Gesamttest und im RC22-Crashlog an, im stabilen Paket aus. GEM-Menü: "AA Schalter" ->
+    "AA-Waechter". Aus: Datei mods/WATCH löschen.
+  - Gesamttest: HMI-Erweiterung aktualisiert (kombiniertes Paket, Jar 497328 Bytes, mit
+    Kombi-Navi-Abschaltung nach 10 min Stille). Die Standard-Seite der
+    Fahrzeugwerte zeigt jetzt die Werte, die bei diesem Auto wirklich ankommen (Öl, Wasser,
+    Getriebe, Batterie, Außentemperatur), neuer Platzhalter {brake} für den Bremsdruck.
+    Drehzahl, Ladedruck, Leistung und Gang meldet das Fahrzeug als "nicht zugänglich".
+
+30.11.2026 18:55  Fixes nach dem ersten Gesamttest
+  - GEM-Menü erschien nicht: menu.sh nutzte printf, das es auf dem Radio nicht gibt. Die
+    Menü-Datei blieb dadurch leer. Jetzt nur noch echo (gilt für alle drei Pakete).
+  - Menü-Link wird jetzt auch in /extbin/apps/GEM_PROD angelegt (das GEM dieses Radios liest
+    dort). War das Menü schon eingerichtet (INSTALL_MENU.done), ergänzt boot.sh fehlende Links
+    bei jedem Start. boot.log zeigt beide Links ("MENU: ...").
+  - Diagnose: Core-Dateien, die der Hersteller-dumper nach /tmp schreibt, werden nach
+    mods/log/core auf die Karte kopiert (Gesamttest und RC22-Crashlog).
+  - Bekannt: AA stürzt im Gesamttest kurz nach dem Start ab (SIGILL, 2-5 s nach dem ersten
+    Cover). Ursache ist Protokoll 1.7 zusammen mit dem Cover-Empfang, nicht der RC22-Code.
+    Umgehung: Datei mods/AA_PROTO löschen (oder im GEM-Menü Protokoll auf OEM 1.3), RC22 bleibt.
+
+30.11.2026 18:20  Fahrzeugwerte (aacar) im Gesamttest
+  - HMI-Erweiterung mit neuer Komponente aacar: passiver Logger, welche Fahrzeugwerte das Radio
+    bekommt (mods/log/aacar.log), plus optionale Werte-Seite in der MFA (mods/aacar.cfg,
+    show=0 = nur Logger). Eine schon installierte HMI-Erweiterung wird beim Start aktualisiert
+    (INSTALL_HMI_EXT), danach "Neustart nötig".
+  - GEM-Menü: neue Seite "AA Kombi-Werte (MFA)" (Anzeige 0/1/2, Testbild Lineal/Zeichen,
+    Logger an/aus) und Log-Anzeige aacar.log.
+
+30.11.2026 17:05  Menü: Kombi-Pfeile
+  - Neue GEM-Seite "AA Kombi-Pfeile (HMI-Erweiterung)": Testmodus (test=0/1/2) und
+    Drehrichtung (dir_cw=0/1) in mods/aanav.cfg umschalten. Sichtbar, wenn mods/aanav.cfg auf
+    der Karte liegt (im Gesamttest-Image).
+
+30.11.2026 17:00  Menü-Ausbau, copy=4 wieder frei, Changelog
+  - copy=4 (Zero-Copy) ist im Gesamttest-Image aktiv und im GEM-Menü ab RC19 wählbar.
+    Das Menü setzt copy=4 nur noch bei Varianten unter RC19 auf 3 zurück.
+  - GEM-Menü: neue Seite "AA Netzwerk / SSH" (WLAN-Adresse, SSH starten/stoppen,
+    SSH beim Start). ENABLE_SSH ist dorthin umgezogen.
+  - Touch-Messung (HMI_LAT): misst zusätzlich wartende Java-Threads (j9), filtert das
+    Systemlog und kann als Dauermessung laufen (mods/HMI_LAT = "120 dauer" oder im Menü
+    "Dauermessung beim Start einschalten"). Standard bleibt 90 s Messung, 120 s nach dem Start.
+  - CHANGELOG.txt liegt jetzt in jedem Paket.
+
+30.11.2026 16:40  Touch-Messung
+  - Neuer Schalter HMI_LAT (mods/hmilat, nur lesend): CPU-Takt, Last, Temperatur, CPU-Fresser,
+    Thread-Prioritäten -> mods/log/hmilat.log. Im GEM-Menü unter "Touch-Messung".
+    Im Gesamttest an, sonst aus.
+
+30.11.2026 16:35  Gesamttest-Image (neu)
+  - RC22-CrashLog als Standard, Protokoll 1.7 (Bibliothek v2), alle Logs an
+    (profile, navtrace, phonetrace, media), Dumper, GEM-Menü, HMI-Erweiterung.
+  - HMI-Erweiterung neu: AA-Titel UND AA-Abbiegepfeile im Kombi (mods/aanav.cfg).
+    Installiert sich beim ersten Start (zwei Nicht-AP-Dateien, Sicherung wird angelegt),
+    danach Hinweis "Neustart nötig".
+  - Rückfall RC17/RC8, RC18-RC21 im Menü wählbar.
+
+30.11.2026 16:20  GEM-Menü "AA-Mods" fester Bestandteil
+  - Menü im Green Engineering Menu (Taste MENU ca. 10 s): AA-Variante, aa.cfg-Werte,
+    Kennung Google/Radio, Protokoll OEM/1.7/1.6, AA-Neustart.
+  - Seiten "AA Schalter" (Dumper, Statusbilder, AA-Neustart, HMI-Erweiterung, Starter)
+    und "AA Logs" (crash.log, boot.log, Menü-Log).
+  - Abhängigkeiten regelt das Menü selbst: RC21+ setzt navtrace=1, Protokoll 1.6/1.7 nur
+    ab RC21, HMI-Erweiterung setzt navtrace=1 und ab RC20 media=1, Werte, die eine Variante
+    noch nicht kennt, sind mit "(erst ab RCn)" markiert.
+  - INSTALL_MENU in allen Paketen standardmäßig an. Legt nur einen Link
+    /extbin/apps/GEM/zz_AA-Mods.esd an (keine AP-Datei).
+  - Protokoll-Bibliotheken v2 (1.6/1.7) in allen Paketen, damit die Menüauswahl überall geht.
+
+30.11.2026 16:05  RC22-CrashLog-Diagnose
+  - RC22 = RC21 + Absturz-Handler: Register, Stack und die letzten 512 Videopfad-Ereignisse
+    nach mods/log/crash.log. Diagnose-Image mit copy=4 und Dumper.
+
+30.11.2026 15:55  Neues offizielles Image rc17-stable
+  - RC17-Latency mit copy=3, vsync=0, buffers=3, prio=21 ist in Fahrt mit aktiver Route
+    stabil (am Radio bestätigt). Logs aus, Protokoll 1.7 aus.
+  - Befund: RC19/RC21 mit copy=4 stürzten bei aktiver Zielführung in Fahrt reproduzierbar ab
+    (memset, ip 0x105c280), auch unter Protokoll 1.3 und ohne Logs.
+
+30.11.2026 15:40  Dumper
+  - Neuer Schalter DUMPER: startet /extbin/apps/usr/bin/dumper aus der Firmware nur im RAM,
+    Core-Dumps nach mods/log/core. boot.log zeigt die dumper-Usage und den Prozess.
+
+30.11.2026 15:30  RC21-NavRoute (Testimage)
+  - RC21 = RC20 + Schutz für Navi-Kanal 9 unter Protokoll 1.7: unbekannte Navi-Nachrichten
+    landen als "U type= len= hex=" in nav.log statt AndroidAuto abstürzen zu lassen.
+  - Protokoll-Bibliothek v2 vom Protokoll-Thread. navtrace=1 nötig.
+
+30.11.2026 15:20  Protokoll 1.7 standardmäßig aus
+  - Unter 1.7 stürzte AA beim Navi-Start und bei der Mikrofon-Freigabe ab (Kanal 9).
+    In den offiziellen Images aus, Bibliotheken bleiben auf der Karte.
+
+30.11.2026 15:15  HMI-Erweiterung (Opt-in)
+  - Schalter INSTALL_HMI_EXT / UNINSTALL_HMI_EXT mit Hinweisbildern
+    ("installiert/entfernt – Neustart nötig", rot bei Fehler). Log mods/log/hmi-ext.log.
+
+30.11.2026 15:10  RC20-Media (Testimage)
+  - RC20 = RC19 + Medien-Endpoint: Titel, Interpret, Album, Cover nach /ramdisk/sdmods/media
+    (now.txt, cover0/1), Log mods/log/media.log. aa.cfg media=1 (0 = wie RC19).
+
+30.11.2026 15:05  SSH im Heim-WLAN
+  - ssh-fw.sh: setzt im RAM eine Firewall-Regel für Port 22 auf wlan0, damit SSH auch
+    außerhalb von 192.168.1.x antwortet. /etc bleibt unverändert.
+  - netinfo.sh: Firewall-Abschnitt in net.txt war leer (head fehlt auf dem Radio), jetzt awk.
+
+30.11.2026 14:35  Starter-Update ohne Radio-Neustart
+  - Ist ein älterer Starter installiert, legt boot.sh die Protokoll-Bibliothek in den RAM und
+    startet AA über den neuen Starter neu. Hinweisbilder grün (AA startet neu), blau (startet
+    nach dem Abziehen des Telefons), orange (bitte Radio neu starten).
+  - /proc/boot/AndroidAuto zeigt bei installiertem Starter auf den Starter, damit
+    LD_LIBRARY_PATH für das Protokoll auch beim Link-Weg greift.
+
+30.11.2026 14:30  RC19-ZeroCopy und erweiterte Diagnose
+  - RC19 = RC18 + copy=4 (Decoder-Puffer direkt ans AA-Fenster).
+  - boot.log: alle "Starting link"-Zeilen (Beweis für die Protokollversion),
+    LD_LIBRARY_PATH des AA-Prozesses, Inhalt von /ramdisk/sdmods/lib.
+
+30.11.2026 14:00  RC18-Stream, Protokoll-Addon, Auflösungstest
+  - RC18 = RC17 + H.264-Strom-Trace im Profil (I/P/B, IDR, kbit, SPS).
+  - Starter v7 mit AA_PROTO (gepatchte libautoreceiver nur im RAM, /extbin/apps/lib bleibt).
+  - Auflösungstest RES_TEST (mods/restest), nur im RAM, stellt sich selbst zurück.
+
+30.11.2026 13:30  RC17-Latency
+  - vsync=0, buffers=3, prio=21: Renderzeit von 15-17 ms auf ca. 2 ms pro Bild, kein Tearing.
+
+30.11.2026 12:40  Keine festen Kartenpfade, aufgeräumte aa.cfg
+  - Kartenwurzel steht in /ramdisk/sdmods/card, Logs immer in <Karte>/mods/log.
+  - cfg2ram.awk erzeugt eine bereinigte RAM-Kopie der aa.cfg, die Karten-aa.cfg darf lang
+    und ausführlich kommentiert sein.
+
+30.11.2026 vormittags  Grundlage
+  - SD-Overlay über /proc/boot-Link, Dropbear-SSH, Starter in /extbin/apps/bin/AndroidAuto
+    (Original als AndroidAuto.oem), iv-Filter gegen die OEM-Statusbilder, Installer mit
+    eigenen Bildschirmhinweisen, Varianten-Schalter AA_RCn (höchste Nummer gewinnt),
+    Kennung "Desktop Head Unit" für private Apps.
+    Kennung "Desktop Head Unit" für private Apps.
+
+06.12.2026: aa.bin von RC45/RC46 aus dem Baum entfernt. Referenz ist der GitHub-Build (build-blobs.yml, clang 18.1.8):
+  RC46 aa.bin aad3763f68ac6663fe1d30251c3fbf3d59b755543b66d4cc7145c1b327a80ea2
+  RC45 aa.bin 850fe76d3498c157270881232e529cf94cd966759ecce4ff3c3ab27ca853e657
+  (alte lokale Referenz: RC46 0964e159, RC45 452c6409; Hash haengt von der LLVM-Version ab.)

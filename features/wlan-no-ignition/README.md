@@ -60,3 +60,25 @@ ntoarmv7-strip sd/wlanign/wlanign
 - Wrapper mit Mock-`pidin` und Mock-Programm unter dash, mksh und bash: `status`, `--boot` (PhoneServer erscheint erst nach 2 s), `off`.
 - Die Vergleichsbytes stammen aus der PhoneServer-Datei des Updatepakets P0879D.
 - Am Radio offen: `ksh <Karte>/mods/wlanign/wlanign.sh on`, dann Zündung aus (Schlüssel ab) bei laufendem Radio, und prüfen, ob `SOCK=/dev/d_ugzzf ifconfig wlan0` eine Adresse behält.
+
+## Version 2: wlanhold (03.12.2026)
+
+**Befund am Radio (02.12./03.12.):** `wlanign on` scheiterte jedes Mal mit „Schreiben fehlgeschlagen: Server fault on msg pass“ (EFAULT). procfs lässt das Schreiben in die schreibgeschützten Codeseiten des laufenden PhoneServer nicht zu. Lesen klappt, die Versionsprüfung war also in Ordnung.
+
+**Neuer Weg, nur über Daten (beschreibbare Seiten):** `src/wlanhold.c`, auf der Karte `mods/bin/wlanign/wlanhold`. Adressen aus dem Disassembly von PhoneServer P0879D:
+
+| Adresse | Inhalt | Wer schreibt/liest |
+|---|---|---|
+| `0x503038` (int) | alpsState, 2 = ALPS läuft | ALPS-Zustand, danach Aufruf `CheckStartWlan` (`0x3a2900`) |
+| `0x503044` (byte) | Klemme S | geschrieben von `PWR_SetClamps` (`0x3a39a0`), gelesen von `PWR_GetClampS` |
+| `0x503046` (byte) | letzter gate-Wert | `CheckStartWlan` schickt nur bei Änderung ein Ereignis an PS_WLAN (`0x3a27bc`–`0x3a2834`) |
+
+`wlanhold hold` prüft alle 250 ms:
+1. Klemme S = 0 → 1 schreiben. Damit ergibt jede spätere Prüfung (ALPS-Start nach Wecken ohne Zündung, BT-Freigabe) „Klemme an“.
+2. gate = 1 bei alpsState 2 → 0 schreiben. Zieht man die Zündung ab, setzt `PWR_SetClamps` Klemme S zwar auf 0 und ruft `CheckStartWlan` sofort auf, das rechnet gate 0. Weil aber 0 gespeichert ist, geht **kein Aus-Ereignis** an PS_WLAN, und das WLAN bleibt an. Beim nächsten Zündung-an kommt ein zweites „an“ (PS_WLAN_On_Startup), da ist das WLAN schon an.
+
+Vor dem ersten Schreiben werden vier Code-Stellen (GetClampS, SetClamps, CheckStartWlan alps/gate) mit dieser Firmware verglichen. Passt etwas nicht, schreibt wlanhold nichts. Ein Radio-Neustart stellt den OEM-Zustand her. Strom: Geht das Radio schlafen, stoppt PhoneServer das ALPS-Modul wie bisher.
+
+Build: `ntoarmv7-gcc -O2 -marm -Wall -Wextra -o sd/wlanign/wlanhold src/wlanhold.c && ntoarmv7-strip sd/wlanign/wlanhold`
+
+**Am Radio offen:** Zündung aus bei laufendem Radio. Im `wlanign.log` müssen „Klemme S war 0, auf 1 gesetzt“ und eine Zeile mit `klemmeS=0` → `1` stehen, `wlan.log` behält die Adresse.

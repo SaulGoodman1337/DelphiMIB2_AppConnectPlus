@@ -44,7 +44,7 @@ public final class Component implements Runnable {
     private static boolean warnedConnected;
 
     public void run() {
-        Log.i("aakeys v1 running");
+        Log.i("aakeys v4.1 running (radio, long press, MEDIA home)");
         Config c = load();
         KEYS.cfg = c;
         install();
@@ -204,13 +204,14 @@ public final class Component implements Runnable {
 
     /**
      * Rule applies now? (on press, DSI thread). CarPlay running: only rules
-     * without voice/aa: actions (screen, phone, aus); AA connected: all rules.
+     * with screen, phone or aus and without voice/radio (aa: parts skipped); AA connected: all rules.
      */
     static boolean gate(Config c, int r) {
         if (c.noCall[r] && AA.calls > 0) return false;
         if (cpActive()) {
             if (c.noCall[r] && cpCalls()) return false;
-            return !c.has(r, Config.A_VOICE) && !c.has(r, Config.A_AA);
+            if (!c.has(r, Config.A_SCREEN) && !c.has(r, Config.A_PHONE) && !c.has(r, Config.A_OFF)) return false;
+            return !c.has(r, Config.A_VOICE) && !c.has(r, Config.A_RADIO);   /* aa: parts are skipped with CarPlay */
         }
         return connected();
     }
@@ -233,6 +234,7 @@ public final class Component implements Runnable {
             try {
                 if (a == Config.A_AA) {
                     if (first == release) continue;          /* only the press that took it, and the release */
+                    if (!connected()) continue;              /* CarPlay: screen/phone only, no AA key */
                     AndroidAutoTarget t = aa();
                     if (t != null) t.getDSIAndroidAuto2().postButtonEvent(c.p1[r][i], release ? 1 : 0);
                     continue;
@@ -252,6 +254,9 @@ public final class Component implements Runnable {
                             d.postButtonEvent(CALL_KEY, 1);
                         }
                     }
+                } else if (a == Config.A_RADIO) {
+                    aaScreen();
+                    radio();
                 } else if (a == Config.A_VOICE) {
                     aaScreen();
                     WORKER.later(c.voiceDelay);
@@ -260,6 +265,31 @@ public final class Component implements Runnable {
             } catch (Throwable e) {
                 fail("act", e);
             }
+        }
+    }
+
+    static final String RADIO_REQ = "/ramdisk/sdmods/aa_radio.req";
+
+    /** Asks aaradio (same HMI jar) to switch the VW source to the tuner, last AA station. */
+    private static void radio() {
+        FileOutputStream o = null;
+        try {
+            String line = cat("key", String.valueOf(System.currentTimeMillis()), " play 0\n");
+            File part = new File(cat(RADIO_REQ, ".part", ""));
+            o = new FileOutputStream(part);
+            o.write(line.getBytes("ISO-8859-1"));
+            o.close();
+            o = null;
+            File dst = new File(RADIO_REQ);
+            if (!part.renameTo(dst)) {
+                dst.delete();
+                part.renameTo(dst);
+            }
+            note("radio: aa_radio.req play 0");
+        } catch (Throwable e) {
+            fail("radio", e);
+        } finally {
+            try { if (o != null) o.close(); } catch (Throwable e) { }
         }
     }
 

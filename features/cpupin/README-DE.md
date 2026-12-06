@@ -16,4 +16,4 @@
 - AP-Schutz: keine der geschuetzten Dateien wird beruehrt, nichts in
   /extbin oder /proc/boot angelegt.
 - Stand: am Geraet nicht gelaufen. Die AA-Seite macht das AA-Binary selbst
-  (release/rc45-aa6p, crash.c cpu_pin).
+  (features/aa-rc/rc45-aa6p, crash.c cpu_pin).

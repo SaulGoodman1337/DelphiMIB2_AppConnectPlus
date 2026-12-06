@@ -1,5 +1,5 @@
---- a/release/sd-overlay/menu/menu.sh	2026-12-02 18:08:55.895447466 +0000
-+++ b/release/sd-overlay/menu/menu.sh	2026-12-02 18:09:06.834572039 +0000
+--- a/sd-karte/mods/bin/menu/menu.sh	2026-12-02 18:08:55.895447466 +0000
++++ b/sd-karte/mods/bin/menu/menu.sh	2026-12-02 18:09:06.834572039 +0000
 @@ -18,6 +18,7 @@
  #   menu.sh nav test 0|1|2         Kombi-Pfeiltest der HMI-Erweiterung (mods/aanav.cfg)
  #   menu.sh nav dir_cw 0|1         Pfeilrichtung im Kombi spiegeln

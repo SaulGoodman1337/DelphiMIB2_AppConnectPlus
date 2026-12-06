@@ -1,6 +1,6 @@
 /*
  * Minimaler Programmstart fuer QNX 6.5 armle-v7, nachgebaut aus crt1.o des
- * SDP 6.5.0 (disassembliert aus release/sd-overlay/wlanign, das mit
+ * SDP 6.5.0 (disassembliert aus sd-karte/mods/bin/wlanign, das mit
  * ntoarmv7-gcc gebaut ist). ldqnx.so.2 springt hier mit r0 = Exit-Funktion
  * des Laders und sp -> argc, argv[], 0, envp[], 0, auxv[] ein.
  *   _init_libc(argc, argv, envp, auxv, exitfunc); main(argc, argv, envp); exit()

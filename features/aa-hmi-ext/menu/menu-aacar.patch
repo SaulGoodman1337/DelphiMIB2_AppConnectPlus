@@ -1,5 +1,5 @@
---- a/release/sd-overlay/menu/menu.sh
-+++ b/release/sd-overlay/menu/menu.sh
+--- a/sd-karte/mods/bin/menu/menu.sh
++++ b/sd-karte/mods/bin/menu/menu.sh
 @@ -10,11 +10,14 @@
  #   menu.sh proto off|7|6          AA-Protokoll (gepatchte libautoreceiver im RAM, Starter v7)
  #   menu.sh defaults               stabile Werte (am Radio bestaetigt, RC17 copy=3)

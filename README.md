@@ -1,55 +1,39 @@
 # DelphiMIB2 AppConnect+
 
-Mods für das VW-Radio **MIB2 STD Delphi 08xx** (3Q0 035 874 C, Firmware MST2_EU_VW_P0879D, HMI H29.319.115, QNX 6.5 ARMv7)
-und die Android-App **AppConnect+**.
+Mods für das VW-Radio **MIB2 STD Delphi 08xx** (Teilenummer 3Q0 035 874 C, Firmware `MST2_EU_VW_P0879D`,
+HMI `H29.319.115`, QNX 6.5, ARMv7) und die zugehörige Android-App **AppConnect+**.
 
-Dieses Repo enthält nur, was man braucht, um das **komplette SD-Karten-Image** und die **Android-App** zu bauen.
-Beides hängt fertig an den [Releases](https://github.com/SaulGoodman1337/DelphiMIB2_AppConnectPlus/releases);
-die App lädt SD-Pakete und eigene Updates von dort.
+Das Repo liefert alles, was nötig ist, um aus Quellen zwei Dinge zu bauen:
 
-Logs, Analysen, Dekompilate, Firmware-Index, alte RC-Stände und das Backlog liegen im **privaten** Begleit-Repo
-(Submodul `privat/`, nur für Berechtigte).
+1. das **SD-Karten-Paket** (Autostart auf dem Radio, ohne Eingriff in geschützte Firmware-Dateien),
+2. die **Android-App** AppConnect+ (Handy-Oberfläche plus zwei Android-Auto-Apps).
 
-## Struktur
+Gebaut wird ausschließlich auf GitHub Actions. Im Repo liegen keine fertigen Binaries, ZIPs oder APKs; die Ergebnisse hängen
+an den [Releases](https://github.com/SaulGoodman1337/DelphiMIB2_AppConnectPlus/releases), und die App lädt SD-Pakete und ihre
+eigenen Updates von dort. Reverse Engineering, Firmware-Befunde und Dekompilate liegen im Schwesterrepo
+[DelphiMIB2_ReverseEngineering](https://github.com/SaulGoodman1337/DelphiMIB2_ReverseEngineering), eingehängt als Submodul
+`reverse-engineering/`.
 
-```
-app/android/          Android-App AppConnect+ (Gradle, Kotlin/Compose). CI baut die APK -> Release app-v<version>
-release/sd-karte-neu/ Kartenaufbau mit neuer Struktur (mods/bin, mods/config, mods/config/schalter, mods/log), delphi.sh, boot.sh,
-                      Werkzeuge move.py/xform.py. Pfadtabelle: docs/sd-karte-struktur.md
-release/sd-overlay/   bisherige Kartenquelle (Profile, CHANGELOG.txt, LIESMICH) als Basis der neuen Struktur
-release/rc46-aa6q/    aktueller AndroidAuto-Patch (C-Quellen des Blobs, build_rc46.py, Emulator-Tests, aa.cfg)
-release/rc45-aa6p/    Vorgänger-Patch (im Image als Rückfall enthalten)
-features/             übrige Bausteine des Images, je Ordner einer:
-                      aa-hmi-ext (Java-Erweiterung der VW-HMI: aacar, aanav, aakeys, aaapp, aareboot),
-                      aa-link (App<->Radio-Kanal über den Dongle), aa-flash (Flash über die App + Rollback),
-                      cpupin, dcan2, bt-audio, bt-persist, chipid, full-backup, ssh-dropbear, wlan-no-ignition
-tools/                QNX-Toolchain-Helfer (qnx_cc.py, stage_qnx_sdk.py, check_qnx_sdk.py)
-releases/<tag>/       Nutzlast für neue Releases (siehe unten)
-```
+> **Teststand.** Die meisten Funktionen sind im Emulator, per Host-Test oder statisch geprüft und teils auf dem Radio bestätigt.
+> Was am Gerät bestätigt ist, steht in `sd-karte/CHANGELOG.txt` und in den README-Dateien der Bausteine unter `features/`.
+> Neue Varianten gelten bis zur Testfahrt als Prüfstand-Kandidaten.
 
-## Bauen
+## Schnellstart
 
-Benötigt (nicht im Repo, weil proprietär oder groß; liegt im privaten Repo bzw. auf dem Projekt-PC):
-- QNX 6.5 ARM-Toolchain `qnx650-linux-arm-subset.tgz` (gcc 4.4.2): entpacken, `QNX_HOST`/`QNX_TARGET` setzen, immer `-marm` (Thumb führt zu SIGILL).
-- Original-`AndroidAuto` aus MST2_EU_VW_P0879D (SHA-256 `797264de…`, 482.967 B) als Eingabe für `release/rc46-aa6q/build_rc46.py`.
-- `MIBHMI.jar` (jxe2jar-konvertierte HMI H29.319.115) für `features/aa-hmi-ext/tools/package.py`.
+- **App:** APK aus dem neuesten Release `app-v<version>` installieren. Sie lädt SD-Pakete (`sd-*`) und ihre Updates aus den Releases.
+- **SD-Karte:** ZIP eines `sd-*`-Release auf die Karte entpacken oder über die App einspielen; im Radio GEM-Menü, Seite „AA-Mods“.
+- **Selbst bauen:** Actions → `build-sd` (SD-Paket) bzw. `app-apk` (App). Details im Wiki, Seite [Bauen](wiki/Bauen.md).
 
-Ablauf: AndroidAuto-Blob mit `build_rc46.py` bauen, HMI-Erweiterung mit `package.py`, dann das Kartenverzeichnis nach
-`release/sd-karte-neu` und `docs/sd-karte-struktur.md` zusammenstellen (Änderungen: `release/sd-overlay/CHANGELOG.txt`).
-Jedes Paket braucht `delphi.sh` v2 (features/aa-flash), `mods/boot.sh`, `VERSION.txt`.
+## Dokumentation
 
-## Releases
+Die ausführliche Dokumentation liegt im Ordner [`wiki/`](wiki/Home.md) (Quelle der GitHub-Wiki):
+[Funktionsübersicht](wiki/Funktionsuebersicht.md), [App](wiki/App.md), [SD-Paket](wiki/SD-Paket.md), [RC-Linie](wiki/RC-Linie.md),
+[HMI-Erweiterung](wiki/HMI-Erweiterung.md), [Radio-Bausteine](wiki/Radio-Bausteine.md), [Bauen](wiki/Bauen.md), [Releases](wiki/Releases.md),
+[Repo-Struktur](wiki/Repo-Struktur.md), [Reverse Engineering](wiki/Reverse-Engineering.md), [Regeln und Sicherheit](wiki/Regeln-und-Sicherheit.md),
+[Screenshots](wiki/Screenshots.md).
+Reverse Engineering und Firmware-Befunde: Submodul `reverse-engineering/` ([DelphiMIB2_ReverseEngineering](https://github.com/SaulGoodman1337/DelphiMIB2_ReverseEngineering)).
 
-| Tag-Präfix | Inhalt |
-|---|---|
-| `sd-<name>-<datum>` | SD-Karten-Paket als `.zip` im Kartenformat. Release-Text enthält `Kanal: stabil` oder `Kanal: test`. Die App listet alle `sd-*`, neueste zuerst |
-| `app-v<version>` | APK; die App aktualisiert sich darüber selbst |
+## Regeln
 
-Neues Release: Ordner `releases/<tag>/` mit `TITLE`, `BODY.md`, `files/` (und optional `SHA256SUMS`) auf `main`
-committen; der Workflow `.github/workflows/publish-release.yml` legt das Release an.
+Verbindlich in [`AGENTS.md`](AGENTS.md): AP-Schutz nie auslösen, nur lesende Hardwarezugriffe, keine Logs, Dumps oder Secrets im Repo, nur Commits auf `main`.
 
-## Regeln (vollständig in AGENTS.md)
-
-- AP-Schutz nie auslösen: die 11 Pfade in AGENTS.md nie ändern oder überlagern.
-- Neue Funktionen im gesamttest standardmäßig an und im GEM-Menü schaltbar; Logs direkt auf die SD-Karte.
-- Nie in dieses Repo: Logs, Gerätedumps, Persistenz-Datenbanken, Secrets (aa-proxy-Export, Schlüssel, Tokens), Firmware.

@@ -5,6 +5,9 @@ package aakeys;
  *   log=0|1          key logger (mods/log/aakeys.log)
  *   remap=0|1        0 = only log, 1 = apply the rules
  *   voice_delay=ms   wait between taking the screen and starting the assistant
+ *   long=0|1         1 (default): a long press (DSI KST_LONGPRESSED) of a mapped key
+ *                    goes to VW with its original function; the rule then only
+ *                    runs on a short press (on release). 0 = rules run on press.
  *   key_method=n     DSI listener method index of updateKey2 (only if the
  *                    name lookup fails on the device, see log)
  *   <kbd>:<key> = <action>[+<action>...] [nocall]
@@ -15,17 +18,20 @@ package aakeys;
  *   voice        AA: screen + voice assistant (OEM speech path); with CarPlay the
  *                key stays with the OEM (Siri)
  *   aa:<code>    key code to the AA phone (down on press, up on release)
+ *   radio        AA screen + VW tuner on (last AA station) via aaradio
+ *                (/ramdisk/sdmods/aa_radio.req "play 0"), AA stays in front
  *   aus          swallow the key
  *   vw:<kbd>:<key> deliver as another VW key (only as the single action)
  *   aa_screen / aa_voice: old names for screen / voice
  * "nocall": the rule does not apply while a call rings or is active.
  */
 final class Config {
-    static final int A_NONE = 0, A_AA = 1, A_SCREEN = 2, A_VOICE = 3, A_OFF = 4, A_VW = 5, A_PHONE = 6;
+    static final int A_NONE = 0, A_AA = 1, A_SCREEN = 2, A_VOICE = 3, A_OFF = 4, A_VW = 5, A_PHONE = 6, A_RADIO = 7;
     static final int MAXR = 32, MAXA = 3, ANY = -1;
 
     boolean log = true;
     boolean remap = false;
+    boolean longVw = true;
     int keyMethod = -1;
     int voiceDelay = 400;
     int n;
@@ -75,6 +81,7 @@ final class Config {
             try {
                 if (name.equals("log")) c.log = !val.equals("0");
                 else if (name.equals("remap")) c.remap = val.equals("1");
+                else if (name.equals("long")) c.longVw = !val.equals("0");
                 else if (name.equals("key_method")) c.keyMethod = Integer.parseInt(val);
                 else if (name.equals("voice_delay")) c.voiceDelay = Math.max(0, Math.min(3000, Integer.parseInt(val)));
                 else if (name.indexOf(':') > 0 && c.n < MAXR) c.rule(name, val);
@@ -110,6 +117,7 @@ final class Config {
             } else if (one.equals("screen") || one.equals("aa_screen")) a = A_SCREEN;
             else if (one.equals("voice") || one.equals("aa_voice")) a = A_VOICE;
             else if (one.equals("phone")) a = A_PHONE;
+            else if (one.equals("radio")) a = A_RADIO;
             else if (one.equals("aus") || one.equals("off")) a = A_OFF;
             else if (one.startsWith("vw:") && cnt == 0 && val.indexOf('+') < 0) {
                 String r = one.substring(3);

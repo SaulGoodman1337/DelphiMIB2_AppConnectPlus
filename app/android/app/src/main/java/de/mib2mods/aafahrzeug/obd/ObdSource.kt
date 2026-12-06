@@ -89,12 +89,40 @@ object ObdSource {
 
     @Synchronized
     fun evaluate() {
-        val on = Prefs.obdOn && Prefs.obdDevice.isNotEmpty() && users.get() > 0
+        val on = !paused && Prefs.obdOn && Prefs.obdDevice.isNotEmpty() && users.get() > 0
         if (on && job?.isActive != true) job = scope.launch { loop() }
         else if (!on) {
             job?.cancel(); job = null
             _status.value = if (!Prefs.obdOn) "aus" else if (Prefs.obdDevice.isEmpty()) "kein Adapter gewählt" else "bereit (nur bei sichtbarem Dashboard aktiv)"
         }
+    }
+
+    /** Gesetzt, solange ein anderer Teil (VZE) den Adapter exklusiv braucht. */
+    @Volatile private var paused = false
+    /** Aktuell offene Verbindung des Pollers (zum aktiven Schliessen). */
+    @Volatile private var current: BluetoothSocket? = null
+
+    /**
+     * Pollen sofort beenden und die Bluetooth-Verbindung aktiv schliessen, damit
+     * VZE den MX+ (nur eine SPP-Verbindung moeglich) bekommt. Bis [resume] startet
+     * das Pollen auch dann nicht neu, wenn Dashboard/AA es anfordern.
+     * Rueckgabe true = hatte eine Verbindung/lief.
+     */
+    @Synchronized
+    fun hardStop(): Boolean {
+        paused = true
+        val was = job?.isActive == true || current != null
+        job?.cancel(); job = null
+        try { current?.close() } catch (_: Exception) { }   // loest blockierende Lese-/Verbindungsaufrufe
+        current = null
+        if (was) _status.value = "pausiert (VZE nutzt den Adapter)"
+        return was
+    }
+
+    @Synchronized
+    fun resume() {
+        paused = false
+        evaluate()
     }
 
     @SuppressLint("MissingPermission")
@@ -135,8 +163,9 @@ object ObdSource {
             try {
                 val dev: BluetoothDevice = adapter()?.getRemoteDevice(Prefs.obdDevice) ?: throw IOException("Bluetooth aus")
                 _status.value = "verbinde mit ${dev.name ?: dev.address} ..."
-                adapter()?.cancelDiscovery()
+                try { adapter()?.cancelDiscovery() } catch (_: SecurityException) { }   // braucht ab Android 12 BLUETOOTH_SCAN; fuer gekoppelte Geraete unnoetig
                 sock = dev.createRfcommSocketToServiceRecord(SPP)
+                current = sock
                 sock.connect()
                 val c = Conn(sock)
                 val id = c.cmd("ATZ", 5000)
@@ -152,6 +181,7 @@ object ObdSource {
                 AppLog.log("OBD: ${e.message}")
             } finally {
                 try { sock?.close() } catch (_: Exception) { }
+                if (current === sock) current = null
                 DataHub.remove("obd.")
             }
             delay(5000)

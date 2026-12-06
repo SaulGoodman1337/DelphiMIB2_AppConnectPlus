@@ -185,7 +185,10 @@ public final class RadioFiles {
             Answer a = await(s, System.currentTimeMillis() + timeoutMs);
             if (a != null) return a;
         }
-        throw new IOException("keine Antwort vom Radio (RC43 mit link=1 aktiv? " + lastStatus + ")");
+        String why = lastStatus != null && lastStatus.contains("btx=") && !lastStatus.contains("btx=0") && lastStatus.contains("brx=0")
+            ? "Dongle hat die Anfragen ans Radio geschickt, das Radio antwortet nicht. Im GEM unter AA-Mods > Status 'AA-Hooks' und 'App-Link' pruefen. "
+            : "RC43+ mit link=1 aktiv? ";
+        throw new IOException("keine Antwort vom Radio (" + why + lastStatus + ")");
     }
 
     public String info() throws IOException {

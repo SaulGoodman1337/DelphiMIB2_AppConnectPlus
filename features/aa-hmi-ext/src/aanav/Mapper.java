@@ -19,6 +19,9 @@ public final class Mapper {
     /** Result: mainElement and direction byte; rbFallback = roundabout direction taken from the exit number. */
     public int main, dir;
     public boolean rbFallback;
+    /** Roundabout whose exit direction is unknown (no angle, rb_guess=0): rbExitNo = exit number or 0. */
+    public boolean rbUnknown;
+    public int rbExitNo;
 
     private final Config cfg;
 
@@ -44,7 +47,8 @@ public final class Mapper {
     }
 
     public void map(Guidance g) {
-        rbFallback = false;
+        rbFallback = rbUnknown = false;
+        rbExitNo = 0;
         if (g.source == Guidance.SRC_V17) mapV17(g);
         else mapClassic(g);
         if (main == NEAR_DESTINATION && g.meters >= 0 && g.meters <= cfg.arrivedMeters) main = ARRIVED;
@@ -63,8 +67,8 @@ public final class Mapper {
         case 9:  set(FORK_2, sided(s, 30)); break;              // FORK
         case 10: set(CHANGE_LANE, sided(s, 30)); break;         // MERGE
         case 11: set(PREPARE_ROUNDABOUT, 0); break;             // ROUNDABOUT_ENTER
-        case 12: set(rbExitElement(), rbDeg(g.angle, g.number)); break; // ROUNDABOUT_EXIT
-        case 13: set(rbElement(), rbDeg(g.angle, g.number)); break;     // ROUNDABOUT_ENTER_AND_EXIT
+        case 12: rb(rbExitElement(), g.angle, g.number); break;          // ROUNDABOUT_EXIT
+        case 13: rb(rbElement(), g.angle, g.number); break;              // ROUNDABOUT_ENTER_AND_EXIT
         case 19: set(NEAR_DESTINATION, 0); break;               // DESTINATION
         default: set(FOLLOW_STREET, 0); break;                  // 0 unknown, 1 depart, 2 name change, 14 straight, ferries
         }
@@ -97,7 +101,7 @@ public final class Mapper {
         case 29: set(CHANGE_LANE, 0); break;
         default:
             if (t >= 30 && t <= 37) {                   // roundabout family
-                set(rbElement(), rbDeg(g.rbAngle, g.rbExit));
+                rb(rbElement(), g.rbAngle, g.rbExit);
             } else if (t >= 39 && t <= 42) {            // destination family (assumed)
                 set(NEAR_DESTINATION, 0);
             } else {
@@ -112,6 +116,24 @@ public final class Mapper {
 
     private int rbExitElement() {
         return cfg.rightHandTraffic ? EXIT_ROUNDABOUT_TRS_RIGHT : EXIT_ROUNDABOUT_TRS_LEFT;
+    }
+
+    /**
+     * Roundabout. With an angle: element + exit direction. Without an angle AA gives only the
+     * exit number, and the exit number says nothing about the direction (drive 03.12.: exit 2
+     * of a three-arm roundabout was a LEFT turn, exit*90 showed straight). rb_guess=0 (default)
+     * then shows the neutral roundabout symbol and leaves the number to the road line;
+     * rb_guess=1 keeps the old exit*90 guess.
+     */
+    void rb(int element, int angle, int exit) {
+        if (angle <= 0 && exit > 0 && !cfg.rbGuess) {
+            main = PREPARE_ROUNDABOUT;
+            dir = dirByte(0);
+            rbUnknown = true;
+            rbExitNo = exit;
+            return;
+        }
+        set(element, rbDeg(angle, exit));
     }
 
     /**

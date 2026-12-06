@@ -21,6 +21,10 @@ public final class Component implements Runnable {
     private Mapper map = new Mapper(cfg);
     private final Sink sink = new Sink();
     private final Probe probe = new Probe();
+    private final GpsSpeed gps = new GpsSpeed();
+    private int baseMeters = -2, shownMeters = -2;
+    private long baseAt;
+    private String gpsPath;
     private long offset = -1, lastSeen, cfgCheck;
     private int shownVersion = -1, fails;
     private String path;
@@ -30,7 +34,7 @@ public final class Component implements Runnable {
     private int resends;
 
     public void run() {
-        Log.i("aanav v1 running");
+        Log.i("aanav v3 running (resend, predict, rb_guess, leave)");
         for (;;) {
             try {
                 Thread.sleep(POLL_MS);
@@ -56,13 +60,25 @@ public final class Component implements Runnable {
         if (poll()) lastSeen = now;
         boolean fresh = lastSeen != 0 && now - lastSeen < cfg.staleMs;
         final boolean want = fresh && g.hasManeuver();
+        // predict (drive 03.12.: AA reports the distance 2-3 s late and in 1-2 s steps): count the
+        // distance down with the GPS speed between two AA updates, a new AA value restarts the count
+        if (g.meters != baseMeters) {
+            baseMeters = g.meters;
+            baseAt = now;
+        }
+        int predicted = g.meters;
+        if (want && cfg.predict && g.meters > 0) {
+            gps.poll(gpsPath(), now);
+            predicted = GpsSpeed.predict(g.meters, now - baseAt, gps.metersPerSecond(now), cfg.predictLeadMs);
+        }
         // resend: while we own the cluster, push the same maneuver again every resend_ms (Daniel 02.12.:
         // arrow sometimes missing). Also re-asserts RG state and lets NAVSD send its statuses again.
         final boolean again = want && sink.owned() && g.version == shownVersion && cfg.resend
             && now - lastSent >= cfg.resendMs;
-        if (want && g.version == shownVersion && sink.owned() && !again) return;
+        if (want && g.version == shownVersion && sink.owned() && !again && predicted == shownMeters) return;
         if (!want && !sink.owned()) return;
         shownVersion = g.version;
+        shownMeters = predicted;
         lastSent = now;
         if (again && resends++ == 0) Log.i2("aanav: resend every ms ", String.valueOf(cfg.resendMs));
         final int main, dir, meters, pct, destM, destS;
@@ -72,11 +88,18 @@ public final class Component implements Runnable {
             map.map(g);
             main = map.main;
             dir = map.dir;
-            meters = g.meters;
+            meters = predicted;
             bar = cfg.bargraph && meters >= 0 && meters <= cfg.bargraphMeters;
             pct = bar ? (meters * 100) / cfg.bargraphMeters : 0;
-            road = g.road;
             sign = g.cue.equals(g.road) ? "" : g.cue;
+            if (map.rbUnknown && cfg.rbText && map.rbExitNo > 0) {
+                // exit direction unknown: the exit number goes in front of the road name ("2. Ausf. Volmestrasse")
+                StringBuffer r = new StringBuffer();
+                r.append(map.rbExitNo).append(g.road.length() > 0 ? ". Ausf. " : ". Ausfahrt").append(g.road);
+                road = r.toString();
+            } else {
+                road = g.road;
+            }
             destM = cfg.dest ? g.destMeters : -1;
             destS = cfg.dest ? g.destSeconds : -1;
         } else {
@@ -133,6 +156,7 @@ public final class Component implements Runnable {
         s.append(" src=").append(g.source).append(" ev=").append(g.source == Guidance.SRC_V17 ? g.type : g.event);
         s.append(" side=").append(g.side).append(" exit=").append(exit).append(" angle=").append(angle);
         if (map.rbFallback) s.append(" rb=exit*90");
+        if (map.rbUnknown) s.append(" rb=unknown-dir");
         s.append(" road=").append(road);
         Log.i(s.toString());
     }
@@ -194,6 +218,17 @@ public final class Component implements Runnable {
         return path;
     }
 
+    private String gpsPath() {
+        if (cfg.gpsLog.startsWith("/")) return cfg.gpsLog;
+        if (gpsPath != null) return gpsPath;
+        String r = card();
+        if (r == null) return null;
+        StringBuffer s = new StringBuffer(r);
+        s.append("/mods/log/").append(cfg.gpsLog);
+        gpsPath = s.toString();
+        return gpsPath;
+    }
+
     private void loadConfig(long now) {
         cfgCheck = now;
         String r = card();
@@ -210,6 +245,7 @@ public final class Component implements Runnable {
             path = null;
             offset = -1;
         }
+        if (!c.gpsLog.equals(cfg.gpsLog)) gpsPath = null;
         cfg = c;
         map = new Mapper(cfg);
     }

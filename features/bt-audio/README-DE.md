@@ -7,7 +7,7 @@ Modul-Konfig-DB: [docs/analysis/alps-d409-konfig-db.txt](../../docs/analysis/alp
 |---|---|
 | `src/btaudio.c` | `status` / `mon` (nur lesen) / `hook` (Debug-Breakpoint in PWR_StartBt, reiht `WBS_enable=1` ein) |
 | `build.sh` | ntoarmv7-gcc 4.4.2, `-marm` |
-| `sd/mods/btaudio/` | Programm, Wrapper `btaudio.sh`, LIESMICH, SHA256SUMS (= `release/sd-overlay/btaudio/`) |
+| `sd/mods/btaudio/` | Programm, Wrapper `btaudio.sh`, LIESMICH, SHA256SUMS (= `sd-karte/mods/bin/btaudio/`) |
 
 SD-Overlay: Block in `boot.sh` vor AndroidAuto (früh, damit der Hook vor dem BT-Start hängt),
 Schalter `mods/BT_WIDEBAND` (kein Ordner gleichen Namens, FAT-Regel), GEM-Menü `btwb on|off|status`,

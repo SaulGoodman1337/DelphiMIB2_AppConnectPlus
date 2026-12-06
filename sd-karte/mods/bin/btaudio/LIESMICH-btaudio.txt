@@ -1,0 +1,21 @@
+btaudio v2 - Bluetooth-Telefonie: Breitband-Monitor und Diagnose (nur lesend)
+==========================================================================
+Firmware MST2_EU_VW_P0879D. Nur RAM, keine Datei im Flash wird geaendert, AP-Schutz unberuehrt.
+
+Breitband  Laeuft AB WERK: Das ALPS-Modul handelt mSBC (16 kHz) selbst aus. Beweis: Fahrt 04.12.2026,
+           Gespraech 08:44-08:50 durchgehend "WBS aktiv=1", ohne Hook. Der fruehere Breitband-Hook
+           (Debugger am PhoneServer) wird deshalb beim Start NICHT mehr gestartet. Der Schalter
+           BT_WIDEBAND wird ignoriert. Nur fuer Tests von Hand: ksh btaudio.sh on force.
+Monitor    alle 100 ms, nur lesend ueber /proc/<pid>/as (kein Debugger, kein Halt):
+             "SCO inst=0 AUF  WBS=1 (Breitband mSBC 16 kHz)"   Sprachverbindung steht, Codec
+             "SCO inst=0 AUF  WBS=0 (Schmalband CVSD 8 kHz)"
+             "SCO inst=0 AB   nach 1234 ms"                     Sprachverbindung weg, Dauer
+           Zeiten mit Millisekunden, passend zu phone.log/media.log (AA-Seite).
+DTS        Nach jedem SCO-Abbau (hoechstens 6 pro Start) werden die OEM-Trace-Puffer
+           /dev/shmem/DTS_* roh nach mods/log/btdts/ kopiert (PhoneServer-Meldungen).
+           Von Hand: ksh btaudio.sh dts
+Log        mods/log/btaudio.log, mods/log/btdts/
+Test       Je ein Anruf: (1) aus der AA-Telefon-App getippt, (2) per Sprachbefehl (Assistant).
+           Danach Logs schicken (mods/log komplett).
+Details    docs/analysis/bt-audio-wideband.md und logs/fahrt-20261205-abend/BEFUND.md im Repo
+           Mib2DelphiAppconnect60fpsmod.

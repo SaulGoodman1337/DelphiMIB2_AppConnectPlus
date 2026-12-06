@@ -4,7 +4,7 @@
 # Mit SDP alternativ:  ntoarmv7-gcc -O2 -marm -Wall -Wextra -o mibdump mibdump.c && ntoarmv7-strip mibdump
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-out=${1:-$here/../../../release/sd-overlay/backup}
+out=${1:-$here/../../../sd-karte/mods/bin/backup}
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 T="--target=armv7a-none-eabi -marm -mcpu=cortex-a15 -mfloat-abi=soft"
 clang $T -fPIC -fno-builtin -w -c "$here/libc_stub.c" -o "$tmp/stub.o"

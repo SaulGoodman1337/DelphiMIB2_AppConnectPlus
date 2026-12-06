@@ -64,4 +64,98 @@ object Prefs {
     var dashConfig: String
         get() = sp.getString("dash_cfg", "") ?: ""
         set(v) = sp.edit().putString("dash_cfg", v).apply()
+
+    /** VZE-Aktionen (Gateway schreiben, Schilder senden) erlaubt. Standard aus. */
+    var vzeArmed: Boolean
+        get() = sp.getBoolean("vze_armed", false)
+        set(v) = sp.edit().putBoolean("vze_armed", v).apply()
+
+    /** VZE automatisch: bei Auto-Bluetooth/AA im Hintergrund Kamera mit OSM-Tempo spielen. */
+    var vzeAuto: Boolean
+        get() = sp.getBoolean("vze_auto", false)
+        set(v) = sp.edit().putBoolean("vze_auto", v).apply()
+
+    /** HERE-API-Schluessel (nur lokal gespeichert, nie im Repo/Log); leer = nur OpenStreetMap. */
+    var hereKey: String
+        get() = sp.getString("here_key", "") ?: ""
+        set(v) = sp.edit().putString("here_key", v.trim()).apply()
+
+    /** HERE-OAuth-Zugang fuer die Usage API (Verbrauch aus dem Konto): Access Key ID, Secret, Org-ID. Nur lokal. */
+    var hereKeyId: String
+        get() = sp.getString("here_key_id", "") ?: ""
+        set(v) = sp.edit().putString("here_key_id", v.trim()).apply()
+    var hereKeySecret: String
+        get() = sp.getString("here_key_secret", "") ?: ""
+        set(v) = sp.edit().putString("here_key_secret", v.trim()).apply()
+    var hereOrg: String
+        get() = sp.getString("here_org", "") ?: ""
+        set(v) = sp.edit().putString("here_org", v.trim()).apply()
+    /** Cache-Dauer in Tagen fuer OSM-Kacheln und HERE-Ergebnisse (0 = unbegrenzt). */
+    var osmCacheDays: Int
+        get() = sp.getInt("osm_cache_days", 30)
+        set(v) = sp.edit().putInt("osm_cache_days", v).apply()
+    var hereCacheDays: Int
+        get() = sp.getInt("here_cache_days", 30)
+        set(v) = sp.edit().putInt("here_cache_days", v).apply()
+
+    /** Feldgroesse fuer gespeicherte HERE-Ergebnisse in Metern (55/110/220) und Autobahn-Automatik. */
+    var hereCellM: Int
+        get() = sp.getInt("here_cell_m", 55)
+        set(v) = sp.edit().putInt("here_cell_m", v).apply()
+    var hereCellAuto: Boolean
+        get() = sp.getBoolean("here_cell_auto", true)
+        set(v) = sp.edit().putBoolean("here_cell_auto", v).apply()
+
+    /** Ab diesem Monatsverbrauch (Transaktionen laut HERE-Konto) bis Monatsende nur OSM. */
+    var hereLimit: Int
+        get() = sp.getInt("here_limit", 25000)
+        set(v) = sp.edit().putInt("here_limit", v).apply()
+    /** Letzter Verbrauch aus dem HERE-Konto: Wert, Monat "yyyy-MM", Abrufzeit. */
+    var hereUsed: Long
+        get() = sp.getLong("here_used", -1L)
+        set(v) = sp.edit().putLong("here_used", v).apply()
+    var hereUsedMonth: String
+        get() = sp.getString("here_used_month", "") ?: ""
+        set(v) = sp.edit().putString("here_used_month", v).apply()
+    var hereUsedAt: Long
+        get() = sp.getLong("here_used_at", 0L)
+        set(v) = sp.edit().putLong("here_used_at", v).apply()
+
+    /** Frame-Vorlage fuer das Testschild (leer = Vorbelegung). */
+    var vzeTemplate: String
+        get() = sp.getString("vze_tpl", "") ?: ""
+        set(v) = sp.edit().putString("vze_tpl", v).apply()
+
+    /** Routing-Regeln, eine je Zeile: slot src dst rx tx (leer = Vorbelegung). */
+    var vzeRules: String
+        get() = sp.getString("vze_rules", "") ?: ""
+        set(v) = sp.edit().putString("vze_rules", v).apply()
+
+    var vzeSpeed: Int
+        get() = sp.getInt("vze_speed", 50)
+        set(v) = sp.edit().putInt("vze_speed", v).apply()
+
+    var vzeIntervalMs: Int
+        get() = sp.getInt("vze_iv", 500)
+        set(v) = sp.edit().putInt("vze_iv", v).apply()
+
+    /** Bei NRC 0x31 das Routing-Prüfbyte automatisch suchen (0x00..0xFF). */
+    var vzeAutoCheck: Boolean
+        get() = sp.getBoolean("vze_autochk", true)
+        set(v) = sp.edit().putBoolean("vze_autochk", v).apply()
+
+    /** Automatische Update-Pruefung beim App-Start (App) bzw. beim Tunnel-Aufbau (SD-Image). Standard an. */
+    var updateCheckApp: Boolean
+        get() = sp.getBoolean("upd_app", true)
+        set(v) = sp.edit().putBoolean("upd_app", v).apply()
+    var updateCheckSd: Boolean
+        get() = sp.getBoolean("upd_sd", true)
+        set(v) = sp.edit().putBoolean("upd_sd", v).apply()
+    /** Vom Nutzer uebersprungene Versionen (App-Version bzw. SD-Tag), werden nicht mehr angeboten. */
+    var updateSkipApp: String
+        get() = sp.getString("upd_skip_app", "") ?: ""
+        set(v) = sp.edit().putString("upd_skip_app", v).apply()
+    var updateSkipSd: String
+        get() = sp.getString("upd_skip_sd", "") ?: ""
+        set(v) = sp.edit().putString("upd_skip_sd", v).apply()
 }

@@ -1,0 +1,4 @@
+[submodule "reverse-engineering"]
+	path = reverse-engineering
+	url = https://github.com/SaulGoodman1337/DelphiMIB2_ReverseEngineering
+	branch = main

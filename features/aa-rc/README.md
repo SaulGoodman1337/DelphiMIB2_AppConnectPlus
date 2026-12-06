@@ -1,0 +1,9 @@
+# aa-rc: AndroidAuto-Varianten aus Quellen
+
+`build.sh <AndroidAuto.OEM> <Ausgabe>` baut die ganze Kette OEM -> RC9 -> RC13 -> RC19 -> RC57-AA7B / RC58-AA7C
+aus den Quellen (Blob-C-Code, ld-Skripte, Patch-/Link-Builder) und prüft jede Stufe per sha256:
+RC9 91a82a69, RC13 c6dfca2f, RC19 379acb02, RC57 20993ee6, RC58 f534672c (bitgleich zu den bisherigen Binaries).
+Voraussetzungen: clang, ld.lld, llvm-objcopy, llvm-nm, python3. Blobs sind ARM (`-marm`), nur rc7/rc8/rc9/rc11
+haben noch Thumb-Zwischenblobs, die RC19 komplett ersetzt.
+Emulator-Tests (unicorn): `emu_rcNN.py <AndroidAuto> libautoreceiver.so.1 aa.sym`, z. B. `emu_rc57.py`, `emu_rc56.py`.
+RC57: Controller-Wrapper pro AA-Sitzung. RC58: guidduck nur bei unaufgeforderten VW-Verlusten.

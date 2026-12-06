@@ -1,5 +1,5 @@
---- a/release/sd-overlay/menu/menu.sh
-+++ b/release/sd-overlay/menu/menu.sh
+--- a/sd-karte/mods/bin/menu/menu.sh
++++ b/sd-karte/mods/bin/menu/menu.sh
 @@ -15,6 +15,8 @@
  #   menu.sh ssh start|stop         Dropbear jetzt starten/stoppen (nur bis zum Neustart)
  #   menu.sh nav test 0|1|2         Kombi-Pfeiltest der HMI-Erweiterung (mods/aanav.cfg)

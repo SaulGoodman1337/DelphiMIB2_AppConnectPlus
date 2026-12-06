@@ -1,1 +1,0 @@
-gesamttest 2026-12-03 RC46-AA6Q neue Kartenstruktur (bin/config/log)

@@ -8,9 +8,9 @@ Begleit-Repo (Submodul `privat/`). Feste Regeln von Daniel:
   zurückgestellte Thema. Nichts darf nur in Threads oder Projektordnern liegen. Das Backlog (privat/docs/BACKLOG.md) bei jedem Statuswechsel pflegen.
 - Patches als installierbare SD-Karten-Pakete; als Release `sd-<name>-<datum>` mit `Kanal: stabil|test` im Text anhängen.
   Neue Funktionen im gesamttest standardmäßig an und im GEM-Menü schaltbar. Logs direkt auf die SD-Karte.
-- Große/proprietäre Dateien (Firmware, ODX, VW-Jars, QNX-SDK) nur als Release-Assets (`fw-…`), nie ins Git.
-- Nie ins Repo: aa-proxy-Config-Export, Schlüssel, Tokens, Gerätedumps (fs0.bin), Persistenz-Datenbanken, Full-Backups.
-- Logs, Gerätedumps, Persistenz-DBs und Firmware nie in dieses Repo, nur ins private.
+- Build-Bauteile (VW-Jars, OEM-Dateien, QNX-Toolchain) liegen öffentlich im Repo unter `build-deps/`; fertige Binaries liegen nicht im Repo, sie entstehen im Build aus `features/` (Entscheidung Daniel, 06.12.2026). Sie sind die Eingabe für `.github/workflows/build-sd.yml`.
+- Nie ins Repo: aa-proxy-Config-Export, Schlüssel, Tokens, Gerätedumps (fs0.bin), Persistenz-Datenbanken, Full-Backups, Logs mit persönlichen Daten.
+- Logs mit persönlichen Daten, Gerätedumps und Persistenz-DBs bleiben privat.
 
 Die folgenden Abschnitte stammen aus dem alten Repo und gelten weiter, insbesondere die **AP-Protection-Regel**.
 
@@ -33,7 +33,7 @@ Verbindliche Meilensteine: docs/ROADMAP.md. Funktionskatalog: docs/CAPABILITIES.
 
 - Originaldateien und Firmwareversion per SHA-256 identifizieren. Alle Pfade, Adressen, Abhängigkeiten, Funktionsabdeckung, Fehler, Annahmen und Grenzen dokumentieren. Unbekannte bzw. externe Funktionen nicht als dekompiliert zählen.
 - Exporte für alle erkannten Funktionen; statische Analyse und Semantik getrennt. Ghidra-Pseudocode ist kein wiederhergestellter Originalquelltext und nicht ohne weiteres kompilierbar.
-- Keine OEM-Programme ausführen; keine unbekannten Images mounten oder ungeprüft extrahieren. Keine proprietären Originale oder Gerätedumps öffentlich veröffentlichen. Keine Veränderung der Original-Images. Firmware-Referenzrepos nicht in main verändern.
+- Keine OEM-Programme ausführen; keine unbekannten Images mounten oder ungeprüft extrahieren. Gerätedumps und Persistenz-DBs nicht öffentlich veröffentlichen. Keine Veränderung der Original-Images. Firmware-Referenzrepos nicht in main verändern.
 - Änderungen nachvollziehbar, reproduzierbar, mit versionierten Patches und Hosttests. Keine unbelegten Behauptungen über Hardwaretests, Protokollfunktionen oder FPS.
 - AP Protection ist laut Eigentümer keine Entwicklungspriorität mehr; alte P0-Audits sind historische Befunde. Schutzmechanismen, Signaturen, Hashlisten, Watchdog, Bootloader und Fahrzeugzustände nicht deaktivieren oder manipulieren.
 - **AP-Protection-Regel (Eigentümer 30.11.2026, gilt für jeden Patch, Installer und jedes SD-Image):** Der VIP prüft zur Laufzeit CRC32-Prüfsummen über 11 feste Dateien und schickt das Radio bei Abweichung in den EMB ([Details](docs/analysis/ap-protection-ausloeser.md)). Diese Pfade nie ändern, überlagern, per `ln -sP`/Union-Mount umbiegen oder ersetzen: `/etc/rc` (`/ffs/etc/rc`), `/etc/procman_core.cfg`, `/ffs/sbin/InstallationManager`, `/ffs/sbin/APUpdate`, `/ifs2/SWaP`, `/proc/boot/SystemManager`, `/extbin/apps/GEM/OnlineCoreServices.esd`, `/extbin/apps/GEM/OnlineServices.esd`, `/extbin/apps/hmi/HMI/runHMI.sh`. Nie anlegen: `/extbin/apps/bin/AudioManager`, `/proc/boot/ConsoleManager`. Jeder PR mit Systemänderung nennt die berührten Pfade und bestätigt, dass keiner davon betroffen ist. Der Komponentenschutz (CP) ist ein getrennter Mechanismus; ein abgeschalteter CP hebt diese Regel nicht auf.

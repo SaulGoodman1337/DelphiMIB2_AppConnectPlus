@@ -5,6 +5,8 @@ import de.mib2mods.aafahrzeug.obd.ElmParser
 import de.mib2mods.aafahrzeug.obd.Formula
 import de.mib2mods.aafahrzeug.obd.ObdCommand
 import de.mib2mods.aafahrzeug.tools.CfgFile
+import de.mib2mods.aafahrzeug.vze.BapSign
+import de.mib2mods.aafahrzeug.vze.GatewayRouting
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -76,5 +78,78 @@ class PureLogicTest {
         val n = c.with(mapOf("copy" to "4", "log" to "0"))
         assertEquals("# Kopf\n\n# Bildrate\n#  30 oder 60\nfps=60\n#copy=4\ncopy=4 # stabil\nlog=0\n", n)
         assertEquals(t, c.with(emptyMap()))
+    }
+
+    // Prüfbyte = unterstes CRC-32-Byte (FUN_000b4718), am Auto bestätigt (oberes Byte -> NRC 31)
+    @Test fun gatewayRouting() {
+        val r0 = GatewayRouting.rule(true, 0x10, 0x17332110, 0x12, 0x17332110)
+        assertEquals("01 10 17 33 21 10 12 17 33 21 10 0D", GatewayRouting.hex(r0, " "))
+        val r1 = GatewayRouting.rule(true, 0x12, 0x17332101, 0x10, 0x17332101)
+        assertEquals("01 12 17 33 21 01 10 17 33 21 01 D1", GatewayRouting.hex(r1, " "))
+        assertEquals("2E05F0" + GatewayRouting.hex(r0), GatewayRouting.hex(GatewayRouting.writeRequest(0, r0)))
+        assertEquals(0x1234A4FFL, GatewayRouting.key(0x12345678L))
+        assertEquals(0x12345678L, GatewayRouting.seedFromBytes(intArrayOf(0x12, 0x34, 0x56, 0x78)))
+        val rules = GatewayRouting.parseRules(GatewayRouting.DEFAULT_RULES)
+        assertEquals(2, rules.size)
+        assertEquals(0x12, rules[0].dst)
+        assertTrue(GatewayRouting.describe(r0).startsWith("aktiv: diag 0x17332110 -> kombi"))
+        try { GatewayRouting.rule(true, 0x10, 1, 0x10, 1); fail() } catch (e: IllegalArgumentException) { }
+    }
+
+    @Test fun bapSign() {
+        val f = BapSign.build(BapSign.DEFAULT_TEMPLATE, 50)
+        assertEquals(2 + 1 + 17, f.size)   // ANTWORT-Zeilen erzeugen keine Frames; 0x10 = 120 Byte -> 18 Frames
+        assertEquals("STPX h:17332110, d:484F00, r:0", f[0].stpx())      // Status, LSG 0x21, Fkt 0x0F
+        assertEquals("STPX h:17332110, d:38440A, r:0", f[1].stpx())      // HeartbeatStatus, Fkt 0x04
+        assertEquals("80 78 48 50 01 32 00 00", f[2].dataHex())   // RoadSigns 120 Byte, Schild 1 = Tempo 50
+        assertEquals("CF 00 00 00 00 00 00 00", f[18].dataHex())
+        assertEquals("C0 00 00 00 00", f[19].dataHex())               // Folgezaehler laeuft ueber; 116 = 16*7 + 4
+        // Mehrteiler: 10 Nutzbytes -> Start (Laenge, Header, 4 Daten) + 1 Folgeframe (6 Daten)
+        val m = BapSign.bapFrames(BapSign.VZA_FSG, 4, 0x21, 0x10, IntArray(10) { it })
+        assertEquals(2, m.size)
+        assertEquals("80 0A 48 50 00 01 02 03", m[0].dataHex())
+        assertEquals("C0 04 05 06 07 08 09", m[1].dataHex())
+        // echte Kombi-Anfrage (Daniel 04.12. 20:46): Get BAP_Config, LSG 0x21
+        val rx = BapSign.parseRx("17 33 21 01 18 42")!!
+        assertEquals(0x17332101L, rx.first)
+        assertEquals(1, rx.second.op); assertEquals(0x21, rx.second.lsg); assertEquals(0x02, rx.second.fct)
+        assertEquals("78 07 F0 00 00 00 00 00", BapSign.functionList(BapSign.SUPPORTED_FCTS).joinToString(" ") { "%02X".format(it) })
+        assertEquals("48 42 03 00 21 00 03 04", BapSign.bapFrames(BapSign.VZA_FSG, 4, 0x21, 2, BapSign.CONFIG_CANDIDATES[0])[0].dataHex())
+        assertEquals(43, BapSign.CONFIG_CANDIDATES.size)
+        val ans = BapSign.answers(BapSign.DEFAULT_TEMPLATE, 60)
+        assertEquals(listOf(0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13), BapSign.props(ans))
+        assertEquals(120, ans.getValue(0x10).size)
+        assertEquals(0x3C, ans.getValue(0x10)[1])
+        assertEquals(127, BapSign.statusAll(ans).size)
+        assertEquals(141, BapSign.getAllVariant(1, ans)!!.size)
+        assertEquals(128, BapSign.getAllVariant(2, ans)!!.size)
+        assertEquals(144, BapSign.getAllVariant(3, ans)!!.size)
+        assertNull(BapSign.getAllVariant(4, ans))
+        assertEquals(1, BapSign.getAllFromTemplate(BapSign.DEFAULT_TEMPLATE))
+        assertNull(BapSign.getAllFromTemplate("ANTWORT 0F 00"))
+        assertEquals("0D 01 01 0E 01 00", BapSign.getAllVariant(1, ans)!!.copyOfRange(0, 6).joinToString(" ") { "%02X".format(it) })
+        assertNull(BapSign.check(BapSign.DEFAULT_TEMPLATE))
+        assertNotNull(BapSign.check("17332110 ZZ"))
+        assertNotNull(BapSign.check("17332110 00 00 00 00 00 00 00 00 00"))
+        assertEquals("7E0", BapSign.build("7E0 01", 0)[0].idHex())
+    }
+
+    // echte Antwort des Gateways (Daniel, 03.12. 21:36): leere Regel, Fuellbytes AA
+    @Test fun udsParse() {
+        val raw = "00F\n0: 62 05 F0 00 00 00\n1: 00 00 00 00 00 00 00\n2: 00 00 AA AA AA AA AA"
+        val r = GatewayRouting.parseUds(raw, 0x22)
+        assertEquals(15, r.size)
+        assertEquals(12, r.drop(3).size)
+        assertTrue(r.drop(3).all { it == 0 })
+        // auch als eine Zeile zusammengefuegt
+        assertEquals(15, GatewayRouting.parseUds(raw.replace('\n', ' '), 0x22).size)
+        assertEquals(listOf(0x6E, 0x05, 0xF0), GatewayRouting.parseUds("6E 05 F0", 0x2E).toList())
+        assertEquals(listOf(0x67, 0x03, 0x12, 0x34, 0x56, 0x78), GatewayRouting.parseUds("67 03 12 34 56 78", 0x27).toList())
+        try { GatewayRouting.parseUds("7F 27 35", 0x27); fail() } catch (e: GatewayRouting.UdsError) { assertTrue(e.message!!.contains("NRC 35")) }
+        try { GatewayRouting.parseUds("NO DATA", 0x22); fail() } catch (e: GatewayRouting.UdsError) { }
+        // responsePending vor der endgueltigen Antwort
+        assertEquals(listOf(0x6E, 0x05, 0xF0), GatewayRouting.parseUds("7F 2E 78\n6E 05 F0", 0x2E).toList())
+        try { GatewayRouting.parseUds("7F 2E 78", 0x2E); fail() } catch (e: GatewayRouting.UdsError) { assertTrue(e.message!!.contains("NRC 78")) }
+        try { GatewayRouting.parseUds("7F 2E 78 7F 2E 31", 0x2E); fail() } catch (e: GatewayRouting.UdsError) { assertTrue(e.message!!.contains("NRC 31")) }
     }
 }
