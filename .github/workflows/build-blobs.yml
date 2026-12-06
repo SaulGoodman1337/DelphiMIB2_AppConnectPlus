@@ -1,0 +1,46 @@
+# Blob-Pruefung: baut die AA-Blobs (aa.bin) aus den C-Quellen neu und vergleicht die Hashes.
+# Nur per Hand: Actions -> build-blobs -> Run workflow. Kein Release, nur Artefakte.
+# Die fertige RC46-Binary braucht zusaetzlich die RC19-ZeroCopy-Basis (Eingabe von build_rc46.py),
+# die nicht im Repo liegt; deshalb prueft dieser Lauf nur die Blobs.
+name: build-blobs
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  blobs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Werkzeuge
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld llvm >/dev/null
+          clang --version | head -1
+      - name: RC46-Blob bauen und pruefen
+        run: |
+          set -eu
+          out=$RUNNER_TEMP/rc46; mkdir -p "$out"
+          sh release/rc46-aa6q/build_blob.sh "$out"
+          got=$(sha256sum "$out/aa.bin" | cut -c1-64)
+          want=0964e159fb77daaca3eee1169f0245f3d3a79f202406062c11fc762ce86630cf
+          test "$got" = "$want" || { echo "RC46 aa.bin: $got != $want"; exit 1; }
+          echo "RC46 aa.bin identisch: $got"
+          cp "$out/aa.bin" "$RUNNER_TEMP/rc46-aa.bin"
+      - name: RC45-Blob bauen und pruefen
+        run: |
+          set -eu
+          out=$RUNNER_TEMP/rc45; mkdir -p "$out"
+          sh release/rc45-aa6p/build_blob.sh "$out"
+          got=$(sha256sum "$out/aa.bin" | cut -c1-64)
+          want=452c6409a36c00eb1f14f266517b8b3a498b8acd6d773ba7509378254186a3e3
+          test "$got" = "$want" || { echo "RC45 aa.bin: $got != $want"; exit 1; }
+          echo "RC45 aa.bin identisch: $got"
+          cp "$out/aa.bin" "$RUNNER_TEMP/rc45-aa.bin"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aa-blobs
+          path: ${{ runner.temp }}/rc4*-aa.bin
