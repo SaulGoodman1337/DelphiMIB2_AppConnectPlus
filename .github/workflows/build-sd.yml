@@ -85,6 +85,27 @@ jobs:
           # btaudio v2 mit QNX-Toolchain (-marm)
           sh features/bt-audio/build.sh "$RUNNER_TEMP/btaudio"
           cp "$RUNNER_TEMP/btaudio/btaudio" "$out/mods/bin/btaudio/btaudio"
+      - name: Funkgeraet-Programme bauen (QNX gcc 4.4.2, -marm)
+        env:
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+        run: |
+          set -eu
+          out=$(cat "$RUNNER_TEMP/karte.path")
+          cc() { ntoarmv7-gcc -marm -O2 -Wall "$@"; }
+          b="$out/mods/bin"
+          mkdir -p "$b/rvcdyn" "$b/therm" "$b/wlan" "$b/wlanign" "$b/cpupin" "$b/backup" "$b/chipid" "$b/dcan2" "$b/ssh"
+          cc -fno-strict-aliasing -o "$b/rvcdyn/rvcdyn" features/rvcdyn/src/rvcdyn.c -lm
+          cc -o "$b/therm/thermrd" features/therm/thermrd.c
+          cc -o "$b/cpupin/cpupin" features/cpupin/cpupin.c
+          cc -o "$b/wlanign/wlanhold" features/wlan-no-ignition/src/wlanhold.c
+          cc -o "$b/wlanign/wlanign" features/wlan-no-ignition/src/wlanign.c
+          sh app/radio/aaappd/build.sh "$RUNNER_TEMP/aaappd"
+          cp "$RUNNER_TEMP/aaappd/aaappd" "$b/wlan/aaappd"
+          sh features/full-backup/src/build-qnx.sh "$b/backup"
+          sh features/chipid/src/build-qnx.sh "$b/chipid"
+          sh features/dcan2/src/build-qnx.sh "$b/dcan2"
+          for p in rvcdyn/rvcdyn therm/thermrd cpupin/cpupin wlanign/wlanhold wlanign/wlanign; do ntoarmv7-strip "$b/$p" || true; done
+          sh features/ssh-dropbear/build.sh "$out/mods/bin" "${SSH_PASSWORD:-}" </dev/null
       - name: ZIP und Prüfsummen
         run: |
           set -eu

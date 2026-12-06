@@ -38,7 +38,7 @@ make -j4 PROGRAMS="dropbear dropbearkey scp" >make.out 2>&1 || { tail -40 make.o
 mkdir -p "$OUT/ssh"
 for p in dropbear dropbearkey scp; do ntoarm-strip -o "$OUT/ssh/$p" $p; done
 cp "$HERE/sd/ssh/start-ssh.sh" "$HERE/sd/ssh/stop-ssh.sh" "$HERE/sd/ssh/netinfo.sh" "$HERE/sd/ssh/ssh-fw.sh" "$HERE/mkpass.py" "$HERE/LIESMICH-SD.txt" "$OUT/ssh/"
-if [ -n "$PASS" ]; then python3 "$HERE/mkpass.py" "$OUT/ssh/password" "$PASS"; else python3 "$HERE/mkpass.py" "$OUT/ssh/password"; fi
+if [ -n "$PASS" ]; then python3 "$HERE/mkpass.py" "$OUT/ssh/password" "$PASS"; elif [ -t 0 ]; then python3 "$HERE/mkpass.py" "$OUT/ssh/password"; else echo "kein Passwort angegeben: ssh/password wird nicht erzeugt (Passwort-Login bleibt aus)"; fi
 ( cd "$OUT/ssh" && sha256sum dropbear dropbearkey scp start-ssh.sh stop-ssh.sh netinfo.sh ssh-fw.sh > SHA256SUMS )
 ntoarm-readelf -d "$OUT/ssh/dropbear" | grep NEEDED
 cat "$OUT/ssh/SHA256SUMS"
