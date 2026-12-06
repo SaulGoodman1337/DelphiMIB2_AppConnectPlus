@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">AppConnect+</string>
     <string name="dash_name">AC+ Dashboard</string>
+    <string name="widget_name">Fahrzeugwerte kompakt</string>
+    <string name="widget_desc">Öl, Getriebe, Batterie und weitere Fahrzeugwerte als Kompaktanzeige (Auswahl in der App unter Dashboard)</string>
 </resources>
