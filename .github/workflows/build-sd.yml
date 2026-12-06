@@ -61,7 +61,7 @@ jobs:
           cp build-deps/oem/bundles.properties "$apps/hmi/HMI/config/"
           # Kein J9-classes.zip noetig: build.sh faellt auf --release 8 zurueck.
           out=$RUNNER_TEMP/karte; mkdir -p "$out"
-          cp -a release/sd-karte-neu/. "$out/"
+          cp -a sd-karte/. "$out/"
           sh features/aa-hmi-ext/build.sh build-deps/hmi "$apps" "$out"
           echo "$out" > "$RUNNER_TEMP/karte.path"
       - name: AndroidAuto-Varianten und btaudio bauen (RC57/RC58 aus Quellen)

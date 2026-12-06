@@ -31,7 +31,7 @@ jobs:
         run: |
           set -eu
           out=$RUNNER_TEMP/rc46; mkdir -p "$out"
-          sh release/rc46-aa6q/build_blob.sh "$out"
+          sh features/aa-rc/rc46-aa6q/build_blob.sh "$out"
           got=$(sha256sum "$out/aa.bin" | cut -c1-64)
           want=0964e159fb77daaca3eee1169f0245f3d3a79f202406062c11fc762ce86630cf
           echo "RC46 aa.bin GitHub-Build: $got (Referenz bis 06.12.: $want)"
@@ -40,7 +40,7 @@ jobs:
         run: |
           set -eu
           out=$RUNNER_TEMP/rc45; mkdir -p "$out"
-          sh release/rc45-aa6p/build_blob.sh "$out"
+          sh features/aa-rc/rc45-aa6p/build_blob.sh "$out"
           got=$(sha256sum "$out/aa.bin" | cut -c1-64)
           want=452c6409a36c00eb1f14f266517b8b3a498b8acd6d773ba7509378254186a3e3
           echo "RC45 aa.bin GitHub-Build: $got (Referenz bis 06.12.: $want)"
