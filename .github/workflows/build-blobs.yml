@@ -18,8 +18,15 @@ jobs:
         run: |
           set -eu
           sudo apt-get update -qq
-          sudo apt-get install -y -qq clang lld llvm >/dev/null
-          clang --version | head -1
+          # Fest auf LLVM 18: der Standard-clang des Runners (21) erzeugt andere Bytes (Lauf 47586118129).
+          sudo apt-get install -y -qq clang-18 lld-18 llvm-18 >/dev/null
+          b="$RUNNER_TEMP/llvm18"; mkdir -p "$b"
+          ln -sf "$(command -v clang-18)" "$b/clang"
+          ln -sf "$(command -v ld.lld-18)" "$b/ld.lld"
+          ln -sf "$(command -v llvm-objcopy-18)" "$b/llvm-objcopy"
+          ln -sf "$(command -v llvm-nm-18)" "$b/llvm-nm"
+          echo "$b" >> "$GITHUB_PATH"
+          PATH="$b:$PATH" clang --version | head -1
       - name: RC46-Blob bauen und pruefen
         run: |
           set -eu
