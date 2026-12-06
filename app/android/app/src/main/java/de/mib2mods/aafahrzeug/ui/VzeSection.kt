@@ -80,7 +80,6 @@ fun BluetoothPermissionGate(): Boolean {
  * Testschild senden. Alles nur nach "Scharf schalten" und mit Bestätigung.
  */
 @Composable
-@Composable
 fun VzeSection() {
     val status by VzeMx.status.collectAsState()
     val busy by VzeMx.busy.collectAsState()
