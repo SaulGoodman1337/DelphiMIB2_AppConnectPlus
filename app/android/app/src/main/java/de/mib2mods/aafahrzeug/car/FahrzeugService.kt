@@ -56,7 +56,7 @@ class FahrzeugService : CarAppService() {
             override fun onStart(owner: LifecycleOwner) {
                 LimitService.start(s.carContext)
                 de.mib2mods.aafahrzeug.vze.VzeAutoService.learnRadio()
-                de.mib2mods.aafahrzeug.vze.VzeAutoService.start(s.carContext, "Android Auto")
+                de.mib2mods.aafahrzeug.vze.VzeAutoService.start(s.carContext, "Android Auto", force = true)
             }
             // Fahrt 06.12. 00:03: AA hat die App-Sitzung mitten in der Fahrt beendet -> Tempolimit 4,5 min aus,
             // Kombi zeigte kein Schild. Laeuft "VZE automatisch", gehoert das Tempolimit diesem Dienst

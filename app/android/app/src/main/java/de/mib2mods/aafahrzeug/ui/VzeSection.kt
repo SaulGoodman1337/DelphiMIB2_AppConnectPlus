@@ -247,6 +247,12 @@ fun VzeSection() {
             }, enabled = armed)
             Text(if (auto) "VZE automatisch an" else "VZE automatisch aus")
         }
+        var carGate by remember { mutableStateOf(Prefs.vzeCarGate) }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Switch(carGate, { carGate = it; Prefs.vzeCarGate = it })
+            Text("Nur bei wachem Auto (Radio per Bluetooth oder Android Auto)", style = MaterialTheme.typography.bodySmall)
+        }
+        Hint("Spart Akku: Ohne wachem Auto (Zündung/Zubehör aus) startet die App den MX+-Dienst nicht, sucht den MX+ nicht und hält kein GPS an. Beim Öffnen der App oder Umlegen des Schalters im Wohnzimmer passiert dann nichts; 2 min nach dem Aussteigen endet der Dienst von selbst. Aus = wie bisher.")
         val pm = actx.getSystemService(android.os.PowerManager::class.java)
         val battOk = pm?.isIgnoringBatteryOptimizations(actx.packageName) == true
         val bgLoc = android.os.Build.VERSION.SDK_INT < 29 || actx.checkSelfPermission(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED

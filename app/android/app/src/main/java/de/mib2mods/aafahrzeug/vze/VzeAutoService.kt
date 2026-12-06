@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import de.mib2mods.aafahrzeug.CarGate
 import de.mib2mods.aafahrzeug.LimitService
 import de.mib2mods.aafahrzeug.R
 import de.mib2mods.aafahrzeug.core.AppLog
@@ -38,6 +39,7 @@ import de.mib2mods.aafahrzeug.ui.MainActivity
 class VzeAutoService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private var idleSince = 0L
+    private var noCarSince = 0L
 
     override fun onBind(i: Intent?): IBinder? = null
 
@@ -77,6 +79,15 @@ class VzeAutoService : Service() {
         override fun run() {
             val st = VzeMx.status.value
             val lim = LimitService.current ?: "--"
+            // Auto nicht mehr wach (Radio-Bluetooth und Android Auto weg): nach 2 min beenden, MX+ trennen, GPS aus
+            val awake = carAwake()
+            val now = System.currentTimeMillis()
+            if (awake) noCarSince = 0L else if (noCarSince == 0L) noCarSince = now
+            if (CarGate.shouldStop(Prefs.vzeCarGate, de.mib2mods.aafahrzeug.link.LinkManager.aaConnected, awake, noCarSince, now)) {
+                AppLog.log("VZE auto: Auto nicht mehr wach (Radio-Bluetooth und Android Auto weg), Ende")
+                stopSelf()
+                return
+            }
             getSystemService(NotificationManager::class.java).notify(2, note("Limit $lim · $st"))
             // ohne Kamera-Verbindung lange Zeit -> beenden (Auto steht aus)
             if (st.startsWith("Kamera wartet")) {
@@ -108,6 +119,12 @@ class VzeAutoService : Service() {
         private const val CHANNEL = "vze_auto"
         @Volatile var running = false
 
+        const val KEY_CAR_BT = "vze_car_bt"
+
+        /** Auto wach = Radio per Bluetooth verbunden (nur bei Zuendung/Zubehoer) oder Android Auto verbunden. */
+        fun carAwake(): Boolean = CarGate.awake(de.mib2mods.aafahrzeug.link.LinkManager.aaConnected,
+            Prefs.sp.getBoolean(KEY_CAR_BT, false))
+
         /** OSM-Wert in km/h; "frei"/unbekannt = 0 (kein Schild). */
         fun speedFromOsm(): Int = LimitService.current?.toIntOrNull()?.takeIf { it in 5..250 } ?: 0
 
@@ -124,8 +141,13 @@ class VzeAutoService : Service() {
             }
         }
 
-        fun start(c: Context, why: String) {
+        fun start(c: Context, why: String, force: Boolean = false) {
             if (running) return
+            if (!CarGate.allowStart(Prefs.vzeCarGate, force, de.mib2mods.aafahrzeug.link.LinkManager.aaConnected,
+                    Prefs.sp.getBoolean(KEY_CAR_BT, false))) {
+                AppLog.log("VZE auto: kein Start ($why) - Auto nicht wach (Radio-Bluetooth/Android Auto fehlt), kein MX+-Suchen")
+                return
+            }
             val why2 = when {
                 !Prefs.vzeAuto -> "Schalter „VZE automatisch“ aus"
                 !Prefs.vzeArmed -> "VZE nicht scharf geschaltet"
@@ -158,7 +180,7 @@ class VzeAutoReceiver : BroadcastReceiver() {
         val addr = dev?.address ?: ""
         val isMx = addr.equals(Prefs.obdDevice, true)
         when (i.action) {
-            BluetoothDevice.ACTION_ACL_CONNECTED -> if (!isMx && !VzeAutoService.running) {
+            BluetoothDevice.ACTION_ACL_CONNECTED -> if (!isMx) {
                 // Nur das Auto-Radio löst aus: gelernte Adresse (Gerät, mit dem danach Android Auto lief),
                 // solange keine gelernt ist jedes Gerät mit Klasse "Car Audio" oder ohne Klasse.
                 val radio = Prefs.sp.getString(VzeAutoService.KEY_RADIO, "") ?: ""
@@ -174,12 +196,15 @@ class VzeAutoReceiver : BroadcastReceiver() {
                     // Gerät merken, das den Start ausgelöst hat (Auto-Radio); dessen Trennung beendet den Dienst
                     Prefs.sp.edit().putString("vze_auto_trigger", addr)
                         .putLong("vze_auto_trigger_at", System.currentTimeMillis()).apply()
-                    VzeAutoService.start(c, "Bluetooth $addr verbunden, $clsTxt")
+                    Prefs.sp.edit().putBoolean(VzeAutoService.KEY_CAR_BT, true).apply()
+                    if (!VzeAutoService.running) VzeAutoService.start(c, "Bluetooth $addr verbunden, $clsTxt", force = true)
                 }
             }
             BluetoothDevice.ACTION_ACL_DISCONNECTED ->
-                if (!isMx && addr.isNotEmpty() && addr == Prefs.sp.getString("vze_auto_trigger", ""))
+                if (!isMx && addr.isNotEmpty() && addr == Prefs.sp.getString("vze_auto_trigger", "")) {
+                    Prefs.sp.edit().putBoolean(VzeAutoService.KEY_CAR_BT, false).apply()
                     VzeAutoService.stop(c, "Bluetooth $addr getrennt (Zündung/Radio aus)")
+                }
             Intent.ACTION_BOOT_COMPLETED -> {}
         }
     }

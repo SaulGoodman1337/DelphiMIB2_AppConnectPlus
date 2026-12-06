@@ -106,6 +106,11 @@ object Prefs {
         get() = sp.getBoolean("here_cell_auto", true)
         set(v) = sp.edit().putBoolean("here_cell_auto", v).apply()
 
+    /** VZE automatisch nur bei wachem Auto (Radio per Bluetooth oder Android Auto verbunden), sonst kein MX+-Suchen. Standard an. */
+    var vzeCarGate: Boolean
+        get() = sp.getBoolean("vze_car_gate", true)
+        set(v) = sp.edit().putBoolean("vze_car_gate", v).apply()
+
     /** Ab diesem Monatsverbrauch (Transaktionen laut HERE-Konto) bis Monatsende nur OSM. */
     var hereLimit: Int
         get() = sp.getInt("here_limit", 25000)

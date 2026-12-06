@@ -352,3 +352,12 @@ Entscheidung Daniel 03.12.2026 18:14: **Dongle auf 2,4 GHz** (statt Handy-Hotspo
 Radio hängen dann beide im Dongle-WLAN; die App verbindet gebunden an dieses WLAN (1.0.2/1.0.3,
 keine Änderung nötig). Zu beobachten: Ruckeln im AA-Video (weniger Durchsatz als 5 GHz) und
 Bluetooth-Störungen (gleiches Band). Der Hotspot-Weg bleibt in der App als Alternative erhalten.
+
+## VZE automatisch nur bei wachem Auto (CarGate)
+
+`VzeAutoService` startet und laeuft nur, solange das Auto wach ist: Auto-Radio per Bluetooth verbunden (nur bei
+Zuendung/Zubehoer an) oder Android Auto verbunden (`CarGate`, Schalter "Nur bei wachem Auto", Standard an).
+Beim Oeffnen der App oder Umlegen des Schalters ohne wachem Auto passiert nichts (kein MX+-Suchen, kein GPS).
+2 min ohne Signal beendet den Dienst. Grund fuer diese Signale: sie brauchen keine Hardware und keinen
+Verbindungsversuch zum MX+ (der Versuch selbst kostet den Akku); Radio und Android Auto laufen nur bei wachem Auto.
+Grenze: Bleibt das Radio nach dem Abschalten kurz verbunden, endet der Dienst erst 2 min nach dessen Trennung.
