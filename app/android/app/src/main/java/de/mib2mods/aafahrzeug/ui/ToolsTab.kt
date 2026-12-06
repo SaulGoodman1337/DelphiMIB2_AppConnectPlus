@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.ToggleOn
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
@@ -110,8 +111,52 @@ fun ToolsTab() {
         item { ObdSection() }
         item { VzeSection() }
         item { GroupLabel("App", "Aussehen und Fehlersuche") }
+        item { UpdateSection() }
         item { LookSection() }
         item { DiagSection() }
+    }
+}
+
+/** Manuelle Update-Prüfung (zusätzlich zur automatischen beim Start): zeigt das Ergebnis direkt an. */
+@Composable
+private fun UpdateSection() {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var progress by remember { mutableStateOf(-1) }
+    var msg by remember { mutableStateOf<String?>(null) }
+    var found by remember { mutableStateOf<de.mib2mods.aafahrzeug.update.Release?>(null) }
+    val cur = de.mib2mods.aafahrzeug.BuildConfig.VERSION_NAME
+    Section("App-Update", Icons.Rounded.SystemUpdate, subtitle = "Installiert: $cur", collapsible = true, startOpen = false) {
+        Button(enabled = !busy && progress < 0, onClick = {
+            busy = true; found = null; msg = "Prüfe …"
+            scope.launch {
+                try {
+                    val apps = withContext(Dispatchers.IO) { de.mib2mods.aafahrzeug.update.UpdateCheck.releases(true) }.filter { it.isApp }
+                    val newest = apps.maxWithOrNull { a, b -> de.mib2mods.aafahrzeug.update.Releases.compare(a.version, b.version) }
+                    if (newest == null) msg = "Kein App-Release gefunden (Tag app-v…)."
+                    else if (de.mib2mods.aafahrzeug.update.Releases.compare(newest.version, cur) <= 0) msg = "Aktuell: $cur ist die neueste Version."
+                    else { found = newest; msg = "Neu: ${newest.version} (${newest.date}), installiert ist $cur." }
+                } catch (e: Exception) {
+                    msg = "Prüfung fehlgeschlagen: ${e.message}"
+                }
+                busy = false
+            }
+        }) { Text("Auf Update prüfen") }
+        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        msg?.let { Hint(it) }
+        found?.let { r ->
+            if (progress >= 0) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
+            FilledTonalButton(enabled = progress < 0, onClick = {
+                progress = 0
+                scope.launch {
+                    try { withContext(Dispatchers.IO) { de.mib2mods.aafahrzeug.update.AppUpdater.install(ctx, r) { p -> progress = p } } }
+                    catch (e: Exception) { msg = "App-Update: ${e.message}" }
+                    progress = -1
+                }
+            }) { Text("Jetzt aktualisieren") }
+        }
+        Hint("Die automatische Prüfung beim App-Start (und die für das SD-Image) schaltest du im Reiter Pakete ein oder aus.")
     }
 }
 
