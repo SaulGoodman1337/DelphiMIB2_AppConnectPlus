@@ -38,7 +38,7 @@ public final class HostTest {
 
     public static void main(String[] a) throws Exception {
         String dir = a[0];
-        Mapper m = new Mapper(new Config());
+        Mapper m = new Mapper(Config.parse("rb_guess=1\n"));
 
         // AA 1.3 log: first session ends with "T side=2 ev=4 road=Ramsloh", "D m=382", then "S 2"
         Guidance g = feedFile(dir + "/nav-1.3.log", 26);
@@ -131,7 +131,7 @@ public final class HostTest {
         eq("rb angle wins over exit", 192, m.dir);
         eq("1.7 rbAngle -1 exit 3", -90, m.rbDeg(-1, 3));
         eq("1.7 rbAngle 90", 90, m.rbDeg(90, 3));
-        Mapper ccw = new Mapper(Config.parse("dir_cw=0\n"));
+        Mapper ccw = new Mapper(Config.parse("dir_cw=0\nrb_guess=1\n"));
         g.feed("3.9 T side=1 ev=13 ang=0 num=3 img=0 rlen=0 road=");
         ccw.map(g);
         int leftTurnCcw = ccw.dirByte(-90);
@@ -139,6 +139,28 @@ public final class HostTest {
         eq("dir_cw=0: left = 64", 64, ccw.dir);
         eq("1.7 unknown type 45 -> follow street", Mapper.FOLLOW_STREET, mapType(m, 45));
         eq("1.7 type 34 roundabout", Mapper.ROUNDABOUT_TRS_RIGHT, mapType(m, 34));
+        // default rb_guess=0 (drive 03.12.: exit 2 was a left turn): neutral symbol, number for the road line
+        Mapper def = new Mapper(new Config());
+        g.feed("3.95 T side=1 ev=13 ang=0 num=2 img=0 rlen=0 road=");
+        def.map(g);
+        eq("rb_guess=0: neutral roundabout symbol", Mapper.PREPARE_ROUNDABOUT, def.main);
+        eq("rb_guess=0: unknown flag", 1, def.rbUnknown ? 1 : 0);
+        eq("rb_guess=0: exit number", 2, def.rbExitNo);
+        g.feed("3.96 T side=1 ev=13 ang=270 num=2 img=0 rlen=0 road=");
+        def.map(g);
+        eq("rb_guess=0 with angle: real direction", 192, def.dir);
+        eq("rb_guess=0 with angle: roundabout element", Mapper.ROUNDABOUT_TRS_RIGHT, def.main);
+        eq("rb_guess=0 with angle: not unknown", 0, def.rbUnknown ? 1 : 0);
+        // distance countdown with GPS speed (drive 03.12.: AA 20 m while already turning)
+        eq("predict 140 m, 1 s + 1 s lead at 50 km/h", 110, GpsSpeed.predict(140, 1000, 50 / 3.6, 1000));
+        eq("predict standing: unchanged", 140, GpsSpeed.predict(140, 3000, 0, 1000));
+        eq("predict never below 0", 0, GpsSpeed.predict(20, 2000, 14, 1000));
+        eq("predict capped at 6 s (27.8 m/s * 6 s = 166 m)", 3400, GpsSpeed.predict(3600, 60000, 100 / 3.6, 1000) );
+        eq("predict km rounded to 100 m", 3400, GpsSpeed.predict(3500, 1000, 30, 1000));
+        GpsSpeed gs = new GpsSpeed();
+        gs.feed("710.877 L lat=51.24 lon=7.53 acc=1 alt=221 kmh10=481 brg=143 n=564 tx=1 ts=0:b331c d=10690 x=1587", 1000);
+        eq("gps kmh10 -> m/s*10", 133, (int) (gs.metersPerSecond(1500) * 10));
+        eq("gps stale", -1, (int) gs.metersPerSecond(1000 + 4000));
         // destination within arrived_m
         g.feed("4.0 T side=3 ev=19 ang=0 num=0 img=0 rlen=0 road=");
         g.feed("4.0 D m=20 s=3 e3=0 u=1");

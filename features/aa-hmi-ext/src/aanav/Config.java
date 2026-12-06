@@ -17,6 +17,11 @@ package aanav;
  *   resend=1          while AA guides: push the current arrow, distances and RG state again every resend_ms
  *                     (also when nothing changed), so a lost or overwritten cluster update heals itself
  *   resend_ms=3000
+ *   rb_guess=0        roundabout without angle (AA usually sends only the exit number): 0 = neutral
+ *                     roundabout symbol (PREPARE_ROUNDABOUT) + exit number in the road line, 1 = old exit*90 guess
+ *   rb_text=1         put "2. Ausf." in front of the road name when the exit direction is unknown
+ *   predict=1         distance to the maneuver counted down between AA updates with the GPS speed (gps.log)
+ *   predict_lead_ms=1000  extra time added to the countdown (AA reports the distance late)
  *   probe=1          log what NAVSD reads back and sends to the cluster (hmi-ext.log)
  *   log=nav.log       nav trace file name in <card>/mods/log (or an absolute path)
  */
@@ -27,7 +32,9 @@ public final class Config {
     public long staleMs = 600000;
     public boolean leave = true;
     public int leaveMs = 2000;
-    public boolean resend = true;
+    public boolean resend = true, rbGuess = false, rbText = true, predict = true;
+    public int predictLeadMs = 1000;
+    public String gpsLog = "gps.log";
     public int resendMs = 3000;
     public String log = "nav.log";
 
@@ -62,6 +69,11 @@ public final class Config {
             else if (k.equals("leave_ms")) c.leaveMs = Math.max(500, Math.min(10000, Guidance.toInt(v, 2000)));
             else if (k.equals("resend")) c.resend = !v.equals("0");
             else if (k.equals("resend_ms")) c.resendMs = Math.max(1000, Math.min(60000, Guidance.toInt(v, 3000)));
+            else if (k.equals("rb_guess")) c.rbGuess = v.equals("1");
+            else if (k.equals("rb_text")) c.rbText = !v.equals("0");
+            else if (k.equals("predict")) c.predict = !v.equals("0");
+            else if (k.equals("predict_lead_ms")) c.predictLeadMs = Math.max(0, Math.min(5000, Guidance.toInt(v, 1000)));
+            else if (k.equals("gps_log") && v.length() > 0) c.gpsLog = v;
             else if (k.equals("log") && v.length() > 0) c.log = v;
         }
         return c;

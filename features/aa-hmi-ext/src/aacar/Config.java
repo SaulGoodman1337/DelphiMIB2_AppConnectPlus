@@ -13,6 +13,8 @@ package aacar;
  *                  2 = character test (umlauts, degree sign)
  *   page1..page4   up to 4 lines per page, separated by '|', with {placeholders}
  *   pi_type=72     BAP type of line 1 (72 title, as the OEM media text)
+ *   rvc=1          steering angle every 40 ms (on change) to /ramdisk/sdmods/rvc for the
+ *                  dynamic reversing lines (rvcdyn), plus HighFrequent rate in aacar.log
  *   feed=1         write /ramdisk/sdmods/aa_car every second (vehicle values
  *                  for the phone, read by AndroidAuto RC40+); 0 = off
  *   phone=0        1 = value list instead of the favourites in the cluster
@@ -36,7 +38,7 @@ public final class Config {
 
     static final String DEFAULT_LIST1 = "Oel {oil} C|Wasser {cool} C|Getriebe {gbx} C|Aussen {out} C|Batterie {volt} V|Bremse {brake} bar|Verbrauch {cons}|Tank {tank}|Reichweite {range}";
 
-    boolean log = true, feed = true;
+    boolean log = true, feed = true, rvc = true;
     int logMs = 10000, show = 0, altOn = 8, altOff = 4, rotate = 6, test = 0, piType = 72, phone = 0, phoneHome = 120, phoneIn = 2, phoneIcon = 0, phoneMs = 3000;
     String phoneNet, phoneDev;
     String[] pages = new String[] { DEFAULT_PAGE1, null, null, null };
@@ -62,6 +64,7 @@ public final class Config {
             }
             if (k.equals("log")) c.log = !v.equals("0");
             else if (k.equals("feed")) c.feed = !v.equals("0");
+            else if (k.equals("rvc")) c.rvc = !v.equals("0");
             else if (k.equals("log_ms")) c.logMs = num(v, 10000, 200, 600000);
             else if (k.equals("show")) c.show = num(v, 0, 0, 2);
             else if (k.equals("alt_on")) c.altOn = num(v, 8, 1, 600);

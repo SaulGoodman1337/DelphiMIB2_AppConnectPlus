@@ -1,0 +1,31 @@
+--- a/release/sd-overlay/menu/menu.sh	2026-12-03 20:29:48.433799789 +0000
++++ b/release/sd-overlay/menu/menu.sh	2026-12-03 20:29:48.435116717 +0000
+@@ -617,7 +617,7 @@
+ car_get() { O=$CFG; CFG=$M/$CARCFG_REL; cfg_get "$1"; CFG=$O; }
+ do_car() {
+     need_card
+-    case "$1=$2" in show=[012]|test=[012]|log=[01]|phone=[01]) ;; *) say "FEHLER: car show 0|1|2, car test 0|1|2, car log 0|1 oder car phone 0|1"; return 1 ;; esac
++    case "$1=$2" in show=[012]|test=[012]|log=[01]|phone=[01]|rvc=[01]) ;; *) say "FEHLER: car show 0|1|2, car test 0|1|2, car log 0|1, car phone 0|1 oder car rvc 0|1"; return 1 ;; esac
+     [ -f $M/$CARCFG_REL ] || { say "FEHLER: mods/aacar.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
+     O=$CFG; CFG=$M/$CARCFG_REL; NORAM=1
+     cfg_edit "$1" "$2" set; r=$?
+@@ -634,6 +634,8 @@
+     log=1) say "Fahrzeugwerte-Logger an: mods/log/aacar.log (Seite AA Logs)." ;;
+     phone=0) say "Telefonmenue im Kombi zeigt wieder die normalen Favoriten." ;;
+     phone=1) say "Telefonmenue im Kombi zeigt die Werteliste (list1..list6 in mods/aacar.cfg). Auswahl ruft nie an; bei Anruf echte Anzeige." ;;
++    rvc=1) say "Lenkwinkel fuer die Rueckfahrlinien: alle 40 ms nach /ramdisk/sdmods/rvc (nur RAM)." ;;
++    rvc=0) say "Lenkwinkel fuer die Rueckfahrlinien aus (rvcdyn nimmt dann aa_car, 1 x pro Sekunde)." ;;
+     esac
+     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
+     hmi_on || say "HINWEIS: die HMI-Erweiterung ist noch nicht installiert (Seite AA Schalter)."
+@@ -1334,6 +1336,10 @@
+             item "Logger an (log=1)$(mark "$CL" 1)" "car log 1"
+             item "Logger aus (log=0)$(mark "$CL" 0)" "car log 0"
+             item "aacar.log anzeigen (letzte 60 Zeilen)" "log car"
++            CR=$(car_get rvc); CR=${CR:-1}
++            scr "AA Lenkwinkel (Rueckfahrlinien)" "AA Module"
++            item "Lenkwinkel schnell, alle 40 ms (rvc=1)$(mark "$CR" 1)" "car rvc 1"
++            item "Lenkwinkel aus (rvc=0)$(mark "$CR" 0)" "car rvc 0"
+         fi
+ 
+         if [ -f $M/$KEYCFG_REL ]; then
