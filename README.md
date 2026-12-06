@@ -7,8 +7,9 @@ Dieses Repo enthält nur, was man braucht, um das **komplette SD-Karten-Image** 
 Beides hängt fertig an den [Releases](https://github.com/SaulGoodman1337/DelphiMIB2_AppConnectPlus/releases);
 die App lädt SD-Pakete und eigene Updates von dort.
 
-Logs, Analysen, Dekompilate, Firmware-Index, alte RC-Stände und das Backlog liegen im **privaten** Begleit-Repo
-(Submodul `privat/`, nur für Berechtigte).
+Reverse Engineering, Firmware-Befunde und Dekompilate liegen im Repo
+[DelphiMIB2_ReverseEngineering](https://github.com/SaulGoodman1337/DelphiMIB2_ReverseEngineering),
+eingehängt als Submodul `reverse-engineering/` (`git submodule update --init`).
 
 ## Struktur
 
