@@ -9,6 +9,11 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-06 01:05  gesamttest (Quellen): HMI-Erweiterung aus Quelltext mit aaradio v3.7
+  - aaradio v3.7: Startet Android Auto und nimmt dem VW-Tuner die Quelle weg (Kontext 1 -> 8 innerhalb 10 s
+    nach Sitzungsstart), holt aaradio den Tuner sofort zurueck. Aus: Schalter AARADIO_NO_RECLAIM.
+  - HMI-Quelltext auf main jetzt auf Stand aaradio v3.7 / aakeys v4.1 / aaapp v4 / aacar rvc.
+  - aacar.cfg im Build: show=2 und Seite mit Tempolimit/Handy-Akku wie im Paket rc58.
 2026-12-05 23:39  gesamttest: RC58-AA7C (Telefon-Fix guidduck) Standard, RC57 Rueckfall, Telefon-Diagnose btaudio v2, dpi=120, par=0
   - AA: mods/bin/aa/AndroidAuto.RC58-AA7C (sha f534672c...3d6a) = RC57 + eine Aenderung in focus.c: guidduck
     wandelt nur noch UNAUFGEFORDERTE VW-Verluste (unsol=1) in CAN_DUCK um. Bei Daniels Anruf ging die Antwort
