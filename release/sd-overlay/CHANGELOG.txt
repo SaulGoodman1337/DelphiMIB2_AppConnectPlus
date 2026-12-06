@@ -1218,3 +1218,8 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
     (Original als AndroidAuto.oem), iv-Filter gegen die OEM-Statusbilder, Installer mit
     eigenen Bildschirmhinweisen, Varianten-Schalter AA_RCn (höchste Nummer gewinnt),
     Kennung "Desktop Head Unit" für private Apps.
+
+06.12.2026: aa.bin von RC45/RC46 aus dem Baum entfernt. Referenz ist der GitHub-Build (build-blobs.yml, clang 18.1.8):
+  RC46 aa.bin aad3763f68ac6663fe1d30251c3fbf3d59b755543b66d4cc7145c1b327a80ea2
+  RC45 aa.bin 850fe76d3498c157270881232e529cf94cd966759ecce4ff3c3ab27ca853e657
+  (alte lokale Referenz: RC46 0964e159, RC45 452c6409; Hash haengt von der LLVM-Version ab.)
