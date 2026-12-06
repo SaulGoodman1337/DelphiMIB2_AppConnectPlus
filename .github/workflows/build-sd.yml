@@ -106,6 +106,18 @@ jobs:
           sh features/dcan2/src/build-qnx.sh "$b/dcan2"
           for p in rvcdyn/rvcdyn therm/thermrd cpupin/cpupin wlanign/wlanhold wlanign/wlanign; do ntoarmv7-strip "$b/$p" || true; done
           sh features/ssh-dropbear/build.sh "$out/mods/bin" "${SSH_PASSWORD:-}" </dev/null
+      - name: Gepatchte Bibliotheken und Verzeichnisse
+        run: |
+          set -eu
+          out=$(cat "$RUNNER_TEMP/karte.path")
+          # Gepatchte OEM-Bibliotheken (ohne Quell-Kette) und Verzeichnisse
+          mkdir -p "$out/mods/bin/cp" "$out/mods/bin/aa/lib" "$out/mods/log"
+          cp build-deps/radio-patched/cp/* "$out/mods/bin/cp/"
+          cp build-deps/radio-patched/aa-lib/libautoreceiver.so.1.v7 "$out/mods/bin/aa/lib/"
+          cp build-deps/radio-patched/aa-lib/libautoreceiver.so.1.v62 "$out/mods/bin/aa/lib/"
+          cp build-deps/radio-patched/aa-lib/README-PROTO.md "$out/mods/bin/aa/lib/"
+          cp features/dcan2/README-dcan2-DE.md "$out/mods/bin/dcan2/"
+          ( cd "$out/mods/bin/cp" && sha256sum -c SHA256SUMS.txt )
       - name: ZIP und Prüfsummen
         run: |
           set -eu
