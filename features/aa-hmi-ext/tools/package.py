@@ -41,7 +41,7 @@ def main(oemjar, oemprops, cls, out):
             for f in sorted(files):
                 full = os.path.join(root, f)
                 arc = os.path.relpath(full, cls).replace(os.sep, '/')
-                if arc in names or not arc.split('/')[0] in ('aahmi', 'aamedia', 'aanav', 'aacar', 'aakeys', 'aareboot', 'aaapp', 'aaradio'):
+                if arc in names or not arc.split('/')[0] in ('aahmi', 'aamedia', 'aanav', 'aacar', 'aakeys', 'aareboot', 'aaapp', 'aaradio', 'aawlan'):
                     raise SystemExit('refusing entry ' + arc)
                 z.write(full, arc)
     with zipfile.ZipFile(jar) as z:
