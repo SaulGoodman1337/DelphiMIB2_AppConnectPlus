@@ -21,7 +21,7 @@ export LDFLAGS="-L$PREFIX/lib"
 export PKG_CONFIG_LIBDIR=$PREFIX/lib/pkgconfig PKG_CONFIG_PATH= PKG_CONFIG="pkg-config --static"
 export PATH=$PREFIX/bin:$PATH
 
-# Quellen: Version, URL, SHA256 (leer = nur ausgeben, beim ersten Lauf ermittelt)
+# Quellen: URL + feste SHA256 (ermittelt im ersten Lauf 07.12.2026, GLib gegen Ubuntu-orig-Tarball gegengeprueft)
 fetch() {
 	local url=$1 want=$2 f
 	f=$SRC/$(basename "$url")
@@ -34,14 +34,28 @@ fetch() {
 }
 
 step() { echo; echo "===== $* ====="; }
+# make mit -k: sammelt ALLE Compilerfehler eines Laufs, damit pro CI-Lauf mehrere Portierungsprobleme sichtbar werden.
+mk() {
+	local err=$1; shift
+	if ! make -k -j"$JOBS" "$@" >/dev/null 2>"$err"; then
+		echo "----- make $* fehlgeschlagen, alle Fehler: -----"
+		grep -E 'error:|Error [0-9]|undefined reference|No rule' "$err" | sort -u | head -n 150
+		exit 1
+	fi
+}
 fail_log() { echo "----- config.log (Ende) -----"; tail -n 80 config.log 2>/dev/null || true; exit 1; }
 
 V_ICONV=1.17; V_FFI=3.3; V_GLIB=2.56.4; V_GST=1.16.3
-fetch https://ftp.gnu.org/pub/gnu/libiconv/libiconv-$V_ICONV.tar.gz "${SHA_ICONV:-}"
-fetch https://github.com/libffi/libffi/releases/download/v$V_FFI/libffi-$V_FFI.tar.gz "${SHA_FFI:-}"
-fetch https://download.gnome.org/sources/glib/2.56/glib-$V_GLIB.tar.xz "${SHA_GLIB:-}"
+fetch https://ftp.gnu.org/pub/gnu/libiconv/libiconv-$V_ICONV.tar.gz 8f74213b56238c85a50a5329f77e06198771e70dd9a739779f4c02f65d971313
+fetch https://github.com/libffi/libffi/releases/download/v$V_FFI/libffi-$V_FFI.tar.gz 72fba7922703ddfa7a028d513ac15a85c8d54c8d67f55fa5a4802885dc652056
+fetch https://download.gnome.org/sources/glib/2.56/glib-$V_GLIB.tar.xz 27f703d125efb07f8a743666b580df0b4095c59fc8750e8890132c91d437504c
+declare -A SHA_GST=(
+	[gstreamer]=692f037968e454e508b0f71d9674e2e26c78475021407fcf8193b1c7e59543c7
+	[gst-plugins-base]=9f02678b0bbbcc9eff107d3bd89d83ce92fec2154cd607c7c8bd34dc7fee491c
+	[gst-plugins-bad]=84efe57011658f0a53a5d5b20f64ef109f5105dccb0808c21e069e946673514d
+)
 for m in gstreamer gst-plugins-base gst-plugins-bad; do
-	fetch https://gstreamer.freedesktop.org/src/$m/$m-$V_GST.tar.xz ""
+	fetch https://gstreamer.freedesktop.org/src/$m/$m-$V_GST.tar.xz "${SHA_GST[$m]}"
 done
 
 apply_patches() { # $1 = Paketname, Patches unter patches/<name>/*.patch
@@ -82,7 +96,7 @@ LIBS="-lintl -liconv -lsocket" ./configure --host=$HOST --prefix="$PREFIX" --cac
 	--disable-libmount --disable-selinux --disable-fam --disable-xattr --disable-dtrace --disable-systemtap \
 	--disable-gtk-doc --disable-man --disable-installed-tests --disable-always-build-tests \
 	--disable-compile-warnings || fail_log
-make -j"$JOBS" >/dev/null 2>"$WORK/glib-make.err" || { tail -n 60 "$WORK/glib-make.err"; exit 1; }
+mk "$WORK/glib-make.err"
 make install >/dev/null
 
 GSTCOMMON="--host=$HOST --prefix=$PREFIX --enable-static --disable-shared --disable-nls --disable-gtk-doc
@@ -94,7 +108,7 @@ cd "$SRC/gstreamer-$V_GST"; apply_patches gstreamer
 LIBS="-lintl -liconv -lsocket" ./configure $GSTCOMMON --disable-check --disable-tools \
 	--without-unwind --without-dw --with-ptp-helper-permissions=none || fail_log
 for d in gst libs/gst/base plugins/elements pkgconfig; do
-	make -C $d -j"$JOBS" >/dev/null 2>"$WORK/gst-make.err" || { echo "make $d"; tail -n 60 "$WORK/gst-make.err"; exit 1; }
+	mk "$WORK/gst-make.err" -C $d
 	make -C $d install >/dev/null
 done
 
@@ -104,7 +118,7 @@ LIBS="-lintl -liconv -lsocket" ./configure $GSTCOMMON --disable-external --disab
 	--disable-xshm --disable-alsa --disable-cdparanoia --disable-libvisual --disable-ogg --disable-opus --disable-pango \
 	--disable-theora --disable-vorbis --disable-iso-codes \
 	--with-plugins=app,typefind,videotestsrc,videoconvert,audioconvert,audiotestsrc || fail_log
-make -j"$JOBS" >/dev/null 2>"$WORK/base-make.err" || { tail -n 60 "$WORK/base-make.err"; exit 1; }
+mk "$WORK/base-make.err"
 make install >/dev/null
 
 step "gst-plugins-bad $V_GST (nur videoparsers)"
@@ -112,7 +126,7 @@ cd "$SRC/gst-plugins-bad-$V_GST"; apply_patches gst-plugins-bad
 LIBS="-lintl -liconv -lsocket" ./configure $GSTCOMMON --disable-external --disable-orc --disable-gl --disable-wayland \
 	--disable-x11 --disable-vulkan --with-plugins=videoparsers || fail_log
 for d in gst-libs/gst/codecparsers gst/videoparsers pkgconfig; do
-	make -C $d -j"$JOBS" >/dev/null 2>"$WORK/bad-make.err" || { echo "make $d"; tail -n 60 "$WORK/bad-make.err"; exit 1; }
+	mk "$WORK/bad-make.err" -C $d
 	make -C $d install >/dev/null
 done
 
