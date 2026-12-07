@@ -1,0 +1,38 @@
+# GStreamer-Portierung fuer QNX 6.5 (Delphi MIB2): baut GLib + GStreamer 1.16 statisch mit der QNX-Toolchain
+# aus build-deps/ und die Probe gstprobe. Kein Release, nur Artefakt (Regel: Releases nur ueber build-sd/app-apk).
+name: gst-qnx
+on:
+  push:
+    branches: ['gstreamer-qnx', 'gstreamer/**']
+    paths: ['features/gstreamer-qnx/**', '.github/workflows/gst-qnx.yml']
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Host-Werkzeuge und QNX-Toolchain (ARM, gcc 4.4.2)
+        run: |
+          set -eu
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libc6:i386 libstdc++6:i386 bison flex gettext pkg-config python3 >/dev/null
+          tar xzf build-deps/qnx-toolchain.tgz -C "$RUNNER_TEMP"
+          find "$RUNNER_TEMP/sdk" -path '*/bin/*' -type f -exec chmod +x {} +
+          find "$RUNNER_TEMP/sdk" -name cc1 -exec chmod +x {} +
+          echo "QNX_HOST=$RUNNER_TEMP/sdk/x86" >> "$GITHUB_ENV"
+          echo "QNX_TARGET=$RUNNER_TEMP/sdk/qnx6" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/sdk/x86/usr/bin" >> "$GITHUB_PATH"
+      - name: GLib + GStreamer + gstprobe bauen
+        run: bash features/gstreamer-qnx/build.sh "$RUNNER_TEMP/gstwork" "$RUNNER_TEMP/gstout"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gstreamer-qnx
+          path: ${{ runner.temp }}/gstout
+          if-no-files-found: ignore

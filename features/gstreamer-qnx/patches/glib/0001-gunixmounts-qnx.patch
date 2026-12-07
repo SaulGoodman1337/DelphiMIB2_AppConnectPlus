@@ -1,0 +1,35 @@
+--- a/gio/gunixmounts.c	2026-12-07 22:33:36.526784060 +0000
++++ b/gio/gunixmounts.c	2026-12-07 22:33:36.560398232 +0000
+@@ -910,6 +910,19 @@
+ }
+ 
+ /* Common code {{{2 */
++#elif defined(__QNXNTO__)
++/* QNX 6.5 (Delphi MIB2): keine mtab; GStreamer braucht keine Mount-Liste -> leere Liste. */
++static const char *
++get_mtab_monitor_file (void)
++{
++  return NULL;
++}
++
++static GList *
++_g_get_unix_mounts (void)
++{
++  return NULL;
++}
+ #else
+ #error No _g_get_unix_mounts() implementation for system
+ #endif
+@@ -1433,6 +1446,12 @@
+ }
+ 
+ /* Common code {{{2 */
++#elif defined(__QNXNTO__)
++static GList *
++_g_get_unix_mount_points (void)
++{
++  return NULL;
++}
+ #else
+ #error No g_get_mount_table() implementation for system
+ #endif
