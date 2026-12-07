@@ -299,6 +299,8 @@ public final class RadioFilesTest {
         check(st.contains("Start 2 von 3") && st.contains("aaflash/old"), "flashState: trial " + st);
         f.confirm();
         check(!s.fs.containsKey("/sdc1/aaflash/TRIAL") && !s.fs.containsKey("/sdc1/aaflash/tries"), "confirm removes TRIAL and tries");
+        String fl = new String(s.fs.getOrDefault("/sdc1/mods/log/flash.log", new byte[0]));
+        check(fl.contains("App: Probelauf bei Start 2 bestaetigt") && fl.contains("App: Paket aaflash/up_"), "confirm/flash write flash.log: " + fl);
         f.requestRollback();
         check(s.fs.containsKey("/sdc1/aaflash/ROLLBACK"), "rollback request");
         final byte[] bad = zip(new String[] { "mods/aa/aa.cfg" }, new byte[][] { "x=1".getBytes() });

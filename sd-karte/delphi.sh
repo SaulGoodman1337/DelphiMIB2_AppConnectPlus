@@ -10,6 +10,8 @@
 #   <Karte>/aaflash/TRIAL, tries  Probelauf nach dem Einspielen, Startzaehler
 #   <Karte>/aaflash/ROLLBACK      von der App angefordert: beim Start zurueck
 #   <Karte>/mods/log/flash.log    Protokoll
+# v2.1 (2026-12-07): flash.log per echo statt printf (printf fehlt auf dem Radio, vorher kamen
+#   die Zeilen nie an), Zeile nach boot.sh je Probelauf-Start, Hinweis bei App-Bestaetigung.
 # Ablauf bei jedem Start, bevor boot.sh laeuft:
 #   1. fertiges Paket vorhanden: jede Datei/jeder Ordner der Kartenwurzel, den
 #      das Paket enthaelt, wandert nach aaflash/old, das Paket an seine Stelle
@@ -37,9 +39,13 @@ if [ -f "$SD/mods/config/schalter/HIDE_STATUS" ]; then
 fi
 
 FL=$SD/aaflash
-FLOG=""
-flog() { FLOG="$FLOG$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null) $*
-"; }
+# Protokoll fuer mods/log/flash.log. Zuerst in eine RAM-Datei, weil mods/log waehrend swap_in
+# kurz in aaflash/old bzw. bad liegt. NUR echo: printf gibt es auf dem Radio nicht (ksh hat es
+# nicht eingebaut, /bin/printf fehlt). v2 hat den Puffer bis 07.12.2026 mit printf geschrieben,
+# daher fehlte jede Zeile ausser der echo-Zeile der 150-s-Subshell (Befund 07.12.2026).
+FLP=/ramdisk/flash-pending.log
+rm -f $FLP 2>/dev/null
+flog() { echo "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null) $*" >> $FLP; }
 # $1 = Quelle (Ordner mit Eintraegen der Kartenwurzel), $2 = Sicherung
 swap_in() {
     rm -rf "$2" 2>/dev/null
@@ -65,6 +71,7 @@ if [ -d "$FL" ]; then
     if [ -n "$NEW" ]; then
         flog "Paket ${NEW##*/} wird eingespielt:"
         swap_in "$NEW" "$FL/old.tmp"
+        rm -rf "$NEW" 2>/dev/null   # nur noch READY uebrig, kein "unvollstaendiger Upload"
         rm -rf "$FL/old" 2>/dev/null
         mv "$FL/old.tmp" "$FL/old"
         echo 0 > "$FL/tries"
@@ -101,16 +108,22 @@ if [ -d "$FL" ]; then
     fi
 fi
 
-[ -f "$SD/mods/boot.sh" ] || exit 3
+[ -f "$SD/mods/boot.sh" ] || { [ -f $FLP ] && mkdir -p "$SD/mods/log" 2>/dev/null && cat $FLP >> "$SD/mods/log/flash.log"; exit 3; }
 mkdir -p "$SD/mods/log" 2>/dev/null
-[ -n "$FLOG" ] && printf '%s' "$FLOG" >> "$SD/mods/log/flash.log"
+if [ -f $FLP ]; then
+    cat $FLP >> "$SD/mods/log/flash.log" && rm -f $FLP
+fi
 ksh "$SD/mods/boot.sh" "$SD" >>"$SD/mods/log/boot.log" 2>&1
 RC=$?
 if [ -f "$FL/TRIAL" ]; then
+    T0=$(cat "$FL/tries" 2>/dev/null)
+    echo "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null) Probelauf Start ${T0:-?}: boot.sh fertig (rc=$RC), Bestaetigung in 150 s" >> "$SD/mods/log/flash.log"
     ( sleep 150
       if [ -f "$FL/TRIAL" ]; then
           rm -f "$FL/TRIAL" "$FL/tries"
-          echo "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null) Probelauf erfolgreich (150 s nach boot.sh), neue Version bleibt" >> "$SD/mods/log/flash.log"
+          echo "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null) Probelauf erfolgreich (150 s nach boot.sh, Start ${T0:-?}), neue Version bleibt" >> "$SD/mods/log/flash.log"
+      else
+          echo "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null) Probelauf war nach 150 s schon beendet (in der App bestaetigt oder Rueckfall angefordert)" >> "$SD/mods/log/flash.log"
       fi ) >/dev/null 2>&1 &
 fi
 exit $RC

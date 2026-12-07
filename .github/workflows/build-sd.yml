@@ -1,5 +1,8 @@
 # SD-Karten-Paket aus Repo-Quellen bauen. Nur per Hand: Actions -> build-sd -> Run workflow.
-# Eingaben: tag (z. B. sd-gesamttest-rc59-20261206), kanal (stabil|test).
+# Eingaben: nummer (Paketnummer, leer = naechste freie), kanal (stabil|test).
+# Versionsschema (07.12.2026): Paketstand "SD-<n>" (Tag sd-<n>-<yyyymmdd>, z. B. sd-64-20261207) ist
+# getrennt von der AA-Binaervariante "RC<n>-AA..". Das Kuerzel "rc" ist allein der AA-Variante vorbehalten.
+# Alte Tags sd-gesamttest-rc<n>-<datum> zaehlen als Paket <n> weiter (rc63 -> naechstes Paket SD-64).
 # Bauteile in build-deps/: MIBHMI.jar in Teilen (hmi/MIBHMI.parts, zusammengesetzt und per Hash geprüft),
 # delphi.jar, TestInterface + bundles.properties (oem), QNX-Toolchain (qnx-toolchain.tgz, nicht im Build-Pfad).
 # Kein classes.zip noetig: build.sh nutzt --release 8, wenn keine J9-classes.zip vorhanden ist.
@@ -7,9 +10,10 @@ name: build-sd
 on:
   workflow_dispatch:
     inputs:
-      tag:
-        description: 'Release-Tag, z.B. sd-gesamttest-rc59-20261206'
-        required: true
+      nummer:
+        description: 'Paketnummer (nur Ziffern, z.B. 64). Leer = naechste freie Nummer'
+        required: false
+        default: ''
       kanal:
         description: 'stabil oder test'
         required: true
@@ -23,6 +27,29 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: false
+      - name: Paketnummer und Tag festlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMMER: ${{ github.event.inputs.nummer }}
+          KANAL: ${{ github.event.inputs.kanal }}
+        run: |
+          set -eu
+          case "$KANAL" in stabil|test) ;; *) echo "kanal muss stabil oder test sein"; exit 1 ;; esac
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
+          # Bisherige Paketnummern: neues Schema sd-<n>-<datum>, altes sd-<name>-rc<n>-<datum>
+          nums=$(echo "$tags" | sed -nE 's/^sd-([0-9]+)-[0-9]{8}$/\1/p; s/^sd-.*-rc([0-9]+)-[0-9]{8}$/\1/p' | sort -n)
+          n=$NUMMER
+          if [ -z "$n" ]; then last=$(echo "$nums" | tail -1); n=$(( ${last:-0} + 1 )); fi
+          case "$n" in ""|*[!0-9]*) echo "nummer muss eine Zahl sein: $n"; exit 1 ;; esac
+          if echo "$nums" | grep -qx "$n"; then echo "Paketnummer $n gibt es schon als Release"; exit 1; fi
+          d=$(TZ=Europe/Berlin date +%Y%m%d)
+          {
+            echo "PAKET=SD-$n"
+            echo "TAG=sd-$n-$d"
+            echo "DATUM_DE=$(TZ=Europe/Berlin date +%d.%m.%Y)"
+            echo "KANAL=$KANAL"
+          } >> "$GITHUB_ENV"
+          echo "Paketstand SD-$n, Tag sd-$n-$d, Kanal $KANAL"
       - name: Eingaben prüfen
         run: |
           set -eu
@@ -122,18 +149,40 @@ jobs:
         run: |
           set -eu
           out=$(cat "$RUNNER_TEMP/karte.path")
-          # Release-Tag in VERSION.txt: die App vergleicht ihn beim Tunnel-Aufbau mit dem neuesten
-          # sd-Release und fragt nach einem Update (UpdateCheck/UpdateLogic). Erste Zeile bleibt Freitext.
-          sed -i '/^Release:/d' "$out/VERSION.txt"
-          printf 'Release: %s\n' "${{ github.event.inputs.tag }}" >> "$out/VERSION.txt"
+          # AA-Standardvariante wie boot.sh: hoechster Schalter AA_RC<n> mit passendem mods/bin/aa/AndroidAuto.RC<n>-*
+          aa=""; best=0
+          for sw in "$out"/mods/config/schalter/AA_RC*; do
+            [ -f "$sw" ] || continue
+            n=${sw##*/AA_RC}
+            case "$n" in ""|*[!0-9]*) continue ;; esac
+            [ "$n" -gt "$best" ] || continue
+            for f in "$out"/mods/bin/aa/AndroidAuto.RC$n-*; do
+              [ -f "$f" ] && { best=$n; aa=${f##*/AndroidAuto.}; break; }
+            done
+          done
+          [ -n "$aa" ] || aa=OEM
+          echo "AA_VAR=$aa" >> "$GITHUB_ENV"
+          # VERSION.txt: Zeile 1 = Kartenstand fuer Menschen (App/GEM), danach feste Felder.
+          # "Release:" vergleicht die App mit dem neuesten sd-Release (UpdateCheck/UpdateLogic),
+          # "Paket:" und "AA-Variante:" lesen boot.sh, GEM-Status und App.
+          src="$out/VERSION.txt"
+          {
+            echo "Paketstand $PAKET vom $DATUM_DE (Kanal $KANAL), AA-Standardvariante $aa"
+            echo "Paket: $PAKET"
+            echo "AA-Variante: $aa"
+            echo "Release: $TAG"
+            sed '/^Paket:/d;/^AA-Variante:/d;/^Release:/d;/^Paketstand /d' "$src"
+          } > "$RUNNER_TEMP/VERSION.txt"
+          mv "$RUNNER_TEMP/VERSION.txt" "$src"
+          cat "$src"
           cd "$out" && find . -type f ! -name SHA256SUMS.txt -exec sha256sum {} + > SHA256SUMS.txt
-          zipname="$RUNNER_TEMP/mib2-sd-${{ github.event.inputs.tag }}.zip"
+          zipname="$RUNNER_TEMP/mib2-sd-$TAG.zip"
           cd "$out" && zip -qr "$zipname" .
-          printf 'Kanal: %s\n\nSD-Paket aus Repo-Quellen, gebaut von GitHub Actions.\nZIP-SHA-256: %s\n' "${{ github.event.inputs.kanal }}" "$(sha256sum "$zipname" | cut -c1-64)" > "$RUNNER_TEMP/BODY.md"
+          printf 'Kanal: %s\nPaket: %s\nAA-Variante: %s\n\nSD-Paket aus Repo-Quellen, gebaut von GitHub Actions.\nZIP-SHA-256: %s\n' "$KANAL" "$PAKET" "$aa" "$(sha256sum "$zipname" | cut -c1-64)" > "$RUNNER_TEMP/BODY.md"
           echo "$zipname" > "$RUNNER_TEMP/zip.path"
       - name: Release anlegen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          gh release create "${{ github.event.inputs.tag }}" --target "$GITHUB_SHA" --title "${{ github.event.inputs.tag }}" --notes-file "$RUNNER_TEMP/BODY.md" "$(cat "$RUNNER_TEMP/zip.path")"
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$PAKET ($DATUM_DE, $KANAL, AA $AA_VAR)" --notes-file "$RUNNER_TEMP/BODY.md" "$(cat "$RUNNER_TEMP/zip.path")"

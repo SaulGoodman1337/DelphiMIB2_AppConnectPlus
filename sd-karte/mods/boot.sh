@@ -152,7 +152,17 @@ if [ "$(fsize $M/log/boot.log)" -gt 262144 ] 2>/dev/null; then
     mv -f $M/log/boot.log $M/log/boot.old.log
 fi
 
-log "===== boot.sh start (SD=$SD) ====="
+# Paketstand (SD-<n>, aus VERSION.txt, von build-sd.yml geschrieben) ist etwas anderes als die
+# AA-Binaervariante (RC<n>-AA..). Beides wird getrennt und beschriftet protokolliert.
+PAKET=$(awk -F': *' '/^Paket:/ { print $2; exit }' < $SD/VERSION.txt 2>/dev/null)
+if [ -z "$PAKET" ]; then
+    # Karten vor dem Schema SD-<n>: Paketnummer aus dem alten Tag sd-...-rc<n>-<datum>
+    PAKET=$(awk -F': *' '/^Release:/ { t = $2; n = ""
+        if (match(t, /-rc[0-9]+-/)) n = substr(t, RSTART + 3, RLENGTH - 4)
+        if (n != "") print "SD-" n " (alter Tag " t ")"; else print "Release " t; exit }' < $SD/VERSION.txt 2>/dev/null)
+fi
+[ -n "$PAKET" ] || PAKET="unbekannt (VERSION.txt ohne Paket-Zeile)"
+log "===== boot.sh start (SD=$SD, Paketstand: $PAKET) ====="
 # Schleifenschutz Auto-Neustart: kam dieser Start durch reboot.sh, in diesem Start keinen weiteren
 if [ -f $M/log/reboot.pending ]; then
     NO_AUTO_REBOOT=1
@@ -168,6 +178,7 @@ if [ "$SYSTEM_RUNMODE" = "swdl" ]; then
 fi
 
 mkdir -p $RUN || { log "FEHLER: $RUN nicht anlegbar"; exit 1; }
+echo "$PAKET" > $RUN/paket 2>/dev/null   # fuer GEM-Status (menu.sh) und App (ram/paket)
 
 log "Prozesse vorher: AndroidAuto=[$(pids_of AndroidAuto)] AndroidAutoServices=[$(pids_of AndroidAutoServices)] CarPlay=[$(pids_of CarPlay)]"
 log "/extbin/apps/bin/AndroidAuto: $(fsize /extbin/apps/bin/AndroidAuto) Bytes"
@@ -215,7 +226,7 @@ if [ -f $XSW/ENABLE_AA ]; then
     fi
     if [ -f /extbin/apps/bin/AndroidAuto.oem ] && [ -f $RUN/AndroidAuto.variant ]; then
         # Einmaliger Starter installiert: er hat AA schon beim ersten Start von der SD geladen.
-        log "AA: Starter aktiv, laufende Variante: $(cat $RUN/AndroidAuto.variant)"
+        log "AA: Starter aktiv, laufende AA-Variante: $(cat $RUN/AndroidAuto.variant) (Paketstand: $PAKET)"
         for p in $(pids_of AndroidAuto); do
             log "AA: geladenes Programm: $(pidin -p $p mem 2>/dev/null | awk 'tolower($0) ~ /androidauto/ {print; exit}')"
         done
@@ -241,7 +252,7 @@ if [ -f $XSW/ENABLE_AA ]; then
              # (er nimmt die RAM-Kopie und setzt LD_LIBRARY_PATH fuer AA_PROTO)
              [ -f /extbin/apps/bin/AndroidAuto.oem ] && grep -q "SD-Overlay Starter" /extbin/apps/bin/AndroidAuto 2>/dev/null && LT=/extbin/apps/bin/AndroidAuto
              ln -sP $LT /proc/boot/AndroidAuto; then
-            log "AA: Link gesetzt, Variante $VAR"
+            log "AA: Link gesetzt, AA-Variante $VAR (Paketstand: $PAKET)"
             log "AA: $(ls -l /proc/boot/AndroidAuto 2>&1)"
             log "AA: which AndroidAuto -> $(which AndroidAuto 2>&1)"
             OLD=$(pids_of AndroidAuto)
@@ -614,7 +625,7 @@ fi
 first() { awk -v n="$1" 'NR<=n'; }
 last()  { awk -v n="$1" '{a[NR%n]=$0} END{s=NR-n+1; if(s<1)s=1; for(i=s;i<=NR;i++) print a[i%n]}'; }
 diag() {
-    log "Nachkontrolle ($1): AndroidAuto=[$(pids_of AndroidAuto)] CarPlay=[$(pids_of CarPlay)] Variante=$(cat $RUN/AndroidAuto.variant 2>/dev/null || echo "$VAR (Link)")"
+    log "Nachkontrolle ($1): Paketstand=$PAKET AA-Variante=$(cat $RUN/AndroidAuto.variant 2>/dev/null || echo "$VAR (Link)") AndroidAuto=[$(pids_of AndroidAuto)] CarPlay=[$(pids_of CarPlay)]"
     pidin ar 2>/dev/null | grep -iE "androidauto|carplay|dropbear"
     log "pidin -p AndroidAuto arg:"; pidin -p AndroidAuto arg 2>&1
     log "pidin -p AndroidAuto mem:"; pidin -p AndroidAuto mem 2>&1 | first 20

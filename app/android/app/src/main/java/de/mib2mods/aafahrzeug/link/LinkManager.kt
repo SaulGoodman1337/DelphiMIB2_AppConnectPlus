@@ -10,6 +10,7 @@ import de.mib2mods.aafahrzeug.data.DataHub
 import de.mib2mods.aafahrzeug.data.RadioValues
 import de.mib2mods.aafahrzeug.flash.FlashState
 import de.mib2mods.aafahrzeug.update.UpdateCheck
+import de.mib2mods.aafahrzeug.update.UpdateLogic
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -146,7 +147,9 @@ object LinkManager {
             val f = d.files()
             val info = f.info()
             val verTxt = try { f.readText(RadioPaths.VERSION) } catch (e: FileNotFoundException) { null }
-            val ver = verTxt?.trim()?.lineSequence()?.firstOrNull() ?: "keine VERSION.txt"
+            // Paketstand (SD-n) und AA-Variante getrennt anzeigen; laufende Variante aus dem RAM des Radios
+            val running = try { f.readText("ram/AndroidAuto.variant") } catch (e: Exception) { null }
+            val ver = UpdateLogic.cardLabel(verTxt, running)
             RadioPaths.layoutV2 = try { f.exists(RadioPaths.PROBE_V2) } catch (e: Exception) { true }
             infoRead = true
             _state.update { it.copy(radio = info, card = ver) }

@@ -960,9 +960,13 @@ do_status() {
     echo "Karte:      ${SD:-nicht gefunden}"
     [ -n "$SD" ] || return 0
     P=$(pids_of AndroidAuto); P=${P% }
-    echo "Variante:   $(ram_variant)   (AA-PID ${P:-keine})"
+    # Paketstand (SD-<n>) und AA-Binaervariante (RC<n>-AA..) sind zwei getrennte Zaehlungen
+    PK=$(cat $RUN/paket 2>/dev/null)
+    [ -n "$PK" ] || PK=$(awk -F': *' '/^Paket:/ { print $2; exit }' < $SD/VERSION.txt 2>/dev/null)
+    echo "Paketstand: ${PK:-unbekannt}"
+    echo "AA-Variante: $(ram_variant)   (laeuft, AA-PID ${P:-keine})"
     [ -f $MD/pending ] && echo ">> Aenderungen ausstehend: 'Aenderungen anwenden' waehlen (AA-Neustart)."
-    echo "Karte waehlt beim Start: $(card_variant)"
+    echo "AA-Variante beim naechsten Start: $(card_variant)"
     starter_on && echo "Starter:    installiert ($(grep -o 'STARTER_VERSION=[0-9]*' $BIN/AndroidAuto 2>/dev/null))" || echo "Starter:    nicht installiert (Link-Modus)"
     echo "Protokoll:  $(cat $RUN/proto 2>/dev/null || echo 'OEM 1.3')"
     S=""; for n in DUMPER WATCH DIAG BT_PERSIST AUTO_REBOOT ENABLE_SSH HIDE_STATUS HMI_LAT AA_NO_RESTART AA_FORCE_RESTART INSTALL_HMI_EXT UNINSTALL_HMI_EXT INSTALL_STARTER AA_PROTO; do sw_on $n && S="$S $n"; done
