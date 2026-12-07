@@ -88,6 +88,7 @@ class VzeAutoService : Service() {
                 stopSelf()
                 return
             }
+            ensureLimit(this@VzeAutoService, "Wachhund")
             getSystemService(NotificationManager::class.java).notify(2, note("Limit $lim · $st"))
             // ohne Kamera-Verbindung lange Zeit -> beenden (Auto steht aus)
             if (st.startsWith("Kamera wartet")) {
@@ -141,8 +142,21 @@ class VzeAutoService : Service() {
             }
         }
 
+        /**
+         * Fahrt 07.12.: nach kurzem Stopp (Zuendung aus/an) lief der MX+-Teil wieder, das Tempolimit aber erst nach
+         * "Jetzt starten". Das Tempolimit gehoert diesem Dienst; war es durch ein spaetes Stopp einer alten Sitzung
+         * (stopService noch nicht fertig, running=true) weg, startete der neue Start es nicht. Jetzt prueft der Dienst es
+         * bei jedem Start-Ereignis und alle 5 s und startet es nach. Nicht bei der eigenen Ruhe-Abschaltung (15 min).
+         */
+        fun ensureLimit(c: Context, why: String) {
+            if (!Prefs.limitOn) Prefs.limitOn = true
+            if (LimitService.isRunning() || LimitService.status.startsWith("aus (15 min")) return
+            AppLog.log("VZE auto: Tempolimit lief nicht ($why), starte es neu")
+            LimitService.start(c)
+        }
+
         fun start(c: Context, why: String, force: Boolean = false) {
-            if (running) return
+            if (running) { ensureLimit(c, why); return }
             if (!CarGate.allowStart(Prefs.vzeCarGate, force, de.mib2mods.aafahrzeug.link.LinkManager.aaConnected,
                     Prefs.sp.getBoolean(KEY_CAR_BT, false))) {
                 AppLog.log("VZE auto: kein Start ($why) - Auto nicht wach (Radio-Bluetooth/Android Auto fehlt), kein MX+-Suchen")

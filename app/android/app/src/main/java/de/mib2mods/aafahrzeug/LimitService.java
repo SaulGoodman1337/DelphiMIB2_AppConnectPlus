@@ -74,6 +74,11 @@ public final class LimitService extends Service implements LocationListener {
     public static volatile String current; // "80", "frei" or null
     private static volatile boolean running;
 
+    /** Laeuft der Dienst gerade (fuer den Wachhund in VzeAutoService). */
+    public static boolean isRunning() {
+        return running;
+    }
+
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService net = Executors.newSingleThreadExecutor();
     private final ExecutorService net2 = Executors.newSingleThreadExecutor();   // HERE requests, independent of OSM tile loads
