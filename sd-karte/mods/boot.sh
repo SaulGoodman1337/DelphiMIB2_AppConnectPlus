@@ -49,6 +49,8 @@
 #   (ohne Schalter)   RC45: mods/log/logio.log Schreibzeiten der Karte (aa.cfg logbuf=1),
 #                     mods/log/cpupin.log Kern-Aufteilung (aa.cfg cpu=, mods/bin/cpupin/cpupin.sh)
 #   WLAN_DIREKT       WLAN-Direktverbindung zur App: aaappd v3 auf dem WLAN-Stack (mods/bin/wlan/wlan.sh --boot), Log mods/log/wlan.log
+#   WLAN_AUTO         Radio verbindet sich mit dem Local-Only-Hotspot der App (Zugangsdaten ueber den Tunnel,
+#                     HMI-Komponente aawlan, DSIWLAN wie das VW-WLAN-Menue), Log mods/log/wlanap.log
 #   THERM_LOG         Thermik-Logger (mods/bin/therm, nur lesend): Chiptemperatur je Minute, Drossel-Ereignisse -> mods/log/therm.log
 #   HKP_HILFE         mit THERM_LOG: einmal 'HKPCmd help' (Shell-Befehlsliste des HKP, nur lesend) -> mods/log/hkp.log
 #   NET_TEST          Durchsatz-Messung: OEM-iperf als Server auf dem WLAN/BT-Stack, Port 5001 (mods/bin/nettest), Log mods/log/nettest.log

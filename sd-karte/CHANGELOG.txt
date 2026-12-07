@@ -9,6 +9,19 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-07 16:30  WLAN-Aushandlung ueber den Tunnel (Test, Schalter WLAN_AUTO an)
+  - AppConnect+ (ab 1.0.42) startet beim Verbinden mit dem Auto einen Local-Only-Hotspot (zufaellige SSID und
+    Passwort, kein Root) und schickt die Zugangsdaten als "wlanap=<id> <enc> <ssid hex> <passwort hex>" durch den
+    Tunnel (Hook mib2link mit MITM oder plain_link). link.c (RC43+) legt sie unveraendert in
+    /ramdisk/sdmods/aalink/wlanap.txt ab, kein neues RC noetig.
+  - Neue HMI-Komponente aawlan: liest den Auftrag und ruft DSIWLAN.requestConnectNetwork(ssid, "", passwort, 7)
+    ueber DSIProxy (Target 7800 = VW-WLAN-Zustandsmaschine), derselbe Aufruf wie "Netzwerk manuell hinzufuegen"
+    im VW-Menue. Altes App-Hotspot-Netz wird aus den bekannten Netzen geloescht. Rolle Hotspot -> Client nur
+    mit role=1 (mods/config/aawlan.cfg). Log mods/log/wlanap.log (Passwort nur als Laenge).
+  - wlan.sh: nach erfolgreicher Verbindung (wlan.kick) sofort aaappd/Firewall pruefen statt nach 30 s.
+  - GEM: AA Schalter -> AA Bluetooth / WLAN -> "WLAN automatisch mit App-Hotspot verbinden".
+  - Keine AP-geschuetzte Datei beruehrt (nur DSI-Aufrufe, /ramdisk, Karte).
+
 2026-12-07 09:10  Paketstand und AA-Variante getrennt, flash.log repariert
   - Neues Versionsschema: Paketstand SD-<n> (Release-Tag sd-<n>-<datum>, z. B. SD-64) ist getrennt von der
     AA-Variante RC<n>-AA.. (z. B. RC58-AA7C). Paket rc63 hiess noch gesamttest-rc63 und zeigte im Radio nur

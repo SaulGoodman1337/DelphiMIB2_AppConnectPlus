@@ -12,10 +12,10 @@ import org.osgi.framework.BundleContext;
  * implement Runnable: aamedia.Component (title/cover), aanav.Component (nav),
  * aacar.Component (vehicle values logger and MFA page), aakeys.Component
  * (key logger and remapping), aareboot.Component (reboot on request file), aaapp.Component (vehicle app files),
- * aaradio.Component (VW tuner bridge for the AA radio channel).
+ * aaradio.Component (VW tuner bridge for the AA radio channel), aawlan.Component (WLAN credentials from the app -> DSIWLAN connect).
  */
 public final class Activator implements BundleActivator, Runnable {
-    private static final String[] COMPONENTS = { "aamedia.Component", "aanav.Component", "aacar.Component", "aakeys.Component", "aareboot.Component", "aaapp.Component", "aaradio.Component" };
+    private static final String[] COMPONENTS = { "aamedia.Component", "aanav.Component", "aacar.Component", "aakeys.Component", "aareboot.Component", "aaapp.Component", "aaradio.Component", "aawlan.Component" };
 
     public void start(BundleContext context) {
         try {

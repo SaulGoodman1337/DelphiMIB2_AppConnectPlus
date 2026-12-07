@@ -19,6 +19,9 @@
 # Regel fuer Port 7313 (HTTP) und 7315 (Direktverbindung), pfctl -R, nur RAM.
 # PhoneServer laedt pf bei jedem WLAN-Wechsel neu: Regeln alle 30 s pruefen.
 # Log: <Karte>/mods/log/wlan.log
+# Ab 07.12.2026 (WLAN_AUTO): die HMI-Komponente aawlan verbindet das Radio mit dem
+# Local-Only-Hotspot der App (Zugangsdaten ueber den Tunnel) und legt danach
+# /ramdisk/sdmods/aaapp/wlan.kick an; die Schleife prueft dann sofort statt nach 30 s.
 
 case "$0" in */*) D=${0%/*} ;; *) D=. ;; esac
 case "$D" in /*) ;; *) D=$(pwd)/$D ;; esac
@@ -116,7 +119,11 @@ case "$1" in
                 log "warte auf WLAN-Stack $WSTACK"
             fi
             i=$((i+1))
-            sleep 30
+            # 30 s warten, aber sofort weiter, wenn die HMI-Komponente aawlan (WLAN_AUTO) gerade
+            # ein Netz verbunden hat (wlan.kick): dann gleich aaappd/Firewall pruefen.
+            k=0
+            while [ $k -lt 15 ] && [ ! -f $RUN/wlan.kick ]; do sleep 2; k=$((k+1)); done
+            [ -f $RUN/wlan.kick ] && { rm -f $RUN/wlan.kick; log "aawlan: neues WLAN verbunden, pruefe sofort"; }
         done
         ;;
     *) echo "wlan.sh start|stop|status|--boot" ;;

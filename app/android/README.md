@@ -384,3 +384,17 @@ Beim Oeffnen der App oder Umlegen des Schalters ohne wachem Auto passiert nichts
 2 min ohne Signal beendet den Dienst. Grund fuer diese Signale: sie brauchen keine Hardware und keinen
 Verbindungsversuch zum MX+ (der Versuch selbst kostet den Akku); Radio und Android Auto laufen nur bei wachem Auto.
 Grenze: Bleibt das Radio nach dem Abschalten kurz verbunden, endet der Dienst erst 2 min nach dessen Trennung.
+
+## WLAN automatisch aushandeln (WlanAuto, ab 1.0.42)
+
+`link/WlanAuto.kt`: Solange Android Auto verbunden ist und WLAN direkt noch nicht steht, startet die App per
+`WifiManager.startLocalOnlyHotspot()` einen eigenen Hotspot (zufällige SSID und Passwort, kein Root, kein
+Tethering-Recht; Berechtigung `NEARBY_WIFI_DEVICES` ab Android 13, `CHANGE_WIFI_STATE`) und schickt die
+Zugangsdaten alle 20 s (bis das Radio direkt erreichbar ist) durch den Tunnel:
+`wlanap=<id> <enc> <ssid hex> <passwort hex>`. Radio: `link.c` (RC43+) legt das in
+`/ramdisk/sdmods/aalink/wlanap.txt` ab, die HMI-Komponente `aawlan` ruft `DSIWLAN.requestConnectNetwork`
+wie das VW-WLAN-Menü (Karte: Schalter `WLAN_AUTO`, Log `mods/log/wlanap.log`, Status `ram/aaapp/wlanap.txt`).
+Danach findet `RadioFinder` das Radio im Hotspot-Netz. Das debug.log zeigt Hotspot-Start/-Fehler, SSID,
+Sicherheitstyp, Band laut `SoftApConfiguration` (Passwort ausgeblendet), Hotspot-Schnittstelle und die
+Rückmeldung des Radios. Schalter in Werkzeuge > Verbindung „WLAN automatisch aushandeln“ (Standard an).
+Befund und Prüfplan: RE-Repo `docs/android-auto/wlan-aushandlung-tunnel.md`.

@@ -400,6 +400,7 @@ private fun LinkSection() {
         KeyValue("WLAN direkt", st.direct.ifEmpty { "-" })
         val dl = de.mib2mods.aafahrzeug.link.DongleLink.get(androidx.compose.ui.platform.LocalContext.current)
         KeyValue("Radio-Suche", dl.finderStatus() + (if (dl.finderInfo.isNotEmpty()) "; " + dl.finderInfo else ""))
+        KeyValue("WLAN automatisch", de.mib2mods.aafahrzeug.link.WlanAuto.status)
         KeyValue("Dongle", st.dongle)
         KeyValue("Hook", st.hook.ifEmpty { "-" })
         KeyValue("Radio", st.radio.ifEmpty { "-" })
@@ -417,6 +418,12 @@ private fun LinkSection() {
             Text("WLAN direkt zum Radio (Handy-Hotspot oder Dongle-WLAN, ohne MITM; sonst Tunnel)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Switch(direct, { direct = it; Prefs.wlanDirect = it; LinkManager.retryDirect() })
         }
+        var auto by remember { mutableStateOf(Prefs.wlanAuto) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("WLAN automatisch aushandeln (App-Hotspot, Zugangsdaten über den Tunnel ans Radio)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Switch(auto, { auto = it; Prefs.wlanAuto = it; LinkManager.retryDirect() })
+        }
+        Hint("Ab 1.0.42: Bei AA-Verbindung startet die App einen eigenen Hotspot (zufälliger Name und Passwort) und schickt die Zugangsdaten einmal über den Tunnel (MITM-Hook oder plain_link). Das Radio verbindet sich damit (Karte: Schalter WLAN_AUTO, Log mods/log/wlanap.log), danach läuft alles über WLAN direkt.")
         Hint("Die App findet das Radio ohne Tunnel: Beacon des Radios (UDP 7314), zuletzt bekannte Adresse, sonst Suche nach Port 7315 im Hotspot-Netz (höchstens 1× pro Minute). Mit MITM kommt zusätzlich die Adresse aus wlan.txt über den Tunnel. Karte: Schalter WLAN_DIREKT (aaappd 3). Fällt das WLAN aus, nimmt die App den Tunnel, falls vorhanden, und versucht es alle 5 s erneut.")
         Hint("Radio-WLAN kann nur 2,4 GHz. Empfohlen: Radio mit dem Handy-Hotspot verbinden (fester Name/Passwort, „Kompatibilität erweitern“ an, automatisches Abschalten aus). Apps dürfen den Hotspot nicht selbst einschalten, der Knopf öffnet die Einstellung.")
         val ctx = androidx.compose.ui.platform.LocalContext.current

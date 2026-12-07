@@ -501,6 +501,9 @@ do_switch() {
         [ -f $XBIN/wlan/wlan.sh ] || { say "FEHLER: mods/bin/wlan fehlt auf der Karte"; return 1; }
         sw_set WLAN_DIREKT $W
         say "WLAN-Direktverbindung zur App (WLAN_DIREKT): $W. Wirkt ab dem naechsten Radiostart (mods/log/wlan.log)." ;;
+    WLAN_AUTO)
+        sw_set WLAN_AUTO $W
+        say "WLAN automatisch mit dem App-Hotspot verbinden (WLAN_AUTO): $W. Wirkt nach spaetestens 10 s (HMI-Komponente aawlan, mods/log/wlanap.log)." ;;
     NET_TEST)
         [ -f $XBIN/nettest/nettest.sh ] || { say "FEHLER: mods/bin/nettest fehlt auf der Karte"; return 1; }
         sw_set NET_TEST $W
@@ -1283,6 +1286,7 @@ do_gen() {
         if [ -f $XBIN/btpers/btpers.sh ] || [ -f $XBIN/wlanign/wlanign.sh ] || [ -f $XBIN/btaudio/btaudio.sh ] || [ -f $XBIN/wlan/wlan.sh ] || [ -f $XBIN/nettest/nettest.sh ]; then
             scr "AA Bluetooth / WLAN" "AA Schalter"
             [ -f $XBIN/wlan/wlan.sh ] && tog WLAN_DIREKT "WLAN-Direktverbindung zur App (aaappd 3, wlan.log, Neustart)"
+            [ -f $XBIN/wlan/wlan.sh ] && tog WLAN_AUTO "WLAN automatisch mit App-Hotspot verbinden (aawlan, wlanap.log)"
             [ -f $XBIN/nettest/nettest.sh ] && tog NET_TEST "Durchsatz-Messung (iperf-Server, nettest.log)"
             [ -f $XBIN/nettest/nettest.sh ] && item "   Durchsatz-Messung: Zustand/Adresse anzeigen" "nettest status"
             [ -f $XBIN/btpers/btpers.sh ] && item "Bluetooth-Kopplung jetzt sichern" "btflush"
