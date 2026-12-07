@@ -62,6 +62,14 @@ object Prefs {
         get() = sp.getString("last_radio", "") ?: ""
         set(v) = sp.edit().putString("last_radio", v).apply()
 
+    /**
+     * WLAN automatisch aushandeln (ab 1.0.42): App startet einen Local-Only-Hotspot und schickt
+     * SSID/Passwort durch den Tunnel ans Radio (WlanAuto). Standard an.
+     */
+    var wlanAuto: Boolean
+        get() = sp.getBoolean("wlan_auto", true)
+        set(v) = sp.edit().putBoolean("wlan_auto", v).apply()
+
     var wlanDirect: Boolean
         get() = sp.getBoolean("wlan_direct", true)
         set(v) = sp.edit().putBoolean("wlan_direct", v).apply()

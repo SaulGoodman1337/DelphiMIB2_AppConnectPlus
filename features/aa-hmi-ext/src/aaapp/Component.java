@@ -136,7 +136,7 @@ public final class Component implements Runnable {
     }
 
     /** key=0/1 in a cfg text (comments with #). */
-    static boolean flag(String cfg, String key, boolean def) {
+    public static boolean flag(String cfg, String key, boolean def) {
         if (cfg == null) return def;
         int p = 0;
         while (p < cfg.length()) {
@@ -230,7 +230,7 @@ public final class Component implements Runnable {
     }
 
     /** All arguments of a call (Bluetooth responses carry the result code at the end). */
-    static String describeAll(Object[] a) {
+    public static String describeAll(Object[] a) {
         if (a == null) return "";
         StringBuffer s = new StringBuffer();
         for (int k = 0; k < a.length; k++) {

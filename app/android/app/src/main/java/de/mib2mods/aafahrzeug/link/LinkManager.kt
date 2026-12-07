@@ -105,6 +105,7 @@ object LinkManager {
             infoRead = false
             UpdateCheck.resetSd()
             if (::app.isInitialized) DongleLink.get(app).dropDirect("Android Auto getrennt")
+            WlanAuto.stop("Android Auto getrennt")
             _state.update { it.copy(tunnel = false, searching = false, status = "Warte auf Android Auto") }
         }
     }
@@ -192,6 +193,8 @@ object LinkManager {
                 // Beacon/letzte Adresse kosten nichts, der Netzscan begrenzt sich selbst auf 1x/60 s.
                 // Ist der Direktweg offen, laeuft die Statusfrage "?" direkt zum Radio.
                 if (tick % 5 == 0) {
+                    // ab 1.0.42: App-Hotspot starten und Zugangsdaten durch den Tunnel ans Radio (WlanAuto)
+                    try { WlanAuto.tick(app, DongleLink.get(app)) } catch (e: Exception) { AppLog.log("WLAN auto: ${e.javaClass.simpleName} ${e.message}") }
                     if (!DongleLink.get(app).isDirect()) tryDirect()
                     probeOnce()
                 }

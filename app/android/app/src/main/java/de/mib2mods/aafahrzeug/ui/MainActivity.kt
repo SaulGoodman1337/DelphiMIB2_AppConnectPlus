@@ -101,6 +101,7 @@ class MainActivity : ComponentActivity() {
         }
         need(Manifest.permission.ACCESS_FINE_LOCATION)
         if (Build.VERSION.SDK_INT >= 33) need(Manifest.permission.POST_NOTIFICATIONS)
+        if (Build.VERSION.SDK_INT >= 33) need(Manifest.permission.NEARBY_WIFI_DEVICES)   // WlanAuto: Local-Only-Hotspot
         if (Build.VERSION.SDK_INT >= 31) need(Manifest.permission.BLUETOOTH_CONNECT)
         if (want.isNotEmpty()) requestPermissions(want.toTypedArray(), 1)
     }
