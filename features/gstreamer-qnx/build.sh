@@ -14,8 +14,8 @@ JOBS=$(nproc)
 HOST=arm-unknown-nto-qnx6.5.0eabi
 export CC=ntoarmv7-gcc CXX=ntoarmv7-g++ AR=ntoarmv7-ar RANLIB=ntoarmv7-ranlib STRIP=ntoarmv7-strip NM=ntoarmv7-nm LD=ntoarmv7-ld
 # Immer -marm: Thumb-Code fuehrt auf dem Radio zu SIGILL (Befund 30.11.2026).
-export CFLAGS="-marm -O2 -fPIC -D_QNX_SOURCE -I$PREFIX/include"
-export CXXFLAGS="$CFLAGS"
+export CFLAGS="-marm -O2 -fPIC -D_QNX_SOURCE -include $HERE/stub/qnx_null.h -I$PREFIX/include"
+export CXXFLAGS="-marm -O2 -fPIC -D_QNX_SOURCE -I$PREFIX/include"
 export CPPFLAGS="-D_QNX_SOURCE -I$PREFIX/include"
 export LDFLAGS="-L$PREFIX/lib"
 export PKG_CONFIG_LIBDIR=$PREFIX/lib/pkgconfig PKG_CONFIG_PATH= PKG_CONFIG="pkg-config --static"
