@@ -125,6 +125,8 @@ make install >/dev/null
 
 step "gst-plugins-bad $V_GST (nur videoparsers)"
 cd "$SRC/gst-plugins-bad-$V_GST"; apply_patches gst-plugins-bad
+# Bug in 1.16 autotools: mit --disable-external werden die Conditionals USE_WPE/USE_CAIRO nie definiert -> vorbelegen (aus).
+USE_WPE_TRUE='#' USE_WPE_FALSE='' USE_CAIRO_TRUE='#' USE_CAIRO_FALSE='' \
 LIBS="-lintl -liconv -lsocket" ./configure $GSTCOMMON --disable-external --disable-orc --disable-gl --disable-wayland \
 	--disable-x11 --disable-vulkan --with-plugins=videoparsers || fail_log
 for d in gst-libs/gst/codecparsers gst/videoparsers pkgconfig; do
