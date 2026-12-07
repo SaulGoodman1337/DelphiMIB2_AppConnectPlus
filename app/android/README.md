@@ -360,6 +360,22 @@ fehlen die Regeln für 7313/7315. Ursache: `wlan.sh` suchte pfctl nur in festen 
 im PATH (ssh-fw.sh nutzt `command -v pfctl`), und brach dann still ab. Behoben in wlan.sh
 (PATH zuerst, Fehler im Log, Regel nach dem Laden geprüft); braucht ein neues Karten-ZIP.
 
+### 11. Radio ohne Tunnel finden (nach 1.0.40, Daniel 07.12.2026: „Alternative ohne Patch an aa-proxy“)
+
+Bis 1.0.40 kam die Radio-Adresse für WLAN direkt nur aus `wlan.txt` über den Tunnel, und der Tunnel braucht
+`mitm=true` am Dongle. Ohne MITM startete der Direktweg deshalb nie. Jetzt (`RadioFinder.java`,
+`DongleLink.tryDirect()`, `LinkManager.run()`):
+
+- Kandidaten: UDP-Beacon des Radios (aaappd sendet `AAAPP 1 7313` seit v2 alle 2 s an 255.255.255.255:7314,
+  ab dem nächsten SD-Bau zusätzlich an die gerichtete Broadcast-Adresse und mit `r=<rport>`), zuletzt erfolgreiche
+  Adresse, `wlan.txt` über den Tunnel (nur wenn er läuft), Netzscan Port 7315 in allen lokalen /24-Netzen
+  (32 parallel, 400 ms, höchstens 1× pro 60 s). Jeder Treffer muss mit `aaappd 3` antworten.
+- Der Versuch läuft alle 5 s vor der Statusfrage, ohne Tunnel-Bedingung. Mit offenem Direktweg geht alles direkt.
+- `MulticastLock` (Recht `CHANGE_WIFI_MULTICAST_STATE`) nur bei verbundenem AA, für Broadcasts im Dongle-WLAN.
+- Hosttest: `RadioFinderTest` (Parser, Listener, echter aaappd-Beacon, Scan + Ping gegen aaappd).
+- Voraussetzung: Radio im Handy-Hotspot (2,4 GHz, „Kompatibilität erweitern“) oder im Dongle-WLAN auf 2,4 GHz;
+  Schalter `WLAN_DIREKT` auf der Karte. Bewertung aller Alternativen: `reverse-engineering/docs/android-auto/app-radio-ohne-mitm.md`.
+
 ## VZE automatisch nur bei wachem Auto (CarGate)
 
 `VzeAutoService` startet und laeuft nur, solange das Auto wach ist: Auto-Radio per Bluetooth verbunden (nur bei

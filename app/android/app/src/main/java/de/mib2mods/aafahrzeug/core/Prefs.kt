@@ -57,6 +57,11 @@ object Prefs {
      * WLAN-Direktverbindung zum Radio (aaappd v3), wenn das Radio im aa-proxy-WLAN
      * ist. Standard an; ohne erreichbares Radio-WLAN bleibt alles beim Tunnel.
      */
+    /** Zuletzt per WLAN direkt erreichte Radio-Adresse (ab 1.0.41, Fund ohne Tunnel). */
+    var lastRadio: String
+        get() = sp.getString("last_radio", "") ?: ""
+        set(v) = sp.edit().putString("last_radio", v).apply()
+
     var wlanDirect: Boolean
         get() = sp.getBoolean("wlan_direct", true)
         set(v) = sp.edit().putBoolean("wlan_direct", v).apply()

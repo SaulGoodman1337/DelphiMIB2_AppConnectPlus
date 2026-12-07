@@ -136,7 +136,7 @@ private fun Hero(aa: Boolean, tunnel: Boolean, searching: Boolean, status: Strin
                 }
                 AnimatedVisibility(aa && !tunnel) { Hint(status) }
                 val ctx = LocalContext.current
-                AnimatedVisibility(aa && tunnel && !way.startsWith("WLAN") && de.mib2mods.aafahrzeug.core.Prefs.wlanDirect && direct.isNotEmpty() && direct != "noch nicht versucht") {
+                AnimatedVisibility(aa && !way.startsWith("WLAN") && de.mib2mods.aafahrzeug.core.Prefs.wlanDirect && direct.isNotEmpty() && direct != "noch nicht versucht") {
                     Column {
                         Hint("WLAN direkt nicht aktiv: $direct")
                         TextButton(onClick = { openHotspotSettings(ctx) }) { Text("Hotspot einschalten") }

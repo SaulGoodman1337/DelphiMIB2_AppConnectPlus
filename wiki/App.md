@@ -16,6 +16,7 @@ Ausführliche Beschreibung mit Begründungen und Prüfplan: [`app/android/README
 - **Reverse-Bridge:** Der Dongle verbindet sich selbst zum Handy (TCP 9998), weil Android Auto das Dongle-WLAN exklusiv hält.
 - **WLAN-Direktverbindung:** Hängt das Radio im selben WLAN, spricht die App über TCP 7315 direkt mit `aaappd` (gleiches Dateiprotokoll wie der Tunnel).
 - Hotspot-Alternative: Radio am Handy-Hotspot, App verbindet dann ungebunden.
+- **Ohne MITM (ab der APK nach 1.0.40):** Die App findet das Radio auch ohne Tunnel: UDP-Beacon von `aaappd` (Port 7314), zuletzt bekannte Adresse, sonst Suche nach Port 7315 im Hotspot-Netz (1× pro Minute). Damit laufen Werte, Tempolimit, Logs und Flash über den Handy-Hotspot, aa-proxy bleibt im Passthrough und ungepatcht. Code `RadioFinder.java`, Befund `reverse-engineering/docs/android-auto/app-radio-ohne-mitm.md`.
 
 ### Flash und Updates
 - Flash als Vordergrund-Dienst (`dataSync`) mit WakeLock und Benachrichtigung; läuft beim App-Wechsel weiter. Gemessen etwa 100 KB/s im Tunnel.
