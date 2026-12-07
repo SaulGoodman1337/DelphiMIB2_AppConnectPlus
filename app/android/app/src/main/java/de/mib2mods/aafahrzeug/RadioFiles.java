@@ -444,7 +444,10 @@ public final class RadioFiles {
             sent.putAll(last);
         }
         if (!bad.isEmpty()) throw new IOException("Pruefung fehlgeschlagen, Paket NICHT freigegeben: " + bad);
-        if (!freshCard) write(dir + "READY", new byte[0]);
+        if (!freshCard) {
+            write(dir + "READY", new byte[0]);
+            flashLog("App: Paket " + dir + " hochgeladen und geprueft (" + sent.size() + " Dateien), wird beim naechsten Start eingespielt");
+        }
         lastVerified = sent.size();
         return freshCard ? "Kartenwurzel (Karte war leer)" : dir;
     }
@@ -557,10 +560,29 @@ public final class RadioFiles {
 
     public void requestRollback() throws IOException {
         write("aaflash/ROLLBACK", new byte[0]);
+        flashLog("App: Rueckfall angefordert (gilt beim naechsten Start)");
     }
 
     public void confirm() throws IOException {
+        String t = "?";
+        try { t = readText("aaflash/tries").trim(); } catch (IOException ignored) { }
         remove("aaflash/TRIAL");
         remove("aaflash/tries");
+        flashLog("App: Probelauf bei Start " + t + " bestaetigt, neue Version bleibt");
+    }
+
+    /**
+     * One line appended to mods/log/flash.log (OPENW append mode), so that steps done from the app
+     * show up next to the lines of delphi.sh (07.12.2026: TRIAL vanished without any log line).
+     * Time = phone clock, because the radio clock starts at 07:00 after each boot. Best effort.
+     */
+    public synchronized void flashLog(String line) {
+        String ts = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ROOT).format(new java.util.Date());
+        byte[] d = (ts + " " + line + " (Handyzeit)\n").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        try {
+            session("mods/log/flash.log", path("mods/log/flash.log"), d, 0, true, writeChunk, null, 0, d.length);
+        } catch (IOException ignored) {
+            // log only, never fail the action itself
+        }
     }
 }

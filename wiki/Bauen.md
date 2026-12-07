@@ -5,7 +5,7 @@ Alle Workflows laufen auf `ubuntu-latest`. Gebaut wird nur auf Anweisung (`workf
 | Workflow | Auslöser | Ergebnis |
 |---|---|---|
 | `app-apk.yml` | Push auf `app/android/**` | baut die APK und führt JVM-Tests aus; auf `main` Release `app-v<VERSION>`, sonst Vorab-Release `app-dev`; Log und Status auf Branch `ci/app-build` |
-| `build-sd.yml` | manuell, Eingaben `tag` und `kanal` | setzt MIBHMI.jar aus den Teilen zusammen und prüft den Hash, installiert die QNX-Toolchain (`libc6:i386`, `ntoarmv7-gcc 4.4.2`, immer `-marm`), baut die RC-Kette und btaudio aus Quellen, baut die HMI-Erweiterung, erzeugt ZIP und Prüfsummen und legt das Release an |
+| `build-sd.yml` | manuell, Eingaben `nummer` (leer = nächste freie Paketnummer) und `kanal`; Tag `sd-<n>-<datum>`, Titel `SD-<n> …` | setzt MIBHMI.jar aus den Teilen zusammen und prüft den Hash, installiert die QNX-Toolchain (`libc6:i386`, `ntoarmv7-gcc 4.4.2`, immer `-marm`), baut die RC-Kette und btaudio aus Quellen, baut die HMI-Erweiterung, erzeugt ZIP und Prüfsummen und legt das Release an |
 | `build-blobs.yml` | manuell | baut die AA-Blobs RC45/RC46 neu und gibt ihre Hashes aus (Artefakte, kein Release) |
 | `qnx-probe.yml` | manuell | prüft nur, ob die QNX-Toolchain läuft |
 

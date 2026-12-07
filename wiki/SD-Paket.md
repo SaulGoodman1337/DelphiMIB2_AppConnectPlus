@@ -5,7 +5,7 @@ Quelle: `sd-karte/`. Alles läuft aus RAM oder aus Nicht-AP-Dateien; die AP-gepr
 ### Aufbau auf der Karte
 ```
 delphi.sh              Autostart des Radios (Wurzel, v2 mit App-Flash und Rückfall)
-VERSION.txt            Stand der Karte (die App zeigt ihn an)
+VERSION.txt            Paketstand SD-<n> und AA-Variante (die App zeigt beides an, siehe Releases)
 LIESMICH.txt           Aufbau und Bedienung
 CHANGELOG.txt          alle Änderungen
 mods/boot.sh           Startskript, ruft delphi.sh auf

@@ -7,7 +7,7 @@ Ordner
 ------
   delphi.sh            Autostart des Radios (muss in der Wurzel liegen, v2 mit App-Flash
                        und automatischem Rueckfall). Nicht umbenennen.
-  VERSION.txt          Stand der Karte (zeigt die App an)
+  VERSION.txt          Paketstand SD-<n> und AA-Standardvariante RC<n>-.. (zeigt die App an)
   CHANGELOG.txt        alle Aenderungen
   aaflash/             legt nur die App beim Einspielen an (alte Staende, Rueckfall)
 

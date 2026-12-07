@@ -9,6 +9,18 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-07 09:10  Paketstand und AA-Variante getrennt, flash.log repariert
+  - Neues Versionsschema: Paketstand SD-<n> (Release-Tag sd-<n>-<datum>, z. B. SD-64) ist getrennt von der
+    AA-Variante RC<n>-AA.. (z. B. RC58-AA7C). Paket rc63 hiess noch gesamttest-rc63 und zeigte im Radio nur
+    "laufende Variante: RC58-AA7C". build-sd.yml zaehlt ab der hoechsten alten Nummer weiter (naechstes: SD-64).
+  - VERSION.txt: Zeilen "Paket:", "AA-Variante:", "Release:" (schreibt build-sd.yml).
+  - boot.log: Startzeile "boot.sh start (SD=/sdc1, Paketstand: SD-64)", "laufende AA-Variante: ...
+    (Paketstand: ...)", Nachkontrolle "Paketstand=... AA-Variante=...". Alte Karten: SD-<n> aus dem rc-Tag.
+  - GEM-Status: "Paketstand:", "AA-Variante: ... (laeuft)", "AA-Variante beim naechsten Start:".
+  - delphi.sh v2.1: flash.log bekam bisher keine Zeile ausser "Probelauf erfolgreich". Ursache: der Puffer
+    wurde mit printf geschrieben, printf gibt es auf dem Radio nicht. Jetzt echo in /ramdisk/flash-pending.log
+    und danach an flash.log anhaengen. Neu: Zeile nach boot.sh mit Startnummer, Zeile wenn der Probelauf
+    nach 150 s schon beendet war (App-Bestaetigung), keine falsche Meldung "unvollstaendiger Upload" mehr.
 2026-12-06 01:05  gesamttest (Quellen): HMI-Erweiterung aus Quelltext mit aaradio v3.7
   - aaradio v3.7: Startet Android Auto und nimmt dem VW-Tuner die Quelle weg (Kontext 1 -> 8 innerhalb 10 s
     nach Sitzungsstart), holt aaradio den Tuner sofort zurueck. Aus: Schalter AARADIO_NO_RECLAIM.

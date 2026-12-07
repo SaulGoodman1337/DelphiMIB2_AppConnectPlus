@@ -21,7 +21,7 @@ Ausführliche Beschreibung mit Begründungen und Prüfplan: [`app/android/README
 - Flash als Vordergrund-Dienst (`dataSync`) mit WakeLock und Benachrichtigung; läuft beim App-Wechsel weiter. Gemessen etwa 100 KB/s im Tunnel.
 - Während des Flashs ruhen Statusfrage und Werteabruf, damit die Bandbreite dem Upload gehört.
 - `delphi.sh` v2 auf dem Radio legt das neue Paket an und fällt bei einer Reboot-Schleife auf den alten Stand zurück.
-- Releases-Quelle: `sd-<name>-<datum>` (SD-Paket) und `app-v<version>` (APK). Die App fragt die GitHub-API beim Öffnen der Paketseite und auf Knopfdruck.
+- Releases-Quelle: `sd-<n>-<datum>` (SD-Paket SD-<n>, ältere `sd-<name>-rc<n>-<datum>`) und `app-v<version>` (APK). Die App fragt die GitHub-API beim Öffnen der Paketseite und auf Knopfdruck.
 - **Automatische Update-Prüfung (seit 06.12.2026, ab der nächsten APK):**
   - *App:* Bei jedem Kaltstart fragt die App im Hintergrund den neuesten Tag `app-v…` ab. Ist er neuer als die installierte Version, kommt ein Dialog mit „Jetzt aktualisieren“ (APK laden, Android-Installer), „Später“ (beim nächsten Start wieder fragen) und „Diese Version überspringen“.
   - *SD-Image:* Steht der Tunnel zum Radio zum ersten Mal in einer AA-Sitzung, liest die App `VERSION.txt` der Karte (macht sie ohnehin) und vergleicht die Zeile `Release: <tag>` mit dem neuesten `sd-…`-Release. Den Kanal bestimmt der Schalter „Test“ auf der Paketseite. Bei neuerem Image: Dialog (App offen) oder Benachrichtigung (App im Hintergrund). „Jetzt übertragen“ startet den normalen Flash (Download über Mobilfunk, Upload nach `aaflash/`, Aktivierung beim nächsten Radiostart mit Rückfall).
