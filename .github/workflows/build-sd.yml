@@ -176,7 +176,7 @@ jobs:
           mv "$RUNNER_TEMP/VERSION.txt" "$src"
           cat "$src"
           cd "$out" && find . -type f ! -name SHA256SUMS.txt -exec sha256sum {} + > SHA256SUMS.txt
-          zipname="$RUNNER_TEMP/mib2-sd-$TAG.zip"
+          zipname="$RUNNER_TEMP/mib2-$TAG.zip"   # Tag beginnt schon mit sd-
           cd "$out" && zip -qr "$zipname" .
           printf 'Kanal: %s\nPaket: %s\nAA-Variante: %s\n\nSD-Paket aus Repo-Quellen, gebaut von GitHub Actions.\nZIP-SHA-256: %s\n' "$KANAL" "$PAKET" "$aa" "$(sha256sum "$zipname" | cut -c1-64)" > "$RUNNER_TEMP/BODY.md"
           echo "$zipname" > "$RUNNER_TEMP/zip.path"
