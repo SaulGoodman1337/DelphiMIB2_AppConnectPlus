@@ -1,17 +1,17 @@
 #!/bin/sh
-# Baut die AndroidAuto-Varianten RC57-AA7B und RC58-AA7C komplett aus Quellen:
+# Baut die AndroidAuto-Varianten RC57-AA7B, RC58-AA7C und RC59-AA7D komplett aus Quellen:
 #   AndroidAuto.OEM (build-deps/oem, sha256 797264de...)
 #     -> RC9-Profiler   (rc6 Identitaet + rc7/rc8 Aufrufstellen + rc9-Blob)      sha 91a82a69...
 #     -> RC13-PhoneTrace (rc11-phonetrace)                                       sha c6dfca2f...
 #     -> RC19-ZeroCopy  (rc19-zerocopy)                                          sha 379acb02...
-#     -> RC57-AA7B, RC58-AA7C                                                    sha 20993ee6... / f534672c...
+#     -> RC57-AA7B, RC58-AA7C, RC59-AA7D                                         sha 20993ee6... / f534672c... / 695cebed...
 # Jeder Blob (aa.bin) wird vorher mit build_blob.sh aus aa.c neu gebaut (clang --target=armv7a-none-eabi,
 # ld.lld, llvm-objcopy). Die Builder pruefen BLOB_SHA und den sha256 der Eingabe; jede Abweichung bricht ab.
 # Der End-Blob von RC57/RC58 ist ARM (-marm). RC9/RC13 enthielten Thumb-Blobs, die werden aber in RC19 und
 # RC57/58 komplett ersetzt: aus ihnen bleiben nur die umgebogenen Aufrufstellen im OEM-Teil.
 #
 #   sh features/aa-rc/build.sh <AndroidAuto.OEM> <Ausgabeordner>
-# Ergebnis: <Ausgabe>/AndroidAuto.RC57-AA7B, <Ausgabe>/AndroidAuto.RC58-AA7C (+ Zwischenstufen in <Ausgabe>/kette)
+# Ergebnis: <Ausgabe>/AndroidAuto.RC57-AA7B, .RC58-AA7C, .RC59-AA7D (+ Zwischenstufen in <Ausgabe>/kette)
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 oem=$1
@@ -32,7 +32,7 @@ want "$oem" 797264def1eb4bc96d3b8adcb63d54c3344d50889f760a23e69b2bc574cb81e0
 # Blobs aus Quellen (ueberschreibt die eingecheckten Blobs in der Arbeitskopie)
 sh "$k/rc7-pipeline/build_blob.sh" "$k/rc7-pipeline/pipeline.bin"
 sh "$k/rc8-config/build_blob.sh" "$k/rc8-config/cfg.bin"
-for d in rc9-profiler rc11-phonetrace rc19-zerocopy rc57-aa7b rc58-aa7c; do
+for d in rc9-profiler rc11-phonetrace rc19-zerocopy rc57-aa7b rc58-aa7c rc59-aa7d; do
     sh "$k/$d/build_blob.sh" "$k/$d"
     echo "blob $d $(sha256sum "$k/$d/aa.bin" | cut -c1-16)"
 done
@@ -51,10 +51,12 @@ want "$r19" 379acb024747b7ceba9893b36bf9bc682e02ac4e17354e9a33fa2541ed907a89
 
 python3 "$k/rc57-aa7b/build_rc57.py" "$r19" "$k/o57"
 python3 "$k/rc58-aa7c/build_rc58.py" "$r19" "$k/o58"
+python3 "$k/rc59-aa7d/build_rc59.py" "$r19" "$k/o59"
 want "$k/o57/mods/bin/aa/AndroidAuto.RC57-AA7B" 20993ee614791da5a81d9464c979f5fb739b5334c34fcb6793b2b5342b687a18
 want "$k/o58/mods/bin/aa/AndroidAuto.RC58-AA7C" f534672c568758196572e9c97b64f3e76243a3efe8544e5280d7d21f68b73d6a
+want "$k/o59/mods/bin/aa/AndroidAuto.RC59-AA7D" 695cebeddcbfb2525983478e4eb955b07c53a884ddda6605816cbef15836a5fe
 
-cp "$k/o57/mods/bin/aa/AndroidAuto.RC57-AA7B" "$k/o58/mods/bin/aa/AndroidAuto.RC58-AA7C" "$out/"
+cp "$k/o57/mods/bin/aa/AndroidAuto.RC57-AA7B" "$k/o58/mods/bin/aa/AndroidAuto.RC58-AA7C" "$k/o59/mods/bin/aa/AndroidAuto.RC59-AA7D" "$out/"
 mkdir -p "$out/kette"
 cp "$r9" "$r13" "$r19" "$out/kette/"
-echo "fertig: $out/AndroidAuto.RC57-AA7B $out/AndroidAuto.RC58-AA7C"
+echo "fertig: $out/AndroidAuto.RC57-AA7B $out/AndroidAuto.RC58-AA7C $out/AndroidAuto.RC59-AA7D"

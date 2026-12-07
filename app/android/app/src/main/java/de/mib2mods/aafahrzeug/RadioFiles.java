@@ -185,7 +185,9 @@ public final class RadioFiles {
             Answer a = await(s, System.currentTimeMillis() + timeoutMs);
             if (a != null) return a;
         }
-        String why = lastStatus != null && lastStatus.contains("btx=") && !lastStatus.contains("btx=0") && lastStatus.contains("brx=0")
+        String why = lastStatus != null && field(lastStatus, "pl") == 1 && field(lastStatus, "pr") == 0
+            ? "Dongle ohne MITM (plain_link): das Radio hat die Klartext-Antworten nicht bestaetigt (pr=0). RC59-AA7D oder neuer mit link=1 noetig. "
+            : lastStatus != null && lastStatus.contains("btx=") && !lastStatus.contains("btx=0") && lastStatus.contains("brx=0")
             ? "Dongle hat die Anfragen ans Radio geschickt, das Radio antwortet nicht. Im GEM unter AA-Mods > Status 'AA-Hooks' und 'App-Link' pruefen. "
             : "RC43+ mit link=1 aktiv? ";
         throw new IOException("keine Antwort vom Radio (" + why + lastStatus + ")");

@@ -35,7 +35,7 @@ public final class RadioFilesTest {
         final ArrayDeque<byte[]> bin = new ArrayDeque<>();
         final ArrayDeque<byte[]> out = new ArrayDeque<>();
         int maxFrame = 8200, dropEvery = 0, frames, perRequest = 3;
-        boolean aa = true, aareboot = false;
+        boolean aa = true, aareboot = false, plainNoAck = false;   // plainNoAck: dongle plain_link, radio older than RC59
         String corruptOnce;   // path whose first CLOSE silently loses the last byte (verify must catch it)
         String wpath, lastWritten = "";
         ByteArrayOutputStream wbuf;
@@ -43,14 +43,17 @@ public final class RadioFilesTest {
         int requests, writes;
 
         String status(String head) {
-            return head + " aa=" + (aa ? 1 : 0) + " q=0 rx=0 tx=0 old=0 md=1 hu=1 bq=" + bin.size() + " btx=0 ob=" + out.size() + " brx=0 blost=0";
+            return head + " aa=" + (aa ? 1 : 0) + " q=0 rx=0 tx=0 old=0 md=1 hu=1 bq=" + bin.size() + " btx=0 ob=" + out.size() + " brx=0 blost=0" + (plainNoAck ? " pl=1 pr=0 ss=1" : "");
         }
 
         @Override
         public String request(String p) {
             requests++;
             if (aareboot && fs.containsKey("/ramdisk/sdmods/hmi_reboot.req")) fs.put("/ramdisk/sdmods/hmi_reboot.done", fs.remove("/ramdisk/sdmods/hmi_reboot.req"));
-            for (int i = 0; i < perRequest && !bin.isEmpty(); i++) radio(bin.poll());
+            for (int i = 0; i < perRequest && !bin.isEmpty(); i++) {
+                byte[] r = bin.poll();
+                if (!plainNoAck) radio(r);   // plain_link holds binary requests until the radio confirmed clear text answers
+            }
             if (p.equals("?")) return status("ok");
             if (p.equals("get")) {
                 StringBuilder b = new StringBuilder();
@@ -267,6 +270,13 @@ public final class RadioFilesTest {
         s.aa = false;
         try { f.info(); check(false, "aa=0"); } catch (IOException e) { check(e.getMessage().contains("aa=0"), "aa=0 -> clear message"); }
         s.aa = true;
+
+        // dongle without MITM (plain_link), radio older than RC59: clear message instead of a bare timeout
+        s.plainNoAck = true;
+        try { f.info(); check(false, "pr=0"); } catch (IOException e) { check(e.getMessage().contains("RC59-AA7D") && e.getMessage().contains("pr=0"), "plain_link pr=0 -> names RC59: " + e.getMessage()); }
+        s.plainNoAck = false;
+        s.bin.clear();
+        check(f.info().startsWith("RC43-AA6M"), "after pr=0 the next request works again");
 
         // packages
         final byte[] pkg = zip(new String[] { "gesamttest/", "gesamttest/delphi.sh", "gesamttest/VERSION.txt", "gesamttest/mods/boot.sh",
