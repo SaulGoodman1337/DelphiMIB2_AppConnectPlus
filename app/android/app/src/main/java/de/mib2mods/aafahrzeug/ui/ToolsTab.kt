@@ -398,6 +398,8 @@ private fun LinkSection() {
         KeyValue("Android Auto", if (st.aa) "verbunden" else "getrennt")
         KeyValue("Weg zum Radio", if (st.tunnel) st.way else "-")
         KeyValue("WLAN direkt", st.direct.ifEmpty { "-" })
+        val dl = de.mib2mods.aafahrzeug.link.DongleLink.get(androidx.compose.ui.platform.LocalContext.current)
+        KeyValue("Radio-Suche", dl.finderStatus() + (if (dl.finderInfo.isNotEmpty()) "; " + dl.finderInfo else ""))
         KeyValue("Dongle", st.dongle)
         KeyValue("Hook", st.hook.ifEmpty { "-" })
         KeyValue("Radio", st.radio.ifEmpty { "-" })
@@ -412,10 +414,10 @@ private fun LinkSection() {
             Switch(force, { force = it; LinkManager.force = it })
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("WLAN direkt zum Radio, wenn es im aa-proxy-WLAN ist (sonst Tunnel)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Text("WLAN direkt zum Radio (Handy-Hotspot oder Dongle-WLAN, ohne MITM; sonst Tunnel)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Switch(direct, { direct = it; Prefs.wlanDirect = it; LinkManager.retryDirect() })
         }
-        Hint("Das Radio meldet seine WLAN-Adresse über den Tunnel (Karte: Schalter WLAN_DIREKT, aaappd 3). Fällt das WLAN aus, schaltet die App sofort auf den Tunnel zurück und versucht es alle 30 s erneut.")
+        Hint("Die App findet das Radio ohne Tunnel: Beacon des Radios (UDP 7314), zuletzt bekannte Adresse, sonst Suche nach Port 7315 im Hotspot-Netz (höchstens 1× pro Minute). Mit MITM kommt zusätzlich die Adresse aus wlan.txt über den Tunnel. Karte: Schalter WLAN_DIREKT (aaappd 3). Fällt das WLAN aus, nimmt die App den Tunnel, falls vorhanden, und versucht es alle 5 s erneut.")
         Hint("Radio-WLAN kann nur 2,4 GHz. Empfohlen: Radio mit dem Handy-Hotspot verbinden (fester Name/Passwort, „Kompatibilität erweitern“ an, automatisches Abschalten aus). Apps dürfen den Hotspot nicht selbst einschalten, der Knopf öffnet die Einstellung.")
         val ctx = androidx.compose.ui.platform.LocalContext.current
         OutlinedButton(onClick = { openHotspotSettings(ctx) }) { Text("Hotspot-Einstellungen öffnen") }

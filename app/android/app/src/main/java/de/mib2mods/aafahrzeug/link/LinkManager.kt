@@ -48,8 +48,9 @@ data class LinkState(
  * Verbindungsverwaltung. Grundsatz (Daniel, 2026-12-02): die App baut die
  * Verbindung nur auf, solange Android Auto verbunden ist. CarConnection meldet
  * das (Typ PROJECTION, auch bei Wireless AA ueber den Dongle). Dann:
- *   - alle 5 s Statusfrage an den Hook (DongleLink.probe), die Dongle-Suche
- *     laeuft dabei automatisch;
+ *   - alle 5 s zuerst WLAN direkt versuchen (ab 1.0.41 ohne Tunnel: UDP-Beacon
+ *     des Radios, letzte Adresse, Netzscan im Handy-Hotspot), dann Statusfrage
+ *     (DongleLink.probe: direkt zum Radio oder an den Hook, Dongle-Suche automatisch);
  *   - beim ersten aktiven Tunnel einmal Radio-Info und VERSION.txt lesen,
  *     danach SD-Update-Pruefung (UpdateCheck.checkSd, im Hintergrund);
  *   - solange jemand Werte braucht (Dashboard, Werte-Seite: [acquire]),
@@ -96,6 +97,7 @@ object LinkManager {
     private fun evaluate() {
         val on = aaConnected
         _state.update { it.copy(aa = aaType == CarConnection.CONNECTION_TYPE_PROJECTION) }
+        beaconLock(on)
         if (on && loop?.isActive != true) {
             loop = scope.launch { run() }
         } else if (!on) {
@@ -104,6 +106,27 @@ object LinkManager {
             UpdateCheck.resetSd()
             if (::app.isInitialized) DongleLink.get(app).dropDirect("Android Auto getrennt")
             _state.update { it.copy(tunnel = false, searching = false, status = "Warte auf Android Auto") }
+        }
+    }
+
+    private var mlock: android.net.wifi.WifiManager.MulticastLock? = null
+
+    /**
+     * Im Dongle-WLAN (Handy ist dort Client) filtert der WLAN-Chip im Stromsparmodus
+     * Broadcasts; der MulticastLock laesst den Beacon des Radios durch. Nur solange
+     * Android Auto verbunden ist. Im Handy-Hotspot (Handy = Access Point) nicht noetig.
+     */
+    private fun beaconLock(on: Boolean) {
+        if (!::app.isInitialized) return
+        try {
+            if (on && mlock == null) {
+                val wm = app.getSystemService(android.net.wifi.WifiManager::class.java) ?: return
+                mlock = wm.createMulticastLock("acp-radio-beacon").apply { setReferenceCounted(false); acquire() }
+            } else if (!on) {
+                mlock?.release(); mlock = null
+            }
+        } catch (e: Exception) {
+            AppLog.log("MulticastLock: ${e.message}")
         }
     }
 
@@ -133,7 +156,7 @@ object LinkManager {
     private fun tryDirect() {
         val d = DongleLink.get(app)
         if (d.isDirect() && Prefs.wlanDirect) return
-        d.tryDirect()
+        try { d.tryDirect() } catch (e: Exception) { AppLog.log("WLAN direkt: ${e.javaClass.simpleName} ${e.message}") }
         _state.update { it.copy(way = d.way(), direct = d.directStatus, status = d.status()) }
     }
 
@@ -165,9 +188,13 @@ object LinkManager {
         var tick = 0
         while (currentCoroutineContext().isActive && aaConnected) {
             if (!FlashState.busy) {
-                if (tick % 5 == 0) probeOnce()
-                // WLAN direkt: beim ersten Tunnel sofort, danach alle 30 s, solange nicht aktiv
-                if (_state.value.tunnel && tick % 30 == 3) tryDirect()
+                // WLAN direkt zuerst (ab 1.0.41 auch ohne Tunnel, also ohne MITM am Dongle):
+                // Beacon/letzte Adresse kosten nichts, der Netzscan begrenzt sich selbst auf 1x/60 s.
+                // Ist der Direktweg offen, laeuft die Statusfrage "?" direkt zum Radio.
+                if (tick % 5 == 0) {
+                    if (!DongleLink.get(app).isDirect()) tryDirect()
+                    probeOnce()
+                }
                 if (users.get() > 0 && _state.value.tunnel && tick % 2 == 0) pollValues()
             }
             tick++

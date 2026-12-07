@@ -7,6 +7,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.Build
 import de.mib2mods.aafahrzeug.DirectTransport
+import de.mib2mods.aafahrzeug.RadioFinder
 import de.mib2mods.aafahrzeug.RadioFiles
 import de.mib2mods.aafahrzeug.WsLink
 import de.mib2mods.aafahrzeug.core.AppLog
@@ -227,50 +228,102 @@ class DongleLink private constructor(private val app: Context) {
     /** Direktweg schliessen (Android Auto getrennt, Schalter aus). */
     fun dropDirect(reason: String) = fallback(reason)
 
+    /** Findet aaappd ohne Tunnel: UDP-Beacon 7314 und Netzscan (ab 1.0.41), siehe RadioFinder. */
+    private val finder: RadioFinder = RadioFinder(RadioFinder.BEACON_PORT).also { it.start() }
+    @Volatile private var lastScan = 0L
+    @Volatile var finderInfo = ""
+        private set
+
+    fun finderStatus(): String = finder.status()
+
+    /** Eigenes Dongle-WLAN (falls die App es sieht) als a.b.c-Praefixe. */
+    private fun wifiPrefixes(n: Network?): List<String> {
+        if (n == null) return emptyList()
+        val cm = app.getSystemService(ConnectivityManager::class.java) ?: return emptyList()
+        return cm.getLinkProperties(n)?.linkAddresses?.mapNotNull { a ->
+            (a.address as? Inet4Address)?.hostAddress?.let { RadioFinder.prefix(it) }
+        }.orEmpty()
+    }
+
+    /** Eigene IPv4-Adressen des Handys (nie das Radio). */
+    private fun ownAddresses(): List<String> = try {
+        java.net.NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().flatMap { ni ->
+            ni.interfaceAddresses.mapNotNull { (it.address as? Inet4Address)?.hostAddress }
+        }
+    } catch (e: Exception) { emptyList() }
+
     /**
-     * Versucht den Direktweg: Adresse aus ram/aaapp/wlan.txt (ueber den Tunnel),
-     * dann TCP-Verbindung ueber das WLAN des Handys. Gibt den Stand als Text zurueck.
+     * Versucht den Direktweg zu aaappd v3 (TCP 7315). Ab 1.0.41 braucht er den Tunnel
+     * nicht mehr (Thread "Tunnel App zum Radio ohne MITM", 07.12.2026). Kandidaten:
+     *   1. Beacon des Radios (UDP 7314, hoechstens 10 s alt),
+     *   2. zuletzt erfolgreiche Radio-Adresse,
+     *   3. ram/aaapp/wlan.txt ueber den Tunnel (nur wenn er gerade laeuft, also mit MITM),
+     *   4. Netzscan Port 7315 in allen lokalen /24-Netzen (Handy-Hotspot), hoechstens alle 60 s.
+     * Im Dongle-WLAN wird der Socket an dieses Netz gebunden, sonst ungebunden (Handy-Hotspot:
+     * Android routet Hotspot-Clients ueber die lokale Route, Tabelle local_network).
+     * Jeder Kandidat muss den Ping mit "aaappd 3" beantworten.
      */
     fun tryDirect(): String {
         if (!Prefs.wlanDirect) { dropDirect("in der App ausgeschaltet"); return "aus (Werkzeuge)" }
         if (isDirect()) return "aktiv"
-        val n = wifi() ?: return setDirect("kein WLAN am Handy")
-        val txt = try {
-            files().readText(RadioPaths.WLAN)
-        } catch (e: FileNotFoundException) {
-            return setDirect("Radio meldet keine WLAN-Adresse (Schalter WLAN_DIREKT aus oder Radio nicht im aa-proxy-WLAN)")
-        } catch (e: IOException) {
-            return setDirect("wlan.txt nicht lesbar: ${e.message}")
-        }
-        val info = DirectTransport.WlanInfo.parse(txt)
-            ?: return setDirect("Radio hat keine WLAN-Adresse (${txt.trim()})")
-        // Adressen im eigenen Netz zuerst (Radio und Handy im selben aa-proxy-WLAN)
-        val cm = app.getSystemService(ConnectivityManager::class.java)
-        val mine = cm?.getLinkProperties(n)?.linkAddresses?.mapNotNull { (it.address as? Inet4Address)?.address }.orEmpty()
-        fun same(ip: String) = mine.any { m ->
-            val p = ip.split('.'); p.size == 4 && (0..2).all { i -> (m[i].toInt() and 255).toString() == p[i] }
-        }
-        val order = info.ips.sortedBy { if (same(it)) 0 else 1 }
-        var last = ""
-        for (ip in order) {
+        val n = wifi()
+        val dnet = wifiPrefixes(n)
+        fun binder(ip: String): DirectTransport.Binder? =
+            if (n != null && RadioFinder.prefix(ip) in dnet) DirectTransport.Binder { s -> n.bindSocket(s) } else null
+
+        val cands = LinkedHashMap<String, Pair<Int, String>>()   // ip -> (rport, Herkunft)
+        for (b in finder.fresh(10000)) cands.putIfAbsent(b.ip, b.rport to "Beacon")
+        Prefs.lastRadio.takeIf { it.isNotEmpty() }?.let { cands.putIfAbsent(it, RadioFinder.DEFAULT_RPORT to "zuletzt") }
+        if (tunnel() && direct == null) {
             try {
-                // Im Dongle-WLAN: Socket an dieses Netz binden. Sonst (Radio am
-                // Handy-Hotspot, 2,4 GHz, waehrend das Handy-WLAN am Dongle auf 5 GHz
-                // haengt) ungebunden: Android routet Hotspot-Clients ueber die
-                // lokale Route des Hotspot-Netzes (Tabelle local_network).
-                val dt = if (same(ip)) DirectTransport(ip, info.rport, 1500) { s -> n.bindSocket(s) }
-                         else DirectTransport(ip, info.rport, 1500, null)
+                DirectTransport.WlanInfo.parse(files().readText(RadioPaths.WLAN))?.let { info ->
+                    for (ip in info.ips) cands.putIfAbsent(ip, info.rport to "wlan.txt")
+                }
+            } catch (_: Exception) { }
+        }
+        connectAny(cands) { binder(it) }?.let { return it }
+        val last = if (cands.isNotEmpty()) directStatus else ""
+
+        val now = System.currentTimeMillis()
+        if (now - lastScan >= 60000) {
+            lastScan = now
+            val prefixes = RadioFinder.localPrefixes(null)
+            if (prefixes.isNotEmpty()) {
+                val t0 = System.currentTimeMillis()
+                val hits = RadioFinder.scan(prefixes, 1, 254, RadioFinder.DEFAULT_RPORT, 400, 32, ownAddresses()) { binder(it) }
+                finderInfo = "Scan ${prefixes.joinToString(",") { "$it.0/24" }}: ${hits.size} Treffer in ${System.currentTimeMillis() - t0} ms"
+                AppLog.log("WLAN direkt: $finderInfo ${hits.joinToString(",")}")
+                val sc = LinkedHashMap<String, Pair<Int, String>>()
+                for (ip in hits) sc[ip] = RadioFinder.DEFAULT_RPORT to "Scan"
+                connectAny(sc) { binder(it) }?.let { return it }
+            } else finderInfo = "kein lokales WLAN-Netz (Hotspot aus?)"
+        }
+        return setDirect(
+            if (last.isNotEmpty()) last
+            else "Radio nicht gefunden (kein Beacon, Scan: ${finderInfo.ifEmpty { "-" }}). Radio im Handy-Hotspot? Schalter WLAN_DIREKT an?"
+        )
+    }
+
+    /** Verbindet den ersten Kandidaten, der "aaappd 3" meldet. Rueckgabe Status oder null. */
+    private fun connectAny(cands: Map<String, Pair<Int, String>>, binder: (String) -> DirectTransport.Binder?): String? {
+        val errs = ArrayList<String>()
+        for ((ip, v) in cands) {
+            val (rport, src) = v
+            try {
+                val dt = DirectTransport(ip, rport, 1500, binder(ip))
                 synchronized(this) {
                     direct = dt
                     files?.pollMs = 3
                 }
-                AppLog.log("WLAN direkt aktiv: $ip:${info.rport} (${dt.hello})")
-                return setDirect("aktiv: $ip:${info.rport}", quiet = true)
+                Prefs.lastRadio = ip
+                AppLog.log("WLAN direkt aktiv: $ip:$rport ueber $src (${dt.hello})")
+                return setDirect("aktiv: $ip:$rport ($src)", quiet = true)
             } catch (e: IOException) {
-                last = "$ip: ${e.message}"
+                errs += "$ip ($src): ${e.message}"
             }
         }
-        return setDirect("Radio-WLAN ${order.joinToString(",")} nicht erreichbar ($last), Tunnel bleibt")
+        if (errs.isNotEmpty()) setDirect("Radio ${errs.joinToString("; ")} nicht erreichbar")
+        return null
     }
 
     private fun setDirect(s: String, quiet: Boolean = false): String {

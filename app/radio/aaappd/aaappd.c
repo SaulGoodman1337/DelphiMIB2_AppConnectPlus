@@ -51,9 +51,10 @@
  *   connects directly; without a usable address it stays on the tunnel.
  *
  * Plain HTTP/1.0, one request per connection, so it can be tested with a
- * browser. A UDP beacon "AAAPP 1 <port>" goes to 255.255.255.255:<beacon>
- * every 2 s so the app finds the radio in any WLAN (radio hotspot, phone
- * hotspot, home WLAN). Commands are restricted to [a-z0-9_.=-]{1,40}.
+ * browser. A UDP beacon "AAAPP 1 <port> r=<rport>" goes to 255.255.255.255:<beacon>
+ * and to each interface's directed broadcast every 2 s so the app finds the radio
+ * in any WLAN (phone hotspot, dongle WLAN, home WLAN) WITHOUT the dongle tunnel
+ * (app 1.0.41+, RadioFinder.java). Commands are restricted to [a-z0-9_.=-]{1,40}.
  * Never touches the car, never writes outside <dir>.
  *
  *   SOCK=/dev/d_ugzzf aaappd [-p 7313] [-b 7314] [-d /ramdisk/sdmods/aaapp]
@@ -766,16 +767,43 @@ static int udp_beacon(void)
     return b;
 }
 
-static void beacon(int b)
+/*
+ * Beacon "AAAPP 1 <http> r=<rport>" every 2 s (r= since 07.12.2026; older apps ignore
+ * extra words, the app reads a missing r= as 7315). Sent to 255.255.255.255 and, since
+ * 07.12.2026, also to the directed broadcast of every IPv4 interface of this stack
+ * (e.g. 10.33.143.255 in the phone hotspot): some stacks send the limited broadcast
+ * only on the interface of the default route. The app finds the radio with it without
+ * the dongle tunnel (thread "Tunnel App zum Radio ohne MITM").
+ */
+static void beacon_to(int b, unsigned long addr_be, const char *msg, int n)
 {
     struct sockaddr_in a;
-    char msg[40];
-    int n = snprintf(msg, sizeof msg, "AAAPP 1 %d\n", port);
     memset(&a, 0, sizeof a);
     a.sin_family = AF_INET;
     a.sin_port = htons(bport);
-    a.sin_addr.s_addr = htonl(INADDR_BROADCAST);
+    a.sin_addr.s_addr = addr_be;
     sendto(b, msg, n, 0, (struct sockaddr *)&a, sizeof a);
+}
+
+static void beacon(int b)
+{
+    struct ifaddrs *ia, *i;
+    char msg[48];
+    int n = snprintf(msg, sizeof msg, "AAAPP 1 %d r=%d\n", port, rport);
+    beacon_to(b, htonl(INADDR_BROADCAST), msg, n);
+    if (getifaddrs(&ia) != 0) return;
+    for (i = ia; i; i = i->ifa_next) {
+        struct sockaddr_in *s = (struct sockaddr_in *)i->ifa_addr;
+        struct sockaddr_in *m = (struct sockaddr_in *)i->ifa_netmask;
+        unsigned long h, mk;
+        if (!s || !m || s->sin_family != AF_INET || !(i->ifa_flags & IFF_UP)) continue;
+        if (i->ifa_flags & IFF_LOOPBACK) continue;
+        h = ntohl(s->sin_addr.s_addr);
+        mk = ntohl(m->sin_addr.s_addr);
+        if ((h >> 24) == 127 || h == 0 || mk == 0 || mk == 0xffffffffUL) continue;
+        beacon_to(b, htonl((h & mk) | ~mk), msg, n);
+    }
+    freeifaddrs(ia);
 }
 
 int main(int argc, char **argv)
