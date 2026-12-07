@@ -97,6 +97,8 @@ LIBS="-lintl -liconv -lsocket" ./configure --host=$HOST --prefix="$PREFIX" --cac
 	--disable-gtk-doc --disable-man --disable-installed-tests --disable-always-build-tests \
 	--disable-compile-warnings || fail_log
 mk "$WORK/glib-make.err"
+# automake-py-compile nutzt das in Python 3.12 entfernte Modul imp; Bytecode der Host-Skripte wird nicht gebraucht.
+printf '#!/bin/sh\nexit 0\n' > py-compile
 make install >/dev/null
 
 GSTCOMMON="--host=$HOST --prefix=$PREFIX --enable-static --disable-shared --disable-nls --disable-gtk-doc
