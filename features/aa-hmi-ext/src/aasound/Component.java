@@ -25,7 +25,7 @@ import java.lang.reflect.Field;
  * ServiceRegister.triggerObserver), so HsmSoundSetterHandling / HsmSoundWaveplayerHandling /
  * navigation HsmTargetSetup do the DSI calls, persistence and datapool updates as if the
  * user had touched the VW menu. No DSISound call of our own. Event ids and argument
- * meaning: reverse-engineering docs/sound/vw-soundmenue.md (MIBHMI.jar P0879D).
+ * meaning: reverse-engineering docs/radio-hmi/vw-soundmenue.md (MIBHMI.jar P0879D).
  *
  * mods/config/aasound.cfg: on=1 (values + commands), set=1 (commands allowed), log=1.
  * Off completely: mods/config/schalter/HMI_OFF_aasound.Component (GEM page "AA Sound").

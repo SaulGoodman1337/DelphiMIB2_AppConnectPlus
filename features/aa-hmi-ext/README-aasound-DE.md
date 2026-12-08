@@ -42,4 +42,4 @@ zusätzlich prüft es feste Grenzen (Ton −9…+9, Lautstärke 0…63, Balance/
 Keine Datei auf dem Radio wird verändert. Die Komponente läuft im HMI-Jar der HMI-Erweiterung (wie aacar, aaradio);
 keiner der 11 geschützten Pfade wird berührt.
 
-Befund und Dekompilat: Reverse-Engineering-Repo `docs/sound/vw-soundmenue.md`.
+Befund und Dekompilat: Reverse-Engineering-Repo `docs/radio-hmi/vw-soundmenue.md`.
