@@ -42,6 +42,8 @@
 #   menu.sh touch abt|log 0|1      aatouch: ABT-Anpassung bei AA / Einzelzeilen (mods/config/aatouch.cfg)
 #   menu.sh touch drag_pct|mclick_pct 100|50|25   ABT Drag-Schritt / Mehrfachklick-Zeit bei AA
 #   menu.sh touch summary | comp on|off           Zusammenfassung aatouch.log / Komponente an/aus
+#   menu.sh sound set|log 0|1      aasound: Sound-Menue aus der App aendern erlauben / Log (mods/config/aasound.cfg)
+#   menu.sh sound comp on|off      Komponente aasound an/aus (mods/config/schalter/HMI_OFF_aasound.Component, ab Neustart)
 #   menu.sh keys long 0|1          1 = langer Druck auf eine umbelegte Taste = Original-VW-Funktion
 #   menu.sh hmilat start [sek] [notiz] | result | dauer   Touch-/HMI-Latenz messen (mods/bin/hmilat, nur lesend)
 #   menu.sh cp set|unset <k> [v]   CarPlay-Einstellung in mods/config/cp.cfg (fps video vsync buffers copy prio rxprio profile)
@@ -742,6 +744,36 @@ do_touch() {
     abt=1) say "ABT-Anpassung an: Drag-Schritt/Mehrfachklick nur solange Android Auto vorne ist, danach VW-Werte zurueck." ;;
     log=0) say "Einzelzeilen G/P aus, Zusammenfassung S bleibt." ;;
     log=1) say "Einzelzeilen G/P an: mods/log/aatouch.log." ;;
+    *) say "$1=$2 gesetzt." ;;
+    esac
+    say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
+    hmi_on || say "HINWEIS: die HMI-Erweiterung ist noch nicht installiert (Seite AA Schalter)."
+    return 0
+}
+
+# ---------- Sound-Menue fuer die App-Seite "Sound" in AA (HMI-Erweiterung aasound, mods/config/aasound.cfg) ----------
+SOUNDCFG_REL=config/aasound.cfg
+sound_get() { O=$CFG; CFG=$M/$SOUNDCFG_REL; cfg_get "$1"; CFG=$O; }
+do_sound() {
+    need_card
+    case "$1=$2" in
+    comp=on)  rm -f $XSW/HMI_OFF_aasound.Component; sync 2>/dev/null; log "aasound an"
+              say "aasound an (wirkt nach dem naechsten Radiostart)."; return 0 ;;
+    comp=off) : > $XSW/HMI_OFF_aasound.Component; sync 2>/dev/null; log "aasound aus"
+              say "aasound komplett aus (wirkt nach dem naechsten Radiostart). Die App-Seite Sound zeigt dann nichts mehr."; return 0 ;;
+    set=[01]|log=[01]|on=[01]) ;;
+    *) say "FEHLER: sound set 0|1, sound log 0|1, sound on 0|1, sound comp on|off"; return 1 ;;
+    esac
+    [ -f $M/$SOUNDCFG_REL ] || { say "FEHLER: mods/config/aasound.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
+    O=$CFG; CFG=$M/$SOUNDCFG_REL; NORAM=1
+    cfg_edit "$1" "$2" set; r=$?
+    CFG=$O; NORAM=""
+    [ $r = 0 ] || return 1
+    case "$1=$2" in
+    set=0) say "Sound aus der App: nur anzeigen, Aendern gesperrt." ;;
+    set=1) say "Sound aus der App: Aendern erlaubt (gleiche Wege wie das VW-Menue)." ;;
+    on=0)  say "aasound ruht: keine Werte, keine Befehle." ;;
+    on=1)  say "aasound aktiv." ;;
     *) say "$1=$2 gesetzt." ;;
     esac
     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
@@ -1490,6 +1522,22 @@ do_gen() {
             [ -f $M/log/tlat.log ] && item "tlat.log anzeigen (RC60 Rundlauf)" "log tlat"
         fi
 
+        if [ -f $M/$SOUNDCFG_REL ]; then
+            SS=$(sound_get set); SS=${SS:-1}; SO=$(sound_get on); SO=${SO:-1}; SL=$(sound_get log); SL=${SL:-1}
+            scr "AA Sound (Sound-Menue in der App)" "AA Module"
+            if [ "$SO" = 1 ]; then item "Sound-Seite der App: AN   (waehlen = aus)" "sound on 0"
+            else item "Sound-Seite der App: aus   (waehlen = an)" "sound on 1"; fi
+            if [ "$SS" = 1 ]; then item "Aendern aus der App: erlaubt   (waehlen = nur anzeigen)" "sound set 0"
+            else item "Aendern aus der App: gesperrt   (waehlen = erlauben)" "sound set 1"; fi
+            if [ "$SL" = 1 ]; then item "Log: AN   (waehlen = aus)" "sound log 0"
+            else item "Log: aus   (waehlen = an)" "sound log 1"; fi
+            if [ -f $XSW/HMI_OFF_aasound.Component ]; then
+                item "aasound ist AUS   (waehlen = an, ab Neustart)" "sound comp on"
+            else
+                item "aasound komplett aus (ab Neustart)" "sound comp off"
+            fi
+        fi
+
         if [ -f $M/aaapp/aaapp.sh ]; then
             AR=$(awk -F= '/^rdk=/ { print $2; exit }' 2>/dev/null < $M/aaapp.cfg); AR=${AR:-1}
             AP=$(awk -F= '/^pan=/ { print $2; exit }' 2>/dev/null < $M/aaapp.cfg); AP=${AP:-0}
@@ -1651,6 +1699,7 @@ btwb)     do_btwb "$1"; rc=$? ;;
 car)      do_car "$1" "$2"; rc=$? ;;
 keys)     do_keys "$1" "$2" "$3"; rc=$? ;;
 touch)    do_touch "$1" "$2"; rc=$? ;;
+sound)    do_sound "$1" "$2"; rc=$? ;;
 cp)       do_cp "$1" "$2" "$3"; rc=$? ;;
 app)      do_app "$1" "$2"; rc=$? ;;
 rvc)      [ -n "$SD" ] && [ -f $XBIN/rvcdyn/rvcdyn.sh ] || { echo "FEHLER: mods/bin/rvcdyn fehlt auf der Karte"; exit 1; }

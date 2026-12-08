@@ -5,6 +5,7 @@ package de.mib2mods.aafahrzeug.data
  * hosttest/RadioValuesTest).
  *  - ram/aaapp/values.txt: "key=value" je Zeile; uebernommen werden v.*, ts,
  *    aacar, rdk.* (car./snd./bt. Rohdumps bleiben aussen vor).
+ *  - ram/aaapp/sound.txt (aasound): snd.* = Werte des VW-Sound-Menues.
  *  - ram/aa_car: "name=ganzzahl" je Zeile -> car.<name>; temp_c10 -> car.temp
  *    in Grad.
  *  - ram/aa_battery: "level time_s critical" -> phone.batt, phone.batt_crit.
@@ -30,7 +31,8 @@ object RadioValues {
                 val e = l.indexOf('=')
                 if (e <= 0) continue
                 val k = l.substring(0, e).trim()
-                if (k.startsWith("v.") || k == "ts" || k == "aacar" || k.startsWith("rdk.")) m[k] = l.substring(e + 1).trim()
+                if (k.startsWith("v.") || k == "ts" || k == "aacar" || k.startsWith("rdk.") ||
+                    (path.endsWith("sound.txt") && k.startsWith("snd."))) m[k] = l.substring(e + 1).trim()
             }
         }
         return m

@@ -33,6 +33,8 @@ object RadioPaths {
     const val AA_CAR = "ram/aa_car"
     /** Handy-Akku, vom Radio aus dem AA-Strom (RC31+ bye=1). */
     const val AA_BATTERY = "ram/aa_battery"
+    /** Sound-Menue des Radios (HMI-Komponente aasound, nur solange die Sound-Seite offen ist). */
+    const val SOUND = "ram/aaapp/sound.txt"
     /** Befehle an die HMI-Komponente aaapp (z. B. rdk_set), Antwort in res.txt. */
     const val CMD = "ram/aaapp/cmd.txt"
     const val RES = "ram/aaapp/res.txt"

@@ -41,7 +41,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Haupt-App in Android Auto ("AppConnect+", Kategorie IOT, Vorlagen). Seiten:
- * Werte, Tempolimit, Reifen, Paket, Verbindung. Sichtbar dank der Kennung
+ * Werte, Tempolimit, Sound (VW-Soundmenue, SoundScreens.kt), Reifen, Paket, Verbindung. Sichtbar dank der Kennung
  * "Desktop Head Unit" (private Apps), siehe privat/docs/analysis/aa-private-apps-dhu.md.
  */
 class FahrzeugService : CarAppService() {
@@ -132,6 +132,9 @@ class HomeScreen(c: CarContext) : LiveScreen(c) {
             .setImage(icon(R.drawable.ic_temp)).setOnClickListener { screenManager.push(ValuesScreen(carContext)) }.build())
         l.addItem(GridItem.Builder().setTitle("Tempolimit").setText(LimitService.current?.let { if (it == "frei") "frei" else "$it km/h" } ?: "--")
             .setImage(icon(R.drawable.ic_speed)).setOnClickListener { screenManager.push(LimitScreen(carContext)) }.build())
+        l.addItem(GridItem.Builder().setTitle("Sound").setText(DataHub.get("snd.char")?.text?.toIntOrNull()
+            ?.let { de.mib2mods.aafahrzeug.data.SoundModel.CHARACTERS.getOrNull(it) } ?: "Klang, Lautstärke")
+            .setImage(icon(R.drawable.ic_sound)).setOnClickListener { screenManager.push(SoundScreen(carContext)) }.build())
         l.addItem(GridItem.Builder().setTitle("Reifen").setText("Druck speichern")
             .setImage(icon(R.drawable.ic_tyre)).setOnClickListener { screenManager.push(TyresScreen(carContext)) }.build())
         l.addItem(GridItem.Builder().setTitle("SD-Paket").setText(if (fp.running) "${fp.phase} ${maxOf(0, fp.percent)} %" else "Status")
