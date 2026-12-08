@@ -49,3 +49,59 @@ jobs:
         with:
           name: aa-blobs
           path: ${{ runner.temp }}/rc4*-aa.bin
+  # Pruefbau ohne Release (08.12.): ganze AA-Kette OEM -> RC19 -> RC57..RC60 mit sha256-Pruefung, Emulatortests
+  # RC60 (tlat) + RC59-Regression, HMI-Erweiterung (Jar) mit Host-Test aatouch. Artefakte nur zum Ansehen.
+  pruefbau:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Werkzeuge (LLVM 18, unicorn)
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang-18 lld-18 llvm-18 >/dev/null
+          b="$RUNNER_TEMP/llvm18"; mkdir -p "$b"
+          ln -sf "$(command -v clang-18)" "$b/clang"
+          ln -sf "$(command -v ld.lld-18)" "$b/ld.lld"
+          ln -sf "$(command -v llvm-objcopy-18)" "$b/llvm-objcopy"
+          ln -sf "$(command -v llvm-nm-18)" "$b/llvm-nm"
+          echo "$b" >> "$GITHUB_PATH"
+          pip install -q unicorn==2.1.4
+      - name: AA-Kette bauen (RC57..RC60, bitgleich geprueft)
+        run: |
+          set -eu
+          sh features/aa-rc/build.sh build-deps/oem/AndroidAuto.OEM "$RUNNER_TEMP/aarc"
+      - name: Emulatortests RC60 + RC59
+        run: |
+          set -eu
+          cd features/aa-rc/rc60-aa7e
+          sh build_blob.sh "$RUNNER_TEMP/b60"
+          lib=$GITHUB_WORKSPACE/build-deps/radio-patched/aa-lib/libautoreceiver.so.1.v62
+          python3 emu_rc60.py "$RUNNER_TEMP/aarc/AndroidAuto.RC60-AA7E" "$RUNNER_TEMP/b60/aa.sym"
+          for t in emu_rc59 emu_rc41 emu_rc50; do python3 $t.py "$RUNNER_TEMP/aarc/AndroidAuto.RC60-AA7E" "$lib" "$RUNNER_TEMP/b60/aa.sym" | tail -1; done
+      - name: HMI-Erweiterung bauen + Host-Test aatouch
+        run: |
+          set -eu
+          (cd build-deps/hmi/MIBHMI.parts && sha256sum -c SHA256SUMS)
+          cat build-deps/hmi/MIBHMI.parts/part-* > build-deps/hmi/MIBHMI.jar
+          test "$(sha256sum build-deps/hmi/MIBHMI.jar | cut -c1-64)" = "$(cut -c1-64 build-deps/hmi/MIBHMI.jar.sha256)"
+          sh features/aa-hmi-ext/test/aatouch/run.sh build-deps/hmi
+          apps=$RUNNER_TEMP/apps
+          mkdir -p "$apps/hmi/HMI/jar" "$apps/hmi/HMI/config" "$apps/J9/lib/jclFoundation11"
+          cp build-deps/oem/TestInterface-H29.319.115.jar "$apps/hmi/HMI/jar/"
+          cp build-deps/oem/bundles.properties "$apps/hmi/HMI/config/"
+          out=$RUNNER_TEMP/karte; mkdir -p "$out"
+          cp -a sd-karte/. "$out/"
+          sh features/aa-hmi-ext/build.sh build-deps/hmi "$apps" "$out"
+          sh -n "$out/mods/bin/menu/menu.sh"
+          mkdir -p "$RUNNER_TEMP/art"
+          cp "$RUNNER_TEMP/aarc/AndroidAuto.RC60-AA7E" "$RUNNER_TEMP/art/"
+          find "$out/mods/bin/hmi-ext" -name '*.jar' -exec cp {} "$RUNNER_TEMP/art/" \;
+          cp "$out/mods/config/aatouch.cfg" "$RUNNER_TEMP/art/"
+          (cd "$RUNNER_TEMP/art" && sha256sum * | tee SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pruefbau-touch
+          path: ${{ runner.temp }}/art/

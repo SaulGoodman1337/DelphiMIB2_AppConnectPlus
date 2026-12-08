@@ -24,4 +24,5 @@ cp "$here/installer/"*.sh "$here/installer/LIESMICH-hmi-ext.txt" "$B/"
 cp "$here/aanav.cfg" "$C/aanav.cfg"   # optional nav settings (read from mods/config, fallback mods/)
 cp "$here/aacar.cfg" "$C/aacar.cfg"   # vehicle values logger/MFA page
 cp "$here/aakeys.cfg" "$C/aakeys.cfg" # key logger/remapping
-cp "$here/README-aanav-DE.md" "$here/README-aacar-DE.md" "$here/README-aakeys-DE.md" "$B/"
+cp "$here/aatouch.cfg" "$C/aatouch.cfg" # touch latency + ABT settings
+cp "$here/README-aanav-DE.md" "$here/README-aacar-DE.md" "$here/README-aakeys-DE.md" "$here/README-aatouch-DE.md" "$B/"
