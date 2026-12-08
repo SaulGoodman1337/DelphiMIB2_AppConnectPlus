@@ -9,6 +9,13 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-08 10:38  gesamttest: RC60-AA7E Standard (Touch-Latenz), RC59-AA7D Rueckfall, Sound-Menue, aaradio v3.7
+  - AA: RC60-AA7E (sha d551c73e...) = RC59 + tlat=1: Touch-Rundlauf nach mods/log/tlat.log (T Touch, V erstes Bild,
+    S Summe alle 10 s). Schalter AA_RC60, RC59-AA7D (sha 695cebed...) Rueckfall, RC57/RC58 entfernt. Alles aus Quellen gebaut.
+  - HMI-Erweiterung: neu aatouch (misst den Java-Touchpfad, ABT-Einstellungen 102/105 nur solange AA vorne ist,
+    beim Verlassen zurueck; Aus: HMI_OFF_aatouch.Component) und aasound (Sound-Menue des Radios in Android Auto,
+    aasound.cfg), aaapp v5 leitet "snd ..."-Befehle weiter, aaradio v3.7 (Radio pausiert beim AA-Start nicht mehr).
+  - GEM: Seiten "AA Touch (Latenz + ABT)" und "AA Sound". Passende App: AppConnect+ 1.0.43 (Kachel "Sound").
 2026-12-07 16:30  WLAN-Aushandlung ueber den Tunnel (Test, Schalter WLAN_AUTO an)
   - AppConnect+ (ab 1.0.42) startet beim Verbinden mit dem Auto einen Local-Only-Hotspot (zufaellige SSID und
     Passwort, kein Root) und schickt die Zugangsdaten als "wlanap=<id> <enc> <ssid hex> <passwort hex>" durch den
