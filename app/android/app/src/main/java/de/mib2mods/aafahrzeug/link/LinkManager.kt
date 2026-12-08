@@ -208,7 +208,9 @@ object LinkManager {
     private fun pollValues() {
         val f = DongleLink.get(app).files()
         val m = HashMap<String, String>()
-        for (p in listOf(RadioPaths.VALUES, RadioPaths.AA_CAR, RadioPaths.AA_BATTERY)) {
+        val files = if (de.mib2mods.aafahrzeug.data.SoundModel.active) listOf(RadioPaths.VALUES, RadioPaths.AA_CAR, RadioPaths.AA_BATTERY, RadioPaths.SOUND)
+            else listOf(RadioPaths.VALUES, RadioPaths.AA_CAR, RadioPaths.AA_BATTERY)
+        for (p in files) {
             try {
                 m.putAll(RadioValues.parse(p, f.readText(p)))
             } catch (_: FileNotFoundException) {

@@ -1,6 +1,7 @@
 package de.mib2mods.aafahrzeug
 
 import de.mib2mods.aafahrzeug.data.RadioValues
+import de.mib2mods.aafahrzeug.data.SoundModel
 import de.mib2mods.aafahrzeug.obd.ElmParser
 import de.mib2mods.aafahrzeug.obd.Formula
 import de.mib2mods.aafahrzeug.obd.ObdCommand
@@ -151,5 +152,24 @@ class PureLogicTest {
         assertEquals(listOf(0x6E, 0x05, 0xF0), GatewayRouting.parseUds("7F 2E 78\n6E 05 F0", 0x2E).toList())
         try { GatewayRouting.parseUds("7F 2E 78", 0x2E); fail() } catch (e: GatewayRouting.UdsError) { assertTrue(e.message!!.contains("NRC 78")) }
         try { GatewayRouting.parseUds("7F 2E 78 7F 2E 31", 0x2E); fail() } catch (e: GatewayRouting.UdsError) { assertTrue(e.message!!.contains("NRC 31")) }
+    }
+
+    @Test fun sound() {
+        val m = RadioValues.parse("ram/aaapp/sound.txt", "snd.ok=1\nsnd.bass=2\nsnd.bass.r=-9 9\nv.oil=90\n")
+        assertEquals("2", m["snd.bass"])
+        assertEquals("-9 9", m["snd.bass.r"])
+        assertNull(RadioValues.parse("ram/aaapp/values.txt", "snd.updateBass=1 2\n")["snd.updateBass"])
+        val bass = SoundModel.TONES[1]
+        assertEquals(-9..9, SoundModel.range(bass, "-9 9"))
+        assertEquals(-9..9, SoundModel.range(bass, null))
+        assertEquals(0..30, SoundModel.range(SoundModel.VOLUMES[0], "0 30"))
+        assertEquals(-6..6, SoundModel.range(bass, " -6  6 "))
+        assertEquals(3, SoundModel.step(2, 1, -9..9))
+        assertNull(SoundModel.step(9, 1, -9..9))
+        assertNull(SoundModel.step(null, 1, -9..9))
+        assertEquals("snd balfad -3 4", SoundModel.cmd("balfad", -3, 4))
+        assertEquals("snd navcall", SoundModel.cmd("navcall"))
+        assertEquals("+2", SoundModel.signed(2))
+        assertEquals("--", SoundModel.signed(null))
     }
 }
