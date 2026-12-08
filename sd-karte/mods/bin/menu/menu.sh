@@ -513,6 +513,14 @@ do_switch() {
         [ -f $XBIN/nettest/nettest.sh ] || { say "FEHLER: mods/bin/nettest fehlt auf der Karte"; return 1; }
         sw_set NET_TEST $W
         say "Durchsatz-Messung (NET_TEST): $W. Wirkt ab dem naechsten Radiostart (iperf-Server Port 5001, mods/log/nettest.log)." ;;
+    MCP_FAST)
+        [ -f $XBIN/mcp/mcp.sh ] || { say "FEHLER: mods/bin/mcp fehlt auf der Karte"; return 1; }
+        sw_set MCP_FAST $W
+        say "Decoder schnell (MCP_FAST, mcpfast): $W. Wirkt ab dem naechsten Radiostart (aus = OEM-Decoderfirmware, mods/log/mcp.log)." ;;
+    MCP_LOG)
+        [ -f $XBIN/mcp/mcp.sh ] || { say "FEHLER: mods/bin/mcp fehlt auf der Karte"; return 1; }
+        sw_set MCP_LOG $W
+        say "Decoder-Log (MCP_LOG, MCPUtility -log -get): $W. Wirkt ab dem naechsten Radiostart (mods/log/mcplog.log)." ;;
     *) say "FEHLER: Schalter $S nicht im Menue"; return 1 ;;
     esac
 }
@@ -556,7 +564,9 @@ do_log() {
     cmedia) F=$M/log/cmedia.log ;;
     btpers) F=$M/log/btpers.log ;;
     btaudio) F=$M/log/btaudio.log ;;
-    *) echo "FEHLER: log crash|boot|menu|car|keys|cp|cpstart|app|hmi|backup|gps|bt|aa6|aalink|radio|cmedia|btpers|btaudio"; return 1 ;;
+    mcp)   F=$M/log/mcp.log ;;
+    mcplog) F=$M/log/mcplog.log ;;
+    *) echo "FEHLER: log crash|boot|menu|car|keys|cp|cpstart|app|hmi|backup|gps|bt|aa6|aalink|radio|cmedia|btpers|btaudio|mcp|mcplog"; return 1 ;;
     esac
     [ -f "$F" ] || { echo "$F gibt es (noch) nicht."; return 0; }
     echo "== $F ($(fsize $F) Bytes), letzte 60 Zeilen:"
@@ -1407,6 +1417,14 @@ do_gen() {
         [ -f $XBIN/therm/therm.sh ] && tog HKP_HILFE "HKP-Befehlsliste beim Start (Luefter-Suche, hkp.log)"
         [ -f $XBIN/chipid/chipid ] && item "Chip-ID jetzt auslesen (nur lesend, chipid.log)" "readhw chipid"
         [ -f $XBIN/dcan2/dcan2read ] && item "DCAN jetzt auslesen (nur lesend, DCAN2+DCAN1, dcan.log)" "readhw dcan"
+
+        if [ -f $XBIN/mcp/mcp.sh ]; then
+            scr "AA Decoder (MCP)" "AA Schalter"
+            tog MCP_FAST "Decoder schnell (mcpfast, DMA-Abfrage statt Sleep)"
+            tog MCP_LOG "Decoder-Log (MCP-intern, mcplog.log)"
+            item "mcp.log anzeigen (Laden der Firmware)" "log mcp"
+            item "mcplog.log anzeigen (Decoder-Zeiten)" "log mcplog"
+        fi
 
         if [ -f $XBIN/hmilat/hmilat.sh ]; then
             scr "Touch-Messung (Radiomenue)" "AA Schalter"

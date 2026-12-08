@@ -112,6 +112,14 @@ jobs:
           # btaudio v2 mit QNX-Toolchain (-marm)
           sh features/bt-audio/build.sh "$RUNNER_TEMP/btaudio"
           cp "$RUNNER_TEMP/btaudio/btaudio" "$out/mods/bin/btaudio/btaudio"
+      - name: Decoder-Firmware mcpfast (gepatchte OEM-mcp.bin)
+        run: |
+          set -eu
+          out=$(cat "$RUNNER_TEMP/karte.path")
+          (cd build-deps/oem && sha256sum -c mcp.bin.sha256)
+          mkdir -p "$out/mods/bin/mcp"
+          python3 features/mcpfast/patch_mcp.py build-deps/oem/mcp.bin "$out/mods/bin/mcp/mcp.bin"
+          test -f "$out/mods/bin/mcp/mcp.sh"
       - name: Funkgeraet-Programme bauen (QNX gcc 4.4.2, -marm)
         env:
           SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}

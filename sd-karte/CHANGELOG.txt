@@ -9,6 +9,14 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-08 23:50  Decoder schneller: mcpfast (Schalter MCP_FAST an) + MCP-Logger (MCP_LOG an)
+  - mods/bin/mcp/mcp.bin = OEM-mcp.bin mit Patch: nach jeder EDMA-Bildkopie fragt die Decoderfirmware das
+    Fertig-Bit ab statt fest 2x Task_sleep(2) zu warten (Befund RE-Repo decoder-latenz-iva-hd.md).
+    Erwartung (geschaetzt, nicht gemessen): dec in profile.log von 6,7 auf ca. 3-4 ms je Bild.
+  - Laden fluechtig: boot.sh -> mods/bin/mcp/mcp.sh -> /extbin/apps/bin/ConnectMCP (setzt IPU2 zurueck, CRC-Pruefung),
+    nur ohne laufende AA-Sitzung. Nichts im Flash, ohne Karte OEM. Log mods/log/mcp.log.
+  - MCP_LOG: MCPUtility -log -get -> mods/log/mcplog.log ("[Decoder] Avg/High ms", H264-Version).
+  - GEM: Seite "AA Decoder (MCP)". Falls AA-Video schwarz bleibt: MCP_FAST aus und neu starten.
 2026-12-08 10:38  gesamttest: RC60-AA7E Standard (Touch-Latenz), RC59-AA7D Rueckfall, Sound-Menue, aaradio v3.7
   - AA: RC60-AA7E (sha d551c73e...) = RC59 + tlat=1: Touch-Rundlauf nach mods/log/tlat.log (T Touch, V erstes Bild,
     S Summe alle 10 s). Schalter AA_RC60, RC59-AA7D (sha 695cebed...) Rueckfall, RC57/RC58 entfernt. Alles aus Quellen gebaut.

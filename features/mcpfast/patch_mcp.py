@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""mcpfast: patcht die MCP-Decoderfirmware (mcp.bin, Cortex-M4 IPU2) des MIB2 Delphi.
+
+Befund (RE-Repo docs/android-auto/decoder-latenz-iva-hd.md): Nach jeder EDMA-Kopie einer Bildebene
+(Luma Event 0x10, Chroma Event 0x11) wartet die OEM-Firmware fest Task_sleep(2) (0x85e2ddf4), statt
+das Fertig-Bit (EDMA3 IPR, OPT TCINTEN=1) abzufragen. Der Patch ersetzt die unbenutzte OEM-Warteschleife
+0x85e1d03c durch eine eigene Abfrage (IPR lesen 0x85e221dc, bei gesetztem Bit per ICR 0x85e22232 loeschen,
+nach 0x40000 Abfragen Rueckfall auf Task_sleep(2)) und ruft sie an den vier Decoder-Stellen (H.264 und
+MPEG-4) statt Task_sleep(2) auf. Danach wird die CRC32 von Record 2 im Container-Kopf neu gesetzt.
+
+Aufruf: patch_mcp.py <oem mcp.bin> <ausgabe mcp.bin>
+Jede Stelle wird vorher gegen die OEM-Bytes geprueft; Eingabe muss SHA256 488588f4... haben.
+"""
+import hashlib
+import struct
+import sys
+import zlib
+
+OEM_SHA256 = "488588f4a7b6ff3570c5803aab0bccfffe3db2239bafe9f38dcb5226acb43ab5"
+
+# Poll-Funktion an 0x85e1d03c (Thumb-2, mit clang/ld.lld armv7em erzeugt und zurueck disassembliert):
+#   push {r4,r5,lr}; mov r5,r0; mov.w r4,#0x40000
+# 1: mov r0,r5; bl 0x85e221dc; cbnz r0,2f; subs r4,#1; bne 1b
+#    movs r0,#2; bl 0x85e2ddf4; pop {r4,r5,pc}
+# 2: mov r0,r5; bl 0x85e22232; pop {r4,r5,pc}
+POLL_VA = 0x85E1D03C
+POLL_OLD = bytes.fromhex("30b505460024adf1140d15e0b4f57a7f18bf641c10d102a810f0dcf92ca0009002ac0195")
+POLL_NEW = bytes.fromhex("30b505464ff48024284605f0c9f828b9641ef9d1022010f0cffe30bd284605f0eaf830bd")
+
+# (VA, OEM-Bytes "movs r0,#2; bl Task_sleep", neu "movs r0,#ev; bl 0x85e1d03c", Beschreibung)
+SITES = [
+    (0x85E10280, "02201df0b7fd", "10200cf0dbfe", "H.264 Luma (Event 0x10)"),
+    (0x85E102A4, "02201df0a5fd", "11200cf0c9fe", "H.264 Chroma (Event 0x11)"),
+    (0x85E18128, "022015f063fe", "102004f087ff", "MPEG-4 Luma (Event 0x10)"),
+    (0x85E18144, "022015f055fe", "112004f079ff", "MPEG-4 Chroma (Event 0x11)"),
+]
+
+HDR_COUNT = 0x50
+HDR_RECS = 0x54
+REC_SIZE = 20
+CODE_REC = 2
+
+
+def main():
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    data = bytearray(open(sys.argv[1], "rb").read())
+    sha = hashlib.sha256(data).hexdigest()
+    if sha != OEM_SHA256:
+        sys.exit("Eingabe ist nicht die OEM-mcp.bin (sha256 %s)" % sha)
+    count = struct.unpack_from("<I", data, HDR_COUNT)[0]
+    if count != 7:
+        sys.exit("unerwartete Record-Anzahl %d" % count)
+    recs = [list(struct.unpack_from("<5I", data, HDR_RECS + i * REC_SIZE)) for i in range(count)]
+    for i, (off, addr, fsz, msz, crc) in enumerate(recs):
+        if fsz and zlib.crc32(bytes(data[off:off + fsz])) != crc:
+            sys.exit("OEM-CRC von Record %d stimmt nicht" % i)
+    off, addr, fsz, msz, crc = recs[CODE_REC]
+
+    def fo(va):
+        o = va - addr + off
+        if not (off <= o < off + fsz):
+            sys.exit("VA 0x%x liegt nicht in Record 2" % va)
+        return o
+
+    def put(va, old, new, what):
+        o = fo(va)
+        if bytes(data[o:o + len(old)]) != old:
+            sys.exit("%s: OEM-Bytes an 0x%x weichen ab" % (what, va))
+        if len(old) != len(new):
+            sys.exit("%s: Laenge" % what)
+        data[o:o + len(new)] = new
+        print("  0x%08x  %-28s %s -> %s" % (va, what, old.hex(), new.hex()))
+
+    print("mcpfast-Patch:")
+    put(POLL_VA, POLL_OLD, POLL_NEW, "Poll-Funktion (ex DMA-Wait)")
+    for va, old, new, what in SITES:
+        put(va, bytes.fromhex(old), bytes.fromhex(new), what)
+
+    newcrc = zlib.crc32(bytes(data[off:off + fsz]))
+    struct.pack_into("<I", data, HDR_RECS + CODE_REC * REC_SIZE + 16, newcrc)
+    print("  Record 2 CRC32 %08x -> %08x" % (crc, newcrc))
+    open(sys.argv[2], "wb").write(data)
+    print("  Ausgabe %s, %d Bytes, sha256 %s" % (sys.argv[2], len(data), hashlib.sha256(data).hexdigest()))
+
+
+if __name__ == "__main__":
+    main()

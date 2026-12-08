@@ -55,6 +55,9 @@
 #   HKP_HILFE         mit THERM_LOG: einmal 'HKPCmd help' (Shell-Befehlsliste des HKP, nur lesend) -> mods/log/hkp.log
 #   NET_TEST          Durchsatz-Messung: OEM-iperf als Server auf dem WLAN/BT-Stack, Port 5001 (mods/bin/nettest), Log mods/log/nettest.log
 #   HIDE_STATUS       OEM-Statusbilder (iv) sofort schliessen, 45 s lang jede Sekunde
+#   MCP_FAST          Decoder-Firmware mcpfast (EDMA-Fertigbit statt 2x Task_sleep(2), ca. -3 ms je Bild geschaetzt)
+#                     fluechtig per ConnectMCP auf IPU2 laden, nur ohne AA-Sitzung (mods/bin/mcp), Log mods/log/mcp.log
+#   MCP_LOG           MCP-interner Logger (MCPUtility -log -get, Decoderzeiten) -> mods/log/mcplog.log
 #
 # Rueckbau: Karte entnehmen und Radio neu starten. Niemals rm auf /proc/boot oder /extbin.
 
@@ -186,6 +189,13 @@ log "Prozesse vorher: AndroidAuto=[$(pids_of AndroidAuto)] AndroidAutoServices=[
 log "/extbin/apps/bin/AndroidAuto: $(fsize /extbin/apps/bin/AndroidAuto) Bytes"
 log "Netz (WLAN/BT-Stack /dev/d_ugzzf):"
 SOCK=/dev/d_ugzzf ifconfig -a 2>&1
+
+# ---------- Decoder mcpfast / MCP-Logger (mods/bin/mcp, Schalter MCP_FAST, MCP_LOG) ----------
+# Frueh: mcpfast muss auf dem IPU2 liegen, bevor die erste AA-Sitzung den Decoder oeffnet.
+if [ -f $XBIN/mcp/mcp.sh ] && { [ -f $XSW/MCP_FAST ] || [ -f $XSW/MCP_LOG ]; }; then
+    ksh $XBIN/mcp/mcp.sh --boot $SD </dev/null >/dev/null 2>&1 &
+    log "MCP: mcp.sh gestartet (MCP_FAST=$([ -f $XSW/MCP_FAST ] && echo an || echo aus), MCP_LOG=$([ -f $XSW/MCP_LOG ] && echo an || echo aus)), Log mods/log/mcp.log"
+fi
 
 # ---------- Bluetooth-Telefonie Breitband (mods/bin/btaudio, Schalter mods/config/schalter/BT_WIDEBAND) ----------
 # Frueh starten: der Hook muss am PhoneServer haengen, bevor Bluetooth startet (PWR_StartBt).
