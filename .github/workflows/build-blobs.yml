@@ -77,6 +77,7 @@ jobs:
         run: |
           set -eu
           cd features/aa-rc/rc60-aa7e
+          mkdir -p "$RUNNER_TEMP/b60"
           sh build_blob.sh "$RUNNER_TEMP/b60"
           lib=$GITHUB_WORKSPACE/build-deps/radio-patched/aa-lib/libautoreceiver.so.1.v62
           python3 emu_rc60.py "$RUNNER_TEMP/aarc/AndroidAuto.RC60-AA7E" "$RUNNER_TEMP/b60/aa.sym"
