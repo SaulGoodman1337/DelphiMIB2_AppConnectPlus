@@ -1,0 +1,140 @@
+# Dongle-Image (AAWireless CS317, aa-proxy-rs) aus dem Submodul dongle/buildroot bauen und als Release
+# veroeffentlichen. Drittes Produkt neben App und SD-Paket (Daniel 09.12.2026). Nur per Hand:
+# Actions -> build-dongle -> Run workflow (bzw. auf Daniels Bauauftrag).
+# Eingaben: nummer (leer = naechste freie), kanal (dev|stabil; "test" = dev), quelle (optional Git-Ref/Tag).
+# Kanal wie bei App/SD: neue Bauten dev (Vorabversion, "Kanal: dev"); stabil nur auf Daniels Wort ueber
+# release-kanal.yml, das hier einen eigenen Stabil-Bau aus dem Quellstand des Dev-Tags anstoesst.
+# Stabil = ohne Testwerkzeuge (iperf3). Release-Text = Changelog seit dem vorigen dongle-Tag aus
+# dongle/CHANGELOG.txt (.github/scripts/release_notes.py), Kopfzeilen Kanal/Paket/SWU-SHA-256.
+# Tag dongle-<n>-<yyyymmdd>, Datei aaw1-cs317-dongle-<n>.swu (swupdate, http://10.0.0.1:8080).
+name: build-dongle
+on:
+  workflow_dispatch:
+    inputs:
+      nummer:
+        description: 'Dongle-Nummer (nur Ziffern). Leer = naechste freie Nummer'
+        required: false
+        default: ''
+      quelle:
+        description: 'Optional: Git-Ref/Tag, aus dessen Quellstand gebaut wird (Stabil-Freigabe setzt das Dev-Tag ein)'
+        required: false
+        default: ''
+      kanal:
+        description: 'dev (neuer Bau, Standard) oder stabil (nur auf Daniels Anweisung)'
+        required: true
+        type: choice
+        options: ['dev', 'stabil', 'test']
+        default: 'dev'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.quelle || github.sha }}
+          lfs: false
+          fetch-depth: 0
+          submodules: false   # nur dongle/buildroot holen, nicht RE-/Firmware-Submodule
+      - name: Submodul dongle/buildroot holen
+        run: |
+          set -eu
+          git submodule update --init --recursive dongle/buildroot
+          git -C dongle/buildroot log --oneline -1
+      - name: Nummer und Tag festlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMMER: ${{ github.event.inputs.nummer }}
+          KANAL: ${{ github.event.inputs.kanal }}
+          QUELLE: ${{ github.event.inputs.quelle }}
+        run: |
+          set -eu
+          case "$KANAL" in stabil) ;; dev|test) KANAL=dev ;; *) echo "kanal muss dev oder stabil sein"; exit 1 ;; esac
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
+          nums=$(echo "$tags" | sed -nE 's/^dongle-([0-9]+)-[0-9]{8}$/\1/p' | sort -n)
+          n=$NUMMER
+          if [ -z "$n" ]; then last=$(echo "$nums" | tail -1); n=$(( ${last:-0} + 1 )); fi
+          case "$n" in ""|*[!0-9]*) echo "nummer muss eine Zahl sein: $n"; exit 1 ;; esac
+          if echo "$nums" | grep -qx "$n"; then echo "Dongle-Nummer $n gibt es schon als Release"; exit 1; fi
+          ptags="$tags"
+          if [ "$KANAL" = stabil ]; then
+            ptags=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.prerelease==false) | .tag_name')
+          fi
+          prev=$(echo "$ptags" | python3 -c '
+          import re, sys
+          n = int(sys.argv[1]); best = (-1, "")
+          for t in sys.stdin.read().split():
+              m = re.match(r"^dongle-(\d+)-\d{8}$", t)
+              if m and best[0] < int(m.group(1)) < n:
+                  best = (int(m.group(1)), t)
+          print(best[1])' "$n")
+          d=$(TZ=Europe/Berlin date +%Y%m%d)
+          {
+            echo "NUM=$n"
+            echo "PAKET=Dongle-$n"
+            echo "TAG=dongle-$n-$d"
+            echo "DATUM_DE=$(TZ=Europe/Berlin date +%d.%m.%Y)"
+            echo "KANAL=$KANAL"
+            echo "PREV_TAG=${prev:--}"
+            echo "QUELLE=$QUELLE"
+          } >> "$GITHUB_ENV"
+          echo "Dongle-$n, Tag dongle-$n-$d, Kanal $KANAL, voriges Release ${prev:-keins}"
+      - name: Stabil ohne Testwerkzeuge
+        run: |
+          set -eu
+          if [ "$KANAL" = stabil ]; then
+            echo 'BR2_PACKAGE_IPERF3=n' >> dongle/buildroot/external/configs/aaw1-cs317_defconfig
+            echo "Kanal stabil: iperf3 entfernt"
+          else
+            echo "Kanal dev: Testwerkzeuge bleiben"
+          fi
+      - name: Platz schaffen
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+      - name: Buildroot-Container bauen
+        working-directory: dongle/buildroot
+        run: CONTAINER_ENGINE=docker ./docker-dev.sh build
+      - name: Image aaw1-cs317 bauen
+        working-directory: dongle/buildroot
+        run: |
+          set -e
+          CONTAINER_ENGINE=docker ./docker-dev.sh aaw1-cs317 --rmwork
+          swu=buildroot/output/aaw1-cs317/images/update_image.swu
+          test -f "$swu" || { echo "kein update_image.swu"; exit 1; }
+          cp -f "$swu" "$RUNNER_TEMP/aaw1-cs317-dongle-$NUM.swu"
+      - name: Build-Log sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dongle-build-log
+          path: dongle/buildroot/buildroot/output/aaw1-cs317/build.log
+          if-no-files-found: warn
+      - name: Release-Text
+        run: |
+          set -eu
+          swu="$RUNNER_TEMP/aaw1-cs317-dongle-$NUM.swu"
+          SRC=$(git rev-parse HEAD)
+          BR=$(git -C dongle/buildroot rev-parse HEAD)
+          {
+            printf 'Kanal: %s\nPaket: %s\nSWU-SHA-256: %s\n\n' "$KANAL" "$PAKET" "$(sha256sum "$swu" | cut -c1-64)"
+            if [ -n "$QUELLE" ]; then
+              printf 'Stabile Freigabe von %s: derselbe Quellstand, ohne Testwerkzeuge.\n' "$QUELLE"
+            fi
+            printf '%s vom %s fuer AAWireless CS317 (aa-proxy-rs). Gebaut von GitHub Actions aus %s (buildroot %s).\n' "$PAKET" "$DATUM_DE" "${SRC::7}" "${BR::7}"
+            printf 'Einspielen: im Dongle-WLAN http://10.0.0.1:8080 (swupdate) oder per SSH swupdate-client; Konfiguration bleibt.\n\n'
+            echo "Aenderungen seit ${PREV_TAG}:"
+            echo
+            git fetch -q --tags origin || true
+            python3 .github/scripts/release_notes.py sd "$PREV_TAG" dongle/CHANGELOG.txt
+          } > "$RUNNER_TEMP/BODY.md"
+          cat "$RUNNER_TEMP/BODY.md"
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          pre=""; [ "$KANAL" = stabil ] || pre="--prerelease"
+          gh release create "$TAG" $pre --target "$(git rev-parse HEAD)" --title "$PAKET ($DATUM_DE, $KANAL)" --notes-file "$RUNNER_TEMP/BODY.md" "$RUNNER_TEMP/aaw1-cs317-dongle-$NUM.swu"

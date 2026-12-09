@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release-Tag, z. B. app-v1.0.44 oder sd-69-20261209'
+        description: 'Release-Tag, z. B. app-v1.0.44, sd-69-20261209 oder dongle-1-20261209'
         required: true
       kanal:
         description: 'stabil (freigeben) oder dev (Freigabe zurueckziehen)'
@@ -36,11 +36,17 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -eu
-          case "$TAG" in app-v*|sd-*) ;; *) echo "::error::nur app-v* oder sd-* Tags"; exit 1 ;; esac
+          case "$TAG" in app-v*|sd-*|dongle-*) ;; *) echo "::error::nur app-v*, sd-* oder dongle-* Tags"; exit 1 ;; esac
           case "$KANAL" in stabil|dev) ;; *) echo "::error::kanal stabil oder dev"; exit 1 ;; esac
           # SD-Pakete: Stabil ist ein EIGENER Bau ohne Logger und ohne Testdinge (Regel Daniel 09.12.2026).
           # Das Dev-Paket bleibt Dev; die Freigabe stoesst build-sd mit kanal=stabil an und baut aus dem Quellstand des
           # freigegebenen Dev-Tags (quelle=<tag>), nicht aus dem aktuellen main-Kopf. Workflow-Logik (Stabil-Schritt) kommt von main.
+          # Dongle-Images: wie SD ein eigener Stabil-Bau (build-dongle kanal=stabil, quelle=<tag>, ohne Testwerkzeuge).
+          case "$TAG:$KANAL" in dongle-*:stabil)
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/build-dongle.yml/dispatches" -f ref="$DEFAULT_BRANCH" -f "inputs[kanal]=stabil" -f "inputs[quelle]=$TAG"
+            echo "Freigabe von $TAG: Stabil-Bau (build-dongle, kanal=stabil, quelle=$TAG) angestossen. Das Dev-Release bleibt unveraendert."
+            exit 0 ;;
+          esac
           case "$TAG:$KANAL" in sd-*:stabil)
             gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/build-sd.yml/dispatches" -f ref="$DEFAULT_BRANCH" -f "inputs[kanal]=stabil" -f "inputs[quelle]=$TAG"
             echo "Freigabe von $TAG: Stabil-Bau (build-sd, kanal=stabil, quelle=$TAG, naechste freie Nummer) angestossen. Das Dev-Release bleibt unveraendert."

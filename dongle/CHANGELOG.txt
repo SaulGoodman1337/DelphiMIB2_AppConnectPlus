@@ -1,0 +1,20 @@
+Dongle-Image (AAWireless CS317, aa-proxy-rs) – Changelog
+=========================================================
+Drittes Produkt neben App und SD-Paket (Daniel 09.12.2026). Quelle: Submodul dongle/buildroot
+(SaulGoodman1337/buildroot, Board aaw1-cs317). Gebaut von .github/workflows/build-dongle.yml,
+Release dongle-<n>-<yyyymmdd> mit aaw1-cs317-dongle-<n>.swu. Neue Bauten Kanal dev, stabil nur auf
+Daniels Wort (release-kanal.yml). Einspielen: Laptop/Handy im Dongle-WLAN, http://10.0.0.1:8080
+(swupdate, schreibt die inaktive Partition, Rueckfall nach 5 Fehlstarts), oder per SSH swupdate-client.
+Die Konfiguration (config.toml in /data) bleibt erhalten.
+
+---------------------------------------------------------------------------
+2026-12-09 22:40  Dongle-1 (Kanal dev): erster Release-Bau, Stand buildroot 80636a4
+  - Basis: aa-proxy-rs 35a266d + plain_link (App <-> Radio ohne MITM, Patch 0001).
+  - CPU 1512 MHz bei 800 mV (Kernel-Patch, Bin L4), Governor performance, S99cpufreq loggt den Stand.
+  - WLAN 80 MHz: aa-proxy-rs-Patch 0002 wifi_channel_width (Standard auto = 80 MHz auf 5 GHz), Template
+    mit Short GI und DTIM 1; hostapd-start probiert 80 -> 40 -> 20 MHz und schreibt Grund + Kanalflags ins Syslog.
+  - Laendercode des WLAN-Treibers US/0 statt des fest eingebauten CN/38 (config.txt), sonst kein 80 MHz.
+  - USB zum Radio: einmalig usb_gadget_write_transfer_bytes = 16384 (S92aa-proxy-tune, in der Web-UI
+    aenderbar; startet AA nicht, dort 0 setzen). aa-proxy-rs laeuft mit nice -10.
+  - Abgespeckt: aa-proxy-rs ohne WASM/OpenSSL (20,7 statt 32,3 MB), ohne aa-proxy-wican/obd.
+  - Ungetestet am Dongle: US/80 MHz und USB 16 KiB. Pruefen: logread | grep -E "cs317-tune|hostapd-start|S99cpufreq".

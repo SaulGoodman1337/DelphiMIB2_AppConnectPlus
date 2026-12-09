@@ -6,3 +6,7 @@
 	path = steuergeraete-firmware
 	url = https://github.com/SaulGoodman1337/Golf7GTD_Steuerger-te_Firmwarefiles
 	branch = main
+[submodule "dongle/buildroot"]
+	path = dongle/buildroot
+	url = https://github.com/SaulGoodman1337/buildroot
+	branch = main
