@@ -7,6 +7,28 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 
 ## 1.0.51 (2026-12-10)
 
+**SD-Einstellungen komplett neu: Tools > „SD-Einstellungen“ (ungetestet)**
+- Alle Schalter und cfg-Werte der SD-Karte an einer Stelle, in 16 Gruppen (Android Auto, Bild und Leistung, Ton,
+  Dienste ans Handy, GPS, Touch und Layout, App/WLAN/Bluetooth, Kombi und MFA, Kombi-Navigation, Tasten, Benachrich-
+  tigungen, Rückfahrlinien, CarPlay, HMI-Erweiterung, Einmalige Installationen, Protokolle). Jeder Wert hat eine
+  Erklärung, den Schlüssel in der Datei und ein Etikett, ab wann er wirkt (HMI ≤ 10 s, nächster AA-Start, CarPlay-Start,
+  Radio-Neustart, einmalig).
+- Oben Status, Paket und AA-Variante beim Start (umschaltbar). Suche über Name, Schlüssel und Beschreibung, Filter
+  „Nur Logger (Dev)“. Unbekannte alte Schalterdateien auf der Karte werden angezeigt und können gelöscht werden.
+  Experten: jede cfg-Datei als Text bearbeiten.
+- Die Seite ist immer vollständig sichtbar; ohne Verbindung steht jeder Wert auf „unbekannt“ und alles ist gesperrt.
+- **Rückmeldung:** Jede Änderung wird geschrieben und sofort von der Karte zurückgelesen. Nur wenn der gelesene Wert
+  stimmt, steht „✓ gespeichert und geprüft“, sonst „✗ …“ mit Grund. aa.cfg wird auch in der RAM-Kopie gesetzt.
+  Braucht ein Wert einen Neustart, erscheint oben „Radio neu starten“.
+- Ersetzt die alten Editoren „Einstellungen“ und „Schalter“ in den Werkzeugen.
+
+**Livelog: Tools > „Livelog“ (ungetestet)**
+- Zeigt neue Zeilen der Logdateien in mods/log live (jede Sekunde), ohne Download. Module nach Gruppen wählbar
+  (bis zu 8 gleichzeitig), bei hmi-ext.log zusätzlich nach HMI-Komponente (aaradio, aacar, aakeys …).
+- Fehler rot, Warnungen gelb, Textfilter, „Nur Warnungen/Fehler“, Pause, Leeren, Teilen, Mitlaufen ans Ende.
+- Beim Öffnen die letzten ~6 KB je Datei; gelesen wird nur, solange die Seite offen ist. Neu begonnene Dateien
+  (Rotation) werden erkannt.
+
 **Neue Navigation: fünf Bereiche statt sechs (ungetestet)**
 - Unten jetzt Start · Auto · Cockpit · Pakete · Tools. „Sound“ und „Fahrzeug“ sind im neuen Bereich **Auto**
   zusammengefasst, oben schaltest du zwischen den Seiten um (Reihenfolge Radio · Sound · Fahrzeug).

@@ -33,10 +33,8 @@
 #   menu.sh keys remap 0|1         Tasten-Umbelegung (mods/config/aakeys.cfg), 0 = nur Logger
 #   menu.sh keys log 0|1           Tasten-Logger (mods/log/aakeys.log)
 #   menu.sh keys comp on|off       Komponente aakeys ganz an/aus (mods/config/schalter/HMI_OFF_aakeys.Component, ab Neustart)
-#   menu.sh app on|off             AA-Fahrzeug-App (Schalter ENABLE_AAAPP, WLAN-Bruecke sofort an/aus)
-#   menu.sh app status|rdk 0|1     Status der Bruecke / Reifendruck-SET aus der App erlauben (mods/aaapp.cfg)
-#   menu.sh app pan 0|1            Verbindung zur App: 1 = Bluetooth-PAN (Handy-Tethering), 0 = nur WLAN
-#   menu.sh app cmd pan_connect|bt_info   Befehl an die hmi-ext-Komponente aaapp (Antwort im GEM)
+#   menu.sh app on|off|status      AppConnect+-Anbindung (HMI-Komponente aaapp, mods/config/aaapp.cfg on=)
+#   menu.sh app rdk 0|1            Reifendruck-SET aus der App erlauben (mods/config/aaapp.cfg rdk=)
 #   menu.sh keys rule <T:K> on|off einzelne Regel in mods/config/aakeys.cfg an/aus (z. B. 4:50, *:1)
 #   menu.sh touch abt|log 0|1      aatouch: ABT-Anpassung bei AA / Einzelzeilen (mods/config/aatouch.cfg)
 #   menu.sh touch beep 0|1         aatouch: VW-Klickton bei jeder Beruehrung in Android Auto (Wunsch 6)
@@ -210,8 +208,8 @@ key_min() {
     case "$1" in
     dpi|credits|fps|make|model|hu_make|hu_model) echo 8 ;;
     profile) echo 9 ;; navtrace) echo 10 ;; phonetrace) echo 11 ;;
-    copy) echo 16 ;; vsync|buffers|prio) echo 17 ;; media) echo 20 ;; rxprio) echo 25 ;; afocus) echo 26 ;; gps) echo 28 ;; bt) echo 29 ;;
-    touch|touch_to|ui|ui_l|ui_t|ui_r|ui_b|ui_theme|ui_hide|myou|guid48|bye) echo 31 ;; radio) echo 32 ;; cmedia) echo 33 ;; huui) echo 35 ;; trace) echo 36 ;; vr_media|ping_to|fuel|car_name) echo 37 ;; gps_lead|gps_rate|phone_gps|nav_back) echo 38 ;; compass|call_avail|sdu|ui_upd) echo 39 ;; car) echo 41 ;; link) echo 42 ;; logbuf|cpu) echo 45 ;; jitter) echo 47 ;; tlat) echo 60 ;; vkeep) echo 61 ;; dr|sysaudio) echo 63 ;; plat) echo 64 ;; pace) echo 50 ;; vim) echo 54 ;; par) echo 55 ;; guidduck) echo 56 ;;
+    copy) echo 16 ;; vsync|buffers|prio) echo 17 ;; media) echo 20 ;; rxprio) echo 25 ;; gps) echo 28 ;; bt) echo 29 ;;
+    touch|touch_to|ui|ui_l|ui_t|ui_r|ui_b|ui_theme|ui_hide|myou|guid48|bye) echo 31 ;; radio) echo 32 ;; cmedia) echo 33 ;; huui) echo 35 ;; trace) echo 36 ;; vr_media|ping_to|fuel|car_name) echo 37 ;; gps_lead|gps_rate|nav_back) echo 38 ;; compass|call_avail|sdu|ui_upd) echo 39 ;; car) echo 41 ;; link) echo 42 ;; logbuf|cpu) echo 45 ;; jitter) echo 47 ;; tlat) echo 60 ;; vkeep) echo 61 ;; dr|sysaudio) echo 63 ;; plat) echo 64 ;; vim) echo 54 ;; guidduck) echo 56 ;;
     *) echo 0 ;;
     esac
 }
@@ -319,10 +317,9 @@ allowed() {
     vsync=[01]|buffers=[23]) return 0 ;;
     prio=1[0-9]|prio=2[0-9]|prio=30) return 0 ;;
     rxprio=[1-3][0-9]|rxprio=40) return 0 ;;
-    afocus=[0-3]) return 0 ;;
     gps=[01]) return 0 ;;                         # GPS-Logger (ab RC28)
     bt=[01]) return 0 ;;                          # BT-/Kanal-Logger (ab RC29)
-    touch=[012]|ui=[01]|guid48=[01]|bye=[01]|radio=[01234]|cmedia=[01]|huui=[012]|trace=[01]|vr_media=[01]|phone_gps=[012]|nav_back=[012]|compass=[01]|call_avail=[01]|sdu=[01]|ui_upd=[01]|car=[01]|link=[01]|logbuf=[01]|cpu=[012]|jitter=[01]|tlat=[01]|plat=[01]|vkeep=[0-9]|vkeep=[1-9][0-9]|vkeep=[1-9][0-9][0-9]|vkeep=[12][0-9][0-9][0-9]|vkeep=3[0-5][0-9][0-9]|vkeep=3600|pace=0|pace=[2-9][0-9]|pace=1[0-4][0-9]|pace=150|vim=[0123]|dr=[012]|sysaudio=[01]|guidduck=[01]|par=[5-9][0-9][0-9][0-9]|par=1[0-9][0-9][0-9][0-9]|par=20000|gps_rate=[0-9]|gps_rate=10|gps_lead=0|gps_lead=[1-9][0-9][0-9]|gps_lead=1[0-9][0-9][0-9]|gps_lead=2000|fuel=[0-9]|fuel=1[0-2]|ping_to=0|ping_to=[1-9][0-9][0-9][0-9]|ping_to=[12][0-9][0-9][0-9][0-9]|ping_to=30000|ui_theme=[012]|ui_hide=[0-7]|myou=[023]) return 0 ;;   # AA 6.x (ab RC31)
+    touch=[012]|ui=[01]|guid48=[01]|bye=[01]|radio=[01234]|cmedia=[01]|huui=[012]|trace=[01]|vr_media=[01]|nav_back=[012]|compass=[01]|call_avail=[01]|sdu=[01]|ui_upd=[01]|car=[01]|link=[01]|logbuf=[01]|cpu=[012]|jitter=[01]|tlat=[01]|plat=[01]|vkeep=[0-9]|vkeep=[1-9][0-9]|vkeep=[1-9][0-9][0-9]|vkeep=[12][0-9][0-9][0-9]|vkeep=3[0-5][0-9][0-9]|vkeep=3600|vim=[0123]|dr=[012]|sysaudio=[01]|guidduck=[01]|gps_rate=[0-9]|gps_rate=10|gps_lead=0|gps_lead=[1-9][0-9][0-9]|gps_lead=1[0-9][0-9][0-9]|gps_lead=2000|fuel=[0-9]|fuel=1[0-2]|ping_to=0|ping_to=[1-9][0-9][0-9][0-9]|ping_to=[12][0-9][0-9][0-9][0-9]|ping_to=30000|ui_theme=[012]|ui_hide=[0-7]|myou=[023]) return 0 ;;   # AA 6.x (ab RC31)
     touch_to=[3-9][0-9][0-9]|touch_to=[1-9][0-9][0-9][0-9]|touch_to=10000) return 0 ;;
     ui_[ltrb]=[0-9]|ui_[ltrb]=[1-9][0-9]|ui_[ltrb]=1[0-9][0-9]|ui_[ltrb]=2[0-3][0-9]|ui_[ltrb]=240) return 0 ;;
     profile=[01]|phonetrace=[01]|media=[01]|navtrace=[012]) return 0 ;;
@@ -342,13 +339,10 @@ do_set() {
     case "$1" in touch|touch_to|ui|ui_?|ui_theme|ui_hide|myou|guid48|bye|radio|cmedia|huui|trace|vr_media|ping_to|fuel)
         case "$(cat $RUN/proto 2>/dev/null)" in 6.2|1.7) ;; *) say "HINWEIS: $1 wirkt nur mit Protokoll 6.2 oder 1.7 (Seite Protokoll), das Handy schaltet nach Version frei." ;; esac ;;
     esac
-    case "$1=$2" in afocus=[23])
-        [ "$(vnum $(card_variant))" -ge 27 ] || say "HINWEIS: afocus=$2 wirkt erst ab RC27 (gewaehlt: $(card_variant)), RC26 nutzt nur Wert 1." ;;
-    esac
 }
 
 do_unset() {
-    case "$1" in dpi|credits|fps|copy|vsync|buffers|prio|rxprio|afocus|gps|bt|touch|touch_to|ui|ui_l|ui_t|ui_r|ui_b|ui_theme|ui_hide|myou|guid48|bye|radio|cmedia|huui|trace|vr_media|ping_to|fuel|gps_lead|gps_rate|phone_gps|nav_back|compass|call_avail|sdu|ui_upd|car|link|logbuf|cpu|jitter|tlat|plat|vkeep|pace|vim|par|guidduck|profile|navtrace|phonetrace|media) ;;
+    case "$1" in dpi|credits|fps|copy|vsync|buffers|prio|rxprio|gps|bt|touch|touch_to|ui|ui_l|ui_t|ui_r|ui_b|ui_theme|ui_hide|myou|guid48|bye|radio|cmedia|huui|trace|vr_media|ping_to|fuel|gps_lead|gps_rate|nav_back|compass|call_avail|sdu|ui_upd|car|link|logbuf|cpu|jitter|tlat|plat|vkeep|vim|guidduck|profile|navtrace|phonetrace|media) ;;
     *) say "FEHLER: $1 nicht erlaubt"; return 1 ;; esac
     cfg_edit "$1" "" unset && say "aa.cfg: $1 auskommentiert (eingebauter Standard)"
 }
@@ -390,14 +384,6 @@ do_proto() {
         say "HINWEIS: $PV ist eine Testoption (Standard bleibt aus). Wirkt nach Neustart von Android Auto."
         return 0 ;;
     *) say "FEHLER: proto off|62"; return 1 ;;
-    esac
-}
-
-do_kbd() {  # RC55 keyboard preset
-    case "$1" in
-    on)  do_set dpi 130 && do_set par 11800 || return 1; say "Tastatur breit: dpi 130, par 11800 (wirkt ab RC55 nach Neustart)." ;;
-    off) do_set dpi 110 || return 1; do_unset par 2>/dev/null; say "Tastatur wie bisher: dpi 110, par aus." ;;
-    *) say "FEHLER: kbd on|off"; return 1 ;;
     esac
 }
 
@@ -861,47 +847,30 @@ keys_rule() {  # keys_rule <T:K> on|off
     return 0
 }
 
-# ---------- AA-Fahrzeug-App (mods/aaapp, hmi-ext aaapp) ----------
-# Startet die Schleife aus aaapp.sh --boot (Bruecke + Firewall + Bluetooth-PAN), wie beim Radiostart.
-# So wirkt "Fahrzeug-App an" sofort, ohne Neustart. Laeuft sie schon, passiert nichts.
-app_loop() {
-    mkdir -p $RUN/aaapp 2>/dev/null
-    L=$(cat $RUN/aaapp/loop.pid 2>/dev/null)
-    if [ -n "$L" ] && kill -0 $L 2>/dev/null; then return 0; fi
-    ksh $M/aaapp/aaapp.sh --boot </dev/null >>$M/log/aaapp.log 2>&1 &
-    sleep 2
+# ---------- AppConnect+-Anbindung (HMI-Komponente aaapp, mods/config/aaapp.cfg) ----------
+# Die WLAN-Bruecke aaapp.sh/aaappd v2 und Bluetooth-PAN sind entfernt (09.12.2026): die App spricht
+# ueber den AA-Tunnel oder WLAN direkt (aaappd v3, Schalter WLAN_DIREKT). aaapp liest die cfg alle 10 s.
+app_cfg_set() {  # app_cfg_set <schluessel> <wert>
+    F=$XCFG/aaapp.cfg
+    [ -f $F ] || : > $F
+    awk -v k="$1" -v v="$2" '$0 ~ "^" k "=" { print k "=" v; n=1; next } { print } END { if (!n) print k "=" v }' < $F > $F.part && mv -f $F.part $F && sync 2>/dev/null
 }
+app_cfg_get() { awk -F= -v k="$1" '$1 == k { print $2; exit }' 2>/dev/null < $XCFG/aaapp.cfg; }
 do_app() {
     need_card
-    A=$M/aaapp/aaapp.sh
-    [ -f $A ] || { say "FEHLER: mods/aaapp/aaapp.sh fehlt auf der Karte"; return 1; }
     case "$1" in
-    on)  sw_set ENABLE_AAAPP on; app_loop
-         say "AA-Fahrzeug-App an, ohne Neustart: Bruecke und Bluetooth-Ueberwachung laufen ($(ksh $A status | awk 'NR==1')). Werte kommen, sobald die HMI-Erweiterung mit aaapp aktiv ist (bis 10 s)." ;;
-    off) sw_set ENABLE_AAAPP off; ksh $A stop >> $M/log/aaapp.log 2>&1
-         say "AA-Fahrzeug-App aus (Bruecke beendet, Firewall-Regel entfernt)." ;;
-    status) ksh $A status; return 0 ;;
-    rdk|pan) case "$2" in 0|1) ;; *) say "FEHLER: app $1 0|1"; return 1 ;; esac
-         F=$M/aaapp.cfg
-         [ -f $F ] || { say "FEHLER: mods/aaapp.cfg fehlt"; return 1; }
-         awk -v k="$1" -v v="$2" '$0 ~ "^" k "=" { print k "=" v; n=1; next } { print } END { if (!n) print k "=" v }' $F > $F.part && mv -f $F.part $F && sync 2>/dev/null
-         if [ "$1" = rdk ]; then say "Reifendruck-SET aus der App: $( [ "$2" = 1 ] && echo erlaubt || echo gesperrt) (wirkt nach hoechstens 10 s)."
-         elif [ "$2" = 1 ]; then say "Verbindung ueber Bluetooth: Am Handy Bluetooth-Tethering einschalten. Das Radio verbindet sich innerhalb 1 Minute (oder 'PAN jetzt verbinden')."
-              sw_on ENABLE_AAAPP || say "Achtung: Die Fahrzeug-App selbst ist noch aus. Oben 'Fahrzeug-App ... (waehlen = an)' waehlen, kein Neustart noetig."
-         else say "Bluetooth-PAN aus, App nur noch ueber WLAN."; fi ;;
-    cmd) case "$2" in pan_connect|bt_info|ping) ;; *) say "FEHLER: app cmd pan_connect|bt_info|ping"; return 1 ;; esac
-         R=$RUN/aaapp
-         sw_on ENABLE_AAAPP || { say "Die Fahrzeug-App ist aus. Erst oben 'Fahrzeug-App (ENABLE_AAAPP): aus (waehlen = an)' waehlen, dann diesen Eintrag nochmal. Kein Neustart noetig."; return 1; }
-         [ -d $R ] || app_loop
-         ID=m$$; echo "$ID $2" > $R/cmd.tmp && mv -f $R/cmd.tmp $R/cmd.txt
-         i=0
-         while [ $i -lt 6 ]; do
-             sleep 1; i=$((i+1))
-             A=$(awk -v id="$ID" '$1 == id { sub(/^[^ ]+ /, ""); print; exit }' 2>/dev/null < $R/res.txt)
-             [ -n "$A" ] && { say "$A"; return 0; }
-         done
-         say "Keine Antwort von aaapp (HMI-Erweiterung mit aaapp installiert und Fahrzeug-App an?)" ; return 1 ;;
-    *) say "FEHLER: app on|off|status|rdk 0|1|pan 0|1|cmd <befehl>"; return 1 ;;
+    on|off) v=1; [ "$1" = off ] && v=0
+         app_cfg_set on $v
+         say "AppConnect+-Anbindung (aaapp): $1 (wirkt nach hoechstens 10 s)." ;;
+    rdk) case "$2" in 0|1) ;; *) say "FEHLER: app rdk 0|1"; return 1 ;; esac
+         app_cfg_set rdk $2
+         say "Reifendruck-SET aus der App: $( [ "$2" = 1 ] && echo erlaubt || echo gesperrt) (wirkt nach hoechstens 10 s)." ;;
+    status)
+         say "aaapp.cfg: on=$(app_cfg_get on) rdk=$(app_cfg_get rdk) log=$(app_cfg_get log)"
+         ls -l $RUN/aaapp/values.txt 2>/dev/null | awk '{ print "values.txt: " $5 " Bytes, " $6 " " $7 " " $8 }'
+         [ -f $RUN/aaapp/wlan.txt ] && say "WLAN direkt: $(cat $RUN/aaapp/wlan.txt)"
+         return 0 ;;
+    *) say "FEHLER: app on|off|status|rdk 0|1"; return 1 ;;
     esac
     return 0
 }
@@ -1138,7 +1107,7 @@ ctitle() {
     case "$1" in
     "nav test") echo "Pfeiltest" ;; "nav dir_cw") echo "Pfeilrichtung" ;; "nav force_rg") echo "Pfeile oder Kompass" ;;
     "nav dest") echo "Ziel-Entfernung + Restzeit" ;; "nav bargraph") echo "Annaeherungsbalken" ;; "nav leave") echo "Nach Zielende Navi-Seite verlassen" ;; "nav resend") echo "Pfeil nachsenden" ;; "nav predict") echo "Entfernung mitzaehlen" ;; "nav rb_guess") echo "Kreisverkehr ohne Winkel" ;;
-    "app pan") echo "Verbindung" ;; "app rdk") echo "Reifendruck-SET aus der App" ;;
+    "app rdk") echo "Reifendruck-SET aus der App" ;;
     *) echo "$1" | awk '{ print $NF }' ;;
     esac
 }
@@ -1229,7 +1198,6 @@ choices() {  # choices <schluessel> <titel> <standardtext> <werte...>
             case "$k=$v" in
             copy=4)    x=" Zero-Copy (Absturz in Fahrt!)" ;;
             rxprio=22) x=" empfohlen" ;;
-            afocus=0)  x=" aus" ;; afocus=1) x=" kurz melden" ;; afocus=2) x=" sofort antworten (empfohlen)" ;; afocus=3) x=" beides" ;;
             gps=0) x=" aus" ;; gps=1) x=" Auto-Position nach gps.log" ;;
             bt=0) x=" aus" ;; bt=1) x=" Pairing und Kanaele nach bt.log" ;;
             *) x=$(chint "$k" "$v") ;;
@@ -1245,10 +1213,6 @@ choices() {  # choices <schluessel> <titel> <standardtext> <werte...>
         case "$k=$v" in
         copy=4)    x=" Zero-Copy (ab RC19, Test)" ;;
         rxprio=22) x=" (empfohlen, ueber prio=21)" ;;
-        afocus=0)  x=" aus" ;;
-        afocus=1)  x=" Verlust als kurz melden (ab RC26)" ;;
-        afocus=2)  x=" sofort mit VW-Fokus antworten (ab RC27, empfohlen)" ;;
-        afocus=3)  x=" beides (ab RC27)" ;;
         gps=0)     x=" aus" ;;
         gps=1)     x=" Auto-Position an AA nach gps.log loggen (ab RC28)" ;;
         bt=0)      x=" aus" ;;
@@ -1306,8 +1270,6 @@ do_gen() {
         scr "AA Bild und Leistung" "AA Einstellungen"
         CPARENT="AA Bild und Leistung"
         choices dpi DPI "160" 100 110 120 125 130 135 140 160
-        choices par "Pixel-Seitenverhaeltnis par (RC55, Tastatur)" "aus" 8500 10000 10900 11800
-        item "Tastatur breit setzen (RC55: dpi 130, par 11800)" "kbd on"
         choices credits Credits "4" 1 2 4 8
         choices fps FPS "60" 30 60
         choices copy "Bildkopie copy" "0" 0 1 2 3 4
@@ -1329,7 +1291,6 @@ do_gen() {
 
         scr "AA Audio und Logger" "AA Einstellungen"
         CPARENT="AA Audio und Logger"
-        choices afocus "Audiofokus afocus" "aus" 0 1 2 3
         [ "$(vnum $(card_variant))" -ge 56 ] 2>/dev/null && choices guidduck "Navi-Ansage: Musik leiser statt Pause guidduck (RC56)" "aus" 0 1
         choices media "Medien-Infos media" "aus" 0 1
         choices gps "GPS-Logger gps" "aus" 0 1
@@ -1370,7 +1331,6 @@ do_gen() {
                 choices gps_lead "Auto-Position vorausrechnen gps_lead (ms, gps.log)" "aus" 0 300 500 800 1200
                 choices nav_back "Bei Rueckkehr zu AA die Karte holen nav_back" "aus" 0 1 2
                 [ "$(vnum $(card_variant))" -ge 61 ] 2>/dev/null && choices vkeep "AA-Video im VW-Menue weiterlaufen vkeep (s, RC61)" "aus" 0 60 300 900
-                choices phone_gps "Nur zum Vergleich: Auto-GPS nicht anbieten phone_gps" "aus" 0 1 2
                 [ "$(vnum $(card_variant))" -ge 54 ] 2>/dev/null && choices vim "Video waehrend der Fahrt vim (RC54, vim.log)" "aus" 0 1 2 3
                 [ "$(vnum $(card_variant))" -ge 63 ] 2>/dev/null && choices dr "Koppelnavigation dr (RC63, carsens.log D)" "aus" 0 1 2
             fi
@@ -1389,7 +1349,6 @@ do_gen() {
                 [ "$(vnum $(card_variant))" -ge 47 ] 2>/dev/null && choices jitter "Ruckel-Messung jitter (RC47, jitter.log)" "aus" 0 1
                 [ "$(vnum $(card_variant))" -ge 60 ] 2>/dev/null && choices tlat "Touch-Rundlauf tlat (RC60, tlat.log)" "aus" 0 1
                 [ "$(vnum $(card_variant))" -ge 64 ] 2>/dev/null && choices plat "Ping-Laufzeit Radio-Handy plat (RC64, plat.log)" "aus" 0 1
-                [ "$(vnum $(card_variant))" -ge 50 ] 2>/dev/null && choices pace "Ausgabepuffer gegen Ruckeln pace (ms, RC50)" "aus" 0 40 60 80 100
             fi
             # Layout als Unterseite, damit AA 6.x unter ca. 10 Eintraegen bleibt
             scr "AA 6.x Layout (ui)" "AA 6.x$pw"
@@ -1624,18 +1583,13 @@ do_gen() {
             fi
         fi
 
-        if [ -f $M/aaapp/aaapp.sh ]; then
-            AR=$(awk -F= '/^rdk=/ { print $2; exit }' 2>/dev/null < $M/aaapp.cfg); AR=${AR:-1}
-            AP=$(awk -F= '/^pan=/ { print $2; exit }' 2>/dev/null < $M/aaapp.cfg); AP=${AP:-0}
-            scr "AA-Fahrzeug-App (Handy-App in AA)" "AA Module"
-            hub_add "AA-Fahrzeug-App (Handy-App in AA)"
-            if sw_on ENABLE_AAAPP; then item "Fahrzeug-App (ENABLE_AAAPP): AN   (waehlen = aus)" "app off"
-            else item "Fahrzeug-App (ENABLE_AAAPP): aus   (waehlen = an)" "app on"; fi
-            item "Status anzeigen (Bruecke, Bluetooth, WLAN, letzte Werte)" "app status"
-            item "Verbindung Bluetooth (Handy-Tethering, pan=1)$(mark "$AP" 1)" "app pan 1"
-            item "Verbindung nur WLAN (pan=0)$(mark "$AP" 0)" "app pan 0"
-            item "Bluetooth-PAN jetzt verbinden" "app cmd pan_connect"
-            item "Gekoppelte Telefone und Profile anzeigen" "app cmd bt_info"
+        if [ -f $XCFG/aaapp.cfg ]; then
+            AO=$(app_cfg_get on); AO=${AO:-1}; AR=$(app_cfg_get rdk); AR=${AR:-1}
+            scr "AppConnect+ (Handy-App)" "AA Module"
+            hub_add "AppConnect+ (Handy-App)"
+            item "Anbindung an (on=1)$(mark "$AO" 1)" "app on"
+            item "Anbindung aus (on=0)$(mark "$AO" 0)" "app off"
+            item "Status anzeigen (cfg, letzte Werte, WLAN direkt)" "app status"
             item "Reifendruck-SET aus der App erlaubt (rdk=1)$(mark "$AR" 1)" "app rdk 1"
             item "Reifendruck-SET aus der App gesperrt (rdk=0)$(mark "$AR" 0)" "app rdk 0"
             item "WLAN-Adresse anzeigen" "net"
@@ -1762,7 +1716,6 @@ unset)    do_unset "$1"; rc=$? ;;
 ident)    do_ident "$1"; rc=$? ;;
 proto)    do_proto "$1"; rc=$? ;;
 defaults) do_defaults; rc=$? ;;
-kbd)      do_kbd "$1"; rc=$? ;;
 restart)  do_restart "$1"; rc=$? ;;
 switch)   do_switch "$1" "$2"; rc=$? ;;
 log)      do_log "$1"; exit $? ;;
@@ -1800,8 +1753,8 @@ catalog)  CAT=1; do_gen; exit $? ;;
 *)        echo "Unbekannt: $cmd"; exit 2 ;;
 esac
 rc=${rc:-0}
-case "$cmd" in variant|set|unset|ident|proto|defaults|kbd) [ $rc = 0 ] && pending ;; esac
-case "$cmd" in set|unset|ident|proto|defaults|kbd)
+case "$cmd" in variant|set|unset|ident|proto|defaults) [ $rc = 0 ] && pending ;; esac
+case "$cmd" in set|unset|ident|proto|defaults)
     [ $rc = 0 ] && echo "Wirksam nach '>> Aenderungen anwenden' (AA-Neustart) oder beim naechsten Radiostart." ;;
 esac
 do_gen >/dev/null 2>&1
