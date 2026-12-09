@@ -7,3 +7,4 @@ Voraussetzungen: clang, ld.lld, llvm-objcopy, llvm-nm, python3. Blobs sind ARM (
 haben noch Thumb-Zwischenblobs, die RC19 komplett ersetzt.
 Emulator-Tests (unicorn): `emu_rcNN.py <AndroidAuto> libautoreceiver.so.1 aa.sym`, z. B. `emu_rc57.py`, `emu_rc56.py`.
 RC57: Controller-Wrapper pro AA-Sitzung. RC58: guidduck nur bei unaufgeforderten VW-Verlusten.
+RC61-AA7F (vkeep=): VW-Menü blendet das AA-Fenster nur aus, das Handy streamt weiter; Code-Grenze 0x18000. Test emu_rc61.py.

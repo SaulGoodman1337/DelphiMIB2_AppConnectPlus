@@ -1,5 +1,5 @@
 #!/bin/sh
-# Baut die AndroidAuto-Varianten RC57-AA7B, RC58-AA7C, RC59-AA7D und RC60-AA7E komplett aus Quellen:
+# Baut die AndroidAuto-Varianten RC57-AA7B, RC58-AA7C, RC59-AA7D, RC60-AA7E und RC61-AA7F komplett aus Quellen:
 #   AndroidAuto.OEM (build-deps/oem, sha256 797264de...)
 #     -> RC9-Profiler   (rc6 Identitaet + rc7/rc8 Aufrufstellen + rc9-Blob)      sha 91a82a69...
 #     -> RC13-PhoneTrace (rc11-phonetrace)                                       sha c6dfca2f...
@@ -32,7 +32,7 @@ want "$oem" 797264def1eb4bc96d3b8adcb63d54c3344d50889f760a23e69b2bc574cb81e0
 # Blobs aus Quellen (ueberschreibt die eingecheckten Blobs in der Arbeitskopie)
 sh "$k/rc7-pipeline/build_blob.sh" "$k/rc7-pipeline/pipeline.bin"
 sh "$k/rc8-config/build_blob.sh" "$k/rc8-config/cfg.bin"
-for d in rc9-profiler rc11-phonetrace rc19-zerocopy rc57-aa7b rc58-aa7c rc59-aa7d rc60-aa7e; do
+for d in rc9-profiler rc11-phonetrace rc19-zerocopy rc57-aa7b rc58-aa7c rc59-aa7d rc60-aa7e rc61-aa7f; do
     sh "$k/$d/build_blob.sh" "$k/$d"
     echo "blob $d $(sha256sum "$k/$d/aa.bin" | cut -c1-16)"
 done
@@ -53,12 +53,14 @@ python3 "$k/rc57-aa7b/build_rc57.py" "$r19" "$k/o57"
 python3 "$k/rc58-aa7c/build_rc58.py" "$r19" "$k/o58"
 python3 "$k/rc59-aa7d/build_rc59.py" "$r19" "$k/o59"
 python3 "$k/rc60-aa7e/build_rc60.py" "$r19" "$k/o60"
+python3 "$k/rc61-aa7f/build_rc61.py" "$r19" "$k/o61"
 want "$k/o57/mods/bin/aa/AndroidAuto.RC57-AA7B" 20993ee614791da5a81d9464c979f5fb739b5334c34fcb6793b2b5342b687a18
 want "$k/o58/mods/bin/aa/AndroidAuto.RC58-AA7C" f534672c568758196572e9c97b64f3e76243a3efe8544e5280d7d21f68b73d6a
 want "$k/o59/mods/bin/aa/AndroidAuto.RC59-AA7D" 695cebeddcbfb2525983478e4eb955b07c53a884ddda6605816cbef15836a5fe
 want "$k/o60/mods/bin/aa/AndroidAuto.RC60-AA7E" d551c73e627aee3f5fe6af3861b29c358f592ab3563b59936dffc7bc1db5f522
+want "$k/o61/mods/bin/aa/AndroidAuto.RC61-AA7F" 0f65bb60bcde3818eb61b79bfca36781c9f05d1afa026f36981831ff94f04daa
 
-cp "$k/o57/mods/bin/aa/AndroidAuto.RC57-AA7B" "$k/o58/mods/bin/aa/AndroidAuto.RC58-AA7C" "$k/o59/mods/bin/aa/AndroidAuto.RC59-AA7D" "$k/o60/mods/bin/aa/AndroidAuto.RC60-AA7E" "$out/"
+cp "$k/o57/mods/bin/aa/AndroidAuto.RC57-AA7B" "$k/o58/mods/bin/aa/AndroidAuto.RC58-AA7C" "$k/o59/mods/bin/aa/AndroidAuto.RC59-AA7D" "$k/o60/mods/bin/aa/AndroidAuto.RC60-AA7E" "$k/o61/mods/bin/aa/AndroidAuto.RC61-AA7F" "$out/"
 mkdir -p "$out/kette"
 cp "$r9" "$r13" "$r19" "$out/kette/"
-echo "fertig: $out/AndroidAuto.RC57-AA7B $out/AndroidAuto.RC58-AA7C $out/AndroidAuto.RC59-AA7D $out/AndroidAuto.RC60-AA7E"
+echo "fertig: $out/AndroidAuto.RC57-AA7B $out/AndroidAuto.RC58-AA7C $out/AndroidAuto.RC59-AA7D $out/AndroidAuto.RC60-AA7E $out/AndroidAuto.RC61-AA7F"
