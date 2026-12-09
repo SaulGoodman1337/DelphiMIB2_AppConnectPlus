@@ -7,6 +7,19 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 
 ## 1.0.48 (2026-12-09)
 
+**Nachtrag nach Daniels Antworten (09.12. abends, ungetestet)**
+- „Fahrzeug-Einstellungen“ hat neue Gruppen aus dem Radio-SETUP: Anzeige (Helligkeit in 5 Stufen,
+  Tag-/Nachtmodus, Annäherungssensor, Uhr im Standby), Uhrzeit und Datum (Stunde, Minute, Tag, Monat, Jahr
+  mit −/+, Zeitquelle Manuell/GPS, Zeitzone, Sommerzeit, Sommerzeit automatisch, 12/24 h, Datumsformat) und
+  Einheiten (Entfernung, Geschwindigkeit, Temperatur, Volumen, Verbrauch, Reifendruck). Gezeigt wird nur, was
+  das Radio als vorhanden meldet (VW-Datapool „…_OPTION_AVAILABLE“).
+- Neue Gruppe „Service und Werkseinstellungen“: Ölwechsel-Service zurücksetzen und Fahrzeug-Werkseinstellungen,
+  jeweils mit Rückfrage wie beim Bordcomputer-Reset.
+- Kachel „Fahrzeug“ in AppConnect+ öffnet dieselben Seiten. Sie ersetzt die Kachel „Reifen“, damit das Gitter
+  bei 6 Kacheln bleibt (mehr zeigen viele AA-Hosts beim Fahren nicht); „Reifen“ ist jetzt eine Zeile in „Fahrzeug“.
+- CAR-Taste am Radio (kurz, mit verbundenem AA) öffnet die AA-App „Fahrzeug-Einstellungen“ (SD-Paket mit
+  aakeys v4.3 nötig); lang gedrückt bleibt das VW-Fahrzeugmenü.
+
 **Neue AA-App „Fahrzeug-Einstellungen“ (VW-Menü CAR → Einstellungen, ungetestet)**
 - Dritter Eintrag im Android-Auto-Startbildschirm (eigener CarAppService, Kategorie IOT, Zahnrad-Symbol),
   neben „AppConnect+“ und „AC+ Dashboard“.
