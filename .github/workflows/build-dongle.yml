@@ -87,9 +87,18 @@ jobs:
           if [ "$KANAL" = stabil ]; then
             echo 'BR2_PACKAGE_IPERF3=n' >> dongle/buildroot/external/configs/aaw1-cs317_defconfig
             echo "Kanal stabil: iperf3 entfernt"
+            # Board-Kanaldatei: S92aa-proxy-tune schaltet damit latency_stats aus, S95wlanstats startet nicht
+            k=dongle/buildroot/external/board/aaw1-cs317/rootfs_overlay/etc/cs317-kanal
+            if [ -f "$k" ]; then echo stabil > "$k"; echo "Kanal stabil: $k = stabil (kein Latenz-/WLAN-Logging)"; fi
           else
             echo "Kanal dev: Testwerkzeuge bleiben"
           fi
+      - name: Paketkennung ins Image
+        run: |
+          set -eu
+          # aa-proxy-rs (Patch 0008) liefert die erste Zeile in GET /version als "image"; die App vergleicht damit
+          printf '%s %s %s\n' "$TAG" "$KANAL" "$(git rev-parse --short HEAD)" > dongle/buildroot/external/board/aaw1-cs317/rootfs_overlay/etc/image-version
+          cat dongle/buildroot/external/board/aaw1-cs317/rootfs_overlay/etc/image-version
       - name: Platz schaffen
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
