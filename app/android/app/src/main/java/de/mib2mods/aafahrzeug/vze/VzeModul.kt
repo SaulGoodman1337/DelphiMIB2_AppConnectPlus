@@ -7,6 +7,7 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.net.wifi.WifiNetworkSpecifier
 import android.os.Build
+import androidx.annotation.RequiresApi
 import de.mib2mods.aafahrzeug.BuildConfig
 import de.mib2mods.aafahrzeug.core.AppLog
 import de.mib2mods.aafahrzeug.core.Net
@@ -65,14 +66,9 @@ object VzeModul {
 
     /** Mit dem Modul-WLAN verbinden, block ausfuehren, Verbindung wieder freigeben. */
     suspend fun <T> withModule(ctx: Context, ssid: String, pass: String, block: (Network) -> T): T {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) throw IOException("braucht Android 10 oder neuer")
+        val req = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) request(ssid, pass)
+            else throw IOException("braucht Android 10 oder neuer")
         val cm = ctx.getSystemService(ConnectivityManager::class.java)
-        val spec = WifiNetworkSpecifier.Builder().setSsid(ssid).setWpa2Passphrase(pass).build()
-        val req = NetworkRequest.Builder()
-            .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
-            .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-            .setNetworkSpecifier(spec)
-            .build()
         var cb: ConnectivityManager.NetworkCallback? = null
         try {
             val net = withTimeout(45_000) {
@@ -90,6 +86,16 @@ object VzeModul {
         } finally {
             cb?.let { runCatching { cm.unregisterNetworkCallback(it) } }
         }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun request(ssid: String, pass: String): NetworkRequest {
+        val spec = WifiNetworkSpecifier.Builder().setSsid(ssid).setWpa2Passphrase(pass).build()
+        return NetworkRequest.Builder()
+            .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+            .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .setNetworkSpecifier(spec)
+            .build()
     }
 
     private fun conn(net: Network, path: String, timeoutMs: Int = 10_000): HttpURLConnection =
