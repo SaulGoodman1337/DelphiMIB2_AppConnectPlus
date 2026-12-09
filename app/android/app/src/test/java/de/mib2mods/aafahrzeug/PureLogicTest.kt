@@ -2,6 +2,7 @@ package de.mib2mods.aafahrzeug
 
 import de.mib2mods.aafahrzeug.data.RadioValues
 import de.mib2mods.aafahrzeug.data.SoundModel
+import de.mib2mods.aafahrzeug.data.SetupModel
 import de.mib2mods.aafahrzeug.obd.ElmParser
 import de.mib2mods.aafahrzeug.obd.Formula
 import de.mib2mods.aafahrzeug.obd.ObdCommand
@@ -152,6 +153,33 @@ class PureLogicTest {
         assertEquals(listOf(0x6E, 0x05, 0xF0), GatewayRouting.parseUds("7F 2E 78\n6E 05 F0", 0x2E).toList())
         try { GatewayRouting.parseUds("7F 2E 78", 0x2E); fail() } catch (e: GatewayRouting.UdsError) { assertTrue(e.message!!.contains("NRC 78")) }
         try { GatewayRouting.parseUds("7F 2E 78 7F 2E 31", 0x2E); fail() } catch (e: GatewayRouting.UdsError) { assertTrue(e.message!!.contains("NRC 31")) }
+    }
+
+    @Test fun setup() {
+        val m = RadioValues.parse("ram/aaapp/setup.txt", "cs.ok=1\ncs.light.drl=1\ncs.light.drl.a=1\nsnd.bass=2\ncs.sia=2 120 2 9500 0\n")
+        assertEquals("1", m["cs.light.drl"])
+        assertEquals("1", m["cs.light.drl.a"])
+        assertNull(m["snd.bass"])
+        assertNull(RadioValues.parse("ram/aaapp/values.txt", "cs.light.drl=1\n")["cs.light.drl"])
+        val home = SetupModel.item("light.chome")!!
+        assertEquals(15, SetupModel.step(home, 10, 1))
+        assertEquals(5, SetupModel.step(home, 10, -1))
+        assertNull(SetupModel.step(home, 30, 1))
+        assertNull(SetupModel.step(home, null, 1))
+        assertEquals(10, SetupModel.step(home, 7, 1))
+        assertEquals("15 s", SetupModel.text(home, 15))
+        assertEquals("Mittel", SetupModel.text(SetupModel.item("light.sens")!!, 1))
+        assertEquals("an", SetupModel.text(SetupModel.item("light.drl")!!, 1))
+        assertEquals("car light.drl 0", SetupModel.cmd("light.drl", 0))
+        assertEquals("car bc.reset1", SetupModel.cmd("bc.reset1"))
+        assertEquals("in 120 Tagen oder in 9500 km", SetupModel.service("2 120 2 9500 0"))
+        assertEquals("seit 3 Tagen überfällig", SetupModel.service("3 3 0 0 0"))
+        assertEquals("noch nicht berechnet", SetupModel.service("1 0 1 0 0"))
+        assertNull(SetupModel.service("x"))
+        // Schluessel eindeutig, Auswahl-Bereiche passen zu den Optionen
+        val keys = SetupModel.GROUPS.flatMap { g -> g.items.map { it.key } }
+        assertEquals(keys.size, keys.toSet().size)
+        for (g in SetupModel.GROUPS) for (it in g.items) if (it.kind == SetupModel.Kind.CHOICE) assertEquals(it.options.size - 1, it.max)
     }
 
     @Test fun sound() {

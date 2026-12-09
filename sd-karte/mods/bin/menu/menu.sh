@@ -43,6 +43,8 @@
 #   menu.sh touch summary | comp on|off           Zusammenfassung aatouch.log / Komponente an/aus
 #   menu.sh sound set|log 0|1      aasound: Sound-Menue aus der App aendern erlauben / Log (mods/config/aasound.cfg)
 #   menu.sh sound comp on|off      Komponente aasound an/aus (mods/config/schalter/HMI_OFF_aasound.Component, ab Neustart)
+#   menu.sh setup set|log|on 0|1   aasetup: VW-Fahrzeugmenue aus der AA-App "Fahrzeug-Einstellungen" (mods/config/aasetup.cfg)
+#   menu.sh setup comp on|off      Komponente aasetup an/aus (mods/config/schalter/HMI_OFF_aasetup.Component, ab Neustart)
 #   menu.sh keys long 0|1          1 = langer Druck auf eine umbelegte Taste = Original-VW-Funktion
 #   menu.sh cp set|unset <k> [v]   CarPlay-Einstellung in mods/config/cp.cfg (fps video vsync buffers copy prio rxprio profile)
 #   menu.sh cp enable on|off       CarPlay-Mods (Schalter ENABLE_CP)
@@ -761,6 +763,36 @@ do_sound() {
     set=1) say "Sound aus der App: Aendern erlaubt (gleiche Wege wie das VW-Menue)." ;;
     on=0)  say "aasound ruht: keine Werte, keine Befehle." ;;
     on=1)  say "aasound aktiv." ;;
+    *) say "$1=$2 gesetzt." ;;
+    esac
+    say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
+    hmi_on || say "HINWEIS: die HMI-Erweiterung ist noch nicht installiert (Seite AA Schalter)."
+    return 0
+}
+
+# ---------- VW-Fahrzeugmenue fuer die AA-App "Fahrzeug-Einstellungen" (HMI-Erweiterung aasetup, mods/config/aasetup.cfg) ----------
+SETUPCFG_REL=config/aasetup.cfg
+setup_get() { O=$CFG; CFG=$M/$SETUPCFG_REL; cfg_get "$1"; CFG=$O; }
+do_setup() {
+    need_card
+    case "$1=$2" in
+    comp=on)  rm -f $XSW/HMI_OFF_aasetup.Component; sync 2>/dev/null; log "aasetup an"
+              say "aasetup an (wirkt nach dem naechsten Radiostart)."; return 0 ;;
+    comp=off) : > $XSW/HMI_OFF_aasetup.Component; sync 2>/dev/null; log "aasetup aus"
+              say "aasetup komplett aus (wirkt nach dem naechsten Radiostart). Die AA-App Fahrzeug-Einstellungen zeigt dann nichts mehr."; return 0 ;;
+    set=[01]|log=[01]|on=[01]) ;;
+    *) say "FEHLER: setup set 0|1, setup log 0|1, setup on 0|1, setup comp on|off"; return 1 ;;
+    esac
+    [ -f $M/$SETUPCFG_REL ] || { say "FEHLER: mods/config/aasetup.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
+    O=$CFG; CFG=$M/$SETUPCFG_REL; NORAM=1
+    cfg_edit "$1" "$2" set; r=$?
+    CFG=$O; NORAM=""
+    [ $r = 0 ] || return 1
+    case "$1=$2" in
+    set=0) say "Fahrzeug-Einstellungen aus der App: nur anzeigen, Aendern gesperrt." ;;
+    set=1) say "Fahrzeug-Einstellungen aus der App: Aendern erlaubt (gleiche Wege wie das VW-Menue)." ;;
+    on=0)  say "aasetup ruht: keine Werte, keine Befehle." ;;
+    on=1)  say "aasetup aktiv." ;;
     *) say "$1=$2 gesetzt." ;;
     esac
     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
@@ -1513,6 +1545,22 @@ do_gen() {
             fi
         fi
 
+        if [ -f $M/$SETUPCFG_REL ]; then
+            CS=$(setup_get set); CS=${CS:-1}; CO=$(setup_get on); CO=${CO:-1}; CL=$(setup_get log); CL=${CL:-1}
+            scr "AA Fahrzeug-Einstellungen (VW-Fahrzeugmenue in AA)" "AA Module"
+            if [ "$CO" = 1 ]; then item "AA-App Fahrzeug-Einstellungen: AN   (waehlen = aus)" "setup on 0"
+            else item "AA-App Fahrzeug-Einstellungen: aus   (waehlen = an)" "setup on 1"; fi
+            if [ "$CS" = 1 ]; then item "Aendern aus der App: erlaubt   (waehlen = nur anzeigen)" "setup set 0"
+            else item "Aendern aus der App: gesperrt   (waehlen = erlauben)" "setup set 1"; fi
+            if [ "$CL" = 1 ]; then item "Log: AN   (waehlen = aus)" "setup log 0"
+            else item "Log: aus   (waehlen = an)" "setup log 1"; fi
+            if [ -f $XSW/HMI_OFF_aasetup.Component ]; then
+                item "aasetup ist AUS   (waehlen = an, ab Neustart)" "setup comp on"
+            else
+                item "aasetup komplett aus (ab Neustart)" "setup comp off"
+            fi
+        fi
+
         if [ -f $M/aaapp/aaapp.sh ]; then
             AR=$(awk -F= '/^rdk=/ { print $2; exit }' 2>/dev/null < $M/aaapp.cfg); AR=${AR:-1}
             AP=$(awk -F= '/^pan=/ { print $2; exit }' 2>/dev/null < $M/aaapp.cfg); AP=${AP:-0}
@@ -1666,6 +1714,7 @@ car)      do_car "$1" "$2"; rc=$? ;;
 keys)     do_keys "$1" "$2" "$3"; rc=$? ;;
 touch)    do_touch "$1" "$2"; rc=$? ;;
 sound)    do_sound "$1" "$2"; rc=$? ;;
+setup)    do_setup "$1" "$2"; rc=$? ;;
 cp)       do_cp "$1" "$2" "$3"; rc=$? ;;
 app)      do_app "$1" "$2"; rc=$? ;;
 rvc)      [ -n "$SD" ] && [ -f $XBIN/rvcdyn/rvcdyn.sh ] || { echo "FEHLER: mods/bin/rvcdyn fehlt auf der Karte"; exit 1; }

@@ -5,6 +5,24 @@ Quelle für die Release-Texte: `app-apk.yml` setzt beim Bau auf main alle Abschn
 Changelog an (Update-Dialog und Pakete > App-Update > „Changelog aller Versionen“).
 Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf Deutsch.
 
+## 1.0.48 (2026-12-09)
+
+**Neue AA-App „Fahrzeug-Einstellungen“ (VW-Menü CAR → Einstellungen, ungetestet)**
+- Dritter Eintrag im Android-Auto-Startbildschirm (eigener CarAppService, Kategorie IOT, Zahnrad-Symbol),
+  neben „AppConnect+“ und „AC+ Dashboard“.
+- Gruppen wie im VW-Menü: Licht (Einschaltzeitpunkt, Fahrlicht bei Regen, Tagfahrlicht, Kurvenlicht,
+  Light Assist, Komfortblinken, Reiselicht, Instrumenten- und Fußraumbeleuchtung, Coming/Leaving Home),
+  Spiegel und Wischer, Öffnen und Schließen (Komfortöffnung, Entriegeln, Auto-Verriegeln/-Entriegeln,
+  Regenschließen …), Einparkhilfe (automatisch aktivieren, Lautstärke/Klang vorn/hinten), Auto Hold,
+  Multifunktionsanzeige (welche Werte das Kombi zeigt, Zurücksetzen „Seit Start“/„Langzeit“ mit Rückfrage),
+  Service (Inspektion/Ölwechsel in Tagen/km) und Reifen (SET).
+- Es erscheinen nur Punkte, die das Radio als im Auto vorhanden meldet (wie im VW-Menü). Ausgegraute Punkte
+  zeigen „gerade nicht verfügbar“.
+- Braucht die HMI-Komponente aasetup im SD-Paket (ab dem nächsten SD-Paket, Schalter auf der GEM-Seite
+  „AA Fahrzeug-Einstellungen“). Das Radio löst dieselben HMI-Events aus wie das VW-Fahrzeugmenü.
+- Befehle an das Radio (Sound, Fahrzeug, Reifen) laufen jetzt streng nacheinander über die eine Befehlsdatei
+  (vorher konnten Sound- und Reifenbefehl sich theoretisch überschreiben).
+
 ## 1.0.47 (2026-12-09)
 
 **Radio-Backup (fs0) aus der App starten und aufs Handy laden (ungetestet)**
