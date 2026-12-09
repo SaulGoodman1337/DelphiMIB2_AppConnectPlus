@@ -166,7 +166,6 @@ jobs:
           cp "$RUNNER_TEMP/aaappd/aaappd" "$b/wlan/aaappd"
           sh features/full-backup/src/build-qnx.sh "$b/backup"
           sh features/chipid/src/build-qnx.sh "$b/chipid"
-          sh features/dcan2/src/build-qnx.sh
           for p in rvcdyn/rvcdyn therm/thermrd cpupin/cpupin wlanign/wlanhold wlanign/wlanign; do ntoarmv7-strip "$b/$p" || true; done
           sh features/ssh-dropbear/build.sh "$out/mods/bin" "${SSH_PASSWORD:-}" </dev/null
       - name: Gepatchte Bibliotheken und Verzeichnisse
