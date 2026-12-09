@@ -9,6 +9,16 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+(naechstes Paket nach SD-74, noch nicht gebaut)  AA RC64-AA7I: Laufzeit Radio <-> Handy messen (plat=)
+  - Einzige AA-Variante ist jetzt RC64-AA7I (Schalter AA_RC64). RC64 = RC63 + aa.cfg plat=.
+  - plat=1 (Standard im Dev-Paket): das Radio schickt dem Handy einen Ping des AA-Protokolls, einmal mit jedem
+    Tipp (k=1) und einmal direkt nach jedem Ping des Handys (k=2), und schreibt die Antwortzeit nach plat.log.
+    Das ist der reine Transport Radio -> Dongle -> WLAN -> Handy und zurueck, ohne Zeichnen und Encoder.
+    Zusammen mit tlat.log und jitter.log trennt das Funkstrecke, Dongle und Handy. plat=0: wie RC63.
+  - GEM: "Ping-Laufzeit Radio-Handy plat" und "plat.log anzeigen". Nur Messung, aendert keine Funktion.
+  - Auswertung und Messplan: RE-Repo docs/android-auto/latenz-gesamtkette.md.
+
+---------------------------------------------------------------------------
 2026-12-09 22:30  SD-74 (Kanal dev): Sammelbau Wunschliste + Fahrzeug-Einstellungen + mcpfast v3
   - Alles ungetestet am Radio, bis Daniel testet. Aufgefuehrt: Inhalte der Abschnitte mit "*" weiter unten.
   - AA RC63-AA7H ist die einzige AA-Variante (Koppelnavigation dr=, Systemton-Kanal sysaudio=).

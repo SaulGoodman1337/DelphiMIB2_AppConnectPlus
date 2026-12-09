@@ -1,2 +1,2 @@
-Inhalt: AA RC63 (Koppelnavigation, Systemton-Kanal), mcpfast v3, Fahrzeug-Einstellungen (aasetup, Radio-SETUP, aakeys v4.3), Benachrichtigungen und Playlist in der MFA (aanotif), VW-Klickton bei AA-Beruehrung, Sound-Menue, WLAN-Direkt/automatisch, Backup nur fs0 (App-Auftrag), rvcdyn mit Glaettung, delphi.sh v3 ohne Rollback, MCP-Logger aus
+Inhalt: AA RC64 (Ping-Laufzeitmessung plat, Koppelnavigation, Systemton-Kanal), mcpfast v3, Fahrzeug-Einstellungen (aasetup, Radio-SETUP, aakeys v4.3), Benachrichtigungen und Playlist in der MFA (aanotif), VW-Klickton bei AA-Beruehrung, Sound-Menue, WLAN-Direkt/automatisch, Backup nur fs0 (App-Auftrag), rvcdyn mit Glaettung, delphi.sh v3 ohne Rollback, MCP-Logger aus
 Paket: lokaler Bau (ohne build-sd)
