@@ -10,7 +10,7 @@ unbenutzte OEM-Warteschleife 0x85e1d03c durch eine IPR-Abfrage (mit Rückfall au
 0x85e18128/0x85e18144). Danach wird die CRC32 von Record 2 neu gesetzt.
 
 - Eingabe: `build-deps/oem/mcp.bin` (OEM, SHA256 `488588f4…43ab5`, Firmware P0879D)
-- Ausgabe im Build (`build-sd.yml`): `mods/bin/mcp/mcp.bin`, SHA256 `33294fa6…f9a`
+- Ausgabe im Build (`build-sd.yml`): `mods/bin/mcp/mcp.bin`, SHA256 `f40e93ad…71d5` (v2, 09.12.; v1 in SD-67 war `33294fa6…f9a`)
 - Laden: `mods/bin/mcp/mcp.sh --boot` aus `boot.sh`, per `/extbin/apps/bin/ConnectMCP -b … -CRC` mit den
   OEM-Startparametern, nur ohne AA-Sitzung (USB-AOA). Nichts im Flash.
 - Schalter: `MCP_FAST` (Patch laden), `MCP_LOG` (MCPUtility -log -get nach `mods/log/mcplog.log`),

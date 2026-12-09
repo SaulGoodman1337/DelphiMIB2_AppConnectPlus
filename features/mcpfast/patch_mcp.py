@@ -18,14 +18,18 @@ import zlib
 
 OEM_SHA256 = "488588f4a7b6ff3570c5803aab0bccfffe3db2239bafe9f38dcb5226acb43ab5"
 
-# Poll-Funktion an 0x85e1d03c (Thumb-2, mit clang/ld.lld armv7em erzeugt und zurueck disassembliert):
-#   push {r4,r5,lr}; mov r5,r0; mov.w r4,#0x40000
-# 1: mov r0,r5; bl 0x85e221dc; cbnz r0,2f; subs r4,#1; bne 1b
-#    movs r0,#2; bl 0x85e2ddf4; pop {r4,r5,pc}
-# 2: mov r0,r5; bl 0x85e22232; pop {r4,r5,pc}
+# Poll-Funktion v2 an 0x85e1d03c (Thumb-2, mit clang/ld.lld armv7em erzeugt und zurueck disassembliert):
+#   push {r4,r5,r6,lr}; mov r5,r0; movs r6,#8
+# 1: mov.w r4,#0x2000                         ; ca. 2,3 ms Abfrage (0,29 us je Durchlauf, gemessen 09.12.)
+# 2: mov r0,r5; bl 0x85e221dc; cbnz r0,3f; subs r4,#1; bne 2b
+#    movs r0,#1; bl 0x85e2ddf4                ; Task_sleep(1): CPU abgeben (andere MCP-Tasks laufen lassen)
+#    subs r6,#1; bne 1b; pop {r4,r5,r6,pc}    ; nach 8 Runden aufgeben (OEM-aehnlich, max. ca. 26 ms)
+# 3: mov r0,r5; bl 0x85e22232; pop {r4,r5,r6,pc}
+# v1 (SD-67) pollte 0x40000 Mal am Stueck (ca. 75 ms) ohne die CPU abzugeben; das erste Bild jeder Sitzung
+# brauchte genau so lange (75/76 ms, 146 ms = beide Ebenen), siehe RE-Repo decoder-latenz-iva-hd.md Abschnitt 11.
 POLL_VA = 0x85E1D03C
-POLL_OLD = bytes.fromhex("30b505460024adf1140d15e0b4f57a7f18bf641c10d102a810f0dcf92ca0009002ac0195")
-POLL_NEW = bytes.fromhex("30b505464ff48024284605f0c9f828b9641ef9d1022010f0cffe30bd284605f0eaf830bd")
+POLL_OLD = bytes.fromhex("30b505460024adf1140d15e0b4f57a7f18bf641c10d102a810f0dcf92ca0009002ac019594e803000022")
+POLL_NEW = bytes.fromhex("70b5054608264ff40054284605f0c8f838b9641ef9d1012010f0cefe761ef2d170bd284605f0e7f870bd")
 
 # (VA, OEM-Bytes "movs r0,#2; bl Task_sleep", neu "movs r0,#ev; bl 0x85e1d03c", Beschreibung)
 SITES = [
