@@ -64,7 +64,7 @@ typedef struct {
     double ratio, sign, wheelbase, overhang, half_w, y_near, y_far, path_len, max_road_deg;
     double cal[8];          /* Bildpunkte: l_near x,y  l_far x,y  r_near x,y  r_far x,y */
     int win_x, win_y, win_w, win_h; /* Fensterausschnitt: X oben rechts und Symbol unten rechts frei lassen */
-    int width, height, line_w, zorder, pipeline, poll_ms, ticks, log_ms;
+    int width, height, line_w, zorder, pipeline, poll_ms, ticks, log_ms, smooth_ms;
     unsigned color;         /* 0xAARRGGBB */
     int enable;
 } cfg_t;
@@ -113,7 +113,7 @@ static void cfg_defaults(cfg_t *c)
     memcpy(c->cal, cal, sizeof cal);
     c->width = W_DEF; c->height = H_DEF; c->win_x = 0; c->win_y = 170; c->win_w = 740; c->win_h = 262; c->line_w = 5; c->zorder = -1; c->pipeline = -1;
     snprintf(c->win_name, sizeof c->win_name, "%s", "DPY_PUBLIC_SPLASHSCREEN_TOPMOST");
-    c->poll_ms = 40; c->ticks = 1; c->log_ms = 5000; c->color = 0xE6FFD200u; c->enable = 1;
+    c->poll_ms = 33; c->smooth_ms = 150; c->ticks = 1; c->log_ms = 5000; c->color = 0xE6FFD200u; c->enable = 1;
 }
 
 static void cfg_load(cfg_t *c, const char *path)
@@ -139,7 +139,7 @@ static void cfg_load(cfg_t *c, const char *path)
                 memcpy(c->cal, t, sizeof t);
         }
         D(ratio); D(sign); D(wheelbase); D(overhang); D(half_w); D(y_near); D(y_far); D(path_len); D(max_road_deg);
-        I(win_x); I(win_y); I(win_w); I(win_h); I(line_w); I(zorder); I(pipeline); I(poll_ms); I(ticks); I(log_ms); I(enable);
+        I(win_x); I(win_y); I(win_w); I(win_h); I(line_w); I(zorder); I(pipeline); I(poll_ms); I(smooth_ms); I(ticks); I(log_ms); I(enable);
 #undef D
 #undef I
     }
@@ -418,8 +418,9 @@ int rvcdyn_main(int argc, char **argv)
     hom_t h;
     input_t in = {0, 0, 0};
     double ground[8];
-    int last_steer = 99999, last_vis = -1, frames = 0, cur = 0, prev_box[2][4];
-    long t_log = 0;
+    int smooth_steer10 = 0, last_steer = 99999, last_vis = -1, frames = 0, cur = 0, prev_box[2][4];
+    long t_log = 0, t_sm = 0;
+    double sm = 0;   /* geglaetteter Lenkwinkel in Grad */
     const char *cfgpath = argc > 1 ? argv[1] : "rvcdyn.cfg";
 #ifndef HOST_TEST
     scr_t scr;
@@ -470,20 +471,35 @@ int rvcdyn_main(int argc, char **argv)
             last_vis = vis;
             last_steer = 99999;   /* neues Fenster: sofort zeichnen */
         }
-        if (vis && scr.win && in.have_steer && in.steer10 != last_steer) {
+        if (vis && scr.win && in.have_steer) {
+            /* Glaettung: Die Quelle liefert nur ca. 8-9 Werte/s. Der gezeichnete Winkel folgt dem Messwert
+               exponentiell (Zeitkonstante smooth_ms, 0 = aus), damit die Linien weich laufen. */
+            long tn = now_ms();
+            double tgt = in.steer10 / 10.0;
+            if (c.smooth_ms <= 0 || last_steer == 99999) sm = tgt;
+            else {
+                double dt = (double)(tn - t_sm);
+                if (dt < 0) dt = 0;
+                sm += (tgt - sm) * dt / (c.smooth_ms + dt);
+                if ((sm - tgt) < 0.05 && (tgt - sm) < 0.05) sm = tgt;
+            }
+            t_sm = tn;
+            smooth_steer10 = (int)(sm * 10 + (sm < 0 ? -0.5 : 0.5));
+        }
+        if (vis && scr.win && in.have_steer && smooth_steer10 != last_steer) {
             /* in den hinteren Puffer zeichnen: alte Linien dieses Puffers loeschen, neue zeichnen, posten */
             canvas_t cv;
             int dirtyr[4], nb = cur ^ 1;
             cv.p = scr.ptr[nb]; cv.stride = scr.stride[nb]; cv.w = c.win_w; cv.h = c.win_h; cv.ox = c.win_x; cv.oy = c.win_y;
             clear_rect(&cv, prev_box[nb][0], prev_box[nb][1], prev_box[nb][2], prev_box[nb][3]);
             cv.x0 = c.win_w; cv.y0 = c.win_h; cv.x1 = -1; cv.y1 = -1;
-            draw_paths(&cv, &c, &h, in.steer10 / 10.0);
+            draw_paths(&cv, &c, &h, smooth_steer10 / 10.0);
             prev_box[nb][0] = cv.x0; prev_box[nb][1] = cv.y0; prev_box[nb][2] = cv.x1; prev_box[nb][3] = cv.y1;
             /* ganzer Puffer als Schmutzbereich: der Compositor uebernimmt den Puffer komplett */
             dirtyr[0] = 0; dirtyr[1] = 0; dirtyr[2] = c.win_w; dirtyr[3] = c.win_h;
             scr.post(scr.win, scr.buf[nb], 1, dirtyr, 0);
             cur = nb;
-            last_steer = in.steer10;
+            last_steer = smooth_steer10;
             frames++;
         }
         if (vis && now_ms() - t_log >= c.log_ms) {

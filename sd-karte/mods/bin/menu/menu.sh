@@ -50,7 +50,7 @@
 #   menu.sh cp restart [force]     CarPlay neu starten (liest mods/bin/cp neu; force: auch mit iPhone)
 #   menu.sh cp status              CarPlay-Zustand
 #   menu.sh restart [force]        Android Auto neu starten (force: auch mit Telefon)
-#   menu.sh rvc show [s]|start|down|stop|status|set <k> <v>|test   Rueckfahrkamera dynamische Linien (mods/bin/rvcdyn, Stufe 2 nativ)
+#   menu.sh rvc show [s]|start|down|stop|status|set <k> <v>   Rueckfahrkamera dynamische Linien (mods/bin/rvcdyn, Stufe 2 nativ)
 #   menu.sh backup start fs0 [neu] Backup fs0 + /ffs auf die Karte (mods/bin/backup, nur lesend); exists: liegt ein Dump?
 #   menu.sh backup status|verify|list|check|exists   Fortschritt, letztes Backup pruefen, Liste, Platz
 #   menu.sh reboot                 Radio jetzt neu starten (mods/bin/reboot/reboot.sh, VIPCmd tdev r 4)
