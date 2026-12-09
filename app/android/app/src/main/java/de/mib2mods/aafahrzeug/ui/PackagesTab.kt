@@ -44,6 +44,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -313,6 +315,19 @@ fun PackagesTab() {
                         }
                         Text(r.changelog.ifBlank { "(kein Text im Release)" }, style = MaterialTheme.typography.bodySmall)
                     }
+                }
+            }
+        }
+        // GitHub-Token (bis 1.0.50 unter Tools > Verbindung): gehoert zur Release-Quelle, also hierher.
+        item {
+            var tok by remember { mutableStateOf(Prefs.githubToken) }
+            Section("GitHub-Zugang", Icons.Rounded.Key, subtitle = if (Prefs.githubToken.isBlank()) "ohne Token (Repo öffentlich)" else "Token gesetzt",
+                collapsible = true, startOpen = false) {
+                Hint("Nur nötig, wenn das Release-Repo privat ist: Fine-grained Token, nur Lesen (Contents). Gilt für App-, SD- und Dongle-Releases.")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(tok, { tok = it }, Modifier.weight(1f), label = { Text("GitHub-Token (optional)") }, singleLine = true,
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+                    TextButton(onClick = { Prefs.githubToken = tok.trim(); load() }) { Text("OK") }
                 }
             }
         }

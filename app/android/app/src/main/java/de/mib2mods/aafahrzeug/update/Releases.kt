@@ -8,7 +8,7 @@ import org.json.JSONArray
 /**
  * Pakete und App-Updates aus den GitHub-Releases des Projekt-Repos
  * (BuildConfig.RELEASE_REPO). Oeffentlich ohne Token; wird das Repo privat,
- * traegt man in Werkzeuge > Verbindung ein GitHub-Token (nur Lesen, Contents)
+ * traegt man in Pakete > GitHub-Zugang ein GitHub-Token (nur Lesen, Contents)
  * ein, dann gehen Liste und Downloads ueber die API mit Anmeldung.
  * Konvention (abgestimmt mit dem Repo-Umzug, 2026-12-02):
  *  - Tag "sd-<name>-<datum>" + ein .zip im Kartenformat = SD-Paket.

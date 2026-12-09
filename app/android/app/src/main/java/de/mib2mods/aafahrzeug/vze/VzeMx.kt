@@ -36,7 +36,7 @@ import java.util.UUID
  * Auslösen und nur, wenn [Prefs.vzeArmed] ("scharf") gesetzt ist. Vor dem
  * Schreiben liest [backup] die 10 Regeln; [clearRouting] nimmt sie zurück
  * (enable=0). Jede Zeile an den MX+ und jede Antwort geht mit Zeitstempel ins
- * App-Protokoll (AppLog -> debug.log, Export über Werkzeuge > Logs).
+ * App-Protokoll (AppLog -> debug.log, Export über Tools > Logs).
  */
 object VzeMx {
     private val SPP: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")

@@ -55,7 +55,7 @@ object WlanAuto {
     fun tick(app: Context, d: DongleLink) {
         if (!Prefs.wlanAuto || !Prefs.wlanDirect) {
             if (active || starting) stop("in der App ausgeschaltet")
-            status = "aus (Werkzeuge)"
+            status = "aus (Tools > Verbindung)"
             return
         }
         val now = System.currentTimeMillis()

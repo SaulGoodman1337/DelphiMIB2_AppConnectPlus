@@ -40,6 +40,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.remember
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,6 +58,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/**
+ * true = alle Section-Karten darunter starten aufgeklappt. Die Tools-Seiten mit nur einem
+ * Bereich setzen das, damit man nach dem Tippen auf die Zeile nicht nochmal aufklappen muss.
+ */
+val LocalSectionsOpen = staticCompositionLocalOf { false }
+
 /** Karte mit Titelzeile, optional einklappbar. */
 @Composable
 fun Section(
@@ -66,7 +75,8 @@ fun Section(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    var open by rememberSaveable(title) { mutableStateOf(startOpen || !collapsible) }
+    val forceOpen = LocalSectionsOpen.current
+    var open by rememberSaveable(title) { mutableStateOf(startOpen || !collapsible || forceOpen) }
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
@@ -150,3 +160,46 @@ fun KeyValue(k: String, v: String) {
 @Composable
 fun Hint(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) =
     Text(text, style = MaterialTheme.typography.bodySmall, color = color)
+
+/**
+ * Lange Erklärung hinter "Wie funktioniert das?": hält die Bereiche kurz, der Text bleibt erreichbar.
+ */
+@Composable
+fun MoreInfo(text: String, label: String = "Wie funktioniert das?") {
+    var open by remember { mutableStateOf(false) }
+    Column {
+        TextButton(onClick = { open = !open }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp)) {
+            Text(if (open) "Erklärung ausblenden" else label, style = MaterialTheme.typography.labelLarge)
+        }
+        AnimatedVisibility(open, enter = expandVertically(), exit = shrinkVertically()) { Hint(text) }
+    }
+}
+
+/**
+ * Kopfkarte eines Tabs wie bei Sound und Fahrzeug: Statuspunkt, Titel, Zustandstext,
+ * optional Knopf rechts (z. B. neu prüfen) und weiterer Inhalt darunter.
+ */
+@Composable
+fun TabHero(
+    title: String,
+    on: Boolean,
+    busy: Boolean,
+    text: String,
+    action: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit = {},
+) {
+    Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Cyan.copy(alpha = 0.18f), Violet.copy(alpha = 0.20f)))).padding(20.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StatusDot(on, busy = busy)
+                    Spacer(Modifier.width(10.dp))
+                    Text(title, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    action?.invoke()
+                }
+                Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                content()
+            }
+        }
+    }
+}
