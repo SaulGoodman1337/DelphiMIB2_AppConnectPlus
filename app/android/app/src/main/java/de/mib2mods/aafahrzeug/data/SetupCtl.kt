@@ -40,6 +40,10 @@ object SetupCtl {
     private val _rev = MutableStateFlow(0)
     val rev: StateFlow<Int> = _rev
 
+    /** Rueckmeldung pro Punkt (Ist-Wert ohne die sofort angezeigte Annahme). */
+    val check = WriteCheck({ k -> DataHub.get("cs.$k")?.text?.trim()?.toIntOrNull() })
+    fun status(key: String) = check.status(key)
+
     fun value(key: String): Int? {
         shown[key]?.let { (v, t) -> if (System.currentTimeMillis() - t < 8000) return v else shown.remove(key) }
         return DataHub.get("cs.$key")?.text?.trim()?.toIntOrNull()
@@ -63,6 +67,7 @@ object SetupCtl {
         val step = SetupModel.item(key)?.kind == SetupModel.Kind.STEP
         if (v != null && !step) { shown[key] = v to System.currentTimeMillis(); _rev.value++ }
         val slot = if (step) "$key#${seq.incrementAndGet()}" else key
+        check.start(key, if (step) null else v, step = step)
         if (latest.put(slot, SetupModel.cmd(key, v)) == null) queue.trySend(slot to onError)
         if (worker == null) synchronized(this) {
             if (worker == null) worker = scope.launch {
@@ -70,6 +75,7 @@ object SetupCtl {
                     val todo = latest.remove(k) ?: continue
                     val r = LinkManager.command(todo)
                     _result.value = r
+                    check.sent(k.substringBefore('#'), r)
                     AppLog.log("Fahrzeug: $todo -> $r")
                     if (!r.startsWith("OK")) {
                         shown.remove(k.substringBefore('#')); _rev.value++

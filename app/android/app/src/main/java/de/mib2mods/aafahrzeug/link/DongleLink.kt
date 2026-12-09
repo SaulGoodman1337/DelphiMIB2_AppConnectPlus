@@ -35,7 +35,7 @@ import java.net.SocketTimeoutException
  * Dongle-Suche (automatisch, keine Eingabe noetig): Kandidaten in dieser
  * Reihenfolge, der erste, dessen WebSocket /ws auf "?" mit "ok ..." antwortet,
  * gewinnt:
- *   1. manuelle Adresse (nur wenn gesetzt, Werkzeuge > Verbindung)
+ *   1. manuelle Adresse (nur wenn gesetzt, Tools > Verbindung)
  *   2. zuletzt gefundene Adresse
  *   3. Default-Gateway des WLANs (aa-proxy-rs: 10.0.0.1)
  *   4. DHCP-Server des WLANs (Access Point ohne Default-Route, ab Android 11)
@@ -264,7 +264,7 @@ class DongleLink private constructor(private val app: Context) {
      * Jeder Kandidat muss den Ping mit "aaappd 3" beantworten.
      */
     fun tryDirect(): String {
-        if (!Prefs.wlanDirect) { dropDirect("in der App ausgeschaltet"); return "aus (Werkzeuge)" }
+        if (!Prefs.wlanDirect) { dropDirect("in der App ausgeschaltet"); return "aus (Tools > Verbindung)" }
         if (isDirect()) return "aktiv"
         val n = wifi()
         val dnet = wifiPrefixes(n)

@@ -49,7 +49,7 @@ fun NotifSection() {
     }
     Section("Nachrichten und Playlist in der MFA", Icons.Rounded.Notifications,
         subtitle = if (granted) status else "Benachrichtigungszugriff fehlt", collapsible = true, startOpen = !granted) {
-        Hint("Neue Benachrichtigungen erscheinen während der Fahrt einige Sekunden auf der Audio-Seite der MFA und stehen im Telefonmenü des Kombis unter „Nachrichten“. " +
+        MoreInfo("Neue Benachrichtigungen erscheinen während der Fahrt einige Sekunden auf der Audio-Seite der MFA und stehen im Telefonmenü des Kombis unter „Nachrichten“. " +
             "Welche Apps durchkommen, legst du unten fest (Standard: Messenger, SMS, Telefon). „Playlist“ zeigt die Warteschlange der spielenden Musik-App, OK am Lenkrad springt zum Titel. Braucht SD-Paket mit HMI-Komponente aanotif.")
         if (!granted) {
             FilledTonalButton(onClick = {

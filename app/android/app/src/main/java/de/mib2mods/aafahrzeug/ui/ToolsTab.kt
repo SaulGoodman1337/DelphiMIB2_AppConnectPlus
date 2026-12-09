@@ -1,6 +1,37 @@
 package de.mib2mods.aafahrzeug.ui
 
 import android.content.Intent
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Router
+import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.Traffic
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import de.mib2mods.aafahrzeug.link.DongleApi
+import de.mib2mods.aafahrzeug.link.LinkState
+import de.mib2mods.aafahrzeug.notif.MfaBridge
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +58,6 @@ import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.ToggleOn
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
@@ -92,85 +122,159 @@ private class RadioJob(val scope: CoroutineScope) {
     }
 }
 
+/**
+ * Ein Eintrag der Tools-Übersicht. Tippen öffnet die Seite ganzseitig (Zurück-Pfeil oder
+ * Zurück-Geste). Nur die geöffnete Seite wird aufgebaut: Radio-Abfragen (z. B. Backup-Zustand)
+ * und Schleifen (Benachrichtigungsstatus) laufen erst, wenn man die Seite wirklich öffnet.
+ */
+private class ToolPage(
+    val id: String,
+    val group: String,
+    val title: String,
+    val icon: ImageVector,
+    /** braucht die Verbindung zum Radio (AA + Tunnel oder WLAN direkt) */
+    val radio: Boolean = false,
+    /** Seite mit nur einem Bereich: aufgeklappt öffnen */
+    val single: Boolean = true,
+    val status: @Composable (LinkState) -> String,
+    val content: LazyListScope.(LinkState) -> Unit = {},
+    /** Vollseite mit eigener Scroll-Liste (z. B. SdTab vom SD-Thread); ersetzt [content]. */
+    val full: (@Composable () -> Unit)? = null,
+)
+
+private const val G_RADIO = "Radio & SD-Karte"
+private const val G_LINK = "Verbindung"
+private const val G_FUNC = "Funktionen im Auto"
+private const val G_APP = "App & Diagnose"
+
+/**
+ * Inhalt des Tools-Tabs (Neuordnung 09.12., Daniel: „neu sortieren, effizient aufbauen“).
+ * Reihenfolge = Reihenfolge in der Übersicht; Gruppen ergeben sich aus [ToolPage.group].
+ * Paket-/Update-Dinge stehen nur unter Pakete, VW-Bedienung (Sound, Fahrzeug, Radio) unter Auto.
+ */
+private val PAGES = listOf(
+    // SD-THREAD: Seite "SD-Einstellungen" zeigt bis zum neuen SD-Bereich die alten Editoren (cfg-Dateien + Schalter).
+    ToolPage("sd", G_RADIO, "SD-Einstellungen", Icons.Rounded.Tune, radio = true, single = false,
+        status = { "Konfiguration (${if (RadioPaths.layoutV2) "mods/config" else "altes Layout"}) und Schalter der Karte" },
+        content = { st -> item { CfgSection(st.tunnel) }; item { SwitchSection(st.tunnel) } }),
+    // SD-THREAD: Livelog-Seite hier einhängen (Gruppe G_RADIO, Icon Icons.Rounded.Terminal, radio = true).
+    ToolPage("backup", G_RADIO, "Radio-Backup (fs0)", Icons.Rounded.Save, radio = true,
+        status = { "Flash fs0 + /ffs auf die SD-Karte, dann aufs Handy" },
+        content = { st -> item { BackupSection(st.tunnel) } }),
+    ToolPage("link", G_LINK, "Verbindung zum Radio", Icons.Rounded.Link,
+        status = { st -> if (st.tunnel) st.way else st.status },
+        content = { _ -> item { LinkSection() } }),
+    ToolPage("dongle", G_LINK, "Dongle (aa-proxy)", Icons.Rounded.Router,
+        status = { st -> if (st.aa) "Brücke: " + DongleApi.bridgeStatus() + " · Latenz, Profil, Neustart" else "Latenz, Profil, Neustart · nur während Android Auto" },
+        content = { st -> item { DongleSection(st.aa) } }),
+    ToolPage("notif", G_FUNC, "Nachrichten & Playlist", Icons.Rounded.Notifications,
+        status = { if (MfaBridge.accessGranted(LocalContext.current)) "MFA: " + MfaBridge.status else "Benachrichtigungszugriff fehlt" },
+        content = { _ -> item { NotifSection() } }),
+    ToolPage("vze", G_FUNC, "Tempolimit-Schild (VZE)", Icons.Rounded.Traffic, single = false,
+        status = { if (Prefs.vzeAuto) "automatisch an · HERE/OSM, Kartencache, MX+" else "aus · HERE/OSM, Kartencache, MX+" },
+        content = { _ -> item { VzeSection() } }),
+    ToolPage("vzemod", G_FUNC, "VZE-Modul (WeAct)", Icons.Rounded.Memory,
+        status = { Prefs.vzeModSsid.ifEmpty { "nicht eingerichtet" } + " · Status, Update, Log über WLAN" },
+        content = { _ -> item { VzeModulSection() } }),
+    ToolPage("obd", G_FUNC, "OBD-Adapter (MX+)", Icons.Rounded.Bluetooth,
+        status = { ObdSource.status.collectAsState().value },
+        content = { _ -> item { ObdSection() } }),
+    ToolPage("logs", G_APP, "Logs & Protokoll", Icons.Rounded.Description,
+        status = { "Radio- und Handy-Logs als ZIP teilen, App-Protokoll" },
+        content = { st -> item { LogSection(st.tunnel) }; item { DiagSection() } }),
+    ToolPage("look", G_APP, "Darstellung", Icons.Rounded.Palette,
+        status = { if (Prefs.sp.getBoolean("dynamic_color", false)) "Systemfarben (Material You)" else "Cyan/Violett" },
+        content = { _ -> item { LookSection() } }),
+    ToolPage("flags", G_APP, "Android-Auto-Flags (Root)", Icons.Rounded.Flag,
+        status = { "Widget-Flags in der phenotype.db, nur mit Root" },
+        content = { _ -> item { AaFlagsSection() } }),
+)
+
+/**
+ * Tools-Tab: Kopfkarte mit Verbindungsstand wie Sound/Fahrzeug, darunter Gruppen mit je einer
+ * Zeile pro Werkzeug (Zustand in der Unterzeile); Tippen öffnet die Seite.
+ */
 @Composable
 fun ToolsTab() {
     val st by LinkManager.state.collectAsState()
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    val page = PAGES.firstOrNull { it.id == open }
+    BackHandler(enabled = page != null) { open = null }
+    AnimatedContent(page, transitionSpec = {
+        if (targetState != null) (slideInHorizontally { it / 3 } + fadeIn()) togetherWith fadeOut()
+        else fadeIn() togetherWith (slideOutHorizontally { it / 3 } + fadeOut())
+    }, label = "tools") { p ->
+        if (p == null) ToolsOverview(st) { open = it }
+        else ToolPageView(p, st) { open = null }
+    }
+}
+
+@Composable
+private fun ToolsOverview(st: LinkState, onOpen: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
-            Column(Modifier.padding(start = 4.dp, top = 8.dp)) {
-                Text("Werkzeuge", style = MaterialTheme.typography.headlineMedium)
-                Hint(if (st.tunnel) "Radio verbunden über Dongle ${st.dongle}." else "Radio-Funktionen gehen nur, solange Android Auto über den Dongle läuft.")
+            TabHero("Tools", on = st.tunnel, busy = st.aa && !st.tunnel,
+                text = when {
+                    st.tunnel -> "Radio verbunden (${st.way}). Alle Werkzeuge verfügbar."
+                    st.aa -> "Android Auto läuft, suche das Radio … Radio-Werkzeuge gehen, sobald die Verbindung steht."
+                    else -> "Android Auto nicht verbunden. Radio-Werkzeuge brauchen die Verbindung, alles andere geht immer."
+                },
+                action = { IconButton(onClick = { LinkManager.refresh() }) { Icon(Icons.Rounded.Refresh, "Neu prüfen") } })
+        }
+        for ((group, pages) in PAGES.groupBy { it.group }) {
+            item(key = group) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(group, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 6.dp))
+                    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                        pages.forEachIndexed { i, p ->
+                            if (i > 0) HorizontalDivider(Modifier.padding(start = 66.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                            ToolRow(p, st) { onOpen(p.id) }
+                        }
+                    }
+                }
             }
         }
-        item { GroupLabel("Radio", "Verbindung zum Radio, Einstellungen, Schalter und Logs auf der SD-Karte") }
-        item { LinkSection() }
-        item { CfgSection(st.tunnel) }
-        item { SwitchSection(st.tunnel) }
-        item { LogSection(st.tunnel) }
-        item { BackupSection(st.tunnel) }
-        item { DongleSection(st.aa) }
-        item { NotifSection() }
-        item { GroupLabel("Fahrzeug & Tempolimit", "OBD-Adapter und Tempolimitschild im Tacho") }
-        item { ObdSection() }
-        item { VzeSection() }
-        item { VzeModulSection() }
-        item { GroupLabel("App", "Aussehen und Fehlersuche") }
-        item { UpdateSection() }
-        item { LookSection() }
-        item { AaFlagsSection() }
-        item { DiagSection() }
+        item {
+            Text("App-Update, SD-Pakete und Dongle-Firmware: Tab Pakete. VW-Bedienung (Sound, Fahrzeug): Tab Auto.",
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(4.dp))
+        }
     }
 }
 
-/** Manuelle Update-Prüfung (zusätzlich zur automatischen beim Start): zeigt das Ergebnis direkt an. */
 @Composable
-private fun UpdateSection() {
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var busy by remember { mutableStateOf(false) }
-    var progress by remember { mutableStateOf(-1) }
-    var msg by remember { mutableStateOf<String?>(null) }
-    var found by remember { mutableStateOf<de.mib2mods.aafahrzeug.update.Release?>(null) }
-    val cur = de.mib2mods.aafahrzeug.BuildConfig.VERSION_NAME
-    Section("App-Update", Icons.Rounded.SystemUpdate, subtitle = "Installiert: $cur", collapsible = true, startOpen = false) {
-        Button(enabled = !busy && progress < 0, onClick = {
-            busy = true; found = null; msg = "Prüfe …"
-            scope.launch {
-                try {
-                    val apps = withContext(Dispatchers.IO) { de.mib2mods.aafahrzeug.update.UpdateCheck.releases(true) }.filter { it.isApp }
-                    val newest = apps.maxWithOrNull { a, b -> de.mib2mods.aafahrzeug.update.Releases.compare(a.version, b.version) }
-                    if (newest == null) msg = "Kein App-Release gefunden (Tag app-v…)."
-                    else if (de.mib2mods.aafahrzeug.update.Releases.compare(newest.version, cur) <= 0) msg = "Aktuell: $cur ist die neueste Version."
-                    else { found = newest; msg = "Neu: ${newest.version} (${newest.date}), installiert ist $cur." }
-                } catch (e: Exception) {
-                    msg = "Prüfung fehlgeschlagen: ${e.message}"
-                }
-                busy = false
-            }
-        }) { Text("Auf Update prüfen") }
-        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-        msg?.let { Hint(it) }
-        found?.let { r ->
-            if (progress >= 0) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
-            FilledTonalButton(enabled = progress < 0, onClick = {
-                progress = 0
-                scope.launch {
-                    try { withContext(Dispatchers.IO) { de.mib2mods.aafahrzeug.update.AppUpdater.install(ctx, r) { p -> progress = p } } }
-                    catch (e: Exception) { msg = "App-Update: ${e.message}" }
-                    progress = -1
-                }
-            }) { Text("Jetzt aktualisieren") }
+private fun ToolRow(p: ToolPage, st: LinkState, onClick: () -> Unit) {
+    val blocked = p.radio && !st.tunnel
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = if (blocked) 0.07f else 0.14f)), contentAlignment = Alignment.Center) {
+            Icon(p.icon, null, tint = MaterialTheme.colorScheme.primary.copy(alpha = if (blocked) 0.5f else 1f), modifier = Modifier.size(20.dp))
         }
-        Hint("Die automatische Prüfung beim App-Start (und die für das SD-Image) schaltest du im Reiter Pakete ein oder aus.")
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(p.title, style = MaterialTheme.typography.bodyLarge)
+            Text((if (blocked) "Radio nicht verbunden · " else "") + p.status(st), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
-/** Überschrift einer Gruppe von Bereichen im Werkzeuge-Tab. */
 @Composable
-private fun GroupLabel(title: String, sub: String) {
-    Column(Modifier.padding(start = 4.dp, top = 10.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun ToolPageView(p: ToolPage, st: LinkState, onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Zurück") }
+            Column(Modifier.weight(1f)) {
+                Text(p.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(p.group + if (p.radio && !st.tunnel) " · Radio nicht verbunden" else "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        CompositionLocalProvider(LocalSectionsOpen provides p.single) {
+            val full = p.full
+            if (full != null) Box(Modifier.fillMaxSize()) { full() }
+            else LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                p.content(this, st)
+            }
+        }
     }
 }
 
@@ -410,9 +514,8 @@ private fun LinkSection() {
         KeyValue("Hook", st.hook.ifEmpty { "-" })
         KeyValue("Radio", st.radio.ifEmpty { "-" })
         KeyValue("Karte", st.card.ifEmpty { "-" })
-        Hint("Der Dongle wird automatisch gesucht (Gateway, DHCP-Server, .1 im WLAN). Eine feste Adresse nur eintragen, wenn die Suche scheitert.")
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(manual, { manual = it }, Modifier.weight(1f), label = { Text("Feste Dongle-Adresse (leer = automatisch)") }, singleLine = true)
+            OutlinedTextField(manual, { manual = it }, Modifier.weight(1f), label = { Text("Feste Dongle-Adresse (leer = automatisch suchen)") }, singleLine = true)
             TextButton(onClick = { Prefs.dongle = manual; LinkManager.refresh() }) { Text("OK") }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -428,19 +531,10 @@ private fun LinkSection() {
             Text("WLAN automatisch aushandeln (App-Hotspot, Zugangsdaten über den Tunnel ans Radio)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Switch(auto, { auto = it; Prefs.wlanAuto = it; LinkManager.retryDirect() })
         }
-        Hint("Ab 1.0.42: Bei AA-Verbindung startet die App einen eigenen Hotspot (zufälliger Name und Passwort) und schickt die Zugangsdaten einmal über den Tunnel (MITM-Hook oder plain_link). Das Radio verbindet sich damit (Karte: Schalter WLAN_AUTO, Log mods/log/wlanap.log), danach läuft alles über WLAN direkt.")
-        Hint("Die App findet das Radio ohne Tunnel: Beacon des Radios (UDP 7314), zuletzt bekannte Adresse, sonst Suche nach Port 7315 im Hotspot-Netz (höchstens 1× pro Minute). Mit MITM kommt zusätzlich die Adresse aus wlan.txt über den Tunnel. Karte: Schalter WLAN_DIREKT (aaappd 3). Fällt das WLAN aus, nimmt die App den Tunnel, falls vorhanden, und versucht es alle 5 s erneut.")
-        Hint("Radio-WLAN kann nur 2,4 GHz. Empfohlen: Radio mit dem Handy-Hotspot verbinden (fester Name/Passwort, „Kompatibilität erweitern“ an, automatisches Abschalten aus). Apps dürfen den Hotspot nicht selbst einschalten, der Knopf öffnet die Einstellung.")
+        MoreInfo("Ab 1.0.42: Bei AA-Verbindung startet die App einen eigenen Hotspot (zufälliger Name und Passwort) und schickt die Zugangsdaten einmal über den Tunnel (MITM-Hook oder plain_link). Das Radio verbindet sich damit (Karte: Schalter WLAN_AUTO, Log mods/log/wlanap.log), danach läuft alles über WLAN direkt.\n\nDie App findet das Radio ohne Tunnel: Beacon des Radios (UDP 7314), zuletzt bekannte Adresse, sonst Suche nach Port 7315 im Hotspot-Netz (höchstens 1× pro Minute). Mit MITM kommt zusätzlich die Adresse aus wlan.txt über den Tunnel. Karte: Schalter WLAN_DIREKT (aaappd 3). Fällt das WLAN aus, nimmt die App den Tunnel, falls vorhanden, und versucht es alle 5 s erneut.\n\nRadio-WLAN kann nur 2,4 GHz. Empfohlen: Radio mit dem Handy-Hotspot verbinden (fester Name/Passwort, „Kompatibilität erweitern“ an, automatisches Abschalten aus). Apps dürfen den Hotspot nicht selbst einschalten, der Knopf öffnet die Einstellung.")
         val ctx = androidx.compose.ui.platform.LocalContext.current
         OutlinedButton(onClick = { openHotspotSettings(ctx) }) { Text("Hotspot-Einstellungen öffnen") }
         FilledTonalButton(onClick = { LinkManager.refresh() }) { Text("Jetzt prüfen") }
-        var tok by remember { mutableStateOf(Prefs.githubToken) }
-        Hint("GitHub-Token nur nötig, wenn das Release-Repo privat ist (Fine-grained Token, nur Lesen: Contents).")
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(tok, { tok = it }, Modifier.weight(1f), label = { Text("GitHub-Token (optional)") }, singleLine = true,
-                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
-            TextButton(onClick = { Prefs.githubToken = tok }) { Text("OK") }
-        }
     }
 }
 

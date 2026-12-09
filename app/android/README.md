@@ -57,7 +57,7 @@ im alten Repo Mib2DelphiAppconnect60fpsmod, `features/aa-carapp/android`).
 
 | Bereich | 0.9.4 | 1.0 |
 |---|---|---|
-| Sprache/UI | Java, Views per Code, eine lange Seite | Kotlin + Jetpack Compose, Material 3, vier Bereiche (Start, Pakete, Dashboard, Werkzeuge) |
+| Sprache/UI | Java, Views per Code, eine lange Seite | Kotlin + Jetpack Compose, Material 3, fünf Bereiche (Start, Auto, Cockpit, Pakete, Tools; siehe „Navigation und Tools-Tab“) |
 | Weg zum Radio | Tunnel über Dongle **und** aaappd direkt (BT-PAN / gemeinsames WLAN, UDP-Beacon, /24-Scan) | nur Tunnel über Dongle; aaappd-Weg (`RadioLink`) gelöscht |
 | Verbindungsaufbau | jederzeit, sobald WLAN da | nur wenn Android Auto verbunden ist (`CarConnection` = PROJECTION) |
 | Dongle-Adresse | Gateway oder Handeingabe | automatische Suche über mehrere Kandidaten, Handeingabe nur noch als Notnagel |
@@ -91,7 +91,7 @@ eine AA-Sitzung läuft, auch drahtlos über den Dongle. Nur dann laufen Statusfr
 Werte-Abruf und Tempolimit-Versand; `DongleLink` verweigert ohne AA jede Verbindung
 („Android Auto ist nicht verbunden“). Begründung: ohne AA-Sitzung trägt der Tunnel keine
 Daten (Hook meldet `aa=0`), jeder Versuch kostet nur Akku. Falls CarConnection auf einem
-Handy nicht zuverlässig meldet, gibt es in Werkzeuge > Verbindung „Auch ohne erkannte
+Handy nicht zuverlässig meldet, gibt es in Tools > Verbindung „Auch ohne erkannte
 AA-Verbindung versuchen“.
 
 #### 2.3 Dongle-Suche
@@ -167,7 +167,7 @@ Erzeugt von `.github/scripts/release_notes.py` (App: `CHANGELOG.md`; SD: neue Ze
 `sd-karte/CHANGELOG.txt` per `git diff <voriges sd-Tag>..HEAD`).
 
 #### 3.1b Radio-Backup (fs0) aus der App (ab 1.0.47)
-Werkzeuge > „Radio-Backup (fs0)“ (`ui/BackupSection.kt`, `tools/BackupTool.kt`, Parser `BackupState.java`
+Tools > „Radio-Backup (fs0)“ (`ui/BackupSection.kt`, `tools/BackupTool.kt`, Parser `BackupState.java`
 mit Hosttest). Zustand vom Radio: `ram/aaapp/backup.state` (`lauf=`, `dump=`, `status=`, `datei=<pfad> <byte>`),
 alle 5 s von `mods/bin/backup/backup.sh watch` geschrieben. Auftrag: `ram/aaapp/backup.req` = `start` |
 `start neu` | `verify`. Download: `FlashService.backupDownload` streamt jede Datei mit `RadioFiles.readTo`
@@ -277,7 +277,7 @@ sichtbar ist und „OBD an“ gesetzt ist.
 Init: `ATZ, ATE0, ATL0, ATS1, ATH0, ATCAF1, ATAT1, ATSP6` (ISO 15765-4, CAN 11 Bit,
 500 kbit/s). Je Befehl `ATSH <CAN-ID>` nur bei Wechsel; 29-Bit-IDs schalten auf `ATSP7`.
 
-Eigene Befehle (Werkzeuge > OBD-Adapter): Name, Schlüssel, CAN-ID der Anfrage, Anfrage in
+Eigene Befehle (Tools > OBD-Adapter): Name, Schlüssel, CAN-ID der Anfrage, Anfrage in
 Hex (z. B. `010C` OBD Mode 01, `22xxxx` UDS ReadDataByIdentifier, oder Adapterbefehl wie
 `ATRV`), Formel, Einheit, Skala, Abstand. Formeln: Bytes `A..Z` nach Service-Echo und
 PID/DID, `V` für Textantworten, `+ - * / % ( )`, Vergleiche, `& | << >>`, `s8 u16 s16
@@ -311,7 +311,7 @@ Logik (Formeln, ELM-Antworten, Befehlsformat, Wertedateien, cfg-Editor), CI-Buil
 Am Auto, in dieser Reihenfolge:
 1. APK installieren (über 0.9.4). Start: „Android Auto nicht verbunden“.
 2. AA über den Dongle starten: Startseite zeigt Handy → AA → Dongle → Radio grün, Karte
-   mit Version. Werkzeuge > Verbindung: Dongle 10.0.0.1, Hook-Antwort mit `aa=1`.
+   mit Version. Tools > Verbindung: Dongle 10.0.0.1, Hook-Antwort mit `aa=1`.
 3. In AA beide Apps sichtbar: „AppConnect+“ und „AC+ Dashboard“.
 4. Dashboard öffnen: Startanimation, Werte von Öl/Kühlmittel/DSG (falls aaapp im Jar),
    Seiten blättern. Debug: `debug.log` „Dashboard: Surface WxH dpi“.
@@ -375,8 +375,8 @@ dann im selben Netz (10.0.0.x), und die App kann am Tunnel vorbei direkt mit dem
 - Voraussetzungen: Das Radio-WLAN kann nur 2,4 GHz (Befund PR #56), der aa-proxy-Access-Point
   muss also im 2,4-GHz-Band laufen oder ein zweites 2,4-GHz-Netz anbieten; keine
   Client-Isolation am Access Point.
-- Schalter in der App: Werkzeuge > Verbindung > „WLAN direkt“ (Standard an). Startseite und
-  Werkzeuge zeigen den aktiven Weg („WLAN direkt 10.0.0.x“ oder „Tunnel“).
+- Schalter in der App: Tools > Verbindung > „WLAN direkt“ (Standard an). Startseite und
+  Tools zeigen den aktiven Weg („WLAN direkt 10.0.0.x“ oder „Tunnel“).
 - Test ohne Auto: `sh app/android/hosttest/run.sh` baut aaappd für Linux und prüft
   RadioFiles über DirectTransport (300 kB schreiben und lesen, Liste, Tempolimit, Abbruch
   erkannt); `python3 app/radio/aaappd/test/rf_test.py` prüft jede Operation einzeln.
@@ -408,7 +408,7 @@ gleichzeitig WLAN-Client am Dongle (5 GHz) und Hotspot (2,4 GHz, „Kompatibilit
   (Routing-Tabelle local_network), eine Bindung ans Dongle-WLAN würde sie unerreichbar machen.
 - Hotspot einschalten kann eine normale App nicht (Tethering braucht System-Rechte;
   der „Local-only Hotspot“ hat wechselnde Zugangsdaten, kein Internet, oft 5 GHz). Darum:
-  Knopf „Hotspot-Einstellungen öffnen“ (Werkzeuge > Verbindung) und auf der Startseite ein
+  Knopf „Hotspot-Einstellungen öffnen“ (Tools > Verbindung) und auf der Startseite ein
   Hinweis mit Knopf, wenn der Tunnel läuft, WLAN direkt aber nicht. Voll automatisch ginge nur
   über Shizuku (Shell-Rechte ohne Root, nach jedem Handy-Neustart neu freigeben), offen.
 - Einmalig am Pixel: Hotspot mit festem Namen/Passwort, „Kompatibilität erweitern“ an,
@@ -462,5 +462,54 @@ Zugangsdaten alle 20 s (bis das Radio direkt erreichbar ist) durch den Tunnel:
 wie das VW-WLAN-Menü (Karte: Schalter `WLAN_AUTO`, Log `mods/log/wlanap.log`, Status `ram/aaapp/wlanap.txt`).
 Danach findet `RadioFinder` das Radio im Hotspot-Netz. Das debug.log zeigt Hotspot-Start/-Fehler, SSID,
 Sicherheitstyp, Band laut `SoftApConfiguration` (Passwort ausgeblendet), Hotspot-Schnittstelle und die
-Rückmeldung des Radios. Schalter in Werkzeuge > Verbindung „WLAN automatisch aushandeln“ (Standard an).
+Rückmeldung des Radios. Schalter in Tools > Verbindung „WLAN automatisch aushandeln“ (Standard an).
 Befund und Prüfplan: RE-Repo `docs/android-auto/wlan-aushandlung-tunnel.md`.
+
+## Navigation und Tools-Tab (ab 1.0.51, Neuordnung 09./10.12.2026)
+
+Daniel 09.12.: „Werkzeug(-Tab) neu sortieren, effizient aufbauen“. Bis 1.0.50 hatte die untere Leiste sechs
+Einträge (Start, Sound, Fahrzeug, Pakete, Cockpit, Tools), und der Tools-Tab war eine lange Liste aus 17
+einklappbaren Karten in drei Gruppen. Mit Radio-Tab und SD-Einstellungen wären es acht Einträge geworden.
+
+**Untere Leiste (5):** Start (0) · Auto (4) · Cockpit (2) · Pakete (1) · Tools (3). Die Nummern sind die
+festen Tab-Nummern im Intent-Extra `tab` (Flash- und Update-Benachrichtigungen öffnen `tab=1`). `tab=5`
+(früher Tab Fahrzeug) öffnet jetzt Auto mit der Seite Fahrzeug.
+
+**Auto:** Umschalter oben (Material 3 `SingleChoiceSegmentedButtonRow`) zwischen den Seiten der VW-Bedienung
+über die HMI-Erweiterung: Radio (eigener Thread, `ui/RadioTab.kt`, wird als erster Eintrag in
+`MainActivity.autoPages` eingehängt), Sound (`SoundTab`, aasound), Fahrzeug (`SetupTab`, aasetup). Nur die
+sichtbare Seite ist aufgebaut, also hält auch nur sie per `LinkManager.acquire()` die Abfragen am Laufen.
+
+**Tools:** Kopfkarte (`TabHero`, gleicher Stil wie Sound/Fahrzeug: Statuspunkt, Verbindungsstand, Neu prüfen),
+darunter vier Gruppen mit je einer Zeile pro Werkzeug (Symbol, Titel, Zustand in der Unterzeile, Pfeil).
+Tippen öffnet die Seite ganzseitig mit Zurück-Pfeil und Zurück-Geste (`BackHandler`). Seiten mit einem
+Bereich öffnen aufgeklappt (`LocalSectionsOpen`). Radio-Werkzeuge ohne Verbindung sind blass und tragen
+„Radio nicht verbunden“ in der Unterzeile.
+
+| Gruppe | Seite | Inhalt (Datei) |
+|---|---|---|
+| Radio & SD-Karte | SD-Einstellungen | bis zum neuen SD-Bereich (Thread „Einstellungs-Tab fürs SD-Image“) die alten Editoren für cfg-Dateien und Schalter (`CfgSection`, `SwitchSection`); danach `SdTab()` |
+| | Livelog | kommt vom SD-Thread (`LiveLogPage()`) |
+| | Radio-Backup (fs0) | `BackupSection` |
+| Verbindung | Verbindung zum Radio | `LinkSection` (Status, feste Dongle-Adresse, WLAN direkt/automatisch, Hotspot) |
+| | Dongle (aa-proxy) | `DongleSection` (Brücke 9999, Latenz live, Profil, Schlüssel, Neustart) |
+| Funktionen im Auto | Nachrichten & Playlist | `NotifSection` (aanotif) |
+| | Tempolimit-Schild (VZE) | `VzeSection` (vier Bereiche: automatisch, Quellen HERE/OSM, Kartencache, Experten) |
+| | VZE-Modul (WeAct) | `VzeModulSection` |
+| | OBD-Adapter (MX+) | `ObdSection` |
+| App & Diagnose | Logs & Protokoll | `LogSection` (ZIP teilen) + `DiagSection` (App-Protokoll) |
+| | Darstellung | `LookSection` |
+| | Android-Auto-Flags (Root) | `AaFlagsSection` |
+
+**Effizienz:** Bis 1.0.50 waren alle Karten gleichzeitig aufgebaut. `BackupSection` las beim Öffnen des Tabs
+sofort den Backup-Zustand übers Radio (`BackupTool.stateOrNull`, auch zugeklappt), `NotifSection` lief mit
+einer 2-s-Schleife. Jetzt entsteht nur die geöffnete Seite; die Übersicht liest nur Werte, die ohnehin im
+Speicher liegen (LinkState, Prefs, `ObdSource.status`, `MfaBridge.status`, `DongleApi.bridgeStatus()`).
+Lange Erklärtexte (Verbindung, Backup, Nachrichten) stehen hinter „Wie funktioniert das?“ (`MoreInfo`).
+
+**Verschoben bzw. entfernt:**
+- „App-Update“ im Tools-Tab entfernt: doppelt zu Pakete > App-Update (dort mit Kanal, Changelog, Auto-Prüfung).
+- GitHub-Token: von Verbindung nach Pakete > „GitHub-Zugang“ (gehört zur Release-Quelle, gilt für App, SD, Dongle).
+- Schalter „Navi-Vorschlagskarte“ (LSPosed): von AA-Flags (Root) nach Cockpit unter die Kompaktansicht, weil
+  die Karte genau diese Kompaktwerte zeigt und kein Root braucht.
+- Doku: RE-Repo `docs/android-auto/app-navigation-tools.md`.

@@ -5,6 +5,57 @@ Quelle für die Release-Texte: `app-apk.yml` setzt beim Bau auf main alle Abschn
 Changelog an (Update-Dialog und Pakete > App-Update > „Changelog aller Versionen“).
 Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf Deutsch.
 
+## 1.0.51 (2026-12-10)
+
+**Neue Navigation: fünf Bereiche statt sechs (ungetestet)**
+- Unten jetzt Start · Auto · Cockpit · Pakete · Tools. „Sound“ und „Fahrzeug“ sind im neuen Bereich **Auto**
+  zusammengefasst, oben schaltest du zwischen den Seiten um (Reihenfolge Radio · Sound · Fahrzeug).
+  Nur die sichtbare Seite fragt das Radio ab. Auto öffnet die zuletzt benutzte Seite.
+- Benachrichtigungen, die früher den Tab Fahrzeug geöffnet hätten, öffnen Auto > Fahrzeug.
+
+**Radio im Handy: neue Seite Auto > „Radio“ (ungetestet, braucht HMI-Erweiterung mit aaradio v4 / aaapp v7)**
+- Oben der laufende Sender (Name, Frequenz, „spielt“ oder „Quelle ist nicht das Radio“), Wiedergabe/Pause
+  (Pause gibt die Quelle an Android Auto zurück) und vorheriger/nächster Sender der Senderliste im selben Band.
+- Frequenz: Umschalter UKW/MW, Schieberegler (UKW im 100-kHz-Raster, MW 9 kHz, gesendet beim Loslassen) und −/+
+  im Feinschritt (UKW 50 kHz).
+- Favoriten = die VW-Speicherplätze (dieselben wie im VW-Radio und in der AA-Radio-App). Antippen stellt den Sender
+  ein. Bearbeiten-Modus: Platz nach oben/unten verschieben (die anderen rücken nach), umbenennen, löschen, aktuellen
+  Sender auf einen leeren Platz speichern. Das Umbenennen gab es im VW-Radio bisher nicht (nur „Sendername
+  fixieren“ = RDS-Name einfrieren); der eigene Name bleibt, bis der Platz neu belegt wird.
+- Senderliste des Radios: Antippen stellt ein, Stern speichert auf den ersten freien Platz.
+- Jede Änderung zeigt die Rückmeldung wie bei Fahrzeug/Sound („wird gesetzt …“, „✓ übernommen“, „✗ …“): Erfolg erst,
+  wenn das Radio den neuen Sender bzw. Speicherplatz, Namen oder die neue Reihenfolge zurückmeldet.
+- Die Seite ist immer vollständig sichtbar; ohne Verbindung bleiben die Werte leer und alles ist gesperrt.
+
+**Rückmeldung nach jedem Schreiben (Fahrzeug und Sound, Handy und AA, ungetestet)**
+- Unter jedem Schalter, Regler und jeder Auswahl steht nach einer Änderung „wird gesetzt …“, danach
+  „✓ übernommen“ (grün) oder „✗ …“ (rot). Erfolg heißt: Das Radio hat den Befehl angenommen UND der vom Radio
+  zurückgelesene Ist-Wert (Datapool, den das Steuergerät bestätigt) entspricht dem Wunsch. Fehler: Antwort ERR
+  des Radios (z. B. „gerade nicht verfügbar“), keine Antwort, oder nach 8 s steht noch der alte Wert
+  („nicht übernommen (Ist: x)“). Aktionen ohne Wert (Resets) zeigen „✓ vom Radio ausgeführt“, Uhrzeit/Datum −/+
+  gilt als übernommen, sobald sich der Ist-Wert ändert. Das Ergebnis bleibt 6 s stehen.
+- Gemeinsamer Mechanismus `data/WriteCheck.kt`, nutzbar für alle weiteren Einstellungs-Seiten.
+
+**Fahrzeug-Tab immer vollständig (ungetestet)**
+- Aufbau wie der Sound-Tab: die ganze Seite ist immer sichtbar, auch ohne Verbindung (Werte dann „--“,
+  Bedienung gesperrt). Was das verbundene Radio als nicht verbaut meldet, steht gesperrt mit „im Auto nicht vorhanden“ da.
+- „Dashboard“ heißt jetzt „Cockpit“, „Werkzeuge“ heißt „Tools“ (vorher abgeschnitten).
+
+**Tools neu sortiert und aufgeräumt (ungetestet)**
+- Kopfkarte wie bei Sound/Fahrzeug mit Verbindungsstand und „Neu prüfen“.
+- Statt 17 Karten untereinander eine Übersicht in vier Gruppen: *Radio & SD-Karte* (SD-Einstellungen,
+  Radio-Backup), *Verbindung* (Verbindung zum Radio, Dongle), *Funktionen im Auto* (Nachrichten & Playlist,
+  Tempolimit-Schild, VZE-Modul, OBD-Adapter), *App & Diagnose* (Logs & Protokoll, Darstellung, AA-Flags).
+  Jede Zeile zeigt den aktuellen Zustand; Tippen öffnet das Werkzeug als eigene Seite mit Zurück.
+- Radio-Werkzeuge ohne Verbindung sind blass markiert („Radio nicht verbunden“).
+- Schneller und sparsamer: Es wird nur die geöffnete Seite aufgebaut. Vorher las der Tab beim Öffnen sofort
+  den Backup-Zustand vom Radio und prüfte alle 2 s den Benachrichtigungsstatus, auch wenn alles zugeklappt war.
+- Lange Erklärtexte stehen hinter „Wie funktioniert das?“.
+- Entfernt: das doppelte „App-Update“ (steht vollständig unter Pakete).
+- Verschoben: GitHub-Token nach Pakete > „GitHub-Zugang“; Schalter „Navi-Vorschlagskarte“ von den
+  Root-Flags ins Cockpit unter die Kompaktansicht (er zeigt genau diese Werte und braucht kein Root).
+- Log-Export und App-Protokoll sind jetzt eine Seite „Logs & Protokoll“.
+
 ## 1.0.50 (2026-12-09)
 
 **VW-Einstellungen im Handy: neuer Tab „Fahrzeug“ (ungetestet)**

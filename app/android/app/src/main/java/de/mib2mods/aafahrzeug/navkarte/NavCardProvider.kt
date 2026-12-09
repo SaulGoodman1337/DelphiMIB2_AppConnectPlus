@@ -39,7 +39,7 @@ class NavCardProvider : ContentProvider() {
     override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int = 0
 
     companion object {
-        /** Werkzeuge > AA-Flags: Navi-Vorschlagskarte ersetzen (Standard an, wirkt nur mit LSPosed). */
+        /** Cockpit > Kompaktansicht: Navi-Vorschlagskarte ersetzen (Standard an, wirkt nur mit LSPosed). */
         var enabled: Boolean
             get() = runCatching { Prefs.sp.getBoolean("navkarte_on", true) }.getOrDefault(false)
             set(v) = Prefs.sp.edit().putBoolean("navkarte_on", v).apply()

@@ -31,7 +31,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
- * Werkzeuge → Dongle: Status, Live-Latenz (GET /latency-stats), Latenzprofil und einzelne
+ * Tools → Dongle: Status, Live-Latenz (GET /latency-stats), Latenzprofil und einzelne
  * aa-proxy-rs-Schlüssel über die Rückwärtsbrücke 9999. Nur während Android Auto läuft.
  */
 @Composable

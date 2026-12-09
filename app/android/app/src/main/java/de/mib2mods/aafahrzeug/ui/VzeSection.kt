@@ -294,7 +294,7 @@ fun VzeSection() {
         Text("Debug-Protokoll", style = MaterialTheme.typography.titleSmall)
         Text(lines.filter { it.contains("VZE") }.takeLast(60).joinToString("\n").ifEmpty { "noch nichts" },
             style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 10.sp))
-        Hint("Komplett in debug.log (Werkzeuge > Logs > Exportieren).")
+        Hint("Komplett in debug.log (Tools > Logs & Protokoll).")
     }
     }
 

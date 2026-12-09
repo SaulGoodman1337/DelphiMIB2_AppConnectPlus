@@ -83,8 +83,9 @@ import org.dsi.ifc.radio.Station;
  *           the wanted frequency (waits for a pending tune).
  *   delete: 1073743004 ASL_RADIO_DELETE_PRESET, int 0 = waveband (0 AM,
  *           1 FM), int 1 = preset index.
- * Editing a favorite = delete + store; renaming does not exist in the VW
- * radio (names come from RDS) nor in the AA radio API.
+ * Editing a favorite = delete + store. v4 (phone app page Radio, see App.java): any station on any
+ * preset (AmFmPresetApi.storeFm/AmStationOnPreset), rename (AmFmPreset.setName by reflection) and
+ * reorder, each read back before the answer; the AA radio API itself still has no rename/reorder.
  */
 public final class Component implements Runnable {
     static final String REQ = "/ramdisk/sdmods/aa_radio.req";
@@ -116,10 +117,14 @@ public final class Component implements Runnable {
     private int favKhz;                 /* store held back until the station is current */
     private long favUntil;
 
+    /** v4: set while the loop runs (App.command answers ERR otherwise). */
+    static volatile boolean running;
+
     public void run() {
-        Log.i("aaradio v3.7 running (AA start does not steal the tuner, no retune of the playing station, direct tune, view guard window, play/pause, state)");
+        Log.i("aaradio v4 running (app page Radio: tune/presets with read back, AA start does not steal the tuner, direct tune, view guard window, play/pause, state)");
         lastReq = read(REQ);            /* never replay a request from before this start */
-        long nextList = 0;
+        running = true;
+        long nextList = 0, nextApp = 0;
         for (;;) {
             try {
                 Thread.sleep(250);
@@ -131,12 +136,21 @@ public final class Component implements Runnable {
                     lastReq = r;
                     request(r.trim());
                 }
+                String q = App.queued;  /* v4: request from the phone app page Radio */
+                if (q != null) {
+                    App.queued = null;
+                    request(q);
+                }
                 long now = System.currentTimeMillis();
                 if (pendingKhz != 0) pending(now);
                 if (favKhz != 0 && pendingKhz == 0) favPending(now);
                 publishState();
                 watchStart(now);
                 if (refocusUntil != 0) refocus(now);
+                if (now >= nextApp) {
+                    nextApp = now + 1000;
+                    App.publish(now);
+                }
                 if (now >= nextList) {
                     nextList = now + 2000;
                     ViewGuard.check();

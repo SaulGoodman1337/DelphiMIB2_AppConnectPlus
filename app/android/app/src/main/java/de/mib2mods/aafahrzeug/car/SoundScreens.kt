@@ -40,7 +40,7 @@ abstract class SoundBase(c: CarContext) : LiveScreen(c, 1000) {
     }
 
     override fun key(): String = DataHub.values.value.entries.filter { it.key.startsWith("snd.") }
-        .joinToString { it.key + it.value.text } + SoundCtl.lastResult + SoundCtl.rev.value + LinkManager.state.value.tunnel
+        .joinToString { it.key + it.value.text } + SoundCtl.lastResult + SoundCtl.rev.value + LinkManager.state.value.tunnel + SoundCtl.check.signature()
 
     val err: (String) -> Unit = { r -> CarToast.makeText(carContext, r, CarToast.LENGTH_LONG).show() }
 
@@ -85,7 +85,8 @@ abstract class SoundBase(c: CarContext) : LiveScreen(c, 1000) {
         val r = SoundCtl.range(s)
         val v = SoundCtl.value(s.key)
         val t = if (r.first < 0) SoundModel.signed(v) else (v?.toString() ?: "--")
-        return nav(s.label, "${SoundArt.bar(v, r)}   $t") { SoundAdjustScreen(carContext, s) }
+        val st = SoundCtl.status(s.key)?.text?.let { "   $it" } ?: ""
+        return nav(s.label, "${SoundArt.bar(v, r)}   $t$st") { SoundAdjustScreen(carContext, s) }
     }
 
     /** Aktuelle Klangkurve: Preset-Kurve oder die eigenen Werte (Individuell). */
@@ -226,7 +227,8 @@ class SoundAdjustScreen(c: CarContext, private val s: Slider) : SoundBase(c) {
         hint()?.let { p.addRow(it) }
         val api = try { carContext.carAppApiLevel } catch (e: Exception) { 1 }
         if (api >= 4) p.setImage(SoundArt.dial(v, r, text))
-        p.addRow(Row.Builder().setTitle(if (api >= 4) s.label else "${s.label}: $text").addText("${SoundArt.bar(v, r, 14)}   Bereich ${r.first} … ${r.last}").build())
+        p.addRow(Row.Builder().setTitle(if (api >= 4) s.label else "${s.label}: $text").addText("${SoundArt.bar(v, r, 14)}   Bereich ${r.first} … ${r.last}")
+            .apply { SoundCtl.status(s.key)?.let { addText(it.text) } }.build())
         p.addAction(Action.Builder().setIcon(icon(R.drawable.ic_snd_minus)).setTitle("Leiser".takeIf { s in SoundModel.VOLUMES } ?: "−")
             .setOnClickListener { change(-1) }.build())
         p.addAction(Action.Builder().setIcon(icon(R.drawable.ic_snd_plus)).setTitle("Lauter".takeIf { s in SoundModel.VOLUMES } ?: "+")
@@ -243,8 +245,9 @@ class SoundAdjustScreen(c: CarContext, private val s: Slider) : SoundBase(c) {
 class SoundChoiceScreen(c: CarContext, private val title: String, private val key: String, private val names: List<String>) : SoundBase(c) {
     override fun onGetTemplate(): Template {
         val cur = SoundCtl.value(key)
+        val st = SoundCtl.status(key)
         val rows = names.mapIndexed { i, n ->
-            Row.Builder().setTitle(if (cur == i) "✓ $n" else n).setOnClickListener {
+            Row.Builder().setTitle(if (cur == i) "✓ $n" else n).apply { if (cur == i && st != null) addText(st.text) }.setOnClickListener {
                 done(SoundCtl.send(key, i, show = i, onError = err))
             }.build()
         }

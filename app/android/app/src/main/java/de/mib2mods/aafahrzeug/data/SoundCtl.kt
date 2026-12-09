@@ -43,6 +43,10 @@ object SoundCtl {
     /** Zaehlt jede lokale Aenderung (sofort angezeigter Wert), damit Oberflaechen neu zeichnen. */
     val rev: StateFlow<Int> = _rev
 
+    /** Rueckmeldung pro Regler/Auswahl (Ist-Wert aus sound.txt ohne die sofort angezeigte Annahme). */
+    val check = WriteCheck({ k -> DataHub.get("snd.$k")?.text?.trim()?.toIntOrNull() })
+    fun status(key: String) = check.status(key)
+
     fun value(key: String): Int? {
         shown[key]?.let { (v, t) -> if (System.currentTimeMillis() - t < 5000) return v else shown.remove(key) }
         return DataHub.get("snd.$key")?.text?.trim()?.toIntOrNull()
@@ -60,6 +64,7 @@ object SoundCtl {
     fun send(key: String, vararg v: Int, showKey: String = key, show: Int? = null, onError: ((String) -> Unit)? = null): Boolean {
         if (!canSet()) return false
         if (show != null) { shown[showKey] = show to System.currentTimeMillis(); _rev.value++ }
+        check.start(showKey, show)
         val cmd = SoundModel.cmd(key, *v)
         // Reihenfolge bleibt erhalten (z. B. erst charmode 0, dann bass); pro Schluessel nur der neueste Wert.
         if (latest.put(key, cmd) == null) queue.trySend(Triple(key, showKey, onError))
@@ -69,6 +74,7 @@ object SoundCtl {
                     val todo = latest.remove(k) ?: continue
                     val r = lock.withLock { LinkManager.command(todo) }
                     _result.value = r
+                    check.sent(sk, r)
                     if (!r.startsWith("OK")) {
                         shown.remove(sk); _rev.value++
                         AppLog.log("Sound: $todo -> $r")

@@ -1,5 +1,6 @@
 package de.mib2mods.aafahrzeug
 
+import de.mib2mods.aafahrzeug.data.RadioModel
 import de.mib2mods.aafahrzeug.data.RadioValues
 import de.mib2mods.aafahrzeug.data.SoundModel
 import de.mib2mods.aafahrzeug.data.SetupModel
@@ -245,5 +246,63 @@ class PureLogicTest {
         org.junit.Assert.assertEquals("Getriebeöl", s[1].name)
         org.junit.Assert.assertEquals("14,2 V", s[2].tta)
         org.junit.Assert.assertTrue(de.mib2mods.aafahrzeug.navkarte.NavCard.slots(listOf(Triple("x", null, ""))).isEmpty())
+    }
+
+    @Test fun writeCheck() {
+        var t = 0L
+        val vals = HashMap<String, Int>()
+        val c = de.mib2mods.aafahrzeug.data.WriteCheck({ vals[it] }, { t })
+        vals["a"] = 0
+        c.start("a", 1)
+        assertEquals("wird gesetzt …", c.status("a")!!.text)
+        c.sent("a", "OK car a 1")
+        assertEquals(de.mib2mods.aafahrzeug.data.WriteCheck.Phase.PENDING, c.status("a")!!.phase)
+        vals["a"] = 1; t = 1000
+        assertEquals("✓ übernommen", c.status("a")!!.text)
+        t = 1000 + de.mib2mods.aafahrzeug.data.WriteCheck.HOLD_MS + 1
+        assertNull(c.status("a"))
+        // Fehler vom Radio
+        c.start("b", 2); c.sent("b", "ERR gerade nicht verfuegbar: b")
+        assertEquals("✗ gerade nicht verfuegbar: b", c.status("b")!!.text)
+        // Zeitueberschreitung: OK, aber Ist-Wert bleibt
+        vals["d"] = 0; c.start("d", 1); c.sent("d", "OK"); t += de.mib2mods.aafahrzeug.data.WriteCheck.TIMEOUT_MS + 1
+        assertEquals("✗ nicht übernommen (Ist: 0)", c.status("d")!!.text)
+        // Aktion ohne Zielwert
+        c.start("r", null); c.sent("r", "OK car r")
+        assertEquals("✓ vom Radio ausgeführt", c.status("r")!!.text)
+        // Schritt: Erfolg, sobald sich der Ist-Wert aendert
+        vals["h"] = 9; c.start("h", null, step = true); c.sent("h", "OK"); assertEquals(de.mib2mods.aafahrzeug.data.WriteCheck.Phase.PENDING, c.status("h")!!.phase)
+        vals["h"] = 10; assertEquals("✓ übernommen", c.status("h")!!.text)
+        c.start("u", 1); c.sent("u", "OK unveraendert u 1"); assertEquals("✓ war schon so", c.status("u")!!.text)
+    }
+
+    @Test fun radio() {
+        val txt = "rad.ok=1\nrad.play=1\nrad.khz=98400\nrad.name=SWR3\nrad.ln=3\nrad.l.0=98400 SWR3\nrad.l.1=101300 Bayern 3\nrad.l.2=1440 RTL\n" +
+            "rad.pn.1=3\nrad.p.1.0=101300 Bayern 3\nrad.p.1.1=-\nrad.p.1.2=98400 \nrad.pn.0=1\nrad.p.0.0=-\ncs.x=1\n"
+        val m = RadioValues.parse("ram/aaapp/radio.txt", txt)
+        assertEquals("98400", m["rad.khz"]); assertNull(m["cs.x"])
+        assertNull(RadioValues.parse("mods/config/radio.txt", "radio=3\n")["radio"])
+        val list = RadioModel.list { m[it] }
+        assertEquals(listOf(RadioModel.Station(98400, "SWR3"), RadioModel.Station(101300, "Bayern 3"), RadioModel.Station(1440, "RTL")), list)
+        val p = RadioModel.presets(1) { m[it] }
+        assertEquals(3, p.size); assertTrue(p[1].empty); assertEquals(98400, p[2].khz); assertEquals("", p[2].name)
+        assertEquals(1, RadioModel.firstFree(p)); assertEquals(0, RadioModel.presetOf(p, 101300)); assertEquals(-1, RadioModel.presetOf(p, 1440))
+        assertEquals(-1, RadioModel.firstFree(listOf(RadioModel.Preset(1, 0, 98400, ""))))
+        assertEquals("98,4", RadioModel.freqText(98400)); assertEquals("98,45", RadioModel.freqText(98450)); assertEquals("101,0", RadioModel.freqText(101000))
+        assertEquals("1440", RadioModel.freqText(1440)); assertEquals("--", RadioModel.freqText(0))
+        assertEquals(98400, RadioModel.snap(1, 98430f)); assertEquals(108000, RadioModel.snap(1, 120000f)); assertEquals(87500, RadioModel.snap(1, 80000f))
+        assertEquals(540, RadioModel.snap(0, 541f))
+        assertEquals(101300, RadioModel.neighbour(list, 98400, 1)!!.khz)
+        assertEquals(98400, RadioModel.neighbour(list, 101300, 1)!!.khz) // zyklisch, MW bleibt aussen vor
+        assertEquals(101300, RadioModel.neighbour(list, 98400, -1)!!.khz)
+        assertEquals(1440, RadioModel.neighbour(list, 1440, 1)!!.khz)
+        assertEquals("1,2,0,3,4", RadioModel.moveOrder(5, 0, 2).joinToString(","))
+        assertEquals("0,3,1,2,4", RadioModel.moveOrder(5, 3, 1).joinToString(","))
+        assertEquals("3,0,1,2", RadioModel.moveOrder(4, 3, 0).joinToString(","))
+        assertEquals(RadioModel.nameHash("Mein Sender"), RadioModel.nameHash("  Mein\tSender "))
+        assertEquals("a b", RadioModel.clean("a=b"))
+        assertEquals("rad pname 1 2 Mein Sender", RadioModel.cmdName(1, 2, "Mein Sender"))
+        assertEquals("rad pset 0 3 1440", RadioModel.cmdSet(0, 3, 1440))
+        assertEquals("rad pmove 1 0 2", RadioModel.cmdMove(1, 0, 2))
     }
 }
