@@ -1,0 +1,199 @@
+package de.mib2mods.aafahrzeug.car
+
+import android.content.Intent
+import androidx.car.app.CarAppService
+import androidx.car.app.CarContext
+import androidx.car.app.CarToast
+import androidx.car.app.Screen
+import androidx.car.app.Session
+import androidx.car.app.constraints.ConstraintManager
+import androidx.car.app.model.Action
+import androidx.car.app.model.ItemList
+import androidx.car.app.model.ListTemplate
+import androidx.car.app.model.MessageTemplate
+import androidx.car.app.model.Pane
+import androidx.car.app.model.PaneTemplate
+import androidx.car.app.model.Row
+import androidx.car.app.model.Template
+import androidx.car.app.model.Toggle
+import androidx.car.app.validation.HostValidator
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import de.mib2mods.aafahrzeug.R
+import de.mib2mods.aafahrzeug.data.DataHub
+import de.mib2mods.aafahrzeug.data.SetupCtl
+import de.mib2mods.aafahrzeug.data.SetupModel
+import de.mib2mods.aafahrzeug.data.SetupModel.Item
+import de.mib2mods.aafahrzeug.data.SetupModel.Kind
+import de.mib2mods.aafahrzeug.link.LinkManager
+
+/*
+ * Dritte App in Android Auto: "Fahrzeug-Einstellungen" = VW-Menue CAR -> Einstellungen
+ * (Licht, Spiegel und Wischer, Oeffnen und Schliessen, Einparkhilfe, Auto Hold, Multifunktionsanzeige,
+ * Service, Reifen). Eigener Eintrag im AA-Startbildschirm (eigener CarAppService, Kategorie IOT).
+ * Gezeigt wird nur, was das Radio als im Auto vorhanden meldet (HMI-Komponente aasetup, cs.*).
+ * Befehle ueber SetupCtl; das Radio loest dieselben HMI-Events aus wie das VW-Menue.
+ */
+class SetupCarService : CarAppService() {
+    override fun createHostValidator(): HostValidator = HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
+
+    override fun onCreateSession(): Session = object : Session() {
+        override fun onCreateScreen(intent: Intent): Screen = SetupScreen(carContext)
+    }
+}
+
+/** Basis der Einstellungsseiten: Werte mitlesen, solange sichtbar; Fehler als CarToast. */
+abstract class SetupBase(c: CarContext) : LiveScreen(c, 1000) {
+    init {
+        lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStart(owner: LifecycleOwner) = SetupCtl.opened()
+            override fun onStop(owner: LifecycleOwner) = SetupCtl.closed()
+        })
+    }
+
+    override fun key(): String = DataHub.values.value.entries.filter { it.key.startsWith("cs.") }
+        .joinToString { it.key + it.value.text } + SetupCtl.lastResult + SetupCtl.rev.value + LinkManager.state.value.tunnel
+
+    val err: (String) -> Unit = { r -> CarToast.makeText(carContext, r, CarToast.LENGTH_LONG).show() }
+
+    fun done(ok: Boolean) {
+        if (!ok) CarToast.makeText(carContext, "Ändern im Radio gesperrt (GEM: AA Fahrzeug-Einstellungen)", CarToast.LENGTH_LONG).show()
+        invalidate()
+    }
+
+    fun hint(): Row? = when {
+        !LinkManager.state.value.tunnel -> Row.Builder().setTitle("Keine Verbindung zum Radio").addText(LinkManager.state.value.status).build()
+        !SetupCtl.available() -> Row.Builder().setTitle("Warte auf Werte vom Radio")
+            .addText(if (SetupCtl.lastResult.startsWith("ERR")) SetupCtl.lastResult else "HMI-Erweiterung mit aasetup nötig (SD-Paket)").build()
+        else -> null
+    }
+
+    /**
+     * Liste mit Hinweiszeile; passt sie nicht auf eine Seite (ConstraintManager, im Fahren oft 6 Zeilen),
+     * fuehrt die letzte Zeile "Weitere ..." auf die Folgeseite.
+     */
+    fun list(title: String, rows: List<Row>, more: ((Int) -> Screen)? = null): Template {
+        val max = limit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST, 6)
+        val l = ItemList.Builder()
+        var n = 0
+        hint()?.let { l.addItem(it); n++ }
+        val room = max - n
+        if (rows.size <= room || more == null || room < 2) {
+            for (r in rows) { if (n >= max) break; l.addItem(r); n++ }
+        } else {
+            val shown = room - 1
+            rows.take(shown).forEach { l.addItem(it) }
+            l.addItem(Row.Builder().setTitle("Weitere …").addText("${rows.size - shown} Punkte").setBrowsable(true)
+                .setOnClickListener { screenManager.push(more(shown)) }.build())
+        }
+        if (n == 0 && rows.isEmpty()) l.addItem(Row.Builder().setTitle("Nichts vorhanden").addText("Das Auto meldet hier keine Einstellungen.").build())
+        return ListTemplate.Builder().setTitle(title).setHeaderAction(Action.BACK).setSingleList(l.build()).build()
+    }
+
+    /** Zeile zu einem Menuepunkt: Schalter direkt, Auswahl/Regler/Aktion oeffnen eine Unterseite. */
+    fun row(item: Item): Row {
+        val on = SetupCtl.enabled(item.key)
+        val v = SetupCtl.value(item.key)
+        val b = Row.Builder().setTitle(item.label)
+        if (!on) b.addText("gerade nicht verfügbar")
+        when {
+            item.kind == Kind.TOGGLE && on && v != null -> b.setToggle(Toggle.Builder { checked ->
+                done(SetupCtl.send(item.key, if (checked) 1 else 0, err))
+            }.setChecked(v == 1).build())
+            item.kind == Kind.TOGGLE -> b.addText(SetupModel.text(item, v))
+            !on -> if (item.kind != Kind.ACTION) b.addText(SetupModel.text(item, v))
+            else -> {
+                if (item.kind != Kind.ACTION) b.addText(SetupModel.text(item, v))
+                b.setBrowsable(true).setOnClickListener {
+                    screenManager.push(when (item.kind) {
+                        Kind.CHOICE -> SetupChoiceScreen(carContext, item)
+                        Kind.VALUE -> SetupAdjustScreen(carContext, item)
+                        else -> SetupConfirmScreen(carContext, item)
+                    })
+                }
+            }
+        }
+        return b.build()
+    }
+}
+
+/** Startseite: Gruppen wie im VW-Menue, leere Gruppen (im Auto nicht vorhanden) werden ausgeblendet. */
+class SetupScreen(c: CarContext) : SetupBase(c) {
+    override fun onGetTemplate(): Template {
+        val rows = ArrayList<Row>()
+        for (g in SetupModel.GROUPS) {
+            val have = g.items.filter { SetupCtl.exists(it.key) }
+            if (have.isEmpty()) continue
+            val summary = have.filter { it.kind != Kind.ACTION }.take(2).joinToString("  ·  ") { "${short(it.label)} ${SetupModel.text(it, SetupCtl.value(it.key))}" }
+            rows += Row.Builder().setTitle(g.title).addText(summary.ifEmpty { "${have.size} Punkte" }).setBrowsable(true)
+                .setOnClickListener { screenManager.push(SetupGroupScreen(carContext, g.title, have)) }.build()
+        }
+        val sia = SetupModel.service(SetupCtl.raw("sia"))
+        val oil = SetupModel.service(SetupCtl.raw("oil"))
+        if (sia != null || oil != null) rows += Row.Builder().setTitle("Service").addText("Inspektion ${sia ?: "--"}")
+            .addText("Ölwechsel ${oil ?: "--"}").build()
+        rows += Row.Builder().setTitle("Reifen").addText("Reifendruck speichern (SET)").setImage(icon(R.drawable.ic_tyre)).setBrowsable(true)
+            .setOnClickListener { screenManager.push(TyresScreen(carContext)) }.build()
+        return list("Fahrzeug-Einstellungen", rows) { shown -> SetupRowsScreen(carContext, "Fahrzeug-Einstellungen", rows.drop(shown)) }
+    }
+
+    private fun short(s: String) = s.substringBefore(" (").let { if (it.length > 18) it.take(17) + "…" else it }
+}
+
+/** Eine Gruppe (z. B. Licht). */
+class SetupGroupScreen(c: CarContext, private val title: String, private val items: List<Item>) : SetupBase(c) {
+    override fun onGetTemplate(): Template = list(title, items.map { row(it) }) { shown ->
+        SetupGroupScreen(carContext, title, items.drop(shown))
+    }
+}
+
+/** Folgeseite fuer feste Zeilen (Startseite). */
+class SetupRowsScreen(c: CarContext, private val title: String, private val rows: List<Row>) : SetupBase(c) {
+    override fun onGetTemplate(): Template = list(title, rows)
+}
+
+/** Auswahl aus festen Werten (Einschaltzeitpunkt, Komfortöffnung, Entriegeln, Auto Hold). */
+class SetupChoiceScreen(c: CarContext, private val item: Item) : SetupBase(c) {
+    override fun onGetTemplate(): Template {
+        val cur = SetupCtl.value(item.key)
+        val rows = item.options.mapIndexed { i, n ->
+            Row.Builder().setTitle(if (cur == i) "✓ $n" else n).setOnClickListener {
+                if (cur != i) done(SetupCtl.send(item.key, i, err))
+            }.build()
+        }
+        return list(item.label, rows)
+    }
+}
+
+/** Regler mit −/+ (Schrittweite wie im VW-Menue). */
+class SetupAdjustScreen(c: CarContext, private val item: Item) : SetupBase(c) {
+    private fun change(dir: Int) {
+        val n = SetupModel.step(item, SetupCtl.value(item.key), dir) ?: return
+        done(SetupCtl.send(item.key, n, err))
+    }
+
+    override fun onGetTemplate(): Template {
+        val v = SetupCtl.value(item.key)
+        val p = Pane.Builder()
+        hint()?.let { r -> p.addRow(r) }
+        val steps = (item.max - item.min) / item.step
+        val filled = if (v == null || steps <= 0) 0 else ((v - item.min) / item.step).coerceIn(0, steps)
+        val bar = if (steps in 1..20) "▰".repeat(filled) + "▱".repeat(steps - filled) else ""
+        p.addRow(Row.Builder().setTitle("${item.label}: ${SetupModel.text(item, v)}").addText("$bar   Bereich ${item.min} … ${item.max} ${item.unit}".trim()).build())
+        p.addAction(Action.Builder().setIcon(icon(R.drawable.ic_snd_minus)).setTitle("−").setOnClickListener { change(-1) }.build())
+        p.addAction(Action.Builder().setIcon(icon(R.drawable.ic_snd_plus)).setTitle("+").setOnClickListener { change(1) }.build())
+        return PaneTemplate.Builder(p.build()).setTitle(item.label).setHeaderAction(Action.BACK).build()
+    }
+}
+
+/** Rueckfrage vor einer Aktion (Bordcomputer zuruecksetzen). */
+class SetupConfirmScreen(c: CarContext, private val item: Item) : SetupBase(c) {
+    override fun onGetTemplate(): Template = MessageTemplate.Builder(item.confirm).setTitle(item.label).setHeaderAction(Action.BACK)
+        .addAction(Action.Builder().setTitle("Ja").setFlags(Action.FLAG_PRIMARY).setOnClickListener {
+            val ok = SetupCtl.send(item.key, null, err)
+            done(ok)
+            if (ok) screenManager.pop()
+        }.build())
+        .addAction(Action.Builder().setTitle("Abbrechen").setOnClickListener { screenManager.pop() }.build())
+        .build()
+}

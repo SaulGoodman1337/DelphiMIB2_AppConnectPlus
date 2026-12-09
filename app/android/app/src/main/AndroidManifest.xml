@@ -81,6 +81,18 @@
             </intent-filter>
         </service>
 
+        <!-- AA-App 3: VW-Fahrzeugmenue (CAR -> Einstellungen) als eigene App, Vorlagen (SetupScreens.kt) -->
+        <service
+            android:name=".car.SetupCarService"
+            android:exported="true"
+            android:icon="@drawable/ic_setup"
+            android:label="@string/setup_name">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.IOT" />
+            </intent-filter>
+        </service>
+
         <service
             android:name=".LimitService"
             android:exported="false"
