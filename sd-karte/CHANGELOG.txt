@@ -9,6 +9,16 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+(naechstes Paket nach SD-73, noch nicht gebaut)  AA RC63-AA7H: Koppelnavigation (Wunschliste 12, Test)
+  - Einzige AA-Variante ist jetzt RC63-AA7H (Schalter AA_RC63). RC63 = RC62 + aa.cfg dr=.
+  - dr=1 (Standard im Dev-Paket): Sensortyp 14 (DEAD_RECKONING) wird dem Handy angeboten. Gesendet werden
+    Lenkradwinkel (0,1 Grad, aus /ramdisk/sdmods/rvc der HMI-Erweiterung, aacar rvc=1) und das Fahrzeugtempo
+    fuer alle vier Raeder (das Radio hat keine Raddrehzahlen), gps_rate-mal pro Sekunde, nur wenn das Handy
+    den Sensor abonniert (gps.log "P type=14 period=..").
+  - dr=2: gleiches mit gespiegeltem Lenkwinkel-Vorzeichen, dr=0: wie RC62. GEM: "AA 6.x GPS und Karte".
+  - Log: carsens.log Zeile D alle 5 s (n=gesendet skip=uebersprungen sub=Abo steer_e1 wheel_e3).
+  - aa.cfg: link-Kommentar gekuerzt, damit die Datei unter der 16-KiB-Lesegrenze bleibt (16073 B).
+
 (naechstes Paket nach SD-73, noch nicht gebaut)  HMI-Komponente aanotif: Benachrichtigungen + Playlist in der MFA
   - Wunschliste 1 und 2. Daten kommen von AppConnect+ ab 1.0.48 (Benachrichtigungszugriff, MediaSession-Warteschlange)
     ueber die bestehende Verbindung (Tunnel oder WLAN direkt) nach /ramdisk/sdmods/aaapp/notif.txt und queue.txt.
