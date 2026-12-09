@@ -104,8 +104,25 @@ public final class Component implements Runnable {
                 if (f != fg) {
                     fg = f;
                     line(cat("F ", String.valueOf(now), f ? " 1" : " 0"));
-                    if (f && cfg.abt) apply();
-                    if (!f) restore("aa weg");
+                    if (f && cfg.abt) {
+                        /* Logs 09.12.: the read at HMI start got no answer for 101..108 (only the HMI's own
+                         * 109=255 came back), so apply() never wrote anything. Ask again while AA comes to
+                         * the front (at most 3 times per start) and apply once the answers are in. */
+                        if (!readKey() && readRetries < 3) {
+                            readRetries++;
+                            line(cat("read retry ", String.valueOf(readRetries), " (102/105 not answered yet)"));
+                            requestAll();
+                            applyAt = now + 1500;
+                        } else apply();
+                    }
+                    if (!f) { applyAt = 0; restore("aa weg"); }
+                }
+                if (applyAt != 0 && now >= applyAt) {
+                    applyAt = 0;
+                    if (fg && cfg.abt) {
+                        if (!readKey()) line(cat("no ABT answer for 102/105: H1 not applied", "", ""));
+                        apply();
+                    }
                 }
                 drain(st, fg);
                 if (now - st.t0 >= STAT_MS) {
@@ -274,9 +291,22 @@ public final class Component implements Runnable {
         });
     }
 
+    static int readRetries;
+    static long applyAt;
+
+    /** true once DRAGSTEP (102) and MCLICKTIME (105), the two H1 settings, have answered. */
+    static boolean readKey() {
+        synchronized (read) {
+            return readOk[102 - SETTING_FIRST] && readOk[105 - SETTING_FIRST];
+        }
+    }
+
     /** genericSettingResponse(kbd, id, value), DSI thread. The first answer per id is the original. */
     static void response(int kbd, int id, int v) {
-        if (kbd != KBD_TS) return;
+        if (kbd != KBD_TS) {   /* logged for diagnosis (09.12.: only 109 seen), not used */
+            push(E_RESP, System.currentTimeMillis(), kbd, id, v, 0, 0);
+            return;
+        }
         int i = id - SETTING_FIRST;
         if (i < 0 || i >= SETTING_N) return;
         synchronized (read) {
@@ -378,7 +408,10 @@ public final class Component implements Runnable {
             }
             if (type == E_G) gesture(st, fg, t, a, b, c, d);
             else if (type == E_P) post(st, t, a, b, c, d, e);
-            else if (type == E_RESP) line(cat("A ", String.valueOf(b), cat("=", String.valueOf(c), "")));
+            else if (type == E_RESP) {
+                if (a == KBD_TS) line(cat("A ", String.valueOf(b), cat("=", String.valueOf(c), "")));
+                else line(cat("A kbd=", String.valueOf(a), cat(" ", String.valueOf(b), cat("=", String.valueOf(c), ""))));
+            }
         }
     }
 

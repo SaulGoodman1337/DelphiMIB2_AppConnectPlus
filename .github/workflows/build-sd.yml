@@ -109,7 +109,7 @@ jobs:
           cp -a sd-karte/. "$out/"
           sh features/aa-hmi-ext/build.sh build-deps/hmi "$apps" "$out"
           echo "$out" > "$RUNNER_TEMP/karte.path"
-      - name: AndroidAuto-Varianten und btaudio bauen (RC60/RC61 aus Quellen)
+      - name: AndroidAuto-Varianten und btaudio bauen (RC61/RC62 aus Quellen)
         run: |
           set -eu
           # Fest auf LLVM 18: der Standard-clang des Runners (21) erzeugt andere Bytes (siehe build-blobs.yml).
@@ -122,11 +122,11 @@ jobs:
           export PATH="$b:$PATH"
           clang --version | head -1
           out=$(cat "$RUNNER_TEMP/karte.path")
-          # Ganze Kette OEM -> RC9 -> RC13 -> RC19 -> RC60/RC61 (RC61 Standard, RC60 Rueckfall), jede Stufe per sha256 geprueft (bitgleich).
+          # Ganze Kette OEM -> RC9 -> RC13 -> RC19 -> RC61/RC62 (RC62 Standard, RC61 Rueckfall), jede Stufe per sha256 geprueft (bitgleich).
           sh features/aa-rc/build.sh build-deps/oem/AndroidAuto.OEM "$RUNNER_TEMP/aarc"
           mkdir -p "$out/mods/bin/aa"
           cp build-deps/oem/AndroidAuto.OEM "$out/mods/bin/aa/AndroidAuto.OEM"
-          cp "$RUNNER_TEMP/aarc/AndroidAuto.RC60-AA7E" "$RUNNER_TEMP/aarc/AndroidAuto.RC61-AA7F" "$out/mods/bin/aa/"
+          cp "$RUNNER_TEMP/aarc/AndroidAuto.RC61-AA7F" "$RUNNER_TEMP/aarc/AndroidAuto.RC62-AA7G" "$out/mods/bin/aa/"
           # btaudio v2 mit QNX-Toolchain (-marm)
           sh features/bt-audio/build.sh "$RUNNER_TEMP/btaudio"
           cp "$RUNNER_TEMP/btaudio/btaudio" "$out/mods/bin/btaudio/btaudio"

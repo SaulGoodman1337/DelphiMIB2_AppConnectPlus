@@ -121,9 +121,14 @@ case "$1" in
             i=$((i+1))
             # 30 s warten, aber sofort weiter, wenn die HMI-Komponente aawlan (WLAN_AUTO) gerade
             # ein Netz verbunden hat (wlan.kick): dann gleich aaappd/Firewall pruefen.
-            k=0
-            while [ $k -lt 15 ] && [ ! -f $RUN/wlan.kick ]; do sleep 2; k=$((k+1)); done
-            [ -f $RUN/wlan.kick ] && { rm -f $RUN/wlan.kick; log "aawlan: neues WLAN verbunden, pruefe sofort"; }
+            # Nach einem Kick bis 60 s lang alle 2 s pruefen, bis die Adresse da ist: Logs 09.12. zeigten
+            # Kick 08:09:21, Adresse erst im naechsten 30-s-Durchlauf 08:09:52 (App verbunden 08:10:17).
+            k=0; lim=15
+            case "$ip" in ""|ip=) noip=1 ;; *) noip=0 ;; esac   # wlan.txt: "ip=" ohne Adresse
+            [ "${fast:-0}" -gt 0 ] && [ $noip = 1 ] && { lim=1; fast=$((fast-1)); }
+            [ $noip = 0 ] && fast=0
+            while [ $k -lt $lim ] && [ ! -f $RUN/wlan.kick ]; do sleep 2; k=$((k+1)); done
+            [ -f $RUN/wlan.kick ] && { rm -f $RUN/wlan.kick; fast=30; log "aawlan: neues WLAN verbunden, pruefe sofort (danach alle 2 s bis zur Adresse)"; }
         done
         ;;
     *) echo "wlan.sh start|stop|status|--boot" ;;

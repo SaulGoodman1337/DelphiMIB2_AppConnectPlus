@@ -9,6 +9,21 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-09 08:45  SD-71 (Kanal dev): Fixes aus den Radio-Logs vom 09.12. 08:09 (noch nicht gebaut)
+  - AA: RC62-AA7G Standard, RC61-AA7F Rueckfall (RC60 entfernt, Schalter AA_RC62). RC62 = RC61 + Absturz-Fix
+    aus den Logs vom 09.12. 08:09: AndroidAuto stuerzte 08:01 ab (SIGSEGV addr 0x808), weil das AA-Radio
+    25 s nach dem Sitzungsende einen VW-Senderwechsel ans Handy schicken wollte; der MessageRouter hatte
+    seinen ChannelManager schon ausgehaengt (0). RC62 prueft das vor jedem Senden und sendet dann nichts
+    (radio.log "D ... session ended"). Keine neuen aa.cfg-Schluessel. sha 2911ec09...
+  - mcp.sh: Status "an: mcpfast geladen" fehlte in mcp.log/mcp.state und der MCP-Logger meldete "Firmware: OEM",
+    obwohl mcpfast geladen war (date +%s gibt es auf dem Radio nicht, die Rechnung brach die Funktion ab).
+    Jetzt Dauer ueber ksh-SECONDS. mcpfast selbst wirkt: Decodezeit 6,7 -> 3,5 ms pro Bild (profile.log 09.12.).
+  - wlan.sh: nach "aawlan: neues WLAN verbunden" bis 60 s alle 2 s pruefen, bis die Adresse da ist
+    (vorher erst nach 30 s, die App war dadurch ca. 55 s nach dem Verbinden im WLAN-Direktmodus).
+  - aatouch: ABT-Einstellungen 102/105 wurden beim HMI-Start nie beantwortet (nur 109=255), H1 schrieb
+    deshalb nichts. Jetzt neue Leseanfrage, wenn AA nach vorne kommt (max. 3x), Anwenden 1,5 s spaeter;
+    Antworten anderer Tastenfelder werden als "A kbd=.." mitgeloggt.
+  - Sonst wie SD-70 (GStreamer-Probe, SOUND-Taste, mcpfast + MCP-Logger, aasound, aawlan, aaradio v3.7).
 2026-12-09 08:20  SD-70 (Kanal dev): Sammelbau mit allem Entwickelten und Ungetesteten, neu GStreamer-Probe
   - Neu: mods/bin/gst (Schalter GST_PROBE an, GEM "AA Schalter > AA Diagnose"). gstprobe = GLib 2.56 +
     GStreamer 1.16 statisch fuer QNX 6.5, in build-sd aus features/gstreamer-qnx gebaut (-marm, kein dlopen,
