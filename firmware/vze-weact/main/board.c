@@ -2,6 +2,9 @@
 #include "cfg.h"
 #include "vlog.h"
 #include <string.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+#include "esp_timer.h"
 #include "driver/gpio.h"
 #include "driver/sdspi_host.h"
 #include "driver/spi_common.h"
@@ -59,18 +62,33 @@ void board_init(void)
 
 bool board_sd_ok(void) { return sd_ok; }
 
+/* Messung hoechstens alle 500 ms, unter Sperre: adc_oneshot_read ist nicht fuer gleichzeitige Aufrufe
+ * aus mehreren Tasks gedacht (CAN-Task bei Kl.30, Webserver, Hauptschleife). */
 uint32_t board_volt_mv(void)
 {
+    static SemaphoreHandle_t mtx;
+    static uint32_t last_mv;
+    static int64_t last_us;
     if (!adc) return 0;
-    int raw = 0, sum = 0;
-    for (int i = 0; i < 8; i++) {
-        if (adc_oneshot_read(adc, ADC_CHANNEL_0, &raw) != ESP_OK) return 0;
-        sum += raw;
+    if (!mtx) mtx = xSemaphoreCreateMutex();
+    if (!mtx || xSemaphoreTake(mtx, pdMS_TO_TICKS(50)) != pdTRUE) return last_mv;
+    int64_t now = esp_timer_get_time();
+    if (!last_us || now - last_us > 500000) {
+        int raw = 0, sum = 0, ok = 1;
+        for (int i = 0; i < 8; i++) {
+            if (adc_oneshot_read(adc, ADC_CHANNEL_0, &raw) != ESP_OK) { ok = 0; break; }
+            sum += raw;
+        }
+        if (ok) {
+            raw = sum / 8;
+            int mv = 0;
+            if (!cali_ok || adc_cali_raw_to_voltage(cali, raw, &mv) != ESP_OK) mv = raw * 3300 / 4095;
+            last_mv = (uint32_t)mv * g_cfg.vdiv_milli / 1000;
+        }
+        last_us = now;
     }
-    raw = sum / 8;
-    int mv = 0;
-    if (!cali_ok || adc_cali_raw_to_voltage(cali, raw, &mv) != ESP_OK) mv = raw * 3300 / 4095;
-    return (uint32_t)mv * g_cfg.vdiv_milli / 1000;
+    xSemaphoreGive(mtx);
+    return last_mv;
 }
 
 bool board_btn(void) { return gpio_get_level(PIN_BTN) == 0; }
