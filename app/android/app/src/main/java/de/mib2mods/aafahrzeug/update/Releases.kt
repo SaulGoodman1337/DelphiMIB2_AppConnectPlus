@@ -71,7 +71,15 @@ object Releases {
                 break
             }
         }
-        return out
+        // Neueste zuerst, unabhaengig von der API-Reihenfolge (created_at = Commit-Zeit des Tags):
+        // SD nach Datum+Paketnummer, App nach Versionsnummer. newerSd() und die Paketliste verlassen sich darauf.
+        return out.sortedWith { a, b ->
+            when {
+                a.isSd && b.isSd -> UpdateLogic.compareSdNewestFirst(a.tag, b.tag)
+                a.isApp && b.isApp -> compare(b.version, a.version)
+                else -> if (a.isSd) -1 else 1
+            }
+        }
     }
 
     /** Vergleicht "1.2.3" mit "1.10.0" numerisch; >0 wenn a neuer ist. */

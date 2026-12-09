@@ -68,6 +68,30 @@ Wunsch Daniel: „Button remapping für den Sound-Button auf dem Radio: bei AA-V
 
 **Host-Test.** `test/aakeys/run.sh`: Regel `x:86 = sound` wird als `A_SOUND` gelesen (41/41).
 
+## MEDIA-Taste: Hauptbildschirm statt Launcher (Konfiguration, 09.12.2026)
+
+- Befund Daniel 09.12.: MEDIA öffnet den AA-App-Launcher, nicht den Hauptbildschirm. Grund: Die Regel aus v4.1
+  `x:1 = screen+aa:3` schickt KEYCODE_HOME. Im aktuellen AA (Coolwalk) wirkt HOME wie der Launcher-Knopf der
+  Leiste: vom Hauptbildschirm aus öffnet es den Launcher.
+- Neu: `x:1 = screen+aa:3+aa:4`. Nach HOME folgt KEYCODE_BACK (4, in `keycodes_supported`), das schließt den
+  Launcher, zurück bleibt der Hauptbildschirm. Ablauf je Druck: beim Drücken HOME-down, BACK-down, beim
+  Loslassen HOME-up, BACK-up (A_AA in `act()` schickt press/release getrennt). AA wertet auf „up“ aus, die
+  Reihenfolge bleibt also HOME vor BACK. Nur Konfiguration, kein neues Jar.
+- Ungetestet. Wenn BACK zu früh kommt (Launcher noch nicht offen) oder aus einer Vollbild-App zurückspringt:
+  Regel auf `x:1 = screen` stellen (AA nach vorne, zeigt was AA zuletzt zeigte).
+
+## SOUND-Taste: Stand nach den Logs 09.12. 08:37
+
+- Nach dem Einspielen von SD-70 (neues Jar ab Start 08:35:15) kam in aakeys.log genau ein Tastendruck:
+  `KEY kbd=13 key=78` um 08:35:46 (MENU, 5 s nach AA-Start). 13:86 (SOUND) kam danach nicht mehr, im
+  Handy-Log fehlt entsprechend „Radio: Taste fordert App-Seite“. Die Regel `x:86 = sound` ist auf der Karte
+  (Zip SD-70 geprüft) und das Jar enthält `Config.A_SOUND`. Die alte Zeile `cfg reloaded, rules=6` um 08:34:39
+  stammt vom alten Jar (Start 1, vor der Installation), das „sound“ nicht kannte.
+- Nächster Test: SOUND kurz drücken, dann zeigt aakeys.log `KEY kbd=13 key=86 ... -> rule 4` und
+  `action 8 aa`, das Handy-Log „Radio: Taste fordert App-Seite 'sound'“ und danach `startCarApp` oder
+  „keine App-Sitzung, Benachrichtigung“ (AppConnect+ war in dieser AA-Verbindung noch nicht geöffnet, dann
+  kommt nur eine Benachrichtigung in AA).
+
 ## Offen
 - Echte Tasten-IDs des Golf-7-Lenkrads (Telefon 53 oder 55?) – Logger.
 - Aktionen laufen im Thread der Tastenverarbeitung, nicht im Thread des AA-Targets. Das Log zeigt den Threadnamen.

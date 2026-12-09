@@ -5,6 +5,18 @@ Quelle für die Release-Texte: `app-apk.yml` setzt beim Bau auf main alle Abschn
 Changelog an (Update-Dialog und Pakete > App-Update > „Changelog aller Versionen“).
 Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf Deutsch.
 
+## 1.0.46 (2026-12-09)
+
+**Pakete: neueste zuerst, kein Angebot eines älteren SD-Pakets mehr**
+- Die Paketliste zeigte SD-68 vor SD-70 (Screenshot Daniel 09.12. 08:37). Ursache: Die App übernahm die
+  Reihenfolge der GitHub-API. Die sortiert nach `created_at`, und das ist bei Releases der Zeitpunkt des
+  Commits, auf den der Tag zeigt, nicht der Bauzeitpunkt. SD-68 hing an einem jüngeren Commit als SD-70.
+- Schlimmer als die Optik: Die Update-Prüfung (`UpdateLogic.newerSd`) nimmt den ersten Eintrag als
+  „neuestes Paket“. Mit Karte SD-70 hätte sie SD-68 als Update angeboten.
+- Jetzt sortiert `Releases.fetch()` selbst: SD-Pakete nach Datum im Tag, dann Paketnummer (absteigend),
+  App-Versionen numerisch absteigend. Host-Test `UpdateLogicTest` prüft die Reihenfolge und dass mit
+  Karte SD-70 kein Angebot kommt.
+
 ## 1.0.45 (2026-12-09)
 
 **Sound: SOUND-Taste am Radio öffnet die Sound-Seite in Android Auto**

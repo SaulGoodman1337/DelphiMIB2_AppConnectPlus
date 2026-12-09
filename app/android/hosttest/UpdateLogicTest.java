@@ -82,6 +82,11 @@ public class UpdateLogicTest {
             "sdInRange nach Nummer");
         check(UpdateLogic.sdInRange("sd-69-20261209", null, "sd-69-20261209") && !UpdateLogic.sdInRange("sd-68-20261209", null, "sd-69-20261209"),
             "sdInRange Karte unbekannt = nur Ziel");
+        // Sortierung neueste zuerst (API lieferte sd-68 vor sd-70, 09.12.2026)
+        List<String> api = new java.util.ArrayList<String>(Arrays.asList("sd-68-20261209", "sd-gesamttest-rc63-20261206", "sd-70-20261209", "sd-66-20261208", "sd-69-20261209"));
+        Collections.sort(api, new java.util.Comparator<String>() { public int compare(String a, String b) { return UpdateLogic.compareSdNewestFirst(a, b); } });
+        check(api.equals(Arrays.asList("sd-70-20261209", "sd-69-20261209", "sd-68-20261209", "sd-66-20261208", "sd-gesamttest-rc63-20261206")), "SD-Sortierung " + api);
+        check(eq(UpdateLogic.newerSd(api, "sd-70-20261209", ""), null), "sortiert: Karte SD-70 = neueste -> kein Angebot");
         System.out.println("UpdateLogicTest: " + n + " ok");
     }
 }

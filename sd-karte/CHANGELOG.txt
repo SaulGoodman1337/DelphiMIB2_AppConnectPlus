@@ -9,7 +9,17 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
-2026-12-09 09:00  SD-72 (Kanal dev): Aufraeumen, AA-Rueckfallvariante entfernt
+2026-12-09 10:15  SD-72 (Kanal dev): MEDIA-Taste auf den AA-Hauptbildschirm
+  - aakeys.cfg: MEDIA (13:1) war "screen+aa:3". KEYCODE_HOME (3) oeffnet im aktuellen AA (Coolwalk) den
+    App-Launcher statt des Hauptbildschirms (Daniel 09.12.). Jetzt "screen+aa:3+aa:4": AA nach vorne,
+    HOME, dann BACK (4, steht in keycodes_supported), das schliesst den Launcher wieder und laesst den
+    Hauptbildschirm stehen. Ungetestet; geht das nicht, Regel auf "x:1 = screen" stellen.
+    Hinweis: mods/config/aakeys.cfg wird beim Einspielen eines Pakets ueberschrieben.
+  - SOUND-Taste: In den Logs vom 09.12. 08:37 kam nach dem Einspielen von SD-70 nur ein Druck auf
+    13:78 (MENU, 08:35:46), nie 13:86 (SOUND). Die Regel x:86 = sound ist im Paket und das HMI-Jar
+    kennt die Aktion; sie war also noch nicht im Test. Unveraendert.
+  - Sonst wie SD-71 (RC62-AA7G, mcp.sh/wlan.sh/aatouch-Fixes).
+2026-12-09 09:00  SD-72 (Kanal dev): Aufraeumen, AA-Rueckfallvariante RC61 entfernt
   - Kein AA-Rueckfall mehr im Image: AndroidAuto.RC61-AA7F und Schalter AA_RC61 fliegen raus, auf der Karte
     liegt nur noch RC62-AA7G (und OEM zum Waehlen im GEM). Das Zurueckgehen auf einen alten Stand macht die App
     (Einstellungen > Paket). build-sd kopiert nur noch RC62. Spart rund 190 KB im ZIP und eine zweite Variante,

@@ -86,6 +86,12 @@ public final class HostTest {
         check(Config.parse("").longVw && !Config.parse("long=0\n").longVw, "long default on, long=0 off");
         Config r = Config.parse("remap=1\nkey_method=7\nx:15 = radio\n1:1 = screen\n4:46 = vw:1:4\n");
         check(r.n == 3 && r.act[0][0] == Config.A_RADIO && r.find(13, 15) == 0, "radio action parsed, RADIO 13:15");
+        // shipped aakeys.cfg (09.12.2026): MEDIA = screen + HOME + BACK, SOUND rule present
+        Config sh = Config.parse(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(System.getProperty("cfg", "aakeys.cfg"))), "ISO-8859-1"));
+        int mi = sh.find(13, 1), so = sh.find(13, 86);
+        check(mi >= 0 && sh.na[mi] == 3 && sh.act[mi][0] == Config.A_SCREEN && sh.act[mi][1] == Config.A_AA && sh.p1[mi][1] == 3
+            && sh.act[mi][2] == Config.A_AA && sh.p1[mi][2] == 4, "shipped cfg: MEDIA = screen+aa:3+aa:4");
+        check(so >= 0 && sh.act[so][0] == Config.A_SOUND && sh.find(13, 78) < 0, "shipped cfg: SOUND 13:86 = sound, MENU 13:78 stays VW");
         Component.KEYS.cfg = r;
         check(!key(1, 1, 1), "long=1: press held back");
         check(!key(1, 1, 0), "long=1: short release runs rule, swallowed");
