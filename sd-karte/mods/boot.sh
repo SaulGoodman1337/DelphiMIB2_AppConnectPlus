@@ -58,6 +58,7 @@
 #   MCP_FAST          Decoder-Firmware mcpfast (EDMA-Fertigbit statt 2x Task_sleep(2), ca. -3 ms je Bild geschaetzt)
 #                     fluechtig per ConnectMCP auf IPU2 laden, nur ohne AA-Sitzung (mods/bin/mcp), Log mods/log/mcp.log
 #   MCP_LOG           MCP-interner Logger (MCPUtility -log -get, Decoderzeiten) -> mods/log/mcplog.log
+#   GST_PROBE         GStreamer-Probe (mods/bin/gst): 240 s nach dem Start einmal gstprobe info + lat -> mods/log/gst.log
 #
 # Rueckbau: Karte entnehmen und Radio neu starten. Niemals rm auf /proc/boot oder /extbin.
 
@@ -313,6 +314,13 @@ fi
 if [ -f $XSW/NET_TEST ] && [ -f $XBIN/nettest/nettest.sh ]; then
     ksh $XBIN/nettest/nettest.sh --boot </dev/null >/dev/null 2>&1 &
     log "NET_TEST: nettest.sh --boot gestartet (iperf-Server Port 5001, Log mods/log/nettest.log)"
+fi
+
+# ---------- GStreamer-Probe (gstprobe, nur Messung) ----------
+# gst.sh wartet selbst 240 s, misst mit nice +10 und Zeitgrenze, Log mods/log/gst.log.
+if [ -f $XSW/GST_PROBE ] && [ -f $XBIN/gst/gst.sh ]; then
+    ksh $XBIN/gst/gst.sh --boot </dev/null >/dev/null 2>&1 &
+    log "GST_PROBE: gst.sh --boot gestartet (Messung nach 240 s, Log mods/log/gst.log)"
 fi
 
 # ---------- Kern-Aufteilung (RC45, aa.cfg cpu=, mods/bin/cpupin) ----------

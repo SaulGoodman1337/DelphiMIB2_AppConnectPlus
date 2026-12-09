@@ -138,6 +138,16 @@ jobs:
           mkdir -p "$out/mods/bin/mcp"
           python3 features/mcpfast/patch_mcp.py build-deps/oem/mcp.bin "$out/mods/bin/mcp/mcp.bin"
           test -f "$out/mods/bin/mcp/mcp.sh"
+      - name: GStreamer-Probe gstprobe (GLib + GStreamer 1.16 statisch, features/gstreamer-qnx)
+        run: |
+          set -eu
+          out=$(cat "$RUNNER_TEMP/karte.path")
+          sudo apt-get install -y -qq bison flex gettext pkg-config >/dev/null
+          bash features/gstreamer-qnx/build.sh "$RUNNER_TEMP/gstwork" "$RUNNER_TEMP/gstout"
+          mkdir -p "$out/mods/bin/gst"
+          cp "$RUNNER_TEMP/gstout/gstprobe" "$out/mods/bin/gst/gstprobe"
+          test -f "$out/mods/bin/gst/gst.sh"
+          (cd "$out/mods/bin/gst" && sha256sum gstprobe gst.sh > SHA256SUMS.txt && cat SHA256SUMS.txt)
       - name: Funkgeraet-Programme bauen (QNX gcc 4.4.2, -marm)
         env:
           SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}

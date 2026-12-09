@@ -9,6 +9,17 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-09 08:20  SD-70 (Kanal dev): Sammelbau mit allem Entwickelten und Ungetesteten, neu GStreamer-Probe
+  - Neu: mods/bin/gst (Schalter GST_PROBE an, GEM "AA Schalter > AA Diagnose"). gstprobe = GLib 2.56 +
+    GStreamer 1.16 statisch fuer QNX 6.5, in build-sd aus features/gstreamer-qnx gebaut (-marm, kein dlopen,
+    nichts im Radio-Dateisystem). 240 s nach dem Start einmal "gstprobe info" (Versionen, Elemente) und
+    "gstprobe lat 300 32768" (appsrc ! queue ! appsink, 300 Puffer a 32 KiB, min/avg/max in us), nice +10
+    falls vorhanden, je 60 s Zeitgrenze -> mods/log/gst.log. Beantwortet: laeuft GStreamer auf dem Radio,
+    welche Grundlatenz hat das Framework. Aendert nichts am AA-Pfad.
+  - Sonst wie SD-69/SD-68: RC61-AA7F Standard (vkeep), RC60-AA7E Rueckfall, mcpfast + MCP-Logger,
+    aatouch, aasound (Sound-Kachel in AA), aawlan (WLAN_AUTO), aaradio v3.7, alle Logger an.
+  - Passende App: AppConnect+ 1.0.45 (dev).
+  - AP-Schutz: nur mods/bin/gst, /ramdisk/sdmods/gst und mods/log beschrieben, kein geschuetzter Pfad.
 2026-12-09 07:55  SD-69 (Kanal dev): erstes Paket im neuen Update-Kanal Dev, Inhalt wie SD-68
   - Karteninhalt unveraendert gegenueber SD-68: RC61-AA7F Standard (vkeep, AA-Video im VW-Menue
     weiterlaufen), RC60-AA7E Rueckfall, mcpfast + MCP-Logger, aatouch, aasound, aaradio v3.7.
