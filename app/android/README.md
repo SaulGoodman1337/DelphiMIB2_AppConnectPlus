@@ -136,12 +136,12 @@ Regel: Ein neuer Bau (App oder SD) gehört zum Kanal Dev, bis Daniel sagt, dass 
 | Schritt | wie |
 |---|---|
 | Bauen | `app-apk` (main-Push) bzw. `build-sd` (Eingabe `kanal`, Standard `dev`) legen das Release als Vorabversion mit `Kanal: dev` an |
-| Freigeben | Actions → `release-kanal` → Tag (`app-v1.0.44`, `sd-69-20261209`) + `stabil`: Kanalzeile → `stabil`, prerelease aus, Titel angepasst; Datei bleibt bitgleich |
+| Freigeben | Actions → `release-kanal` → Tag + `stabil`. App (`app-v…`): Kanalzeile → `stabil`, prerelease aus, APK bitgleich. SD (`sd-…`): startet einen eigenen Stabil-Bau (`build-sd kanal=stabil`, neue Nummer, ohne Logger und Testdinge), das Dev-Release bleibt dev |
 | Zurückziehen | dasselbe mit `dev` |
 
 App (Pakete-Seite): je eine Kanalwahl für App und SD (`Prefs.appChannel`/`sdChannel`, Schlüssel
 `chan_app`/`chan_sd`, Standard dev; `chan_sd` übernimmt den alten Schalter `show_test`).
-Stabil zeigt nur stabile Releases, Dev zeigt alle (damit Dev nie hinter Stabil zurückfällt).
+App: Stabil zeigt nur stabile Releases, Dev zeigt alle (gleiche APK). SD: jeder Kanal zeigt nur seine eigenen Pakete (`UpdateLogic.visibleSd`), weil Stabil ein eigener Bau ohne Logger ist.
 Logik rein in `update/UpdateLogic.java` (Hosttest `hosttest/UpdateLogicTest.java`).
 
 Wechsel Dev → Stabil:
@@ -152,9 +152,9 @@ Wechsel Dev → Stabil:
   installiert stabil wird, oder (2) `ChannelSwitch`: Einstellungen als JSON + stabile APK nach
   Download/AppConnectPlus (MediaStore, ab Android 10), dann `ACTION_UNINSTALL_PACKAGE`
   (Berechtigung `REQUEST_DELETE_PACKAGES`); danach APK installieren, „Einstellungen importieren“.
-- **SD**: Kartentag ist ein Dev-Release und Kanal stabil → `UpdateLogic.sdBackToStable` bietet beim
-  Verbinden das neueste stabile Paket an (Dialog „Zurück auf stabiles SD-Paket“). Abwärts flashen
-  ist bei SD unkritisch (delphi.sh-Tausch mit Rückfall).
+- **SD**: Kartentag gehört zum anderen Kanal → `UpdateLogic.sdChannelSwitch` bietet beim Verbinden das
+  neueste Paket des gewählten Kanals an (beide Richtungen). Abwärts flashen ist bei SD unkritisch
+  (delphi.sh v3 tauscht ein, vorheriger Stand in aaflash/old; kein Probelauf/Rückfall mehr).
 
 Wechsel Stabil → Dev: sofort; die Prüfung nimmt beim nächsten Mal alle Releases.
 
@@ -189,8 +189,9 @@ Ablauf:
    neu senden, dann `READY` setzen. Leere Karte ohne `delphi.sh`: direkt in die Wurzel,
    `delphi.sh` zuletzt.
 3. Optional (Schalter auf der Paketseite) Neustart über aareboot.
-Aktiviert wird beim nächsten Radiostart durch `delphi.sh` v2 (alte Version nach
-`aaflash/old`, automatischer Rückfall nach 3 Starts ohne 150 s Laufzeit). Abbrechen ist
+Aktiviert wird beim nächsten Radiostart durch `delphi.sh` v3 (alte Version nach
+`aaflash/old`; seit 09.12.2026 kein Probelauf und kein automatischer Rückfall mehr, zurück
+geht es durch Einspielen eines älteren Pakets). Abbrechen ist
 jederzeit sicher: ohne `READY` aktiviert das Radio nichts.
 
 ### 4. Fahrzeugwerte

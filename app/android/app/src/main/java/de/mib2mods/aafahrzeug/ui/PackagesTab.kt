@@ -22,10 +22,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RestartAlt
@@ -159,13 +157,6 @@ fun PackagesTab() {
                     FilledTonalButton(onClick = { radio("Status") { RadioTools.flashState(ctx) } }, enabled = st.tunnel && !fp.running) {
                         Icon(Icons.Rounded.Info, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Status")
                     }
-                    FilledTonalButton(onClick = { radio("Bestätigen") { RadioTools.confirm(ctx); "Probelauf bestätigt: neue Version bleibt." } }, enabled = st.tunnel && !fp.running) {
-                        Icon(Icons.Rounded.CheckCircle, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Bestätigen")
-                    }
-                    OutlinedButton(onClick = { confirm = "Beim nächsten Start auf die vorherige Version zurückfallen?" to { radio("Rückfall") { RadioTools.rollback(ctx); "Rückfall angefordert, wirkt beim nächsten Radiostart." } } },
-                        enabled = st.tunnel && !fp.running) {
-                        Icon(Icons.Rounded.History, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Rückfall")
-                    }
                     OutlinedButton(onClick = { confirm = "Radio jetzt neu starten?" to { radio("Neustart") { if (RadioTools.reboot(ctx, "app")) "Neustart läuft." else "Radio hat den Neustart nicht angenommen (aareboot aktiv?)." } } },
                         enabled = st.tunnel && !fp.running) {
                         Icon(Icons.Rounded.RestartAlt, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Neustart")
@@ -189,8 +180,8 @@ fun PackagesTab() {
             }
         }
         error?.let { e -> item { Hint(e, Warn) } }
-        item { Hint(if (sdChan == UpdateLogic.DEV) "Kanal Dev: alle SD-Pakete, auch neue Baue vor der Freigabe." else "Kanal Stabil: nur freigegebene SD-Pakete. Steckt ein Dev-Paket auf der Karte, bietet die App beim Verbinden das neueste stabile an.") }
-        val sd = releases.orEmpty().filter { it.isSd && UpdateLogic.visible(it.channel, sdChan) }
+        item { Hint(if (sdChan == UpdateLogic.DEV) "Kanal Dev: Test-Pakete mit allen Loggern und Testwerkzeugen. Steckt ein stabiles Paket auf der Karte, bietet die App beim Verbinden das neueste Dev-Paket an." else "Kanal Stabil: eigene Stabil-Baue ohne Logger und Testdinge, entstehen erst mit Daniels Freigabe. Steckt ein Dev-Paket auf der Karte, bietet die App beim Verbinden das neueste stabile an.") }
+        val sd = releases.orEmpty().filter { it.isSd && UpdateLogic.visibleSd(it.channel, sdChan) }
         if (releases != null && sd.isEmpty()) item { Hint("Noch keine SD-Pakete als Release veröffentlicht (Tag sd-…).") }
         items(sd, key = { it.tag }) { r ->
             ReleaseCard(r, enabled = !fp.running) { confirm = "„${r.name}“ (${mb(r.size)}) laden und aufs Radio übertragen?" to { UpdateCheck.markFlashed(r.tag); FlashService.fromRelease(ctx, r.downloadUrl, r.name) } }
@@ -288,7 +279,7 @@ fun PackagesTab() {
         AlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text("Bitte bestätigen") },
-            text = { Text(q + if (q.contains("übertragen")) "\n\nAndroid Auto muss über den Dongle laufen. Die Übertragung dauert je nach Größe einige Minuten, das AA-Bild kann dabei ruckeln. Aktiviert wird erst beim nächsten Radiostart, mit automatischem Rückfall." else "") },
+            text = { Text(q + if (q.contains("übertragen")) "\n\nAndroid Auto muss über den Dongle laufen. Die Übertragung dauert je nach Größe einige Minuten, das AA-Bild kann dabei ruckeln. Aktiviert wird beim nächsten Radiostart. Zurück geht es durch Einspielen eines älteren Pakets." else "") },
             confirmButton = { TextButton(onClick = { confirm = null; action() }) { Text("Ja") } },
             dismissButton = { TextButton(onClick = { confirm = null }) { Text("Abbrechen") } },
         )
