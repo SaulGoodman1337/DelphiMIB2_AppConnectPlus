@@ -9,6 +9,13 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-09 07:15  SD-68 gesamttest: RC61-AA7F Standard (AA-Video im VW-Menue weiterlaufen), RC60-AA7E Rueckfall
+  - AA: RC61-AA7F (sha 0f65bb60...) = RC60 + vkeep=300: Beim Wechsel ins VW-Menue (auch Kamera/Pop-up) wird das
+    AA-Fenster nur ausgeblendet (OEM 0x11d590), das Handy bekommt kein NATIVE und streamt weiter. Zurueck zu AA:
+    Fenster wieder sichtbar, kein Video-Neuaufbau (vorher ca. 0,4 s). Nach 300 s im Menue echtes NATIVE (wie OEM).
+    aa6.log: K vkeep hide/show/timeout/native, P start/ready/stop/down. GEM: "AA 6.x GPS und Karte" -> vkeep (0 = aus).
+    Schalter AA_RC61, RC60 Rueckfall, RC59 entfernt. Enthalten bleibt alles aus SD-67 (mcpfast, MCP-Logger).
+  - Testen: Rueckwaertsgang mit AA vorne -> Kamerabild sofort, nichts von AA darueber.
 2026-12-08 23:50  Decoder schneller: mcpfast (Schalter MCP_FAST an) + MCP-Logger (MCP_LOG an)
   - mods/bin/mcp/mcp.bin = OEM-mcp.bin mit Patch: nach jeder EDMA-Bildkopie fragt die Decoderfirmware das
     Fertig-Bit ab statt fest 2x Task_sleep(2) zu warten (Befund RE-Repo decoder-latenz-iva-hd.md).
