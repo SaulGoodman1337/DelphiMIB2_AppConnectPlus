@@ -51,6 +51,9 @@ class FlashService : Service() {
         private const val EX_URI = "uri"
         private const val EX_NAME = "name"
         private const val EX_BACKUP = "backup"
+        private const val EX_DONGLE = "dongle"
+        private const val EX_SHA = "sha"
+        private const val EX_FILE = "file"
 
         fun fromRelease(c: Context, url: String, name: String) =
             start(c, Intent(c, FlashService::class.java).putExtra(EX_URL, url).putExtra(EX_NAME, name))
@@ -58,6 +61,14 @@ class FlashService : Service() {
         /** fs0-Dump des Radios aufs Handy holen (BackupTool, Download/AppConnectPlus/<ordner>/). */
         fun backupDownload(c: Context) =
             start(c, Intent(c, FlashService::class.java).putExtra(EX_BACKUP, true).putExtra(EX_NAME, "fs0-Backup"))
+
+        /**
+         * Dongle-Firmware (Release dongle-*, .swu) laden, SHA-256 gegen die Kopfzeile pruefen und an
+         * swupdate des Dongles hochladen (Bruecke 9997, sonst direkt 10.0.0.1:8080). Ab 1.0.49.
+         */
+        fun dongleFromRelease(c: Context, url: String, name: String, tag: String, sha: String?, file: String) =
+            start(c, Intent(c, FlashService::class.java).putExtra(EX_URL, url).putExtra(EX_NAME, name)
+                .putExtra(EX_DONGLE, tag).putExtra(EX_SHA, sha).putExtra(EX_FILE, file))
 
         fun fromFile(c: Context, uri: Uri, name: String) =
             start(c, Intent(c, FlashService::class.java).putExtra(EX_URI, uri.toString()).putExtra(EX_NAME, name)
@@ -98,7 +109,9 @@ class FlashService : Service() {
         wake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "appconnect:flash").apply { acquire(3 * 60 * 60 * 1000L) }
         val url = i.getStringExtra(EX_URL)
         val uri = i.getStringExtra(EX_URI)?.let { Uri.parse(it) }
-        if (i.getBooleanExtra(EX_BACKUP, false)) thread(name = "backup") { backup(name) }
+        val dongleTag = i.getStringExtra(EX_DONGLE)
+        if (dongleTag != null) thread(name = "dongle") { dongle(name, url!!, dongleTag, i.getStringExtra(EX_SHA), i.getStringExtra(EX_FILE) ?: "update.swu") }
+        else if (i.getBooleanExtra(EX_BACKUP, false)) thread(name = "backup") { backup(name) }
         else thread(name = "flash") { work(name, url, uri) }
         return START_NOT_STICKY
     }
@@ -234,6 +247,67 @@ class FlashService : Service() {
             AppLog.log("Backup-Download Fehler: ${e.message}")
             FlashState.update { it.copy(running = false, phase = "Fehler", error = e.message ?: e.toString()) }
         } finally {
+            try { wake?.release() } catch (_: Exception) { }
+            val end = FlashState.progress.value
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
+            getSystemService(NotificationManager::class.java).notify(ID, note(end))
+            stopSelf()
+        }
+    }
+
+    /**
+     * Dongle-Update: (1) .swu aus dem GitHub-Release laden, (2) SHA-256 gegen "SWU-SHA-256:" im
+     * Release-Text pruefen (ohne Zeile: Abbruch, damit nie eine kaputte Datei auf den Dongle geht),
+     * (3) multipart POST /upload an swupdate: erst ueber die Rueckwaerts-Bruecke 9997 (der Dongle
+     * verbindet sich waehrend einer AA-Sitzung selbst zum Handy, aa-proxy-rs tcp_bridge SWUPDATE),
+     * sonst direkt http://10.0.0.1:8080 (Handy im Dongle-WLAN ohne AA). swupdate schreibt die
+     * inaktive Partition (-e stable,part<n>) und startet danach neu (postupdatecmd). Faellt das neue
+     * System aus, bootet U-Boot ueber altbootcmd die alte Partition.
+     */
+    private fun dongle(name: String, url: String, tag: String, sha: String?, file: String) {
+        val swu = File(cacheDir, "dongle.swu")
+        try {
+            if (sha == null) throw IllegalStateException("Release ohne Zeile SWU-SHA-256, Datei kann nicht geprüft werden.")
+            download(url, swu)
+            phase("Prüfen", -1, "SHA-256")
+            val md = java.security.MessageDigest.getInstance("SHA-256")
+            FileInputStream(swu).use { inp -> val b = ByteArray(1 shl 16); while (true) { val n = inp.read(b); if (n < 0) break; md.update(b, 0, n) } }
+            val hex = md.digest().joinToString("") { "%02x".format(it) }
+            if (hex != sha.lowercase()) throw IllegalStateException("SHA-256 stimmt nicht (geladen ${hex.take(12)}…, Release ${sha.take(12)}…). Nichts auf den Dongle gespielt.")
+            phase("Verbinden", -1, "Dongle über Port ${de.mib2mods.aafahrzeug.ReverseBridge.SWU_PORT} (AA-Sitzung) oder 10.0.0.1:8080")
+            var via = "Brücke ${de.mib2mods.aafahrzeug.ReverseBridge.SWU_PORT}"
+            val sock = de.mib2mods.aafahrzeug.ReverseBridge.swupdate().take(15_000) ?: run {
+                via = "10.0.0.1:8080"
+                try { java.net.Socket().apply { connect(java.net.InetSocketAddress("10.0.0.1", 8080), 4000) } }
+                catch (e: java.io.IOException) {
+                    throw IllegalStateException("Dongle nicht erreichbar: weder über die Brücke (Android Auto über den Dongle starten, aa-proxy Companion-App beenden; ${de.mib2mods.aafahrzeug.ReverseBridge.swupdate().status()}) noch direkt unter 10.0.0.1:8080 (${e.message}).")
+                }
+            }
+            AppLog.log("Dongle-Update $tag startet über $via (${mb(swu.length())})")
+            val t0 = System.currentTimeMillis()
+            val total = swu.length()
+            val r = FileInputStream(swu).use { inp ->
+                de.mib2mods.aafahrzeug.DongleHttp.upload(sock, inp, total, file, 180_000) { done, all ->
+                    val s = maxOf(1L, System.currentTimeMillis() - t0) / 1000.0
+                    val eta = ((all - done) / maxOf(1.0, done / s)).toLong()
+                    phase(if (done < all) "Hochladen ($via)" else "Dongle installiert", (done * 100 / maxOf(1L, all)).toInt(),
+                        String.format(Locale.GERMANY, "%s von %s · %.0f KB/s · noch %d:%02d min", mb(done), mb(all), done / 1024.0 / s, eta / 60, eta % 60))
+                }
+            }
+            AppLog.log("Dongle-Update $tag Antwort HTTP ${r.status}: ${r.body.trim().take(120)}")
+            if (!r.ok()) throw IllegalStateException("swupdate hat das Paket abgelehnt (HTTP ${r.status}: ${r.body.trim().take(160)}). Der Dongle bleibt auf dem alten Stand.")
+            Prefs.dongleFlashed = tag
+            val msg = "$name installiert (${r.body.trim().take(80)}). Der Dongle startet in wenigen Sekunden von der neuen Partition neu, Android Auto verbindet danach von selbst wieder (ca. 1 min). Einstellungen des Dongles bleiben."
+            AppLog.log("Dongle-Update $tag fertig")
+            FlashState.update { it.copy(running = false, done = true, phase = "Fertig", percent = 100, detail = msg) }
+        } catch (e: FlashCancelled) {
+            AppLog.log("Dongle-Update $tag abgebrochen")
+            FlashState.update { it.copy(running = false, phase = "Abgebrochen", error = "Abgebrochen. Ein abgebrochener Upload wird von swupdate verworfen, der Dongle bleibt auf dem alten Stand.") }
+        } catch (e: Throwable) {
+            AppLog.log("Dongle-Update $tag Fehler: ${e.message}")
+            FlashState.update { it.copy(running = false, phase = "Fehler", error = e.message ?: e.toString()) }
+        } finally {
+            swu.delete()
             try { wake?.release() } catch (_: Exception) { }
             val end = FlashState.progress.value
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)

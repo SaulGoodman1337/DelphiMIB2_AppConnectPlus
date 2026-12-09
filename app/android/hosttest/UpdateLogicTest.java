@@ -39,6 +39,7 @@ public class UpdateLogicTest {
         check(eq(UpdateLogic.newerSd(sd, "sd-alt-20261101", ""), "sd-gesamttest-rc60-20261207"), "Karte nicht in Liste, aelteres Datum");
         // Schema SD-<n> (07.12.2026): Paketnummer statt AA-Variante, alte rc-Tags zaehlen weiter
         check(UpdateLogic.tagNumber("sd-64-20261207") == 64 && UpdateLogic.tagNumber("sd-gesamttest-rc63-20261206") == 63 && UpdateLogic.tagNumber("app-v1.0.3") == -1, "tagNumber");
+        check(UpdateLogic.tagNumber("dongle-3-20261210") == 3 && UpdateLogic.compareSdNewestFirst("dongle-2-20261209", "dongle-10-20261209") > 0, "tagNumber dongle");
         List<String> sd2 = Arrays.asList("sd-65-20261207", "sd-64-20261207", "sd-gesamttest-rc63-20261206");
         check(eq(UpdateLogic.newerSd(sd2, "sd-gesamttest-rc63-20261206", ""), "sd-65-20261207"), "alter rc-Tag -> neues SD-Paket");
         check(eq(UpdateLogic.newerSd(Arrays.asList("sd-65-20261207"), "sd-64-20261207", ""), "sd-65-20261207"), "gleicher Tag, hoehere Paketnummer");

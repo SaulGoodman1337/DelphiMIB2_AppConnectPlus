@@ -130,4 +130,61 @@ public final class DongleHttp {
     public static String configEntry(String key, String rawJsonValue) {
         return "{\"key\":" + jsonString(key) + ",\"value\":" + rawJsonValue + "}";
     }
+    // --- swupdate upload (Dongle-Update ueber die App, ab 1.0.49) ------------------------------
+    // swupdate 2025.05 (buildroot 52ee2f5, mongoose_interface.c): POST /upload als multipart/form-data,
+    // ein Teil mit filename; mp->len (Gesamtlaenge) kommt aus Content-Length, also MUSS sie stimmen.
+    // Der Webserver streamt die Daten direkt in den Installer (IPC); scheitert die Installation
+    // mittendrin, schliesst er die Verbindung ohne 200. "200 Ok, <name> - <n> bytes." kommt erst am
+    // Ende des Teils. Danach fuehrt swupdate postupdatecmd aus ("(sleep 3 && reboot) &", run-postupdate
+    // = true in /etc/swupdate.cfg des CS317), der Dongle startet von der neu beschriebenen Partition.
+
+    /** Fortschritt beim Hochladen. */
+    public interface Progress { void update(long done, long total) throws IOException; }
+
+    static final String BOUNDARY = "----AppConnectPlusSwu7315";
+
+    static byte[] multipartHead(String filename) {
+        String f = filename.replace("\"", "").replace("\r", "").replace("\n", "");
+        return ("--" + BOUNDARY + "\r\n"
+            + "Content-Disposition: form-data; name=\"file\"; filename=\"" + f + "\"\r\n"
+            + "Content-Type: application/octet-stream\r\n\r\n").getBytes(StandardCharsets.UTF_8);
+    }
+
+    static byte[] multipartTail() {
+        return ("\r\n--" + BOUNDARY + "--\r\n").getBytes(StandardCharsets.UTF_8);
+    }
+
+    /** Request-Kopf fuer POST /upload mit exakter Content-Length (Kopf + Datei + Schluss). */
+    static byte[] uploadRequest(String filename, long fileLen) {
+        long len = multipartHead(filename).length + fileLen + multipartTail().length;
+        return ("POST /upload HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n"
+            + "Content-Type: multipart/form-data; boundary=" + BOUNDARY + "\r\n"
+            + "Content-Length: " + len + "\r\n\r\n").getBytes(StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Laedt eine .swu-Datei an swupdate hoch (Socket ueber Bruecke 9997 oder direkt 10.0.0.1:8080)
+     * und liest die Antwort. Schliesst den Socket. Wartet nach dem letzten Byte bis zu
+     * {@code answerMs} auf die Antwort (der Installer schreibt waehrenddessen die Partition).
+     */
+    public static Response upload(Socket s, InputStream file, long fileLen, String filename, int answerMs, Progress p) throws IOException {
+        try (Socket sock = s) {
+            sock.setSoTimeout(60_000);
+            OutputStream o = new java.io.BufferedOutputStream(sock.getOutputStream(), 1 << 16);
+            o.write(uploadRequest(filename, fileLen));
+            o.write(multipartHead(filename));
+            byte[] b = new byte[1 << 16];
+            long done = 0;
+            for (int r; (r = file.read(b)) > 0; ) {
+                o.write(b, 0, r);
+                done += r;
+                if (p != null) p.update(done, fileLen);
+            }
+            if (done != fileLen) throw new IOException("Datei kuerzer als angegeben (" + done + " von " + fileLen + ")");
+            o.write(multipartTail());
+            o.flush();
+            sock.setSoTimeout(answerMs);
+            return parse(sock.getInputStream());
+        }
+    }
 }

@@ -38,6 +38,18 @@ object Prefs {
         get() = de.mib2mods.aafahrzeug.update.UpdateLogic.normSelected(
             sp.getString("chan_sd", null) ?: if (sp.getBoolean("show_test", true)) "dev" else "stabil")
         set(v) = sp.edit().putString("chan_sd", de.mib2mods.aafahrzeug.update.UpdateLogic.normSelected(v)).apply()
+    /** Kanal der Dongle-Firmware (dongle-*), wie SD: Stabil = eigener Bau. Standard dev (ab 1.0.49). */
+    var dongleChannel: String
+        get() = de.mib2mods.aafahrzeug.update.UpdateLogic.normSelected(sp.getString("chan_dongle", null) ?: "dev")
+        set(v) = sp.edit().putString("chan_dongle", de.mib2mods.aafahrzeug.update.UpdateLogic.normSelected(v)).apply()
+    /**
+     * Zuletzt ueber die App erfolgreich auf den Dongle gespieltes Release (dongle-<n>-<datum>).
+     * Das Image traegt die Paketnummer (noch) nicht in sich; GET /version liefert nur die
+     * aa-proxy-rs-Version. Darum merkt sich die App den Tag nach einem Upload mit HTTP 200.
+     */
+    var dongleFlashed: String
+        get() = sp.getString("dongle_flashed", "") ?: ""
+        set(v) = sp.edit().putString("dongle_flashed", v).apply()
 
     /** Wunsch 1: Handy-Benachrichtigungen in die MFA (HMI-Komponente aanotif). Standard an (Dev). */
     var notifOn: Boolean

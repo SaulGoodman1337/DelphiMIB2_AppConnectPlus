@@ -17,6 +17,8 @@ import org.json.JSONArray
  *  - Neue Baue sind dev (GitHub-Vorabversion); stabil wird ein Release erst durch den
  *    Workflow release-kanal.yml auf Daniels Anweisung (09.12.2026), siehe UpdateLogic.
  *  - Der Release-Text ist zugleich der Changelog, den die App anzeigt.
+ *  - Tag "dongle-<n>-<datum>" + .swu = Dongle-Firmware (AAWireless CS317, aa-proxy-rs), Kopfzeilen
+ *    Kanal/Paket/SWU-SHA-256 (build-dongle.yml, ab 09.12.2026); stabil ist ein eigener Bau wie bei SD.
  *  - fw-* und archive-* (Firmware, Dumps) ignoriert die App.
  * Die GitHub-API erlaubt ohne Anmeldung 60 Abrufe pro Stunde und IP; die App
  * fragt nur auf Knopfdruck bzw. einmal beim Oeffnen der Paket-Seite.
@@ -41,10 +43,14 @@ data class Release(
     /** Changelog-Text: Release-Text ohne die Kopfzeilen Kanal/Paket/AA-Variante/ZIP-SHA. */
     val changelog: String
         get() = body.replace("\r", "").lines()
-            .filterNot { Regex("^\\s*(Kanal|Paket|AA-Variante|ZIP-SHA-256|APK-SHA-256):").containsMatchIn(it) }
+            .filterNot { Regex("^\\s*(Kanal|Paket|AA-Variante|ZIP-SHA-256|APK-SHA-256|SWU-SHA-256):").containsMatchIn(it) }
             .joinToString("\n").trim()
     val isSd get() = tag.startsWith("sd-")
     val isApp get() = tag.startsWith("app-v")
+    val isDongle get() = tag.startsWith("dongle-")
+    /** SHA-256 aus der Kopfzeile ZIP-/APK-/SWU-SHA-256 (klein geschrieben) oder null. */
+    val sha256: String?
+        get() = Regex("(?m)^\\s*(?:ZIP|APK|SWU)-SHA-256:\\s*([0-9a-fA-F]{64})").find(body)?.groupValues?.get(1)?.lowercase()
     val version get() = if (isApp) tag.removePrefix("app-v") else tag
 }
 
@@ -59,6 +65,7 @@ object Releases {
             val want = when {
                 tag.startsWith("sd-") -> ".zip"
                 tag.startsWith("app-v") -> ".apk"
+                tag.startsWith("dongle-") -> ".swu"
                 else -> continue
             }
             val assets = r.optJSONArray("assets") ?: continue
@@ -77,10 +84,13 @@ object Releases {
             when {
                 a.isSd && b.isSd -> UpdateLogic.compareSdNewestFirst(a.tag, b.tag)
                 a.isApp && b.isApp -> compare(b.version, a.version)
-                else -> if (a.isSd) -1 else 1
+                a.isDongle && b.isDongle -> UpdateLogic.compareSdNewestFirst(a.tag, b.tag)
+                else -> rank(a) - rank(b)
             }
         }
     }
+
+    private fun rank(r: Release) = when { r.isSd -> 0; r.isDongle -> 1; else -> 2 }
 
     /** Vergleicht "1.2.3" mit "1.10.0" numerisch; >0 wenn a neuer ist. */
     fun compare(a: String, b: String): Int {

@@ -126,6 +126,8 @@ beim Öffnen der Paketseite und auf Knopfdruck):
 - Tag `app-v<version>` mit `.apk` = App-Update, ebenfalls mit Kanalzeile (alte ohne = stabil).
 - Der Release-Text ist der Changelog, den die App zeigt (ohne die Kopfzeilen Kanal/Paket/
   AA-Variante/ZIP-SHA-256/APK-SHA-256).
+- Tag `dongle-<n>-<datum>` mit `.swu` = Dongle-Firmware (AAWireless CS317, ab 1.0.49), Kopfzeilen
+  Kanal/Paket/SWU-SHA-256; eigener Kanal wie SD (Stabil = eigener Bau). Einspielen siehe 3.1c.
 - `fw-*`, `archive-*` (Firmware, Dumps) und `app-dev` ignoriert die App.
 Downloads laufen über ein Netz mit bestätigtem Internet, das kein WLAN ist (Mobilfunk),
 weil das WLAN während AA der Dongle ohne Internet ist (`core/Net.kt`, wie Overpass in 0.9.4).
@@ -170,6 +172,21 @@ mit Hosttest). Zustand vom Radio: `ram/aaapp/backup.state` (`lauf=`, `dump=`, `s
 alle 5 s von `mods/bin/backup/backup.sh watch` geschrieben. Auftrag: `ram/aaapp/backup.req` = `start` |
 `start neu` | `verify`. Download: `FlashService.backupDownload` streamt jede Datei mit `RadioFiles.readTo`
 nach Download/AppConnectPlus/<ordner>/ und vergleicht SHA-256 mit SHA256SUMS.txt des Dumps.
+
+#### 3.1c Dongle-Firmware über die App (ab 1.0.49)
+Pakete → „Dongle-Firmware“ listet die Releases `dongle-*` des gewählten Kanals. „Auf den Dongle“:
+1. `.swu` über Mobilfunk laden, SHA-256 gegen `SWU-SHA-256:` im Release-Text prüfen (Pflicht).
+2. Socket holen: Rückwärts-Brücke Port 9997 (aa-proxy-rs `tcp_bridge SWUPDATE`, nur während einer
+   AA-Sitzung, verbindet sich erst, wenn swupdate auf 127.0.0.1:8080 lauscht, Wiederholung alle 10 s),
+   sonst direkt `10.0.0.1:8080` (Handy im Dongle-WLAN, ohne AA).
+3. `POST /upload`, `multipart/form-data`, ein Teil mit `filename` (swupdate 2025.05,
+   `mongoose_interface.c`: Gesamtlänge aus Content-Length, Daten gehen direkt in den Installer).
+   Antwort `200 Ok, <name> - <n> bytes.` am Ende; scheitert die Installation, schließt swupdate die
+   Verbindung ohne 200.
+4. swupdate (`-e stable,part<n>`) schreibt die inaktive Partition, `postupdatecmd "(sleep 3 && reboot) &"`
+   startet neu; Rückfall über U-Boot `altbootcmd`.
+Das Image enthält die Paketnummer nicht; die App merkt sich den Tag nach HTTP 200 (`Prefs.dongleFlashed`).
+Offen: Paketnummer im Image (z. B. `/etc/dongle-version` + Feld in `GET /version`), dann echter Vergleich.
 
 #### 3.2 Flash als Vordergrund-Dienst
 `FlashService` ist ein Vordergrund-Dienst vom Typ `dataSync` (Android 14 verlangt einen
