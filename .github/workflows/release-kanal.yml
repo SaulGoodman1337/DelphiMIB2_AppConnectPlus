@@ -1,0 +1,60 @@
+name: release-kanal
+# Kanal eines vorhandenen Releases setzen (Daniel, 09.12.2026): App (app-v<version>) und
+# SD-Pakete (sd-<n>-<datum>) entstehen als "Kanal: dev" (GitHub-Vorabversion). Erst wenn
+# Daniel sagt, dass ein Stand stabil ist, setzt dieser Workflow das Release auf stabil:
+#  - Zeile "Kanal: ..." im Release-Text -> "Kanal: stabil" (die App liest diese Zeile,
+#    UpdateLogic.channel; der Rest des Textes = Changelog bleibt unveraendert),
+#  - GitHub-Flag prerelease aus, Titel "(dev)"/", dev,"/", test," -> stabil.
+# Mit kanal=dev geht es auch zurueck (Freigabe zurueckziehen).
+# Datei/APK/ZIP bleiben bitgleich: Freigabe ist nur eine Markierung, kein neuer Bau.
+# Nur per Hand bzw. auf Daniels Anweisung: Actions -> release-kanal -> Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release-Tag, z. B. app-v1.0.44 oder sd-69-20261209'
+        required: true
+      kanal:
+        description: 'stabil (freigeben) oder dev (Freigabe zurueckziehen)'
+        required: true
+        type: choice
+        options: ['stabil', 'dev']
+        default: 'stabil'
+permissions:
+  contents: write
+jobs:
+  kanal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kanal setzen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag }}
+          KANAL: ${{ github.event.inputs.kanal }}
+        run: |
+          set -eu
+          case "$TAG" in app-v*|sd-*) ;; *) echo "::error::nur app-v* oder sd-* Tags"; exit 1 ;; esac
+          case "$KANAL" in stabil|dev) ;; *) echo "::error::kanal stabil oder dev"; exit 1 ;; esac
+          api="repos/$GITHUB_REPOSITORY/releases/tags/$TAG"
+          gh api "$api" --jq '.body // ""' > body.old
+          gh api "$api" --jq '.name' > name.old
+          python3 - "$KANAL" <<'PY'
+          import re, sys
+          k = sys.argv[1]
+          b = open("body.old", encoding="utf-8").read()
+          if re.search(r"(?im)^\s*Kanal:", b):
+              b = re.sub(r"(?im)^(\s*Kanal:\s*)\S+", lambda m: m.group(1) + k, b, count=1)
+          else:
+              b = "Kanal: %s\n\n%s" % (k, b)
+          open("body.new", "w", encoding="utf-8").write(b)
+          n = open("name.old", encoding="utf-8").read().strip()
+          n = re.sub(r"\((dev|stabil|test)\)$", "(%s)" % k, n)
+          n = re.sub(r", (dev|stabil|test),", ", %s," % k, n)
+          if not re.search(r"\((dev|stabil)\)$|, (dev|stabil),", n) and n.startswith("AppConnect+"):
+              n = n + " (%s)" % k
+          open("name.new", "w", encoding="utf-8").write(n)
+          PY
+          pre=true; [ "$KANAL" = stabil ] && pre=false
+          gh release edit "$TAG" --prerelease="$pre" --title "$(cat name.new)" --notes-file body.new
+          echo "$TAG -> Kanal $KANAL (prerelease=$pre), Titel: $(cat name.new)"
+          head -3 body.new

@@ -37,6 +37,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -65,9 +66,11 @@ import de.mib2mods.aafahrzeug.flash.FlashState
 import de.mib2mods.aafahrzeug.link.LinkManager
 import de.mib2mods.aafahrzeug.tools.RadioTools
 import de.mib2mods.aafahrzeug.update.AppUpdater
+import de.mib2mods.aafahrzeug.update.ChannelSwitch
 import de.mib2mods.aafahrzeug.update.Release
 import de.mib2mods.aafahrzeug.update.Releases
 import de.mib2mods.aafahrzeug.update.UpdateCheck
+import de.mib2mods.aafahrzeug.update.UpdateLogic
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -91,7 +94,11 @@ fun PackagesTab() {
     var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var info by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
-    var showTest by remember { mutableStateOf(Prefs.showTest) }
+    var sdChan by remember { mutableStateOf(Prefs.sdChannel) }
+    var appChan by remember { mutableStateOf(Prefs.appChannel) }
+    var showAppLog by remember { mutableStateOf(false) }
+    var downProgress by remember { mutableStateOf(-1) }
+    var appInfo by remember { mutableStateOf<String?>(null) }
     var autoReboot by remember { mutableStateOf(Prefs.autoReboot) }
     var appProgress by remember { mutableStateOf(-1) }
     var autoApp by remember { mutableStateOf(Prefs.updateCheckApp) }
@@ -128,6 +135,14 @@ fun PackagesTab() {
             } ?: "ZIP"
             confirm = "„$name“ aufs Radio übertragen?" to { FlashService.fromFile(ctx, u, name) }
         }
+    }
+
+    val exportPick = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { u: Uri? ->
+        if (u != null) appInfo = try { ChannelSwitch.exportTo(ctx, u); "Einstellungen gespeichert." } catch (e: Exception) { "Export: ${e.message}" }
+    }
+    val importPick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u: Uri? ->
+        if (u != null) appInfo = try { "${ChannelSwitch.importFrom(ctx, u)} Einstellungen übernommen. App einmal schließen und neu öffnen." } catch (e: Exception) { "Import: ${e.message}" }
+        sdChan = Prefs.sdChannel; appChan = Prefs.appChannel
     }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -167,16 +182,15 @@ fun PackagesTab() {
         item {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp)) {
                 Text("Verfügbare Pakete", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text("Test", style = MaterialTheme.typography.labelMedium)
-                Spacer(Modifier.width(6.dp))
-                Switch(showTest, { showTest = it; Prefs.showTest = it })
+                ChannelChips(sdChan) { sdChan = it; Prefs.sdChannel = it; UpdateCheck.resetSd() }
                 IconButton(onClick = { load() }) {
                     if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Icon(Icons.Rounded.Refresh, "Neu laden")
                 }
             }
         }
         error?.let { e -> item { Hint(e, Warn) } }
-        val sd = releases.orEmpty().filter { it.isSd && (showTest || it.channel != "test") }
+        item { Hint(if (sdChan == UpdateLogic.DEV) "Kanal Dev: alle SD-Pakete, auch neue Baue vor der Freigabe." else "Kanal Stabil: nur freigegebene SD-Pakete. Steckt ein Dev-Paket auf der Karte, bietet die App beim Verbinden das neueste stabile an.") }
+        val sd = releases.orEmpty().filter { it.isSd && UpdateLogic.visible(it.channel, sdChan) }
         if (releases != null && sd.isEmpty()) item { Hint("Noch keine SD-Pakete als Release veröffentlicht (Tag sd-…).") }
         items(sd, key = { it.tag }) { r ->
             ReleaseCard(r, enabled = !fp.running) { confirm = "„${r.name}“ (${mb(r.size)}) laden und aufs Radio übertragen?" to { UpdateCheck.markFlashed(r.tag); FlashService.fromRelease(ctx, r.downloadUrl, r.name) } }
@@ -186,14 +200,46 @@ fun PackagesTab() {
                 Icon(Icons.Rounded.FolderOpen, null); Spacer(Modifier.width(8.dp)); Text("ZIP vom Handy wählen")
             }
         }
-        val app = releases.orEmpty().filter { it.isApp }.maxWithOrNull { a, b -> Releases.compare(a.version, b.version) }
+        val allApps = releases.orEmpty().filter { it.isApp }
+        val apps = allApps.filter { UpdateLogic.visible(it.channel, appChan) }
+        val app = apps.maxWithOrNull { a, b -> Releases.compare(a.version, b.version) }
+        // Installierte Version: Kanal laut Release; fehlt sie unter den Releases (Pruefbau), gilt sie als dev.
+        val installedRel = allApps.firstOrNull { it.version == BuildConfig.VERSION_NAME }
+        val installedDev = installedRel?.isDev ?: true
+        val back = if (releases != null && appChan == UpdateLogic.STABIL)
+            UpdateLogic.appBackToStable(apps.map { it.version }, BuildConfig.VERSION_NAME, installedDev)?.let { v -> apps.first { it.version == v } } else null
         item {
-            Section("App-Update", Icons.Rounded.SystemUpdate, subtitle = "Installiert: ${BuildConfig.VERSION_NAME}") {
+            Section("App-Update", Icons.Rounded.SystemUpdate,
+                subtitle = "Installiert: ${BuildConfig.VERSION_NAME}" + if (releases != null) (if (installedDev) " (dev)" else " (stabil)") else "") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Update-Kanal", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    ChannelChips(appChan) { appChan = it; Prefs.appChannel = it }
+                }
                 when {
-                    app == null -> Hint("Kein App-Release gefunden (Tag app-v…).")
-                    Releases.compare(app.version, BuildConfig.VERSION_NAME) <= 0 -> Hint("Aktuell (neueste Version ${app.version}).")
+                    back != null -> {
+                        Text("Installiert ist der Dev-Bau ${BuildConfig.VERSION_NAME}, die neueste stabile Version ist ${back.version}.", style = MaterialTheme.typography.bodyMedium)
+                        Hint("Android installiert keine ältere Version über eine neuere. Zwei Wege: (1) Warten: sobald eine Version ≥ ${BuildConfig.VERSION_NAME} stabil freigegeben ist, kommt sie als normales Update, nichts geht verloren. (2) Jetzt zurück: die App legt Einstellungen und die stabile APK unter Download/AppConnectPlus ab und öffnet die Deinstallation. Danach die APK aus Downloads installieren und hier „Einstellungen importieren“ wählen.")
+                        if (downProgress >= 0) LinearProgressIndicator(progress = { downProgress / 100f }, modifier = Modifier.fillMaxWidth())
+                        OutlinedButton(enabled = downProgress < 0, onClick = {
+                            confirm = "Jetzt auf die stabile Version ${back.version} zurückwechseln? Einstellungen und APK landen in Download/AppConnectPlus, danach fragt Android nach der Deinstallation." to {
+                                downProgress = 0
+                                scope.launch {
+                                    try {
+                                        val (js, apk) = withContext(Dispatchers.IO) { ChannelSwitch.prepareDowngrade(ctx, back) { p -> downProgress = p } }
+                                        appInfo = "Gesichert: $js und $apk in Download/AppConnectPlus."
+                                        ChannelSwitch.uninstallSelf(ctx)
+                                    } catch (e: Exception) { error = "Rückwechsel: ${e.message}" }
+                                    downProgress = -1
+                                }
+                            }
+                        }) { Text("Jetzt auf stabile ${back.version} zurück") }
+                    }
+                    app == null -> Hint("Kein App-Release im Kanal ${if (appChan == UpdateLogic.DEV) "Dev" else "Stabil"} gefunden (Tag app-v…).")
+                    Releases.compare(app.version, BuildConfig.VERSION_NAME) <= 0 -> Hint("Aktuell (neueste Version im Kanal: ${app.version}, ${app.channel}).")
                     else -> {
-                        Text("Version ${app.version} verfügbar (${app.date})", style = MaterialTheme.typography.bodyMedium)
+                        Text("Version ${app.version} verfügbar (${app.date}, ${app.channel})", style = MaterialTheme.typography.bodyMedium)
+                        val log = UpdateCheck.appChangelog(allApps.filter { UpdateLogic.visible(it.channel, appChan) }, BuildConfig.VERSION_NAME, app.version)
+                        if (log.isNotBlank()) Text(log, style = MaterialTheme.typography.bodySmall)
                         if (appProgress >= 0) LinearProgressIndicator(progress = { appProgress / 100f }, modifier = Modifier.fillMaxWidth())
                         Button(onClick = {
                             appProgress = 0
@@ -212,7 +258,28 @@ fun PackagesTab() {
                     Text("Bei Verbindung zum Radio SD-Image prüfen", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     Switch(autoSd, { autoSd = it; Prefs.updateCheckSd = it })
                 }
-                Hint("Übersprungene Versionen werden nicht mehr angeboten, neuere schon.")
+                Hint("Übersprungene Versionen werden nicht mehr angeboten, neuere schon. Kanal Stabil: nur von Daniel freigegebene Versionen. Kanal Dev: auch neue Baue vor der Freigabe.")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { showAppLog = !showAppLog }) { Text(if (showAppLog) "Changelog ausblenden" else "Changelog aller Versionen") }
+                    OutlinedButton(onClick = { exportPick.launch("AppConnectPlus-Einstellungen.json") }) { Text("Einstellungen exportieren") }
+                    OutlinedButton(onClick = { importPick.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) }) { Text("Einstellungen importieren") }
+                }
+                appInfo?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
+        }
+        if (showAppLog) {
+            val list = apps.sortedWith { a, b -> Releases.compare(b.version, a.version) }.take(30)
+            if (list.isEmpty()) item { Hint("Keine App-Releases im gewählten Kanal.") }
+            items(list, key = { "log-" + it.tag }) { r ->
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("${r.version} · ${r.date}" + if (r.version == BuildConfig.VERSION_NAME) " · installiert" else "", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                            AssistChip(onClick = {}, label = { Text(if (r.isDev) "Dev" else "Stabil") })
+                        }
+                        Text(r.changelog.ifBlank { "(kein Text im Release)" }, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
             }
         }
     }
@@ -225,6 +292,16 @@ fun PackagesTab() {
             confirmButton = { TextButton(onClick = { confirm = null; action() }) { Text("Ja") } },
             dismissButton = { TextButton(onClick = { confirm = null }) { Text("Abbrechen") } },
         )
+    }
+}
+
+/** Kanalwahl Stabil | Dev (FilterChips, gleiche Optik fuer App und SD). */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun ChannelChips(sel: String, onSel: (String) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FilterChip(selected = sel == UpdateLogic.STABIL, onClick = { onSel(UpdateLogic.STABIL) }, label = { Text("Stabil") })
+        FilterChip(selected = sel == UpdateLogic.DEV, onClick = { onSel(UpdateLogic.DEV) }, label = { Text("Dev") })
     }
 }
 
@@ -265,9 +342,10 @@ private fun ReleaseCard(r: Release, enabled: Boolean, onFlash: () -> Unit) {
                     Text(r.name, style = MaterialTheme.typography.titleSmall)
                     Text("${r.date} · ${mb(r.size)} · ${r.assetName}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                AssistChip(onClick = { open = !open }, label = { Text(if (r.channel == "test") "Test" else "Stabil") })
+                AssistChip(onClick = { open = !open }, label = { Text(if (r.isDev) "Dev" else "Stabil") })
             }
-            if (open && r.body.isNotBlank()) Text(r.body.take(1500), style = MaterialTheme.typography.bodySmall)
+            if (open) Text(r.changelog.ifBlank { "(kein Changelog im Release)" }, style = MaterialTheme.typography.bodySmall)
+            else if (r.changelog.isNotBlank()) Text("Tippen für den Changelog", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             Button(onClick = onFlash, enabled = enabled) {
                 Icon(Icons.Rounded.CloudDownload, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Aufs Radio")
             }

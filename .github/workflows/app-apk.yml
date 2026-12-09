@@ -3,9 +3,15 @@ name: App APK (AppConnect+)
 #  - legt APK, Build-Log und Status auf dem Branch ci/app-build ab (die
 #    Cloud-Sitzungen kommen nicht an Actions-Logs und nicht an das Android SDK),
 #  - haengt die APK auf main an das Release app-v<VERSION> (Datei
-#    app/android/VERSION); existiert das Release schon, wird die APK ersetzt,
+#    app/android/VERSION). Neue Releases sind Kanal dev (GitHub-Vorabversion,
+#    Zeile "Kanal: dev"); stabil wird ein Release nur ueber release-kanal.yml auf
+#    Daniels Anweisung (09.12.2026). Existiert das Release schon als dev, wird die APK
+#    ersetzt; ist es schon stabil, bricht der Lauf ab (VERSION erhoehen), damit eine
+#    freigegebene APK nie still ausgetauscht wird.
+#  - Release-Text = Changelog aus app/android/CHANGELOG.md (alle Abschnitte seit dem
+#    vorigen app-v-Release), die App zeigt ihn an (.github/scripts/release_notes.py).
 #  - haengt Builds von anderen Branches an das Vorab-Release "app-dev"
-#    (die App selbst bietet nur app-v* als Update an).
+#    (Pruefbau; die App bietet nur app-v* als Update an).
 on:
   push:
     branches: ['main', 'app/**']
@@ -72,8 +78,34 @@ jobs:
           f="out/AppConnectPlus-$V.apk"
           if [ "${GITHUB_REF_NAME}" = main ]; then
             tag="app-v$V"
-            notes="AppConnect+ $V (Android-App). Installieren: APK aufs Handy, oder in der App unter Pakete > App-Update."
-            gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" --title "AppConnect+ $V" --notes "$notes"
+            # vorige veroeffentlichte App-Version (beliebiger Kanal) fuer den Sammel-Changelog
+            prev=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' | python3 -c '
+          import re, sys
+          v = sys.argv[1]
+          k = lambda s: [int(x) for x in re.findall(r"\d+", s)]
+          c = [l.strip()[5:] for l in sys.stdin if l.startswith("app-v")]
+          c = [x for x in c if k(x) < k(v)]
+          print(max(c, key=k) if c else "")' "$V")
+            echo "Vorige App-Version: ${prev:-keine}"
+            {
+              echo "Kanal: dev"
+              echo "APK-SHA-256: $(sha256sum "$f" | cut -c1-64)"
+              echo
+              echo "AppConnect+ $V, gebaut von GitHub Actions aus ${GITHUB_SHA::7}. Installieren: APK aufs Handy oder in der App unter Pakete > App-Update."
+              echo
+              python3 .github/scripts/release_notes.py app "$V" app/android/CHANGELOG.md "$prev"
+            } > "$RUNNER_TEMP/notes.md"
+            cat "$RUNNER_TEMP/notes.md"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              pre=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.prerelease')
+              if [ "$pre" != true ]; then
+                echo "::error::$tag ist schon stabil freigegeben. Freigegebene APK wird nicht ersetzt: app/android/VERSION erhoehen."
+                exit 1
+              fi
+              gh release edit "$tag" --notes-file "$RUNNER_TEMP/notes.md"
+            else
+              gh release create "$tag" --prerelease --target "$GITHUB_SHA" --title "AppConnect+ $V (dev)" --notes-file "$RUNNER_TEMP/notes.md"
+            fi
             gh release upload "$tag" "$f" --clobber
           else
             tag="app-dev"

@@ -52,6 +52,36 @@ public class UpdateLogicTest {
         check(eq(UpdateLogic.cardLabel(null, null), "keine VERSION.txt"), "cardLabel ohne Datei");
         check(UpdateLogic.newerSd(sd, "eigenbau", "") == null, "Karte ohne Datum, nicht in Liste -> nichts");
         check(UpdateLogic.newerSd(Collections.<String>emptyList(), null, "") == null, "keine sd-Releases");
+        // Kanal stabil/dev (09.12.2026)
+        check(UpdateLogic.channel("Kanal: stabil\nPaket: SD-70", false).equals("stabil"), "Kanal-Zeile stabil");
+        check(UpdateLogic.channel("Kanal: test\n", false).equals("dev"), "alte SD-Releases Kanal test = dev");
+        check(UpdateLogic.channel("Kanal: dev\n", false).equals("dev"), "Kanal dev");
+        check(UpdateLogic.channel("AppConnect+ 1.0.41", false).equals("stabil"), "alte app-v ohne Zeile, kein prerelease = stabil");
+        check(UpdateLogic.channel("", true).equals("dev"), "ohne Zeile, prerelease = dev");
+        check(UpdateLogic.channel("Kanal: stabil", true).equals("stabil"), "Zeile gewinnt vor Flag");
+        check(UpdateLogic.visible("stabil", "stabil") && !UpdateLogic.visible("dev", "stabil"), "stabil zeigt nur stabil");
+        check(UpdateLogic.visible("stabil", "dev") && UpdateLogic.visible("dev", "dev"), "dev zeigt alles");
+        check(UpdateLogic.normSelected("quatsch").equals("stabil"), "unbekannter Kanal = stabil");
+        // Rueckwechsel App
+        List<String> st = Arrays.asList("1.0.41", "1.0.40");
+        check(eq(UpdateLogic.appBackToStable(st, "1.0.44", true), "1.0.41"), "dev 1.0.44 -> stabil 1.0.41 (Neuinstallation)");
+        check(UpdateLogic.appBackToStable(st, "1.0.44", false) == null, "installiert stabil -> kein Rueckwechsel");
+        check(UpdateLogic.appBackToStable(st, "1.0.41", true) == null, "gleich -> nichts");
+        check(UpdateLogic.appBackToStable(Arrays.asList("1.0.45"), "1.0.44", true) == null, "stabil neuer -> normales Update");
+        check(UpdateLogic.appBackToStable(Collections.<String>emptyList(), "1.0.44", true) == null, "keine stabile Version");
+        // Rueckwechsel SD
+        List<String> sst = Arrays.asList("sd-66-20261208", "sd-64-20261207");
+        check(eq(UpdateLogic.sdBackToStable(sst, "sd-69-20261209", true, ""), "sd-66-20261208"), "Karte dev SD-69 -> stabil SD-66");
+        check(UpdateLogic.sdBackToStable(sst, "sd-69-20261209", false, "") == null, "Karte nicht dev -> nichts");
+        check(UpdateLogic.sdBackToStable(sst, "sd-69-20261209", true, "sd-66-20261208") == null, "uebersprungen");
+        check(UpdateLogic.sdBackToStable(sst, null, true, "") == null, "Karte unbekannt");
+        // Bereich fuer den Sammel-Changelog
+        check(UpdateLogic.appInRange("1.0.43", "1.0.41", "1.0.44") && !UpdateLogic.appInRange("1.0.41", "1.0.41", "1.0.44")
+            && !UpdateLogic.appInRange("1.0.45", "1.0.41", "1.0.44"), "appInRange (from, to]");
+        check(UpdateLogic.sdInRange("sd-68-20261209", "sd-66-20261208", "sd-69-20261209") && !UpdateLogic.sdInRange("sd-66-20261208", "sd-66-20261208", "sd-69-20261209"),
+            "sdInRange nach Nummer");
+        check(UpdateLogic.sdInRange("sd-69-20261209", null, "sd-69-20261209") && !UpdateLogic.sdInRange("sd-68-20261209", null, "sd-69-20261209"),
+            "sdInRange Karte unbekannt = nur Ziel");
         System.out.println("UpdateLogicTest: " + n + " ok");
     }
 }

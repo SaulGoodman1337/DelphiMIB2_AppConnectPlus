@@ -3,6 +3,9 @@ package de.mib2mods.aafahrzeug.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -46,21 +49,28 @@ fun UpdateDialog(onSd: () -> Unit) {
     val size = String.format(Locale.GERMANY, "%.1f MB", r.size / 1048576.0)
     AlertDialog(
         onDismissRequest = { if (progress < 0) UpdateCheck.later(ctx) },
-        title = { Text(if (off.sd) "Neues SD-Image verfügbar" else "App-Update verfügbar") },
+        title = { Text(when { off.downgrade -> "Zurück auf stabiles SD-Paket"; off.sd -> "Neues SD-Image verfügbar"; else -> "App-Update verfügbar" }) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (off.sd) {
-                    Text("Auf der Karte: ${off.current}\nNeu: ${r.tag} (${r.date}, $size)\n\nJetzt laden und aufs Radio übertragen?")
+                    Text(if (off.downgrade) "Kanal stabil gewählt, auf der Karte steckt ein Dev-Paket.\nAuf der Karte: ${off.current}\nStabil: ${r.tag} (${r.date}, $size)\n\nStabiles Paket laden und aufs Radio übertragen?"
+                         else "Auf der Karte: ${off.current}\nNeu: ${r.tag} (${r.date}, ${r.channel}, $size)\n\nJetzt laden und aufs Radio übertragen?")
                     Text(
                         if (st.tunnel) "Android Auto muss dabei über den Dongle laufen. Aktiviert wird erst beim nächsten Radiostart, mit automatischem Rückfall."
                         else "Die Verbindung zum Radio steht gerade nicht. Übertragen geht erst wieder mit Android Auto und aktivem Tunnel.",
                         style = MaterialTheme.typography.bodySmall,
                     )
                 } else {
-                    Text("Installiert: ${off.current}\nNeu: ${r.version} (${r.date}, $size)\n\nJetzt aktualisieren?")
+                    Text("Installiert: ${off.current}\nNeu: ${r.version} (${r.date}, ${r.channel}, $size)\n\nJetzt aktualisieren?")
                     if (progress >= 0) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
                 }
-                if (r.body.isNotBlank()) Text(r.body.take(600), style = MaterialTheme.typography.bodySmall)
+                val log = off.changelog.ifBlank { r.changelog }
+                if (log.isNotBlank()) {
+                    Text("Änderungen", style = MaterialTheme.typography.titleSmall)
+                    Column(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState())) {
+                        Text(log, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
             }
         },
         confirmButton = {
