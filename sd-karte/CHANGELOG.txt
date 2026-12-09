@@ -9,7 +9,8 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
-(naechstes Paket nach SD-74, noch nicht gebaut)  AA RC64-AA7I: Laufzeit Radio <-> Handy messen (plat=)
+2026-12-09 23:30  SD-75 (Kanal dev): AA RC64-AA7I, Mess-Paket fuer die Latenz der ganzen Kette (plat=)
+  - Sonst wie SD-74. Messplan: 5 Minuten bedienen mit jitter=1, tlat=1, plat=1, davon 1 Minute nur tippen bei ruhigem Bild, dann Logs schicken.
   - Einzige AA-Variante ist jetzt RC64-AA7I (Schalter AA_RC64). RC64 = RC63 + aa.cfg plat=.
   - plat=1 (Standard im Dev-Paket): das Radio schickt dem Handy einen Ping des AA-Protokolls, einmal mit jedem
     Tipp (k=1) und einmal direkt nach jedem Ping des Handys (k=2), und schreibt die Antwortzeit nach plat.log.
