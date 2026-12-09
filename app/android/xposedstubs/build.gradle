@@ -1,0 +1,7 @@
+// Nur zum Kompilieren (compileOnly in :app): Signaturen der Xposed-API 82.
+// Zur Laufzeit liefert LSPosed/Vector die echten Klassen; nichts davon landet in der APK.
+plugins { id 'java-library' }
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}

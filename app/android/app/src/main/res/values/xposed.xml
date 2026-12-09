@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LSPosed: Modul nur fuer Android Auto vorschlagen -->
+    <string-array name="xposed_scope">
+        <item>com.google.android.projection.gearhead</item>
+    </string-array>
+</resources>

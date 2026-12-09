@@ -186,4 +186,15 @@ class PureLogicTest {
         org.junit.Assert.assertEquals(listOf("CieloFeature__earth_enabled", "CieloFeature__earth_status"), l.map { it.name })
         org.junit.Assert.assertEquals("CAR.SYS", l[1].value)
     }
+
+    @Test fun navCardSlots() {
+        val s = de.mib2mods.aafahrzeug.navkarte.NavCard.slots(listOf(
+            Triple("Motoröl", "92", "°C"), Triple("Kühlmittel", null, "°C"), Triple("Getriebeöl", "85", "°C"),
+            Triple("Bordspannung", "14,2", "V"), Triple("Limit", "50", "")))
+        org.junit.Assert.assertEquals(3, s.size)
+        org.junit.Assert.assertEquals(de.mib2mods.aafahrzeug.navkarte.NavSlot("Motoröl", "92 °C"), s[0])
+        org.junit.Assert.assertEquals("Getriebeöl", s[1].name)
+        org.junit.Assert.assertEquals("14,2 V", s[2].tta)
+        org.junit.Assert.assertTrue(de.mib2mods.aafahrzeug.navkarte.NavCard.slots(listOf(Triple("x", null, ""))).isEmpty())
+    }
 }

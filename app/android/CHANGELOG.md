@@ -5,6 +5,25 @@ Quelle für die Release-Texte: `app-apk.yml` setzt beim Bau auf main alle Abschn
 Changelog an (Update-Dialog und Pakete > App-Update > „Changelog aller Versionen“).
 Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf Deutsch.
 
+## 1.0.45 (2026-12-09)
+
+**Navi-Vorschlagskarte in Android Auto mit Fahrzeugwerten (LSPosed, ungetestet)**
+- Neues LSPosed-Modul in der App (Scope `com.google.android.projection.gearhead`). Android Auto 18.3
+  liest seine Navi-Vorschläge als `NavigationSuggestion` aus einem Bundle (Schlüssel `name`,
+  `formatted_tta`, …; Klassen und Schlüssel sind nicht verschleiert, Analyse im RE-Repo
+  `docs/android-auto/aa-wetterkachel-flags.md`). Der Hook ersetzt beim Einlesen `name` und
+  `formatted_tta` durch Zeilen mit Fahrzeugwerten aus der App (NavCardProvider).
+- Voraussetzung: Root + LSPosed, Modul in LSPosed für Android Auto aktivieren, Android Auto neu starten.
+  Schalter unter Werkzeuge > AA-Flags. Ohne LSPosed hat das Modul keine Wirkung.
+- Stubs der Xposed-API liegen als eigenes Gradle-Modul `xposedstubs` (nur compileOnly).
+
+**Sammelbau: alles Entwickelte und Ungetestete im Dev-Kanal**
+- Enthält zusätzlich alles aus 1.0.42–1.0.44 (unten): Kanalwahl Stabil/Dev, Changelog-Anzeige,
+  AA-Flags per Root, VZE-Modul (WeAct), Sound-Kachel in Android Auto (braucht SD-66+ mit aasound),
+  WLAN-Aushandlung über den Tunnel.
+- Wo die Sound-Einstellungen sind: in Android Auto, App AppConnect+, Kachel „Sound“
+  (nicht in der Handy-Oberfläche). Werte nur mit stehendem Tunnel und HMI-Komponente aasound.
+
 ## 1.0.44 (2026-12-09)
 
 **Update-Kanal Stabil/Dev (App und SD-Pakete)**

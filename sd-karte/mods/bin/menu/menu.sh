@@ -25,6 +25,7 @@
 #   menu.sh nav force_rg 0|1       Kombi-Zielfuehrung "aktiv" melden ohne Navi-Kartendaten (sonst Kompass)
 #   menu.sh wlanign on|off|status  WLAN ohne Zuendung (mods/bin/wlanign, Schalter WLAN_NO_IGNITION)
 #   menu.sh nettest status         Durchsatz-Messung (mods/bin/nettest, Schalter NET_TEST)
+#   menu.sh switch GST_PROBE on|off GStreamer-Probe (mods/bin/gst), Messung beim naechsten Start
 #   menu.sh therm                  Chiptemperatur + Drosselschwellen + Ende therm.log (mods/bin/therm, Schalter THERM_LOG)
 #   menu.sh btwb status|dts         Bluetooth-Telefonie: Breitband ab Werk, Monitor (btaudio v2), dts = Telefon-Trace sichern
 #   menu.sh car show 0|1|2         Fahrzeugwerte in der MFA (mods/config/aacar.cfg): aus|immer|abwechselnd
@@ -513,6 +514,10 @@ do_switch() {
         [ -f $XBIN/nettest/nettest.sh ] || { say "FEHLER: mods/bin/nettest fehlt auf der Karte"; return 1; }
         sw_set NET_TEST $W
         say "Durchsatz-Messung (NET_TEST): $W. Wirkt ab dem naechsten Radiostart (iperf-Server Port 5001, mods/log/nettest.log)." ;;
+    GST_PROBE)
+        [ -f $XBIN/gst/gst.sh ] || { say "FEHLER: mods/bin/gst fehlt auf der Karte"; return 1; }
+        sw_set GST_PROBE $W
+        say "GStreamer-Probe (GST_PROBE): $W. Wirkt ab dem naechsten Radiostart (Messung 240 s nach dem Start, mods/log/gst.log)." ;;
     MCP_FAST)
         [ -f $XBIN/mcp/mcp.sh ] || { say "FEHLER: mods/bin/mcp fehlt auf der Karte"; return 1; }
         sw_set MCP_FAST $W
@@ -1416,6 +1421,7 @@ do_gen() {
         [ -f $XBIN/therm/therm.sh ] && tog THERM_LOG "Thermik-Logger (Chiptemperatur, Drosselung, therm.log)"
         [ -f $XBIN/therm/therm.sh ] && item "   Thermik: Temperatur jetzt anzeigen" "therm"
         [ -f $XBIN/therm/therm.sh ] && tog HKP_HILFE "HKP-Befehlsliste beim Start (Luefter-Suche, hkp.log)"
+        [ -f $XBIN/gst/gst.sh ] && tog GST_PROBE "GStreamer-Probe beim Start (gstprobe info + Latenz, gst.log)"
         [ -f $XBIN/chipid/chipid ] && item "Chip-ID jetzt auslesen (nur lesend, chipid.log)" "readhw chipid"
         [ -f $XBIN/dcan2/dcan2read ] && item "DCAN jetzt auslesen (nur lesend, DCAN2+DCAN1, dcan.log)" "readhw dcan"
 
