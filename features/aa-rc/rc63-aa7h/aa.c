@@ -19,6 +19,7 @@
 #include "six.c"     /* RC31: AA 6.x features */
 #include "link.c"    /* RC42: phone app link (control channel type 0x4d32) */
 #include "radio.c"   /* radio service stage 1 */
+#include "sysaudio.c" /* RC63: SYSTEM_AUDIO sink */
 #include "carmedia.c" /* RC33: car local media service logger */
 #include "vis.c"      /* RC48: aa_vis file for overlay services */
 #include "trace.c"    /* RC36: protocol trace */

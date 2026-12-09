@@ -34,11 +34,11 @@ static int lb_close(int fd);            /* RC45 logbuf.c: flushes a buffered log
 #define STRIDE 0x1c         /* sizeof(std::string) in this binary */
 #define CAR_BASE 0x14       /* make, model, year, vehicle id */
 #define HU_BASE 0x84        /* hu make, hu model, hu sw build, hu sw version */
-#define BUF_SIZE 1448   /* RC63: -4 for dr */ /* was 1452 */ /* RC61: -4 for vkeep */ /* was 1456 */ /* RC60: -8 for tlat, tlat state */ /* was 1464 */ /* RC56: -12 for guidduck, guidance stamp, guidance count */ /* was 1476 */ /* RC55: -4 for par */ /* was 1480 */ /* RC54: -8 for vim, vim state */ /* was 1488 */ /* RC50: -8 for pace, pace state */ /* was 1496 */ /* RC48: -12 for the aa_vis state */ /* was 1508 */ /* RC47: -8 for jitter, jitter state */ /* was 1516 */ /* RC45: -12 for logbuf, cpu, log buffer state */ /* was 1528 */ /* RC42: -4 for link */ /* was 1532 */ /* RC41: -8 for car, car state */ /* was 1540 */ /* RC39: -16 for compass, call_avail, sdu, ui_upd */ /* was 1556 */ /* RC38: -16 for phone_gps, gps_lead, gps_rate, nav_back */ /* was 1572 */ /* RC37: -16 for vr_media, ping_to, fuel, car_name */ /* was 1588 */ /* RC36: -8 for trace, trace state */ /* was 1596 */ /* RC35: -4 for huui */ /* was 1600 */ /* RC33: -8 for cmedia, cmedia state */ /* was 1608 */ /* radio: -4 for radio state */ /* was 1612 */ /* RC31: -64 for 13 aa6 keys, aa6_log, six state, guidance rate */ /* was 1676 */ /* RC29: -8 for bt, bt state */ /* GPS: -12 for gps, gps_log, gps state */ /* RC26: -4 for afocus */ /* RC25: -4 for rxprio */ /* was 1704 */   /* RC20: -8 for media/media_log */ /* was 1712 */   /* RC17: -12 for vsync/buffers/prio, -64 so prof can grow (0x74c -> 0x70c) */
+#define BUF_SIZE 1440   /* RC63: -4 for dr, -8 for sysaudio + its state */ /* was 1452 */ /* RC61: -4 for vkeep */ /* was 1456 */ /* RC60: -8 for tlat, tlat state */ /* was 1464 */ /* RC56: -12 for guidduck, guidance stamp, guidance count */ /* was 1476 */ /* RC55: -4 for par */ /* was 1480 */ /* RC54: -8 for vim, vim state */ /* was 1488 */ /* RC50: -8 for pace, pace state */ /* was 1496 */ /* RC48: -12 for the aa_vis state */ /* was 1508 */ /* RC47: -8 for jitter, jitter state */ /* was 1516 */ /* RC45: -12 for logbuf, cpu, log buffer state */ /* was 1528 */ /* RC42: -4 for link */ /* was 1532 */ /* RC41: -8 for car, car state */ /* was 1540 */ /* RC39: -16 for compass, call_avail, sdu, ui_upd */ /* was 1556 */ /* RC38: -16 for phone_gps, gps_lead, gps_rate, nav_back */ /* was 1572 */ /* RC37: -16 for vr_media, ping_to, fuel, car_name */ /* was 1588 */ /* RC36: -8 for trace, trace state */ /* was 1596 */ /* RC35: -4 for huui */ /* was 1600 */ /* RC33: -8 for cmedia, cmedia state */ /* was 1608 */ /* radio: -4 for radio state */ /* was 1612 */ /* RC31: -64 for 13 aa6 keys, aa6_log, six state, guidance rate */ /* was 1676 */ /* RC29: -8 for bt, bt state */ /* GPS: -12 for gps, gps_log, gps state */ /* RC26: -4 for afocus */ /* RC25: -4 for rxprio */ /* was 1704 */   /* RC20: -8 for media/media_log */ /* was 1712 */   /* RC17: -12 for vsync/buffers/prio, -64 so prof can grow (0x74c -> 0x70c) */
 #define MAX_STR 63
 
 enum { K_DPI, K_CREDITS, K_FPS, K_RES, K_PROF, K_NAV, K_PHONE, K_COPY, K_VSYNC, K_BUFFERS, K_PRIO, K_MEDIA, K_RXPRIO, K_AFOCUS, K_GPS, K_BT,
-       K_TOUCH, K_TOUCH_TO, K_UI, K_UI_L, K_UI_T, K_UI_R, K_UI_B, K_UI_THEME, K_UI_HIDE, K_GUID48, K_BYE, K_MYOU, K_RADIO, K_CMEDIA, K_HUUI, K_TRACE, K_VRMEDIA, K_PING, K_FUEL, K_PGPS, K_GLEAD, K_GRATE, K_NAVBACK, K_COMPASS, K_CALLAV, K_SDU, K_UIUPD, K_CAR, K_LINK, K_LOGBUF, K_CPU, K_JITTER, K_PACE, K_VIM, K_PAR, K_GDUCK, K_TLAT, K_VKEEP, K_DR, K_STR0 };
+       K_TOUCH, K_TOUCH_TO, K_UI, K_UI_L, K_UI_T, K_UI_R, K_UI_B, K_UI_THEME, K_UI_HIDE, K_GUID48, K_BYE, K_MYOU, K_RADIO, K_CMEDIA, K_HUUI, K_TRACE, K_VRMEDIA, K_PING, K_FUEL, K_PGPS, K_GLEAD, K_GRATE, K_NAVBACK, K_COMPASS, K_CALLAV, K_SDU, K_UIUPD, K_CAR, K_LINK, K_LOGBUF, K_CPU, K_JITTER, K_PACE, K_VIM, K_PAR, K_GDUCK, K_TLAT, K_VKEEP, K_DR, K_SYSA, K_STR0 };
 enum { N_STR = 15, S_PROF_LOG = 8, S_NAV_LOG = 9, S_PHONE_LOG = 10, S_MEDIA_LOG = 11, S_GPS_LOG = 12, S_SIX_LOG = 13, S_CAR_NAME = 14, N_KEYS = K_STR0 + N_STR };
 
 /* RC11b: thread entry points are compiled as ARM code. QNX starts a new
@@ -59,6 +59,7 @@ struct cfg {
     int num[K_STR0];        /* 0 = keep default */
     const char *str[N_STR]; /* 0 = keep runtime value */
     char buf[BUF_SIZE];
+    void *sa;               /* RC63 system audio sink state (sysaudio.c), set once */
     void *tlat;             /* RC60 touch round trip log (tlat.c), set once */
     volatile u32 gd_last;   /* RC56 focus.c: now_us()|1 of the last guidance data, 0 = none */
     volatile u32 gd_n;      /* RC56: prompts seen in this AA process */
@@ -99,7 +100,7 @@ static const char paths[] = "/ramdisk/sdmods/aa.cfg\0"
 /* Order must match enum and the identity field order. */
 static const char keys[] =
     "dpi\0credits\0fps\0resolution\0profile\0navtrace\0phonetrace\0copy\0vsync\0buffers\0prio\0media\0rxprio\0afocus\0gps\0bt\0"
-    "touch\0touch_to\0ui\0ui_l\0ui_t\0ui_r\0ui_b\0ui_theme\0ui_hide\0guid48\0bye\0myou\0radio\0cmedia\0huui\0trace\0vr_media\0ping_to\0fuel\0phone_gps\0gps_lead\0gps_rate\0nav_back\0compass\0call_avail\0sdu\0ui_upd\0car\0link\0logbuf\0cpu\0jitter\0pace\0vim\0par\0guidduck\0tlat\0vkeep\0dr\0"
+    "touch\0touch_to\0ui\0ui_l\0ui_t\0ui_r\0ui_b\0ui_theme\0ui_hide\0guid48\0bye\0myou\0radio\0cmedia\0huui\0trace\0vr_media\0ping_to\0fuel\0phone_gps\0gps_lead\0gps_rate\0nav_back\0compass\0call_avail\0sdu\0ui_upd\0car\0link\0logbuf\0cpu\0jitter\0pace\0vim\0par\0guidduck\0tlat\0vkeep\0dr\0sysaudio\0"
     "make\0model\0year\0vehicle_id\0"
     "hu_make\0hu_model\0hu_sw_build\0hu_sw_version\0profile_log\0navtrace_log\0phonetrace_log\0media_log\0gps_log\0aa6_log\0car_name\0";
 
@@ -163,6 +164,7 @@ static int value(int k, const char *v)
     case K_CPU: return number(v, 0, 2);      /* RC45: AA threads on one core: 1 = second core, 2 = first core */
     case K_VIM: return number(v, 0, 3);      /* RC54: video in motion level (vim.c) */
     case K_TLAT: return number(v, 0, 1);     /* RC60: touch to first video frame log (tlat.c) */
+    case K_SYSA: return number(v, 0, 1);     /* RC63: own SYSTEM_AUDIO sink, mixed into AA media/guidance (sysaudio.c) */
     case K_DR: return number(v, 0, 2);       /* RC63: dead reckoning to the phone (car.c car_dr), 2 = steering sign mirrored */
     case K_VKEEP: return number(v, 0, 3600); /* RC61: s the phone keeps streaming while the radio menu is shown (six.c vk_*) */
     case K_GDUCK: return number(v, 0, 1);    /* RC56: duck instead of loss while a nav prompt plays (focus.c) */

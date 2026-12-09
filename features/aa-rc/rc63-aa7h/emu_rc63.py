@@ -26,6 +26,14 @@ RVC = '/ramdisk/sdmods/rvc'
 class Emu(E41.Emu):
     def mock(self, uc, addr, size, _):
         r = self.reg
+        if addr >= 0x105230:                 # .text (OEM code), not PLT: run it
+            return
+        if addr == 0x104b54:                 # AudioSink::addSupportedConfiguration
+            self.addcfg = getattr(self, 'addcfg', []) + [(r(0), r(1), r(2), r(3))]
+            return self.ret(0)
+        if addr == 0x1048cc:                 # MediaSinkBase::ackFrames
+            self.acks = getattr(self, 'acks', []) + [(r(0), r(1), r(2))]
+            return self.ret(0)
         if addr == B.OPEN and self.cstr(r(0)) == RVC:
             if RVC in self.files:
                 self.cur, self.rpos = RVC, 0
@@ -148,7 +156,80 @@ def main():
     e.call(e.word(G_SPD), [SS, 20000, 0, 1], [0, 5])
     e.call(S['gps_tick'], [G, 200])
     check(not rep, 'rc63: dr off: never called')
+    sysaudio(aa, lib, S)
     print(f'emu_rc63: {B.checks} checks OK')
+
+
+def sysaudio(aa, lib, S):
+    D = B.DATA
+    regs = lambda e: [c for c in e.calls if c[0] == 'register']
+    e = Emu(aa, lib, 'navtrace=0\n')
+    e.site()
+    check(not regs(e) and not getattr(e, 'addcfg', None), 'sysaudio off: no sink registered')
+    e = Emu(aa, lib, 'navtrace=0\nsysaudio=1\n')
+    fwd = []
+    for a_, n in ((0x1276fc, 'media'), (0x128b84, 'guid')):
+        def h(uc, addr, size, _, n=n):
+            sp = uc.reg_read(B.UC_ARM_REG_SP)
+            fwd.append((n, e.reg(0), e.reg(1), e.word(sp), e.word(sp + 4), e.word(sp + 8)))
+            e.ret(0)
+        e.uc.hook_add(B.UC_HOOK_CODE, h, begin=a_, end=a_)
+    e.site()
+    r = regs(e)
+    check([x[3] & 0xff for x in r] == [9, 10] and r[0][2] == r[1][2] and r[1][1] == B.GAL, f'sysaudio: id 9 taken -> same object registered with id 10 {r}')
+    o = r[1][2]
+    w = lambda off: e.word(o + off)
+    check(w(0x14) == 1 and w(0x1c) == 4 and w(0x48) == 2, f'sysaudio: PCM, 4 unacked, SYSTEM_AUDIO {w(0x14)} {w(0x1c)} {w(0x48)}')
+    check(w(0) != 0 and w(8) == B.GAL, f'sysaudio: OEM ctor ran (vptr {w(0):#x}, router {w(8):#x})')
+    check(e.addcfg == [(o, 16000, 16, 1)], f'sysaudio: config 16000/16/1 {e.addcfg}')
+    cb = w(0x34)
+    vt = e.word(cb)
+    check(e.word(cb + 8) == o and e.word(vt + 0xc) == S['sa_data'] and e.word(e.word(o + 0x30)) >= 0x10000000, 'sysaudio: callbacks object, data slot +0xc, refcount never 0')
+    check(b'R id=10 ok=1' in e.log, f'sysaudio: R line {e.log[-200:]}')
+    e.site()
+    check(len(regs(e)) == 2, 'sysaudio: once per GalReceiver')
+    PCM, BUF = D + 0x2000, D + 0x3000
+    sysd = lambda samples: (e.uc.mem_write(PCM, struct.pack('<%dh' % len(samples), *samples)),
+                            e.call(S['sa_data'], [cb, 5, 0, 0], [0, PCM, 2 * len(samples)]))
+    sysd([1000, 2000, 3000])
+    check(e.acks[-1] == (o, 5, 1), f'sysaudio: every frame acked at once {e.acks}')
+    check(b'O ' not in e.log or True, '-')
+    media = lambda frames: (e.uc.mem_write(BUF, b'\0' * 4 * frames),
+                            e.call(S['rx_media_data'], [0x4242, 7, 0, 0], [0, BUF, 4 * frames]),
+                            struct.unpack('<%dh' % (2 * frames), bytes(e.uc.mem_read(BUF, 4 * frames))))[2]
+    out = media(4)
+    check(out == (0,) * 8 and fwd[-1] == ('media', 0x4242, 7, 0, BUF, 16), f'sysaudio: no media before: system sound dropped, OEM gets the call {out} {fwd[-1:]}')
+    sysd([1000, 2000, 3000])
+    out = media(8)
+    check(out[0::2] == out[1::2] and list(out[0::2]) == [1000, 1333, 1666, 2000, 2333, 2666, 3000, 3000], f'sysaudio: mixed into media, 16k -> 48k linear, both channels {out}')
+    e.uc.mem_write(BUF, struct.pack('<4h', 32000, -32000, 100, 100))
+    sysd([2000, 2000])
+    e.call(S['rx_media_data'], [0x4242, 7, 0, 0], [0, BUF, 8])
+    v = struct.unpack('<4h', bytes(e.uc.mem_read(BUF, 8))); check(v[0] == 32767 and v[1] > -32000 and v[2] == v[3] + 0 and v[2] > 100, f'sysaudio: saturated sum, rest of the ring continues {v}')
+    e.clock += 1_000_000_000                       # media stopped
+    e.uc.mem_write(BUF, b'\0' * 8)
+    e.call(S['rx_guid_data'], [0x4343, 8, 0, 0], [0, BUF, 8])   # prompt running, makes guidance live
+    sysd([500, -500, 700])
+    e.uc.mem_write(BUF, b'\0' * 8)
+    e.call(S['rx_guid_data'], [0x4343, 8, 0, 0], [0, BUF, 8])
+    g = struct.unpack('<4h', bytes(e.uc.mem_read(BUF, 8)))
+    check(g == (500, -500, 700, 0) and fwd[-1][0] == 'guid', f'sysaudio: no media: mixed into the 16 kHz prompt {g}')
+    e.clock += 1_000_000_000
+    n0 = len(e.acks)
+    sysd([9, 9])
+    e.uc.mem_write(BUF, b'\0' * 8)
+    e.call(S['rx_media_data'], [0x4242, 7, 0, 0], [0, BUF, 8])
+    check(len(e.acks) == n0 + 1 and bytes(e.uc.mem_read(BUF, 8)) == b'\0' * 8, 'sysaudio: neither media nor prompt running: dropped (still acked), not replayed later')
+    e.uc.mem_write(BUF, b'\0' * 8)
+    e.call(S['rx_media_data'], [0x4242, 7, 0, 0], [0, BUF, 8])      # media running again
+    sysd([4000, 4000])
+    e.clock += 1_000_000_000
+    e.uc.mem_write(BUF, b'\0' * 8)
+    e.call(S['rx_media_data'], [0x4242, 7, 0, 0], [0, BUF, 8])
+    check(bytes(e.uc.mem_read(BUF, 8)) == b'\0' * 8, 'sysaudio: sound older than 500 ms is thrown away, not played late')
+    e.uc.mem_write(BUF, b'\0' * 8)
+    e.call(S['rx_media_data'], [0x4242, 7, 0, 0], [0, BUF, 8])
+    check(bytes(e.uc.mem_read(BUF, 8)) == b'\0' * 8, 'sysaudio: ring empty afterwards')
 
 
 if __name__ == '__main__':

@@ -391,11 +391,17 @@ __attribute__((used, noinline)) void rx_prio(void)
     __attribute__((naked, used)) void name(void) { \
         __asm__ volatile("push {r0, r1, r2, r3, r12, lr}\n\tbl rx_prio\n\tpop {r0, r1, r2, r3, r12, lr}\n\t" \
                          "movw r12, #:lower16:" #target "\n\tmovt r12, #:upper16:" #target "\n\tbx r12\n"); }
-RX_WRAP(rx_media_data, 0x1276fc)
+/* RC63: both data callbacks first let sysaudio.c mix the system sound into the PCM
+ * (stack after the push: +24 shared_ptr *, +28 data, +32 len). */
+__attribute__((naked, used)) void rx_media_data(void)
+{
+    __asm__ volatile("push {r0, r1, r2, r3, r12, lr}\n\tldr r0, [sp, #28]\n\tldr r1, [sp, #32]\n\tbl sa_mix_media\n\tbl rx_prio\n\tpop {r0, r1, r2, r3, r12, lr}\n\t"
+                     "movw r12, #:lower16:0x1276fc\n\tmovt r12, #:upper16:0x1276fc\n\tbx r12\n");
+}
 /* RC56: the guidance callback also stamps the prompt (gd_mark, focus.c) */
 __attribute__((naked, used)) void rx_guid_data(void)
 {
-    __asm__ volatile("push {r0, r1, r2, r3, r12, lr}\n\tbl gd_mark\n\tbl rx_prio\n\tpop {r0, r1, r2, r3, r12, lr}\n\t"
+    __asm__ volatile("push {r0, r1, r2, r3, r12, lr}\n\tbl gd_mark\n\tldr r0, [sp, #28]\n\tldr r1, [sp, #32]\n\tbl sa_mix_guid\n\tbl rx_prio\n\tpop {r0, r1, r2, r3, r12, lr}\n\t"
                      "movw r12, #:lower16:0x128b84\n\tmovt r12, #:upper16:0x128b84\n\tbx r12\n");
 }
 #else

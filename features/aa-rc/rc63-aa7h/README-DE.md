@@ -1,11 +1,11 @@
-# RC63-AA7H: Koppelnavigation (Dead Reckoning) ans Handy – Test-RC für Wunschliste 12
+# RC63-AA7H: Koppelnavigation (Wunschliste 12) und eigener Systemton-Kanal (Wunschliste 5) – Test-RC
 
 Basis RC62-AA7G (alles andere unverändert). Auftrag Daniel 09.12.2026 (Frage F4, Antwort b: „als Test-RC bauen“).
-Status: **gebaut, Emulator geprüft (emu_rc63 18 neu; Regression mit Lib v62 grün: emu_radio 597, emu_rc41 165,
+Status: **gebaut, Emulator geprüft (emu_rc63 35 neu; Regression mit Lib v62 grün: emu_radio 597, emu_rc41 165,
 emu_gps 69, emu_rc43 86, emu_rc50 62, emu_rc42 50, emu_rc54 49, emu_rc59 37, emu_rc61 28, emu_rc57 18, emu_rc60 17,
 emu_rc49 16, emu_rc56 16, emu_rc26 12, emu_rc27 10, emu_rc51 8), nicht am Radio.**
-AndroidAuto.RC63-AA7H sha256 `5faae7c996a5e52a066e66c309d3a3bcd6273379278d1ee6b1197ebdccc833d6` (567784 B),
-aa.bin sha256 `a86c893c5e486e069dacf844e8be724e88a96f9ca8f0250362193a26d2977759` (84456 B, Grenze 0x18000).
+AndroidAuto.RC63-AA7H sha256 `accb4b7aba3f2712bef72d29a226745b9764886ea99f50e65f13b5d266375530` (570200 B),
+aa.bin: sha256 siehe BLOB_SHA in build_rc63.py (Grenze 0x18000).
 Keine neue Aufrufstelle, keine Änderung an OEM-Bytes gegenüber RC62 außer dem Blob.
 
 ## Protokoll und Bibliothek
@@ -42,17 +42,45 @@ Keine neue Aufrufstelle, keine Änderung an OEM-Bytes gegenüber RC62 außer dem
 ## aa.cfg
 
 `dr=` 0 aus (verhält sich wie RC62), 1 an (Standard im Dev-Paket), 2 an mit gespiegeltem Vorzeichen.
-Braucht `car=1`, `gps=1`, `gps_rate>=2`. BUF_SIZE 1452 → 1448 für den Schlüssel. GEM: „AA 6.x GPS und Karte“.
+Braucht `car=1`, `gps=1`, `gps_rate>=2`. BUF_SIZE 1452 → 1440 für dr, sysaudio und den Zeiger auf den sysaudio-Zustand. GEM: „AA 6.x GPS und Karte“.
 
 ## Log
 
 carsens.log alle 5 s: `s.ms D n=<gesendet> skip=<übersprungen> sub=<1 Abo, 0 kein Abo, -1 unbekannt> steer_e1=<wert|-> wheel_e3=<mm/s> mode=<1|2>`.
+
+## sysaudio=: eigener Systemton-Kanal (F5, Antwort c)
+
+Ohne SYSTEM_AUDIO-Sink mischt das Handy Klicks, Hinweis- und Assistant-Töne selbst in den Medienstrom.
+RC63 meldet einen dritten AudioSink an:
+
+- Aufbau mit dem OEM-eigenen Konstruktor **0x1217e8** (`AudioSink` 76 Byte = MediaSinkBase 0x1215d8 + vptr AudioSink,
+  wie ihn VWs Ansage-Sink 0x12196c benutzt), danach die Felder wie im OEM-Init 0x1283d4:
+  `+0x14 = 1` (MediaCodecType PCM, OEM 0x125b3c), `+0x1c = 4` (max. unbestätigte Frames, OEM 0x1280a4),
+  `+0x48 = 2` (AudioStreamType SYSTEM_AUDIO, OEM 0x1280c4; Ansage 1, Medien 3),
+  `+0x30/+0x34` shared_ptr<IAudioSinkCallbacks> `{int *refcount, callbacks *}` (Layout aus OEM 0x1281e4/0x12817c,
+  Refcount bleibt immer > 0), `addSupportedConfiguration(16000, 16, 1)` über PLT 0x104b54,
+  `GalReceiver::registerService` über PLT 0x104df4 (Dienst-ID ab 9, nächste freie, `MessageRouter::registerService`
+  liest die ID aus `+0xc`). Die Bibliothek trägt den Dienst selbst ins SDR ein (`AudioSink::addDiscoveryInfo`).
+- Callback-Tabelle (aus lib `AudioSink::handle*` 0x6dc34..0x6dcfc): +0x0c dataAvailable(session, ts, shared_ptr*, data,
+  len), +0x10 codecConfig, +0x14 setup (0 = ok, dann sendet die lib die Config), +0x18 playbackStart, +0x1c playbackStop.
+  Jeder Frame wird sofort mit `MediaSinkBase::ackFrames(sink, session, 1)` (PLT 0x1048cc) bestätigt.
+- Weg zum Lautsprecher: ein dritter VW-Audioweg existiert nicht, `/extbin/apps/bin/AudioManager` darf wegen des
+  AP-Schutzes nicht angelegt werden. Deshalb Ring (16 kHz mono, 1 s) und Mischen **in place** vor den OEM-Callbacks:
+  `rx_media_data` (vtable 0x175d7c → 0x1276fc, 48 kHz Stereo, lineare Umrechnung 16k → 48k) bzw., wenn seit 300 ms
+  keine Medien liefen, `rx_guid_data` (0x175de4 → 0x128b84, 16 kHz oder mit guid48 48 kHz mono). Sättigende Summe.
+- Systemton, während weder AA-Musik noch Ansage läuft (z. B. nur UKW): wird verworfen (`drop=`), aber bestätigt.
+  Ringinhalt älter als 500 ms wird weggeworfen, Rückstau höchstens 200 ms, damit nie ein alter Ton verspätet kommt.
+- Log `sysaudio.log`: `R id= ok=`, `O setup|start|stop session=`, alle 10 s `S frames bytes drop mixm mixg starts`.
+- AP-Schutz: keine Datei außer dem AndroidAuto-Blob betroffen; keine der 11 geprüften Dateien.
+- Offen am Radio: ob das Pixel den Kanal nutzt (`O setup`/`start` in sysaudio.log) und ob die Lautstärke passt.
 
 ## Test am Radio
 
 1. Fahren mit AA + Maps-Navigation, danach gps.log nach `P type=14` und carsens.log nach `D`-Zeilen durchsuchen.
 2. Lenkwinkel-Vorzeichen: Bei Linkskurve muss `steer_e1` positiv sein (sonst `dr=2`).
 3. Tunnel/Parkhaus: Positionspfeil in Maps beobachten (läuft er weiter, in die richtige Richtung?).
+4. Systemtöne: mit laufender AA-Musik etwas antippen, das klickt (Tastatur), und eine Nachricht ankommen lassen; danach
+   sysaudio.log prüfen. Bei Problemen `sysaudio=0` im GEM unter „AA 6.x Auto-Angaben“.
 
 ---
 

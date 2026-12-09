@@ -423,6 +423,7 @@ static void vim_gal(const struct cfg *c);                /* RC54 (vim.c) */
 static void six_video(const struct cfg *c, void *gal);   /* RC35 */
 static void six_ctl(const struct cfg *c, void *gal);     /* RC57 control channel wrapper per session */
 static void radio_gal(const struct cfg *c, void *gal);   /* radio service (radio.c) */
+static void sa_gal(const struct cfg *c, void *gal);      /* RC63 system audio sink (sysaudio.c) */
 static void cm_gal(const struct cfg *c, void *gal);      /* RC33 car local media logger (carmedia.c) */
 static void tr_gal(const struct cfg *c, void *gal);      /* RC36 protocol trace (trace.c) */
 
@@ -461,6 +462,7 @@ __attribute__((used)) int nav_gal_start(void *gal)
     six_ctl(c, gal);              /* RC57: Controller is rebuilt with every GalReceiver */
     six_video(c, gal);            /* RC35 */
     radio_gal(c, gal);            /* radio service, after all other services */
+    sa_gal(c, gal);               /* RC63 system audio sink */
     cm_gal(c, gal);               /* RC33 */
     tr_gal(c, gal);               /* RC36, after all registrations */
     return OEM_GAL_START(gal);

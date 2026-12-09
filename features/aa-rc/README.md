@@ -10,3 +10,4 @@ RC57: Controller-Wrapper pro AA-Sitzung. RC58: guidduck nur bei unaufgeforderten
 RC61-AA7F (vkeep=): VW-Menü blendet das AA-Fenster nur aus, das Handy streamt weiter; Code-Grenze 0x18000. Test emu_rc61.py.
 RC62-AA7G: Radio sendet nach Sitzungsende nichts mehr (Absturz 09.12. 08:01, ChannelManager nach MessageRouter::shutdown = 0). Test emu_radio.py.
 RC63-AA7H (dr=): Koppelnavigation (Sensortyp 14) ans Handy: Lenkradwinkel aus /ramdisk/sdmods/rvc, Fahrzeugtempo als Tempo aller vier Raeder, aus dem GPS-Takt-Thread im live/busy-Gate. Test emu_rc63.py.
+RC63-AA7H (sysaudio=): eigener SYSTEM_AUDIO-Sink (OEM-Konstruktor 0x1217e8, 16000/16/1), Ton wird im Blob in AA-Medien- bzw. Ansage-PCM gemischt (kein neuer VW-Audioweg, AP-Schutz). Test emu_rc63.py.

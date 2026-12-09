@@ -62,7 +62,7 @@ want "$k/o59/mods/bin/aa/AndroidAuto.RC59-AA7D" 695cebeddcbfb2525983478e4eb955b0
 want "$k/o60/mods/bin/aa/AndroidAuto.RC60-AA7E" d551c73e627aee3f5fe6af3861b29c358f592ab3563b59936dffc7bc1db5f522
 want "$k/o61/mods/bin/aa/AndroidAuto.RC61-AA7F" 0f65bb60bcde3818eb61b79bfca36781c9f05d1afa026f36981831ff94f04daa
 want "$k/o62/mods/bin/aa/AndroidAuto.RC62-AA7G" 2911ec09ab0ffca3b0e9fda66113ef3033a1f1a061fc36e7c5395921737edb67
-want "$k/o63/mods/bin/aa/AndroidAuto.RC63-AA7H" 5faae7c996a5e52a066e66c309d3a3bcd6273379278d1ee6b1197ebdccc833d6
+want "$k/o63/mods/bin/aa/AndroidAuto.RC63-AA7H" accb4b7aba3f2712bef72d29a226745b9764886ea99f50e65f13b5d266375530
 
 cp "$k/o57/mods/bin/aa/AndroidAuto.RC57-AA7B" "$k/o58/mods/bin/aa/AndroidAuto.RC58-AA7C" "$k/o59/mods/bin/aa/AndroidAuto.RC59-AA7D" "$k/o60/mods/bin/aa/AndroidAuto.RC60-AA7E" "$k/o61/mods/bin/aa/AndroidAuto.RC61-AA7F" "$k/o62/mods/bin/aa/AndroidAuto.RC62-AA7G" "$k/o63/mods/bin/aa/AndroidAuto.RC63-AA7H" "$out/"
 mkdir -p "$out/kette"
