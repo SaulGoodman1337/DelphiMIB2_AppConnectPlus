@@ -55,6 +55,7 @@
 #   MCP_FAST          Decoder-Firmware mcpfast (EDMA-Fertigbit statt 2x Task_sleep(2), ca. -3 ms je Bild geschaetzt)
 #                     fluechtig per ConnectMCP auf IPU2 laden, nur ohne AA-Sitzung (mods/bin/mcp), Log mods/log/mcp.log
 #   MCP_LOG           MCP-interner Logger (MCPUtility -log -get, Decoderzeiten) -> mods/log/mcplog.log
+#   (automatisch)     Chip-ID: einmal lesen, wenn mods/log/chipid.log fehlt (mods/bin/chipid)
 #   GST_PROBE         GStreamer-Probe (mods/bin/gst): 240 s nach dem Start einmal gstprobe info + lat -> mods/log/gst.log
 #
 # Rueckbau: Karte entnehmen und Radio neu starten. Niemals rm auf /proc/boot oder /extbin.
@@ -311,6 +312,17 @@ fi
 if [ -f $XSW/GST_PROBE ] && [ -f $XBIN/gst/gst.sh ]; then
     ksh $XBIN/gst/gst.sh --boot </dev/null >/dev/null 2>&1 &
     log "GST_PROBE: gst.sh --boot gestartet (Messung nach 240 s, Log mods/log/gst.log)"
+fi
+
+# ---------- Chip-ID einmal lesen (automatisch, nur wenn mods/log/chipid.log noch fehlt) ----------
+# Nur lesend, eigener Hintergrundprozess; danach liegt chipid.log und es laeuft nie wieder (Log loeschen = neu lesen).
+if [ ! -f $M/log/chipid.log ] && [ -f $XBIN/chipid/chipid ]; then
+    mkdir -p $RUN 2>/dev/null
+    if cp -f $XBIN/chipid/chipid $RUN/hw_chipid 2>/dev/null && chmod 755 $RUN/hw_chipid 2>/dev/null; then
+        ( echo "----- $(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null) automatisch (boot.sh, erste Messung) -----"
+          $RUN/hw_chipid 2>&1; echo "(chipid rc=$?)" ) </dev/null >> $M/log/chipid.log 2>&1 &
+        log "CHIPID: noch kein chipid.log, einmalige Messung gestartet (mods/log/chipid.log)"
+    fi
 fi
 
 # ---------- Kern-Aufteilung (RC45, aa.cfg cpu=, mods/bin/cpupin) ----------

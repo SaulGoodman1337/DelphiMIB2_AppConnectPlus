@@ -29,6 +29,7 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
     (Touch-Messung, ersetzt durch aatouch/RC60 tlat.log) mit GEM-Seite, Schalter HMI_LAT und boot.sh-Block,
     nettest (iperf-Durchsatztest, Test abgeschlossen) mit Schalter NET_TEST, GEM-Eintraegen und boot.sh-Block.
     dcan2 (DCAN-Register lesen, Roh-CAN nicht erreichbar) mit GEM-Eintrag "DCAN jetzt auslesen" und dcan.log-Eintrag.
+    chipid bleibt und laeuft jetzt automatisch einmal beim Start, wenn mods/log/chipid.log auf der Karte noch fehlt.
     gstprobe bleibt, bis die Messwerte ausgewertet sind. Alte Schalterdateien dieser Funktionen wirken nicht mehr.
 2026-12-09 08:40  SD-71 (Kanal dev): Fixes aus den Radio-Logs vom 09.12. 08:09 (RC62 Absturz-Fix, mcp.sh, wlan.sh, aatouch)
   - AA: RC62-AA7G Standard, RC61-AA7F Rueckfall (RC60 entfernt, Schalter AA_RC62). RC62 = RC61 + Absturz-Fix
