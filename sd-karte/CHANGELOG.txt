@@ -52,7 +52,8 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
     bleibt (aaflash/up_*, READY, Austausch mit aaflash/old als Handsicherung). Zurueck auf einen alten Stand geht
     ueber ein aelteres Paket aus der App. Die App-Knoepfe "Rueckfall" und "Bestaetigen" laufen ins Leere.
     Stabil-Regel (Daniel 09.12.): Die Freigabe eines SD-Pakets auf stabil (Workflow release-kanal) stoesst einen
-    eigenen Bau mit kanal=stabil an (naechste freie Paketnummer, Stand des Hauptzweigs). Dieser Bau enthaelt keine
+    eigenen Bau mit kanal=stabil an (naechste freie Paketnummer, Quellstand = das freigegebene Dev-Tag, nicht der
+    aktuelle main-Kopf; Release-Text: Stabile Freigabe von <tag> + Changelog seit dem vorigen stabilen Release). Dieser Bau enthaelt keine
     Logger-Schalter, keine Log-Schluessel in aa.cfg und keine Testdinge (mods/bin/gst, diaglog, chipid). Das Dev-Release
     bleibt Dev.
     gstprobe bleibt, bis die Messwerte ausgewertet sind. Alte Schalterdateien dieser Funktionen wirken nicht mehr.

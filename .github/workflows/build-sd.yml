@@ -18,6 +18,10 @@ on:
         description: 'Paketnummer (nur Ziffern, z.B. 64). Leer = naechste freie Nummer'
         required: false
         default: ''
+      quelle:
+        description: 'Optional: Git-Ref/Tag, aus dessen Quellstand gebaut wird (z.B. sd-72-20261209). Leer = Stand des gewaehlten Zweigs. Die Stabil-Freigabe setzt hier das freigegebene Dev-Tag ein.'
+        required: false
+        default: ''
       kanal:
         description: 'dev (neuer Bau, Standard) oder stabil (nur auf Daniels Anweisung)'
         required: true
@@ -32,6 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.inputs.quelle || github.sha }}
           lfs: false
           fetch-depth: 0   # Tags + Verlauf fuer den Changelog seit dem vorigen sd-Release
       - name: Paketnummer und Tag festlegen
@@ -39,6 +44,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NUMMER: ${{ github.event.inputs.nummer }}
           KANAL: ${{ github.event.inputs.kanal }}
+          QUELLE: ${{ github.event.inputs.quelle }}
         run: |
           set -eu
           case "$KANAL" in stabil) ;; dev|test) KANAL=dev ;; *) echo "kanal muss dev oder stabil sein"; exit 1 ;; esac
@@ -50,7 +56,12 @@ jobs:
           case "$n" in ""|*[!0-9]*) echo "nummer muss eine Zahl sein: $n"; exit 1 ;; esac
           if echo "$nums" | grep -qx "$n"; then echo "Paketnummer $n gibt es schon als Release"; exit 1; fi
           # voriges sd-Release (hoechste Nummer < n) fuer den Changelog
-          prev=$(echo "$tags" | python3 -c '
+          # Stabil-Bau: Changelog seit dem vorigen STABILEN Release (nicht seit dem Dev-Bau davor)
+          ptags="$tags"
+          if [ "$KANAL" = stabil ]; then
+            ptags=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.prerelease==false) | .tag_name')
+          fi
+          prev=$(echo "$ptags" | python3 -c '
           import re, sys
           n = int(sys.argv[1]); best = (-1, "")
           for t in sys.stdin.read().split():
@@ -65,6 +76,7 @@ jobs:
             echo "DATUM_DE=$(TZ=Europe/Berlin date +%d.%m.%Y)"
             echo "KANAL=$KANAL"
             echo "PREV_TAG=${prev:--}"
+            echo "QUELLE=$QUELLE"
           } >> "$GITHUB_ENV"
           echo "Voriges Release: ${prev:-keins}"
           echo "Paketstand SD-$n, Tag sd-$n-$d, Kanal $KANAL"
@@ -232,7 +244,11 @@ jobs:
           cd "$out" && zip -qr "$zipname" .
           {
             printf 'Kanal: %s\nPaket: %s\nAA-Variante: %s\nZIP-SHA-256: %s\n\n' "$KANAL" "$PAKET" "$aa" "$(sha256sum "$zipname" | cut -c1-64)"
-            printf '%s vom %s, AA-Standardvariante %s. SD-Paket aus Repo-Quellen, gebaut von GitHub Actions aus %s.\n\n' "$PAKET" "$DATUM_DE" "$aa" "${GITHUB_SHA::7}"
+            SRC=$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)
+            if [ -n "$QUELLE" ]; then
+              printf 'Stabile Freigabe von %s: derselbe Quellstand (%s), aber ohne Logger und Testdinge.\n' "$QUELLE" "${SRC::7}"
+            fi
+            printf '%s vom %s, AA-Standardvariante %s. SD-Paket aus Repo-Quellen, gebaut von GitHub Actions aus %s.\n\n' "$PAKET" "$DATUM_DE" "$aa" "${SRC::7}"
             echo "Aenderungen seit ${PREV_TAG}:"
             echo
             cd "$GITHUB_WORKSPACE" && git fetch -q --tags origin || true
@@ -246,4 +262,4 @@ jobs:
         run: |
           set -eu
           pre=""; [ "$KANAL" = stabil ] || pre="--prerelease"
-          gh release create "$TAG" $pre --target "$GITHUB_SHA" --title "$PAKET ($DATUM_DE, $KANAL, AA $AA_VAR)" --notes-file "$RUNNER_TEMP/BODY.md" "$(cat "$RUNNER_TEMP/zip.path")"
+          gh release create "$TAG" $pre --target "$(git rev-parse HEAD)" --title "$PAKET ($DATUM_DE, $KANAL, AA $AA_VAR)" --notes-file "$RUNNER_TEMP/BODY.md" "$(cat "$RUNNER_TEMP/zip.path")"
