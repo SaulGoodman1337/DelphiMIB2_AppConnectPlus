@@ -9,6 +9,16 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-09 10:15  SD-72 (Kanal dev): MEDIA-Taste auf den AA-Hauptbildschirm
+  - aakeys.cfg: MEDIA (13:1) war "screen+aa:3". KEYCODE_HOME (3) oeffnet im aktuellen AA (Coolwalk) den
+    App-Launcher statt des Hauptbildschirms (Daniel 09.12.). Jetzt "screen+aa:3+aa:4": AA nach vorne,
+    HOME, dann BACK (4, steht in keycodes_supported), das schliesst den Launcher wieder und laesst den
+    Hauptbildschirm stehen. Ungetestet; geht das nicht, Regel auf "x:1 = screen" stellen.
+    Hinweis: mods/config/aakeys.cfg wird beim Einspielen eines Pakets ueberschrieben.
+  - SOUND-Taste: In den Logs vom 09.12. 08:37 kam nach dem Einspielen von SD-70 nur ein Druck auf
+    13:78 (MENU, 08:35:46), nie 13:86 (SOUND). Die Regel x:86 = sound ist im Paket und das HMI-Jar
+    kennt die Aktion; sie war also noch nicht im Test. Unveraendert.
+  - Sonst wie SD-71 (RC62-AA7G Standard, RC61 Rueckfall, mcp.sh/wlan.sh/aatouch-Fixes).
 2026-12-09 08:40  SD-71 (Kanal dev): Fixes aus den Radio-Logs vom 09.12. 08:09 (RC62 Absturz-Fix, mcp.sh, wlan.sh, aatouch)
   - AA: RC62-AA7G Standard, RC61-AA7F Rueckfall (RC60 entfernt, Schalter AA_RC62). RC62 = RC61 + Absturz-Fix
     aus den Logs vom 09.12. 08:09: AndroidAuto stuerzte 08:01 ab (SIGSEGV addr 0x808), weil das AA-Radio

@@ -86,6 +86,23 @@ public final class UpdateLogic {
         return b.toString();
     }
 
+    /**
+     * Reihenfolge der SD-Tags, neueste zuerst (09.12.2026): Die GitHub-API liefert Releases nach
+     * created_at, und das ist der Commit-Zeitpunkt des Tags, nicht der Bauzeitpunkt. Deshalb stand
+     * SD-68 vor SD-70, und newerSd() (erwartet "neueste zuerst") bot das aeltere Paket an.
+     * Ordnung: Datum im Tag absteigend, dann Paketnummer absteigend, dann Tag-Text.
+     * @return <0 wenn a vor b stehen soll (a neuer)
+     */
+    public static int compareSdNewestFirst(String a, String b) {
+        String da = tagDate(a), db = tagDate(b);
+        if (da != null && db != null && !da.equals(db)) return db.compareTo(da);
+        if (da != null && db == null) return -1;
+        if (da == null && db != null) return 1;
+        int na = tagNumber(a), nb = tagNumber(b);
+        if (na != nb) return nb - na;
+        return String.valueOf(b).compareTo(String.valueOf(a));
+    }
+
     /** Datum yyyyMMdd am Ende eines Tags (sd-gesamttest-rc59-20261206), sonst null. */
     static String tagDate(String tag) {
         if (tag == null) return null;
