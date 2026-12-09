@@ -66,7 +66,7 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 **Tools neu sortiert und aufgeräumt (ungetestet)**
 - Kopfkarte wie bei Sound/Fahrzeug mit Verbindungsstand und „Neu prüfen“.
 - Statt 17 Karten untereinander eine Übersicht in vier Gruppen: *Radio & SD-Karte* (SD-Einstellungen,
-  Radio-Backup), *Verbindung* (Verbindung zum Radio, Dongle), *Funktionen im Auto* (Nachrichten & Playlist,
+  Livelog, Radio-Backup), *Verbindung* (Verbindung zum Radio, Dongle), *Funktionen im Auto* (Nachrichten & Playlist,
   Tempolimit-Schild, VZE-Modul, OBD-Adapter), *App & Diagnose* (Logs & Protokoll, Darstellung, AA-Flags).
   Jede Zeile zeigt den aktuellen Zustand; Tippen öffnet das Werkzeug als eigene Seite mit Zurück.
 - Radio-Werkzeuge ohne Verbindung sind blass markiert („Radio nicht verbunden“).
@@ -76,7 +76,8 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 - Entfernt: das doppelte „App-Update“ (steht vollständig unter Pakete).
 - Verschoben: GitHub-Token nach Pakete > „GitHub-Zugang“; Schalter „Navi-Vorschlagskarte“ von den
   Root-Flags ins Cockpit unter die Kompaktansicht (er zeigt genau diese Werte und braucht kein Root).
-- Log-Export und App-Protokoll sind jetzt eine Seite „Logs & Protokoll“.
+- Log-Export und App-Protokoll sind jetzt eine Seite „Logs & Protokoll“, mit Knopf zum Livelog.
+- Die alten Roh-Editoren für cfg-Dateien und Schalter sind ersetzt durch die neuen SD-Einstellungen.
 
 ## 1.0.50 (2026-12-09)
 

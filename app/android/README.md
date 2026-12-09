@@ -488,8 +488,8 @@ Bereich öffnen aufgeklappt (`LocalSectionsOpen`). Radio-Werkzeuge ohne Verbindu
 
 | Gruppe | Seite | Inhalt (Datei) |
 |---|---|---|
-| Radio & SD-Karte | SD-Einstellungen | bis zum neuen SD-Bereich (Thread „Einstellungs-Tab fürs SD-Image“) die alten Editoren für cfg-Dateien und Schalter (`CfgSection`, `SwitchSection`); danach `SdTab()` |
-| | Livelog | kommt vom SD-Thread (`LiveLogPage()`) |
+| Radio & SD-Karte | SD-Einstellungen | `SdTab()` (Thread „Einstellungs-Tab fürs SD-Image“, Vollseite über `ToolPage.full`); ersetzt die alten Roh-Editoren `CfgSection`/`SwitchSection` (gelöscht, Rohansicht in SdTab > Experten) |
+| | Livelog | `LiveLogPage()` (Vollseite); Knopf auf der Seite Logs führt hierher (`LocalToolNav`) |
 | | Radio-Backup (fs0) | `BackupSection` |
 | Verbindung | Verbindung zum Radio | `LinkSection` (Status, feste Dongle-Adresse, WLAN direkt/automatisch, Hotspot) |
 | | Dongle (aa-proxy) | `DongleSection` (Brücke 9999, Latenz live, Profil, Schlüssel, Neustart) |

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Traffic
+import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.CompositionLocalProvider
@@ -99,7 +100,6 @@ import de.mib2mods.aafahrzeug.link.RadioPaths
 import de.mib2mods.aafahrzeug.obd.ObdCommand
 import de.mib2mods.aafahrzeug.obd.ObdSource
 import de.mib2mods.aafahrzeug.obd.Formula
-import de.mib2mods.aafahrzeug.tools.CfgFile
 import de.mib2mods.aafahrzeug.tools.RadioTools
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -142,6 +142,9 @@ private class ToolPage(
     val full: (@Composable () -> Unit)? = null,
 )
 
+/** Innerhalb einer Tools-Seite: andere Seite öffnen (z. B. Logs -> Livelog). */
+private val LocalToolNav = androidx.compose.runtime.staticCompositionLocalOf<(String) -> Unit> { {} }
+
 private const val G_RADIO = "Radio & SD-Karte"
 private const val G_LINK = "Verbindung"
 private const val G_FUNC = "Funktionen im Auto"
@@ -153,11 +156,13 @@ private const val G_APP = "App & Diagnose"
  * Paket-/Update-Dinge stehen nur unter Pakete, VW-Bedienung (Sound, Fahrzeug, Radio) unter Auto.
  */
 private val PAGES = listOf(
-    // SD-THREAD: Seite "SD-Einstellungen" zeigt bis zum neuen SD-Bereich die alten Editoren (cfg-Dateien + Schalter).
-    ToolPage("sd", G_RADIO, "SD-Einstellungen", Icons.Rounded.Tune, radio = true, single = false,
-        status = { "Konfiguration (${if (RadioPaths.layoutV2) "mods/config" else "altes Layout"}) und Schalter der Karte" },
-        content = { st -> item { CfgSection(st.tunnel) }; item { SwitchSection(st.tunnel) } }),
-    // SD-THREAD: Livelog-Seite hier einhängen (Gruppe G_RADIO, Icon Icons.Rounded.Terminal, radio = true).
+    // SD-Einstellungen und Livelog vom Thread „Einstellungs-Tab fürs SD-Image“ (ui/SdTab.kt, ui/LiveLog.kt), Vollseiten.
+    ToolPage("sd", G_RADIO, "SD-Einstellungen", Icons.Rounded.Tune, radio = true,
+        status = { "Alle Einstellungen und Schalter der SD-Karte, mit Rückmeldung" },
+        full = { SdTab() }),
+    ToolPage("livelog", G_RADIO, "Livelog", Icons.Rounded.Terminal, radio = true,
+        status = { "mods/log live mitlesen, Filter je Modul" },
+        full = { LiveLogPage() }),
     ToolPage("backup", G_RADIO, "Radio-Backup (fs0)", Icons.Rounded.Save, radio = true,
         status = { "Flash fs0 + /ffs auf die SD-Karte, dann aufs Handy" },
         content = { st -> item { BackupSection(st.tunnel) } }),
@@ -181,7 +186,14 @@ private val PAGES = listOf(
         content = { _ -> item { ObdSection() } }),
     ToolPage("logs", G_APP, "Logs & Protokoll", Icons.Rounded.Description,
         status = { "Radio- und Handy-Logs als ZIP teilen, App-Protokoll" },
-        content = { st -> item { LogSection(st.tunnel) }; item { DiagSection() } }),
+        content = { st ->
+            item {
+                val nav = LocalToolNav.current
+                OutlinedButton(onClick = { nav("livelog") }, modifier = Modifier.fillMaxWidth()) { Text("Radio-Logs live ansehen (Livelog)") }
+            }
+            item { LogSection(st.tunnel) }
+            item { DiagSection() }
+        }),
     ToolPage("look", G_APP, "Darstellung", Icons.Rounded.Palette,
         status = { if (Prefs.sp.getBoolean("dynamic_color", false)) "Systemfarben (Material You)" else "Cyan/Violett" },
         content = { _ -> item { LookSection() } }),
@@ -205,7 +217,7 @@ fun ToolsTab() {
         else fadeIn() togetherWith (slideOutHorizontally { it / 3 } + fadeOut())
     }, label = "tools") { p ->
         if (p == null) ToolsOverview(st) { open = it }
-        else ToolPageView(p, st) { open = null }
+        else CompositionLocalProvider(LocalToolNav provides { id: String -> open = id }) { ToolPageView(p, st) { open = null } }
     }
 }
 
@@ -273,98 +285,6 @@ private fun ToolPageView(p: ToolPage, st: LinkState, onBack: () -> Unit) {
             if (full != null) Box(Modifier.fillMaxSize()) { full() }
             else LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 p.content(this, st)
-            }
-        }
-    }
-}
-
-@Composable
-private fun CfgSection(online: Boolean) {
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val job = remember { RadioJob(scope) }
-    var path by remember { mutableStateOf(RadioPaths.configs.first()) }
-    var cfg by remember { mutableStateOf<CfgFile?>(null) }
-    val changes = remember { mutableStateMapOf<String, String>() }
-    var raw by remember { mutableStateOf(false) }
-    var rawText by remember { mutableStateOf("") }
-    Section("Einstellungen", Icons.Rounded.Tune, subtitle = "cfg-Dateien auf der Karte (${if (RadioPaths.layoutV2) "mods/config" else "altes Layout"})", collapsible = true, startOpen = false) {
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (p in RadioPaths.configs) FilterChip(selected = p == path, onClick = { path = p; cfg = null; changes.clear() }, label = { Text(p.substringAfterLast('/')) })
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = {
-                job.run("Laden") {
-                    val t = RadioTools.readText(ctx, path)
-                    cfg = CfgFile(t); rawText = t; changes.clear()
-                    "${cfg!!.entries.size} Werte geladen"
-                }
-            }, enabled = online && !job.busy) { Text("Laden") }
-            Button(onClick = {
-                val c = cfg ?: return@Button
-                val text = if (raw) rawText else c.with(changes)
-                job.run("Speichern") {
-                    RadioTools.writeCfg(ctx, path, text)
-                    cfg = CfgFile(text); rawText = text; changes.clear()
-                    "Gespeichert ($path, alte Fassung als .bak). Wirkt je nach Datei sofort, nach 10 s oder beim nächsten Radiostart."
-                }
-            }, enabled = online && !job.busy && cfg != null && (raw || changes.isNotEmpty())) { Text("Speichern") }
-            Spacer(Modifier.weight(1f))
-            Text("Text", style = MaterialTheme.typography.labelMedium, modifier = Modifier.align(Alignment.CenterVertically))
-            Switch(raw, { raw = it; if (it) cfg?.let { c -> rawText = c.with(changes) } })
-        }
-        if (job.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-        job.msg?.let { Hint(it) }
-        val c = cfg
-        if (c != null && raw) {
-            OutlinedTextField(rawText, { rawText = it }, Modifier.fillMaxWidth().heightIn(min = 200.dp),
-                textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
-        } else if (c != null) {
-            for (e in c.entries) CfgRow(e, changes[e.key] ?: e.value) { changes[e.key] = it }
-        }
-    }
-}
-
-@Composable
-private fun CfgRow(e: CfgFile.Entry, value: String, onChange: (String) -> Unit) {
-    var help by remember { mutableStateOf(false) }
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(e.key, style = MaterialTheme.typography.titleSmall)
-                if (e.help.isNotEmpty()) Text(if (help) e.help else e.help.lineSequence().first(), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (help) 40 else 1,
-                    modifier = Modifier.padding(end = 8.dp).let { m -> m })
-            }
-            if (e.bool) Switch(value == "1", { onChange(if (it) "1" else "0") })
-            else OutlinedTextField(value, onChange, singleLine = true, modifier = Modifier.width(140.dp), textStyle = MaterialTheme.typography.bodyMedium)
-        }
-        if (e.help.contains('\n')) TextButton(onClick = { help = !help }) { Text(if (help) "weniger" else "Erklärung", fontSize = 12.sp) }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun SwitchSection(online: Boolean) {
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val job = remember { RadioJob(scope) }
-    val list = remember { mutableStateListOf<String>() }
-    var add by remember { mutableStateOf("") }
-    Section("Schalter", Icons.Rounded.ToggleOn, subtitle = "Leere Dateien in ${RadioPaths.switchDir}, wirken beim nächsten Radiostart", collapsible = true, startOpen = false) {
-        FilledTonalButton(onClick = { job.run("Lesen") { val l = RadioTools.switches(ctx); list.clear(); list.addAll(l); "${l.size} Schalter gesetzt" } }, enabled = online && !job.busy) { Text("Lesen") }
-        if (job.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-        job.msg?.let { Hint(it) }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (n in list) FilterChip(selected = true, onClick = {
-                job.run("Aus") { RadioTools.setSwitch(ctx, n, false); list.remove(n); "$n aus" }
-            }, label = { Text(n) }, trailingIcon = { Icon(Icons.Rounded.Delete, "aus", Modifier.size(16.dp)) })
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(add, { add = it.uppercase() }, Modifier.weight(1f), label = { Text("Schalter setzen, z. B. DIAG") }, singleLine = true)
-            IconButton(onClick = { val n = add.trim(); job.run("An") { RadioTools.setSwitch(ctx, n, true); if (n !in list) list.add(n); add = ""; "$n an" } }, enabled = online && add.isNotBlank()) {
-                Icon(Icons.Rounded.Add, "setzen")
             }
         }
     }
