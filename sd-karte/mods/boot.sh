@@ -1,5 +1,5 @@
 #!/bin/sh
-# MIB2 Delphi SD-Overlay (Testimage): RC7/RC6-AndroidAuto + Dropbear, nur fluechtig.
+# MIB2 Delphi SD-Overlay (Testimage): AndroidAuto-Varianten + Dropbear, nur fluechtig.
 # Wird von ../delphi.sh beim Start aufgerufen. Manuell: ksh /sdc1/mods/boot.sh /sdc1
 #
 # Schalter (leere Dateien in mods/):
@@ -14,8 +14,6 @@
 #   INSTALL_HMI_EXT   einmalig die HMI-Erweiterung (AA-Titel/-Navi im Kombi) installieren, Neustart noetig
 #   UNINSTALL_HMI_EXT HMI-Erweiterung entfernen (OEM-Dateien zurueck), Neustart noetig
 #   HMI_NO_AUTOUPDATE keine automatische HMI-Aktualisierung, wenn das Karten-Jar vom installierten abweicht
-#   RUN_VBENCH        Software-Decoder-Benchmark H.264/H.265/VP9/AV1, einmalig 90 s nach Start (mods/vbench, ~5 min, vbench.log)
-#   RES_TEST          Display-Aufloesungstest "<modus> [haltezeit]", Start 90 s nach boot.sh (mods/restest)
 #   AA_PROTO          AA-Protokoll 1.7 (Inhalt 7) oder 1.6 (Inhalt 6) per gepatchter libautoreceiver im RAM
 #                     (nur mit Starter v7, /extbin/apps/lib bleibt unveraendert)
 #   AA_RC19           Variante RC19-ZeroCopy (RC18 + copy=4)
@@ -31,9 +29,6 @@
 #   AA_RC10           Variante RC10-NavTrace (RC9 + Navigations-Trace, navtrace=1 in aa.cfg -> mods/log/nav.log)
 #   AA_RC9            Variante RC9-Profiler (wie RC8, plus profile=1 in aa.cfg -> mods/log/profile.log)
 #   AA_RC8            Variante RC8-Config (liest mods/config/aa.cfg: dpi, credits, fps, Kennung)
-#   AA_RC6            Variante RC6-OEM-Identity statt RC7
-#   AA_DEV_IDENTITY   Variante RC6-Dev-Bench (Google/Desktop Headunit) statt RC7
-#                     (mehrere Schalter: die hoechste Nummer gewinnt; AA_DEV_IDENTITY nur ohne AA_RCn)
 #   AA_NO_RESTART     laufendes AndroidAuto NICHT neu starten (Overlay erst beim naechsten AA-Start)
 #   AA_FORCE_RESTART  laufendes AndroidAuto sofort neu starten, auch mit aktiver Telefonsitzung
 #   INSTALL_STARTER   einmalig den Starter in /extbin installieren (prueft Voraussetzungen, siehe starter/)
@@ -213,21 +208,17 @@ mkdir -p $RUN/aaapp $RUN/aalink 2>/dev/null
 if [ -f $XSW/ENABLE_AA ]; then
     VAR=""
     # Hoechste Nummer gewinnt: Schalter mods/config/schalter/AA_RCn waehlt mods/bin/aa/AndroidAuto.RCn-*
-    # (AA_RC6 = RC6-OEM-Identity). Kuenftige Varianten brauchen kein Starter-Update.
+    Kuenftige Varianten brauchen kein Starter-Update.
     best=0
     for sw in $XSW/AA_RC*; do
         [ -f "$sw" ] || continue
         n=${sw##*/AA_RC}
         case "$n" in ""|*[!0-9]*) continue ;; esac
         [ "$n" -gt "$best" ] || continue
-        if [ "$n" = 6 ] && [ -f $XBIN/aa/AndroidAuto.RC6-OEM-Identity ]; then
-            best=6; VAR=RC6-OEM-Identity; continue
-        fi
         for f in $XBIN/aa/AndroidAuto.RC$n-*; do
             [ -f "$f" ] && { best=$n; VAR=${f##*/AndroidAuto.}; break; }
         done
     done
-    [ -z "$VAR" ] && [ -f $XSW/AA_DEV_IDENTITY ] && VAR=RC6-Dev-Bench
     [ -n "$VAR" ] || VAR=RC7-Pipeline
     SRC=$XBIN/aa/AndroidAuto.$VAR
     if [ -f /extbin/apps/bin/AndroidAuto.oem ] && [ ! -f $RUN/AndroidAuto.variant ]; then
@@ -538,23 +529,6 @@ if [ -f $XBIN/menu/menu.sh ]; then
     fi
     ls -l /extbin/apps/GEM/zz_AA-Mods.esd /extbin/apps/GEM_PROD/zz_AA-Mods.esd 2>&1 | awk '{print "MENU: " $0}'
     sync 2>/dev/null
-fi
-
-# ---------- Display-Aufloesungstest (optional, mods/config/schalter/RES_TEST = "<modus> [haltezeit]") ----------
-if [ -f $XSW/RES_TEST ] && [ -f $M/restest/restest.sh ]; then
-    RT=$(awk 'NR==1 {print $1, $2}' 2>/dev/null < $XSW/RES_TEST)
-    set -- $RT
-    RT_MODE=${1:-1}; RT_HOLD=${2:-30}
-    log "RESTEST: Modus $RT_MODE, Haltezeit ${RT_HOLD}s, Start in 90 s (Log mods/log/restest.log)"
-    ( sleep 90; ksh $M/restest/restest.sh $RT_MODE $RT_HOLD ) </dev/null >/dev/null 2>&1 &
-fi
-
-# ---------- vbench: Software-Decoder-Benchmark (optional, Schalter mods/config/schalter/RUN_VBENCH) ----------
-# Einmaliger Lauf 90 s nach dem Start, Log mods/log/vbench.log. Der Schalter
-# wird vom Skript selbst geloescht.
-if [ -f $XSW/RUN_VBENCH ] && [ -f $M/vbench/vbench.sh ]; then
-    log "VBENCH: Start in 90 s (Log mods/log/vbench.log, Dauer etwa 5 Minuten)"
-    ( sleep 90; ksh $M/vbench/vbench.sh ) </dev/null >/dev/null 2>&1 &
 fi
 
 # ---------- Dropbear ----------

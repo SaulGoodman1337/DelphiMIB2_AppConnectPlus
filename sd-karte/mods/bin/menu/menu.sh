@@ -7,7 +7,7 @@
 #   menu.sh set <schluessel> <wert> Wert in mods/config/aa.cfg setzen (nur erlaubte Werte)
 #   menu.sh unset <schluessel>     Wert auskommentieren (eingebauter Standard gilt)
 #   menu.sh ident google|vw        Kennung gegenueber dem Telefon
-#   menu.sh proto off|61|62    AA-Protokoll (gepatchte libautoreceiver im RAM, Starter v7; 61 = 6.1, 62 = 6.2 nur mit Starter v8)
+#   menu.sh proto off|62    AA-Protokoll (gepatchte libautoreceiver 6.2 im RAM, nur mit Starter v8)
 #   menu.sh defaults               stabile Werte (am Radio bestaetigt, RC17 copy=3)
 #   menu.sh btflush               Bluetooth-Kopplung/WLAN-Netze jetzt sichern (PersShell -f)
 #   menu.sh readhw chipid          Chip-ID jetzt einmal lesen (nur manuell, nur lesend)
@@ -188,12 +188,10 @@ card_variant() {
         n=${sw##*/AA_RC}
         case "$n" in ""|*[!0-9]*) continue ;; esac
         [ "$n" -gt "$best" ] || continue
-        if [ "$n" = 6 ] && [ -f $XBIN/aa/AndroidAuto.RC6-OEM-Identity ]; then best=6; V=RC6-OEM-Identity; continue; fi
         for f in $XBIN/aa/AndroidAuto.RC$n-*; do
             [ -f "$f" ] && { best=$n; V=${f##*/AndroidAuto.}; break; }
         done
     done
-    [ -z "$V" ] && [ -f $XSW/AA_DEV_IDENTITY ] && V=RC6-Dev-Bench
     [ -n "$V" ] || V=RC7-Pipeline
     echo $V
 }
@@ -254,10 +252,8 @@ card_select() {
     done
     case "$V" in
     RC7-Pipeline) ;;                                     # Standard ohne Schalter
-    RC6-Dev-Bench) : > $XSW/AA_DEV_IDENTITY ;;
     *) if [ -f $XSW/AA_RC$nr.off ]; then mv -f $XSW/AA_RC$nr.off $XSW/AA_RC$nr; else : > $XSW/AA_RC$nr; fi ;;
     esac
-    [ "$V" = RC6-Dev-Bench ] || rm -f $XSW/AA_DEV_IDENTITY
     if [ ! -f $XSW/ENABLE_AA ]; then
         if [ -f $XSW/ENABLE_AA.off ]; then mv -f $XSW/ENABLE_AA.off $XSW/ENABLE_AA; else : > $XSW/ENABLE_AA; fi
     fi
@@ -371,8 +367,8 @@ do_proto() {
         [ -f $XSW/AA_PROTO ] && mv -f $XSW/AA_PROTO $XSW/AA_PROTO.off
         rm -f $RUN/lib/libautoreceiver.so.1 $RUN/proto
         say "AA-Protokoll: OEM (1.3)" ;;
-    61|62)
-        case "$1" in 61) PV=6.1 ;; *) PV=6.2 ;; esac
+    62)
+        PV=6.2
         L=$XBIN/aa/lib/libautoreceiver.so.1.v$1
         [ "$(fsize $L)" = $LIBSIZE ] || { say "FEHLER: mods/bin/aa/lib/libautoreceiver.so.1.v$1 fehlt oder falsche Groesse"; return 1; }
         cv=$(card_variant)
@@ -381,17 +377,13 @@ do_proto() {
             say "Erst unter 'AA Variante' RC21+ waehlen (gewaehlt: $cv)."
             return 1
         fi
-        if [ "$1" = 61 ] || [ "$1" = 62 ]; then
             grep -q "STARTER_VERSION=8" $BIN/AndroidAuto 2>/dev/null && grep -q "62\*|6.2\*" $BIN/AndroidAuto 2>/dev/null || say "WARNUNG: Starter v8 (mit 6.1/6.2) nicht installiert. Ein aelterer Starter laedt beim naechsten Start 1.6/1.7 statt $PV (Schalter INSTALL_STARTER aktualisiert ihn)."
-        else
-            grep -q "STARTER_VERSION=[78]" $BIN/AndroidAuto 2>/dev/null || say "WARNUNG: Starter v7 nicht installiert, das Protokoll wirkt erst mit Starter v7 (Schalter INSTALL_STARTER)"
-        fi
         echo $1 > $XSW/AA_PROTO; rm -f $XSW/AA_PROTO.off; sync 2>/dev/null
         mkdir -p $RUN/lib && cp $L $RUN/lib/libautoreceiver.so.1.part && mv -f $RUN/lib/libautoreceiver.so.1.part $RUN/lib/libautoreceiver.so.1 && echo "$PV" > $RUN/proto
         say "AA-Protokoll: $PV"
-        case "$1" in 61|62) say "HINWEIS: $PV ist eine Testoption (Standard bleibt aus). Wirkt nach Neustart von Android Auto." ;; esac
+        say "HINWEIS: $PV ist eine Testoption (Standard bleibt aus). Wirkt nach Neustart von Android Auto."
         return 0 ;;
-    *) say "FEHLER: proto off|61|62"; return 1 ;;
+    *) say "FEHLER: proto off|62"; return 1 ;;
     esac
 }
 
@@ -1235,17 +1227,13 @@ do_gen() {
         vi=0
         while read nr n; do
             vi=$((vi+1))
-            # die 7 neuesten oben, aeltere auf einer Unterseite (kurze GEM-Seiten)
-            [ $vi = 8 ] && [ -z "$CAT" ] && { item "OEM (Original, ohne Mod)$( [ "$CV" = OEM ] && echo '   <- gewaehlt')" "variant OEM"; scr "AA aeltere Varianten" "AA Variante: $CV"; }
             l=$n
             [ "$n" = "$RV" ] && l="$l   <- aktiv"
             [ "$n" = "$CV" ] && [ "$n" != "$RV" ] && l="$l   <- beim naechsten Start"
             item "$l" "variant $n"
         done < $MD/variants.lst
-        if [ $vi -lt 8 ] || [ -n "$CAT" ]; then
-            l="OEM (Original, ohne Mod)"; [ "$CV" = OEM ] && l="$l   <- gewaehlt"
-            item "$l" "variant OEM"
-        fi
+        l="OEM (Original, ohne Mod)"; [ "$CV" = OEM ] && l="$l   <- gewaehlt"
+        item "$l" "variant OEM"
         [ -n "$CAT" ] && C_CUR=$CV
 
         hub "AA Einstellungen" "AA-Mods"
@@ -1273,7 +1261,6 @@ do_gen() {
         item "OEM 1.3$( [ $P = OEM ] && echo '   <- aktiv')" "proto off"
         if [ "$CN" -ge 21 ]; then pn=""; else pn=" (nur mit RC21+)"; fi
         [ -f $XBIN/aa/lib/libautoreceiver.so.1.v62 ] && item "6.2 (neuestes, Telefon nimmt sein Maximum)$pn$( [ $P = 6.2 ] && echo '   <- aktiv')" "proto 62"
-        [ -f $XBIN/aa/lib/libautoreceiver.so.1.v61 ] && item "6.1 (nur Messung, Starter v8)$pn$( [ $P = 6.1 ] && echo '   <- aktiv')" "proto 61"
 
         scr "AA Audio und Logger" "AA Einstellungen"
         CPARENT="AA Audio und Logger"
@@ -1586,8 +1573,7 @@ do_gen() {
             item "Lenkrichtung gespiegelt$(mark "$RS" -1)" "rvc set sign -1"
             item "Linien sofort ausblenden" "rvc stop"
             item "Status und Log anzeigen" "rvc status"
-            item "Alter Test Stufe 1 (iv, Varianten 1-6)" "rvc test"
-        fi
+                    fi
 
         if [ -f $XBIN/backup/backup.sh ]; then
             BS=$(awk 'NR==1 { gsub(/["%]/, ""); print substr($0, 1, 44) }' 2>/dev/null < $M/log/backup.status)

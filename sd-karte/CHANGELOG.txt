@@ -30,6 +30,13 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
     nettest (iperf-Durchsatztest, Test abgeschlossen) mit Schalter NET_TEST, GEM-Eintraegen und boot.sh-Block.
     dcan2 (DCAN-Register lesen, Roh-CAN nicht erreichbar) mit GEM-Eintrag "DCAN jetzt auslesen" und dcan.log-Eintrag.
     chipid bleibt und laeuft jetzt automatisch einmal beim Start, wenn mods/log/chipid.log auf der Karte noch fehlt.
+    Weiter entfernt (Checkliste, Daniel 09.12.): therm (Thermik-Logger, Schalter THERM_LOG/HKP_HILFE; die
+    Chiptemperatur steht jetzt als "Chip x C" in jeder Zeile von bN-mon.log, Schalter DIAG, ueber thermrd once),
+    alle LIESMICH-*.txt in den Modulordnern, README-aacar/aakeys in hmi-ext, die Modul-SHA256SUMS (ausser cp,
+    das der Build prueft; SHA256SUMS.txt im Wurzelordner bleibt), werkzeug/ (PC-Skripte), die toten boot.sh-
+    Bloecke RES_TEST, RUN_VBENCH, AA_DEV_IDENTITY und RC6-Sonderfaelle, im GEM die Seite "AA aeltere Varianten",
+    Protokoll 6.1 und der "Alte Test Stufe 1". Die CHANGELOG.txt im Image enthaelt nur noch die letzten 10
+    Eintraege (das Repo und der Release-Text behalten alle). CarPlay (cp) bleibt.
     gstprobe bleibt, bis die Messwerte ausgewertet sind. Alte Schalterdateien dieser Funktionen wirken nicht mehr.
 2026-12-09 08:40  SD-71 (Kanal dev): Fixes aus den Radio-Logs vom 09.12. 08:09 (RC62 Absturz-Fix, mcp.sh, wlan.sh, aatouch)
   - AA: RC62-AA7G Standard, RC61-AA7F Rueckfall (RC60 entfernt, Schalter AA_RC62). RC62 = RC61 + Absturz-Fix
