@@ -39,10 +39,14 @@
 #   menu.sh app cmd pan_connect|bt_info   Befehl an die hmi-ext-Komponente aaapp (Antwort im GEM)
 #   menu.sh keys rule <T:K> on|off einzelne Regel in mods/config/aakeys.cfg an/aus (z. B. 4:50, *:1)
 #   menu.sh touch abt|log 0|1      aatouch: ABT-Anpassung bei AA / Einzelzeilen (mods/config/aatouch.cfg)
+#   menu.sh touch beep 0|1         aatouch: VW-Klickton bei jeder Beruehrung in Android Auto (Wunsch 6)
 #   menu.sh touch drag_pct|mclick_pct 100|50|25   ABT Drag-Schritt / Mehrfachklick-Zeit bei AA
 #   menu.sh touch summary | comp on|off           Zusammenfassung aatouch.log / Komponente an/aus
 #   menu.sh sound set|log 0|1      aasound: Sound-Menue aus der App aendern erlauben / Log (mods/config/aasound.cfg)
 #   menu.sh sound comp on|off      Komponente aasound an/aus (mods/config/schalter/HMI_OFF_aasound.Component, ab Neustart)
+#   menu.sh notif on|popup|app 0|1 aanotif: Benachrichtigungen/Playlist aus AppConnect+ in der MFA (mods/config/aanotif.cfg)
+#   menu.sh notif secs 4|8|15      Popup-Dauer; notif width 0|20|24|30 Zeilenumbruch; notif log 0|1|2
+#   menu.sh notif comp on|off      Komponente aanotif an/aus (mods/config/schalter/HMI_OFF_aanotif.Component, ab Neustart)
 #   menu.sh setup set|log|on 0|1   aasetup: VW-Fahrzeugmenue aus der AA-App "Fahrzeug-Einstellungen" (mods/config/aasetup.cfg)
 #   menu.sh setup comp on|off      Komponente aasetup an/aus (mods/config/schalter/HMI_OFF_aasetup.Component, ab Neustart)
 #   menu.sh keys long 0|1          1 = langer Druck auf eine umbelegte Taste = Original-VW-Funktion
@@ -720,8 +724,8 @@ do_touch() {
     summary=*) [ -f $M/log/aatouch.log ] || { say "Noch kein mods/log/aatouch.log (AA verbinden, tippen, 10 s warten)."; return 0; }
               awk '/^A |^W |^R |^F |^cfg/ { a[++n] = $0 } /^S / { s[++m] = $0 } END { for (i = (n > 20 ? n - 19 : 1); i <= n; i++) print a[i]; for (i = (m > 12 ? m - 11 : 1); i <= m; i++) print s[i] }' < $M/log/aatouch.log
               return 0 ;;
-    log=[01]|abt=[01]|drag_pct=100|drag_pct=50|drag_pct=25|mclick_pct=100|mclick_pct=50|mclick_pct=25) ;;
-    *) say "FEHLER: touch log 0|1, touch abt 0|1, touch drag_pct 100|50|25, touch mclick_pct 100|50|25, touch summary, touch comp on|off"; return 1 ;;
+    log=[01]|abt=[01]|beep=[01]|drag_pct=100|drag_pct=50|drag_pct=25|mclick_pct=100|mclick_pct=50|mclick_pct=25) ;;
+    *) say "FEHLER: touch log 0|1, touch abt 0|1, touch beep 0|1, touch drag_pct 100|50|25, touch mclick_pct 100|50|25, touch summary, touch comp on|off"; return 1 ;;
     esac
     [ -f $M/$TOUCHCFG_REL ] || { say "FEHLER: mods/config/aatouch.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
     O=$CFG; CFG=$M/$TOUCHCFG_REL; NORAM=1
@@ -733,6 +737,8 @@ do_touch() {
     abt=1) say "ABT-Anpassung an: Drag-Schritt/Mehrfachklick nur solange Android Auto vorne ist, danach VW-Werte zurueck." ;;
     log=0) say "Einzelzeilen G/P aus, Zusammenfassung S bleibt." ;;
     log=1) say "Einzelzeilen G/P an: mods/log/aatouch.log." ;;
+    beep=0) say "Klickton bei AA-Beruehrung aus." ;;
+    beep=1) say "Klickton bei AA-Beruehrung an (VW-Tastenklick bei jedem Aufsetzen des Fingers)." ;;
     *) say "$1=$2 gesetzt." ;;
     esac
     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
@@ -766,6 +772,32 @@ do_sound() {
     *) say "$1=$2 gesetzt." ;;
     esac
     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
+    hmi_on || say "HINWEIS: die HMI-Erweiterung ist noch nicht installiert (Seite AA Schalter)."
+    return 0
+}
+
+# ---------- Benachrichtigungen + Playlist in der MFA (HMI-Erweiterung aanotif, mods/config/aanotif.cfg) ----------
+NOTIFCFG_REL=config/aanotif.cfg
+notif_get() { O=$CFG; CFG=$M/$NOTIFCFG_REL; cfg_get "$1"; CFG=$O; }
+do_notif() {
+    need_card
+    k=$1; v=$2
+    case "$k=$v" in
+    comp=on)  rm -f $XSW/HMI_OFF_aanotif.Component; sync 2>/dev/null; log "aanotif an"
+              say "aanotif an (wirkt nach dem naechsten Radiostart)."; return 0 ;;
+    comp=off) : > $XSW/HMI_OFF_aanotif.Component; sync 2>/dev/null; log "aanotif aus"
+              say "aanotif komplett aus (wirkt nach dem naechsten Radiostart)."; return 0 ;;
+    on=[01]|popup=[01]|app=[01]|log=[012]) ;;
+    secs=4|secs=8|secs=15) k=popup_s ;;
+    width=0|width=20|width=24|width=30) ;;
+    *) say "FEHLER: notif on|popup|app 0|1, notif secs 4|8|15, notif width 0|20|24|30, notif log 0|1|2, notif comp on|off"; return 1 ;;
+    esac
+    [ -f $M/$NOTIFCFG_REL ] || { say "FEHLER: mods/config/aanotif.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
+    O=$CFG; CFG=$M/$NOTIFCFG_REL; NORAM=1
+    cfg_edit "$k" "$v" set; r=$?
+    CFG=$O; NORAM=""
+    [ $r = 0 ] || return 1
+    say "$k=$v gesetzt. Wirkt nach hoechstens 10 s, kein Neustart noetig."
     hmi_on || say "HINWEIS: die HMI-Erweiterung ist noch nicht installiert (Seite AA Schalter)."
     return 0
 }
@@ -1509,8 +1541,10 @@ do_gen() {
 
         if [ -f $M/$TOUCHCFG_REL ]; then
             TL=$(touch_get log); TL=${TL:-1}; TA=$(touch_get abt); TA=${TA:-1}
-            TD=$(touch_get drag_pct); TD=${TD:-50}; TM=$(touch_get mclick_pct); TM=${TM:-50}
+            TD=$(touch_get drag_pct); TD=${TD:-50}; TM=$(touch_get mclick_pct); TM=${TM:-50}; TB=$(touch_get beep); TB=${TB:-1}
             scr "AA Touch (Latenz + ABT)" "AA Module"
+            if [ "$TB" = 1 ]; then item "Klickton bei AA-Beruehrung: AN   (waehlen = aus)" "touch beep 0"
+            else item "Klickton bei AA-Beruehrung: aus   (waehlen = an)" "touch beep 1"; fi
             if [ "$TA" = 1 ]; then item "ABT-Anpassung bei AA: AN   (waehlen = aus)" "touch abt 0"
             else item "ABT-Anpassung bei AA: aus   (waehlen = an)" "touch abt 1"; fi
             item "Drag-Schritt 50 %$(mark "$TD" 50)" "touch drag_pct 50"
@@ -1542,6 +1576,30 @@ do_gen() {
                 item "aasound ist AUS   (waehlen = an, ab Neustart)" "sound comp on"
             else
                 item "aasound komplett aus (ab Neustart)" "sound comp off"
+            fi
+        fi
+
+        if [ -f $M/$NOTIFCFG_REL ]; then
+            NO=$(notif_get on); NO=${NO:-1}; NP=$(notif_get popup); NP=${NP:-1}; NA=$(notif_get app); NA=${NA:-1}
+            NS=$(notif_get popup_s); NS=${NS:-8}; NW=$(notif_get width); NW=${NW:-0}; NL=$(notif_get log); NL=${NL:-1}
+            scr "AA Nachrichten (Handy-Benachrichtigungen, Playlist)" "AA Module"
+            if [ "$NO" = 1 ]; then item "Nachrichten + Playlist: AN   (waehlen = aus)" "notif on 0"
+            else item "Nachrichten + Playlist: aus   (waehlen = an)" "notif on 1"; fi
+            if [ "$NP" = 1 ]; then item "Popup auf der Audio-Seite der MFA: AN   (waehlen = aus)" "notif popup 0"
+            else item "Popup auf der Audio-Seite der MFA: aus   (waehlen = an)" "notif popup 1"; fi
+            item "Popup-Dauer 4 s$(mark "$NS" 4)" "notif secs 4"
+            item "Popup-Dauer 8 s$(mark "$NS" 8)" "notif secs 8"
+            if [ "$NA" = 1 ]; then item "App-Name vor Absender: AN   (waehlen = aus)" "notif app 0"
+            else item "App-Name vor Absender: aus   (waehlen = an)" "notif app 1"; fi
+            item "Zeilenumbruch: keiner (Kombi schneidet ab)$(mark "$NW" 0)" "notif width 0"
+            item "Zeilenumbruch nach 20 Zeichen$(mark "$NW" 20)" "notif width 20"
+            item "Zeilenumbruch nach 24 Zeichen$(mark "$NW" 24)" "notif width 24"
+            if [ "$NL" = 0 ]; then item "Log: aus   (waehlen = an, ohne Text)" "notif log 1"
+            else item "Log: AN   (waehlen = aus)" "notif log 0"; fi
+            if [ -f $XSW/HMI_OFF_aanotif.Component ]; then
+                item "aanotif ist AUS   (waehlen = an, ab Neustart)" "notif comp on"
+            else
+                item "aanotif komplett aus (ab Neustart)" "notif comp off"
             fi
         fi
 
@@ -1714,6 +1772,7 @@ car)      do_car "$1" "$2"; rc=$? ;;
 keys)     do_keys "$1" "$2" "$3"; rc=$? ;;
 touch)    do_touch "$1" "$2"; rc=$? ;;
 sound)    do_sound "$1" "$2"; rc=$? ;;
+notif)    do_notif "$1" "$2"; rc=$? ;;
 setup)    do_setup "$1" "$2"; rc=$? ;;
 cp)       do_cp "$1" "$2" "$3"; rc=$? ;;
 app)      do_app "$1" "$2"; rc=$? ;;

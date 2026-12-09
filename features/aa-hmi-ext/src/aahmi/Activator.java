@@ -15,10 +15,11 @@ import org.osgi.framework.BundleContext;
  * aaradio.Component (VW tuner bridge for the AA radio channel), aawlan.Component (WLAN credentials from the app -> DSIWLAN connect),
  * aatouch.Component (touch latency measuring + ABT settings while AA is in front),
  * aasound.Component (VW sound menu values/commands for the AA app page "Sound"),
+ * aanotif.Component (phone notifications + playlist from AppConnect+ in the MFA),
  * aasetup.Component (VW vehicle settings menu for the AA app page "Fahrzeug-Einstellungen").
  */
 public final class Activator implements BundleActivator, Runnable {
-    private static final String[] COMPONENTS = { "aamedia.Component", "aanav.Component", "aacar.Component", "aakeys.Component", "aareboot.Component", "aaapp.Component", "aaradio.Component", "aawlan.Component", "aatouch.Component", "aasound.Component", "aasetup.Component" };
+    private static final String[] COMPONENTS = { "aamedia.Component", "aanav.Component", "aacar.Component", "aakeys.Component", "aareboot.Component", "aaapp.Component", "aaradio.Component", "aawlan.Component", "aatouch.Component", "aasound.Component", "aasetup.Component", "aanotif.Component" };
 
     public void start(BundleContext context) {
         try {

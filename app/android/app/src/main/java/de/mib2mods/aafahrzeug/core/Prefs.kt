@@ -39,6 +39,16 @@ object Prefs {
             sp.getString("chan_sd", null) ?: if (sp.getBoolean("show_test", true)) "dev" else "stabil")
         set(v) = sp.edit().putString("chan_sd", de.mib2mods.aafahrzeug.update.UpdateLogic.normSelected(v)).apply()
 
+    /** Wunsch 1: Handy-Benachrichtigungen in die MFA (HMI-Komponente aanotif). Standard an (Dev). */
+    var notifOn: Boolean
+        get() = sp.getBoolean("notif_on", true)
+        set(v) = sp.edit().putBoolean("notif_on", v).apply()
+
+    /** Wunsch 2: Playlist der spielenden Medien-App in die MFA, Titelwahl per Lenkrad. Standard an (Dev). */
+    var queueOn: Boolean
+        get() = sp.getBoolean("queue_on", true)
+        set(v) = sp.edit().putBoolean("queue_on", v).apply()
+
     /** Nach erfolgreichem Flash das Radio automatisch neu starten. */
     var autoReboot: Boolean
         get() = sp.getBoolean("auto_reboot", false)

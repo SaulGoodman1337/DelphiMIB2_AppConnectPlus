@@ -46,3 +46,15 @@ vom gelesenen Wert und Rücksetzen beim Verlassen. Im VW-Menü gelten immer die 
 3. Mit RC60 (`tlat=1`) steht in `tlat.log` der Rundlauf Radio → Handy → Radio pro Tipp.
 4. Einmal mit `abt=0` gegenprüfen (GEM), dann mit `abt=1`: Unterschied in `drag_hz_max` und im Abstand
    PRESS → TAP/RELEASE der G-Zeilen.
+
+## Klickton bei Berührung (Wunschliste 6, 09.12.2026)
+
+`beep=1` (Standard im Dev-Paket): Bei jedem Aufsetzen des Fingers (Aktion 0 im `postTouchEvent` an
+Android Auto) spielt das Radio den VW-Tastenklick. Weg: `ASLSoundServices.createBeep(beep_tone)` →
+Ereignis 4000038 (`ASL_SOUND_CREATE_BEEP`) → Wave-Player des Sound-Targets
+(`HsmSoundWaveplayerHandling`), derselbe Weg wie bei den VW-Sensortasten (`SensorKeyToneManager`,
+Ton 4) und dem PTT-Fehlerton (`BeepPlayer`, Ton 0). Das Protokoll-Gegenstück `InputFeedback` (0x8004)
+schickt das Handy bei Touchscreens nicht: im Trace vom 09.12. kam auf dem Eingabekanal (ch 2) keine
+einzige Nachricht vom Handy, nur die 90 Touch-Meldungen des Radios. Deshalb entscheidet das Radio selbst.
+`beep_ms` (80) verhindert Doppelklicks, `S`-Zeilen zählen `beeps=`. GEM: Seite „AA Touch“, erster Eintrag.
+Ungetestet: ob der Ton bei laufender AA-Musik hörbar ist und ob er mit Verzögerung kommt.

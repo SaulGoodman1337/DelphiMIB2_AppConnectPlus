@@ -23,6 +23,24 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 - Befehle an das Radio (Sound, Fahrzeug, Reifen) laufen jetzt streng nacheinander über die eine Befehlsdatei
   (vorher konnten Sound- und Reifenbefehl sich theoretisch überschreiben).
 
+**Benachrichtigungen und Playlist in der MFA (Wunschliste 1 und 2, ungetestet)**
+- Neuer Benachrichtigungszugriff (`NotifyListener`): Werkzeuge > „Nachrichten und Playlist in der MFA“
+  hat einen Knopf „Benachrichtigungszugriff erlauben“, der die passende Android-Einstellung öffnet.
+- Neue Benachrichtigungen, die während einer Android-Auto-Verbindung eingehen, gehen als kleine Datei
+  (`ram/aaapp/notif.txt`, die letzten 10, neueste zuerst) ans Radio. Ausgefiltert werden laufende
+  Benachrichtigungen, Gruppen-Zusammenfassungen, Medien-Steuerungen, Navigation/Dienste/Fortschritt
+  sowie System, Play-Dienste, Android Auto und die App selbst. Bei Messengern (MessagingStyle) wird
+  der Text der letzten Nachricht genommen. Wiederholungen mit gleichem Text werden nicht erneut gesendet.
+- Das Radio (HMI-Komponente aanotif, SD-Paket nach SD-73) zeigt jede neue Benachrichtigung einige
+  Sekunden auf der Audio-Seite der MFA und listet sie im Telefonmenü des Kombis unter „Nachrichten“.
+  Benachrichtigungen, die älter als 2 Minuten sind (z. B. vor dem Verbindungsaufbau), erscheinen nur
+  in der Liste, nicht als Popup.
+- Playlist: Die App liest per MediaSession die Warteschlange der spielenden Musik-App (bis 20 Titel um
+  den aktuellen herum) und schreibt sie nach `ram/aaapp/queue.txt`. Im Telefonmenü des Kombis zeigt
+  „Playlist“ die Titel, der laufende hat „> “ davor. OK am Lenkrad schreibt die Wahl nach
+  `ram/aaapp/play.txt`, die App springt mit `skipToQueueItem` zum Titel und löscht die Datei.
+- Beide Teile einzeln abschaltbar (Schalter in derselben Karte), Standard an.
+
 ## 1.0.47 (2026-12-09)
 
 **Radio-Backup (fs0) aus der App starten und aufs Handy laden (ungetestet)**

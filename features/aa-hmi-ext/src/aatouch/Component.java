@@ -37,6 +37,11 @@ import org.dsi.ifc.keypanel.DSIKeyPanel;
  * Runtime only (DSIKeyPanel.setGenericSetting -> SysServices -> HiSIP -> ABT), no file, no flash.
  * DSI service calls run on the ASL thread (ThreadSwitchingTarget), like the OEM does.
  *
+ * Wunsch 6 (beep=1, 09.12.2026): every touch-down (action 0) that goes to Android Auto plays the OEM
+ * key click (ASLSoundServices.createBeep(beep_tone) -> event 4000038 -> sound wave player, the path of
+ * the VW sensor keys and the PTT beep). Phones send no InputFeedback (0x8004) for touch screens
+ * (trace 09.12.: no message phone->radio on the input channel), so the radio decides itself.
+ *
  * Log: <card>/mods/log/aatouch.log (2 MB cap). Off: mods/config/schalter/HMI_OFF_aatouch.Component.
  */
 public final class Component implements Runnable {
@@ -503,6 +508,24 @@ public final class Component implements Runnable {
         }
     }
 
+    private static long lastBeep;
+    private static de.vw.mib.asl.internal.sound.api.impl.ASLSoundServices sound;
+    static int beeps, beepFails;
+
+    /** Wunsch 6: OEM click for a touch-down towards Android Auto (ASL thread, only queues an event). */
+    static void beep(long now) {
+        Config c = cfg;
+        if (!c.beep || now - lastBeep < c.beepMs && now >= lastBeep) return;
+        lastBeep = now;
+        try {
+            if (sound == null) sound = new de.vw.mib.asl.internal.sound.api.impl.ASLSoundServices();
+            sound.createBeep(c.beepTone);
+            beeps++;
+        } catch (Throwable e) {
+            if (beepFails++ < 5) Log.w("aatouch beep", e);
+        }
+    }
+
     /** Passive on DSIAndroidAuto2 service calls: postTouchEvent(int, TouchEvent[], int, int). */
     static final class PostTap implements DSIProxyInterceptor {
         public boolean before(String type, int instance, int method, Object[] args) {
@@ -511,7 +534,10 @@ public final class Component implements Runnable {
                     TouchEvent[] ev = (TouchEvent[]) args[1];
                     int x = -1, y = -1;
                     if (ev.length > 0 && ev[0] != null) { x = ev[0].x; y = ev[0].y; }
-                    push(E_P, System.currentTimeMillis(), ((Integer) args[2]).intValue(), ((Integer) args[3]).intValue(), ev.length, x, y);
+                    long now = System.currentTimeMillis();
+                    int action = ((Integer) args[2]).intValue();
+                    push(E_P, now, action, ((Integer) args[3]).intValue(), ev.length, x, y);
+                    if (action == 0) beep(now);
                 }
             } catch (Throwable e) {
             }
@@ -582,6 +608,7 @@ public final class Component implements Runnable {
             s.append(" drag_hz_max="); s.append(dragMax);
             s.append(" jit_avg="); s.append(jn > 0 ? jsum / jn : -1);
             s.append(" jit_max="); s.append(jn > 0 ? jmax : -1);
+            s.append(" beeps="); s.append(beeps);
             return s.toString();
         }
     }
