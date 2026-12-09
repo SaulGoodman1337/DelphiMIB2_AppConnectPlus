@@ -5,6 +5,29 @@ Quelle für die Release-Texte: `app-apk.yml` setzt beim Bau auf main alle Abschn
 Changelog an (Update-Dialog und Pakete > App-Update > „Changelog aller Versionen“).
 Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf Deutsch.
 
+## 1.0.51 (2026-12-10)
+
+**Neue Navigation: fünf Bereiche statt sechs (ungetestet)**
+- Unten jetzt Start · Auto · Cockpit · Pakete · Tools. „Sound“ und „Fahrzeug“ sind im neuen Bereich **Auto**
+  zusammengefasst, oben schaltest du zwischen den Seiten um (der Radio-Tab kommt dort als dritte Seite dazu).
+  Nur die sichtbare Seite fragt das Radio ab.
+- Benachrichtigungen, die früher den Tab Fahrzeug geöffnet hätten, öffnen Auto > Fahrzeug.
+
+**Tools neu sortiert und aufgeräumt (ungetestet)**
+- Kopfkarte wie bei Sound/Fahrzeug mit Verbindungsstand und „Neu prüfen“.
+- Statt 17 Karten untereinander eine Übersicht in vier Gruppen: *Radio & SD-Karte* (SD-Einstellungen,
+  Radio-Backup), *Verbindung* (Verbindung zum Radio, Dongle), *Funktionen im Auto* (Nachrichten & Playlist,
+  Tempolimit-Schild, VZE-Modul, OBD-Adapter), *App & Diagnose* (Logs & Protokoll, Darstellung, AA-Flags).
+  Jede Zeile zeigt den aktuellen Zustand; Tippen öffnet das Werkzeug als eigene Seite mit Zurück.
+- Radio-Werkzeuge ohne Verbindung sind blass markiert („Radio nicht verbunden“).
+- Schneller und sparsamer: Es wird nur die geöffnete Seite aufgebaut. Vorher las der Tab beim Öffnen sofort
+  den Backup-Zustand vom Radio und prüfte alle 2 s den Benachrichtigungsstatus, auch wenn alles zugeklappt war.
+- Lange Erklärtexte stehen hinter „Wie funktioniert das?“.
+- Entfernt: das doppelte „App-Update“ (steht vollständig unter Pakete).
+- Verschoben: GitHub-Token nach Pakete > „GitHub-Zugang“; Schalter „Navi-Vorschlagskarte“ von den
+  Root-Flags ins Cockpit unter die Kompaktansicht (er zeigt genau diese Werte und braucht kein Root).
+- Log-Export und App-Protokoll sind jetzt eine Seite „Logs & Protokoll“.
+
 ## 1.0.50 (2026-12-09)
 
 **Rückmeldung nach jedem Schreiben (Fahrzeug und Sound, Handy und AA, ungetestet)**

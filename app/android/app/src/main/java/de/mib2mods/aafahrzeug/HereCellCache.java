@@ -24,7 +24,7 @@ import java.util.Map;
  */
 final class HereCellCache {
     static final double CLAT = 0.0005, CLON = 0.0008;
-    /** Storage duration (Werkzeuge > VZE, default 30 days; unlimited possible). */
+    /** Storage duration (Tools > Tempolimit-Schild, default 30 days; unlimited possible). */
     static volatile long MAX_AGE = 30L * 24 * 3600_000;
     static final int NONE = -1;
     static final int MAX_ENTRIES = 200_000;   // about 8 MB file

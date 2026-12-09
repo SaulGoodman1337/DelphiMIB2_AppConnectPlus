@@ -278,7 +278,7 @@ public final class HereLimit {
     }
 
     /**
-     * "HERE testen" (Werkzeuge > VZE): one request of each kind at the last known position, without
+     * "HERE testen" (Tools > Tempolimit-Schild): one request of each kind at the last known position, without
      * driving and without the speed-limit service: reverse geocoding, one FC5 tile, account usage.
      * Results go to status / tileStatus / HereUsage.status, errors without secrets.
      */

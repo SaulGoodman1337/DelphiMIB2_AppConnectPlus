@@ -29,7 +29,7 @@ import java.util.Set;
  */
 final class OsmTiles {
     static final double TLAT = 0.02, TLON = 0.03;
-    /** Cache duration (Werkzeuge > VZE, default 30 days; "unbegrenzt" = never refreshed). Older tiles are refreshed, but still used until then. */
+    /** Cache duration (Tools > Tempolimit-Schild, default 30 days; "unbegrenzt" = never refreshed). Older tiles are refreshed, but still used until then. */
     static volatile long MAX_AGE = 30L * 24 * 3600_000;
     /** Bumped by "Cache leeren": every instance drops its memory copy on the next call. */
     static volatile int GEN;
