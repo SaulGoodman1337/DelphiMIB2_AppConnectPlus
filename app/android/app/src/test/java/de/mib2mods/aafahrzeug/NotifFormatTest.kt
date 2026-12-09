@@ -26,6 +26,12 @@ class NotifFormatTest {
         assertFalse(NotifFormat.wanted("com.x", null, false, false, false, "", ""))
     }
 
+    @Test fun allowed() {
+        assertTrue(NotifFormat.allowed("com.whatsapp", false, setOf("com.whatsapp")))
+        assertFalse(NotifFormat.allowed("com.gmail", false, setOf("com.whatsapp")))
+        assertTrue(NotifFormat.allowed("com.gmail", true, emptySet()))
+    }
+
     @Test fun listAndFile() {
         var l = NotifFormat.add(emptyList(), Note("k1", "WhatsApp", "Anna", "Hallo", 1000))!!
         assertNull(NotifFormat.add(l, Note("k1", "WhatsApp", "Anna", "Hallo", 2000)))

@@ -40,6 +40,9 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
   „Playlist“ die Titel, der laufende hat „> “ davor. OK am Lenkrad schreibt die Wahl nach
   `ram/aaapp/play.txt`, die App springt mit `skipToQueueItem` zum Titel und löscht die Datei.
 - Beide Teile einzeln abschaltbar (Schalter in derselben Karte), Standard an.
+- App-Auswahl (Daniel 09.12., F7): Standard sind nur ausgewählte Apps (Vorauswahl WhatsApp, Signal, Telegram,
+  Google Messages, Telefon, Messenger, Instagram, Threema). „Apps auswählen“ zeigt alle startbaren Apps mit
+  Haken; der Schalter „Alle Apps“ lässt jede App durch (die Systemfilter gelten weiter).
 
 ## 1.0.47 (2026-12-09)
 
