@@ -3,6 +3,10 @@ package de.mib2mods.aafahrzeug.car
 import androidx.car.app.CarContext
 import androidx.car.app.CarToast
 import androidx.car.app.model.Action
+import androidx.car.app.model.ActionStrip
+import androidx.car.app.model.CarIcon
+import androidx.car.app.model.GridItem
+import androidx.car.app.model.GridTemplate
 import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Pane
@@ -12,99 +16,21 @@ import androidx.car.app.model.Template
 import androidx.car.app.model.Toggle
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
-import de.mib2mods.aafahrzeug.core.AppLog
+import de.mib2mods.aafahrzeug.R
 import de.mib2mods.aafahrzeug.data.DataHub
+import de.mib2mods.aafahrzeug.data.SoundCtl
 import de.mib2mods.aafahrzeug.data.SoundModel
 import de.mib2mods.aafahrzeug.data.SoundModel.Slider
 import de.mib2mods.aafahrzeug.link.LinkManager
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicInteger
 
-/**
- * Sound-Menue des Radios in Android Auto (Seiten wie VW: Lautstaerke, Klangcharakter,
- * Klangfokus, Touchscreen-Ton, keine Navi-Ansagen bei Telefonaten). Befehle laufen
- * nacheinander ueber aaapp -> aasound; pro Schluessel wird nur der neueste Wert gesendet,
- * die Anzeige zeigt ihn sofort (bis zu 5 s, dann gilt wieder der Radiowert).
+/*
+ * Sound-Menue des Radios in Android Auto, v2 (09.12.): Seiten wie im VW-Menue, aber mit gezeichneten
+ * Bildern (SoundArt): Klangkurve, Hoerposition im Innenraum, Wert als Bogen. Klangcharakter und
+ * Klangfokus als Kachelraster (GridTemplate), Regler als Seite mit grossem Bogen und −/+.
+ * Befehle laufen ueber SoundCtl (gemeinsam mit dem Handy-Tab "Sound").
  */
-object SoundCtl {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val lock = Mutex()
-    private val latest = ConcurrentHashMap<String, String>()
-    private val shown = ConcurrentHashMap<String, Pair<Int, Long>>()
-    private val open = AtomicInteger(0)
-    private var keep: Job? = null
-    private var worker: Job? = null
-    private val queue = Channel<Triple<String, String, CarContext>>(Channel.UNLIMITED)
-    @Volatile var lastResult: String = ""
 
-    fun value(key: String): Int? {
-        shown[key]?.let { (v, t) -> if (System.currentTimeMillis() - t < 5000) return v else shown.remove(key) }
-        return DataHub.get("snd.$key")?.text?.trim()?.toIntOrNull()
-    }
-
-    fun range(s: Slider) = SoundModel.range(s, DataHub.get("snd.${s.key}.r")?.text)
-    fun available() = DataHub.get("snd.ok") != null
-    fun canSet() = DataHub.get("snd.set")?.text != "0"
-
-    /** Sendet "snd <key> <werte>"; [show] = sofort angezeigter Wert fuer [showKey]. */
-    fun send(c: CarContext, key: String, vararg v: Int, showKey: String = key, show: Int? = null) {
-        if (!canSet()) {
-            CarToast.makeText(c, "Ändern im Radio gesperrt (GEM: AA Sound)", CarToast.LENGTH_LONG).show(); return
-        }
-        if (show != null) shown[showKey] = show to System.currentTimeMillis()
-        val cmd = SoundModel.cmd(key, *v)
-        // Reihenfolge bleibt erhalten (z. B. erst charmode 0, dann bass); pro Schluessel nur der neueste Wert.
-        if (latest.put(key, cmd) == null) queue.trySend(Triple(key, showKey, c))
-        if (worker == null) synchronized(this) {
-            if (worker == null) worker = scope.launch {
-                for ((k, sk, ctx) in queue) {
-                    val todo = latest.remove(k) ?: continue
-                    val r = lock.withLock { LinkManager.command(todo) }
-                    lastResult = r
-                    if (!r.startsWith("OK")) {
-                        shown.remove(sk)
-                        AppLog.log("Sound: $todo -> $r")
-                        withContext(Dispatchers.Main) { CarToast.makeText(ctx, r, CarToast.LENGTH_LONG).show() }
-                    }
-                }
-            }
-        }
-    }
-
-    /** Sound-Seite sichtbar: sound.txt mitlesen und das Radio alle 10 s wach halten ("snd get"). */
-    fun opened() {
-        if (open.incrementAndGet() == 1) {
-            SoundModel.active = true
-            keep?.cancel()
-            keep = scope.launch {
-                while (true) {
-                    lock.withLock { lastResult = LinkManager.command("snd get") }
-                    delay(10_000)
-                }
-            }
-        }
-    }
-
-    fun closed() {
-        if (open.decrementAndGet() <= 0) {
-            open.set(0)
-            SoundModel.active = false
-            keep?.cancel()
-        }
-    }
-}
-
-/** Basis der Sound-Seiten: Werte mitlesen, solange sichtbar. */
+/** Basis der Sound-Seiten: Werte mitlesen, solange sichtbar; Fehler als CarToast. */
 abstract class SoundBase(c: CarContext) : LiveScreen(c, 1000) {
     init {
         lifecycle.addObserver(object : DefaultLifecycleObserver {
@@ -114,7 +40,15 @@ abstract class SoundBase(c: CarContext) : LiveScreen(c, 1000) {
     }
 
     override fun key(): String = DataHub.values.value.entries.filter { it.key.startsWith("snd.") }
-        .joinToString { it.key + it.value.text } + SoundCtl.lastResult + LinkManager.state.value.tunnel
+        .joinToString { it.key + it.value.text } + SoundCtl.lastResult + SoundCtl.rev.value + LinkManager.state.value.tunnel
+
+    val err: (String) -> Unit = { r -> CarToast.makeText(carContext, r, CarToast.LENGTH_LONG).show() }
+
+    /** Ergebnis eines SoundCtl-Aufrufs: false = im Radio gesperrt -> Hinweis. */
+    fun done(ok: Boolean) {
+        if (!ok) CarToast.makeText(carContext, "Ändern im Radio gesperrt (GEM: AA Sound)", CarToast.LENGTH_LONG).show()
+        invalidate()
+    }
 
     /** Hinweiszeile, wenn (noch) keine Werte vom Radio da sind; null = alles gut. */
     fun hint(): Row? = when {
@@ -133,8 +67,36 @@ abstract class SoundBase(c: CarContext) : LiveScreen(c, 1000) {
         return ListTemplate.Builder().setTitle(title).setHeaderAction(Action.BACK).setSingleList(l.build()).build()
     }
 
-    fun nav(title: String, text: String, open: () -> androidx.car.app.Screen): Row =
-        Row.Builder().setTitle(title).addText(text).setBrowsable(true).setOnClickListener { screenManager.push(open()) }.build()
+    /** Kachelraster; ohne Werte vom Radio stattdessen die Hinweisliste. */
+    fun grid(title: String, items: List<GridItem>): Template {
+        hint()?.let { return list(title, emptyList()) }
+        val l = ItemList.Builder()
+        items.forEach { l.addItem(it) }
+        return GridTemplate.Builder().setTitle(title).setHeaderAction(Action.BACK).setSingleList(l.build()).build()
+    }
+
+    fun nav(title: String, text: String, image: CarIcon? = null, large: Boolean = false, open: () -> androidx.car.app.Screen): Row =
+        Row.Builder().setTitle(title).addText(text).setBrowsable(true).apply {
+            image?.let { setImage(it, if (large) Row.IMAGE_TYPE_LARGE else Row.IMAGE_TYPE_SMALL) }
+        }.setOnClickListener { screenManager.push(open()) }.build()
+
+    /** Zeile eines Reglers: "▰▰▰▰▱▱▱▱▱▱  +2", Tipp oeffnet die −/+-Seite. */
+    fun sliderRow(s: Slider): Row {
+        val r = SoundCtl.range(s)
+        val v = SoundCtl.value(s.key)
+        val t = if (r.first < 0) SoundModel.signed(v) else (v?.toString() ?: "--")
+        return nav(s.label, "${SoundArt.bar(v, r)}   $t") { SoundAdjustScreen(carContext, s) }
+    }
+
+    /** Aktuelle Klangkurve: Preset-Kurve oder die eigenen Werte (Individuell). */
+    fun curve(): IntArray = if (SoundCtl.value("charmode") == 0)
+        SoundModel.TONES.map { SoundCtl.value(it.key) ?: 0 }.toIntArray()
+    else SoundModel.characterCurve(SoundCtl.value("char") ?: 0)
+
+    /** Aktuelle Hoerposition: Preset-Punkt oder Balance/Fader (Individuell). */
+    fun point(): Pair<Int, Int> = if (SoundCtl.value("focusmode") == 0)
+        (SoundCtl.value("bal") ?: 0) to (SoundCtl.value("fad") ?: 0)
+    else SoundModel.focusPoint(SoundCtl.value("focus") ?: 2)
 }
 
 class SoundScreen(c: CarContext) : SoundBase(c) {
@@ -143,19 +105,21 @@ class SoundScreen(c: CarContext) : SoundBase(c) {
         val fm = SoundCtl.value("focusmode")
         val fo = SoundCtl.value("focus")
         val rows = ArrayList<Row>()
-        rows += nav("Lautstärke", "Ansagen, Einschaltlautstärke, GALA, AUX") { SoundVolumeScreen(carContext) }
-        rows += nav("Dynaudio Klangcharakter",
-            (if (SoundCtl.value("charmode") == 0) "Individuell" else ch?.let { SoundModel.CHARACTERS.getOrNull(it) } ?: "--") +
-                "  ·  Sub ${SoundModel.signed(SoundCtl.value("sub"))} Bass ${SoundModel.signed(SoundCtl.value("bass"))}") { SoundCharacterScreen(carContext) }
-        rows += nav("Dynaudio Klangfokus", if (fm == 0) "Individuell" else fo?.let { SoundModel.FOCUS.getOrNull(it) } ?: "--") { SoundFocusScreen(carContext) }
+        val chName = if (SoundCtl.value("charmode") == 0) "Individuell" else ch?.let { SoundModel.CHARACTERS.getOrNull(it) } ?: "--"
+        rows += nav("Klangcharakter", "$chName  ·  Dynaudio", SoundArt.eq(curve(), size = 160), large = true) { SoundCharacterScreen(carContext) }
+        val (b, f) = point()
+        rows += nav("Klangfokus", (if (fm == 0) "Individuell" else fo?.let { SoundModel.FOCUS.getOrNull(it) } ?: "--") + "  ·  Dynaudio",
+            SoundArt.focus(b, f, size = 160), large = true) { SoundFocusScreen(carContext) }
+        rows += nav("Lautstärke", "Navi ${SoundCtl.value("nav") ?: "--"}  ·  Verkehr ${SoundCtl.value("ta") ?: "--"}  ·  GALA ${SoundCtl.value("gala") ?: "--"}",
+            icon(R.drawable.ic_sound)) { SoundVolumeScreen(carContext) }
         val touch = SoundCtl.value("touch")
-        rows += Row.Builder().setTitle("Touchscreen-Ton").setToggle(Toggle.Builder { on ->
-            SoundCtl.send(carContext, "touch", if (on) 1 else 0, show = if (on) 1 else 0); invalidate()
+        rows += Row.Builder().setTitle("Touchscreen-Ton").setImage(icon(R.drawable.ic_snd_touch)).setToggle(Toggle.Builder { on ->
+            done(SoundCtl.send("touch", if (on) 1 else 0, show = if (on) 1 else 0, onError = err))
         }.setChecked(touch == 1).build()).build()
         val call = SoundCtl.value("navcall")
-        rows += Row.Builder().setTitle("Keine Navi-Ansagen bei Telefonaten").setToggle(Toggle.Builder { on ->
+        rows += Row.Builder().setTitle("Keine Navi-Ansagen bei Telefonaten").setImage(icon(R.drawable.ic_snd_call)).setToggle(Toggle.Builder { on ->
             // Radio schaltet um; Anzeige: 0 = keine Ansagen waehrend Telefonat
-            SoundCtl.send(carContext, "navcall", showKey = "navcall", show = if (on) 0 else 1); invalidate()
+            done(SoundCtl.send("navcall", show = if (on) 0 else 1, onError = err))
         }.setChecked(call == 0).build()).build()
         return list("Sound", rows)
     }
@@ -164,10 +128,7 @@ class SoundScreen(c: CarContext) : SoundBase(c) {
 class SoundVolumeScreen(c: CarContext) : SoundBase(c) {
     override fun onGetTemplate(): Template {
         val rows = ArrayList<Row>()
-        for (s in SoundModel.VOLUMES) {
-            val r = SoundCtl.range(s)
-            rows += nav(s.label, "${SoundCtl.value(s.key) ?: "--"}  (${r.first} … ${r.last})") { SoundAdjustScreen(carContext, s) }
-        }
+        for (s in SoundModel.VOLUMES) rows += sliderRow(s)
         val aux = SoundCtl.value("aux")
         rows += nav("AUX-Lautstärke", aux?.let { SoundModel.AUX.getOrNull(it) } ?: "--") { SoundChoiceScreen(carContext, "AUX-Lautstärke", "aux", SoundModel.AUX) }
         return list("Lautstärke", rows)
@@ -178,31 +139,32 @@ class SoundCharacterScreen(c: CarContext) : SoundBase(c) {
     override fun onGetTemplate(): Template {
         val mode = SoundCtl.value("charmode")
         val cur = SoundCtl.value("char")
-        val rows = ArrayList<Row>()
+        val items = ArrayList<GridItem>()
         SoundModel.CHARACTERS.forEachIndexed { i, name ->
             val on = mode != 0 && cur == i
-            rows += Row.Builder().setTitle(if (on) "● $name" else name).addText(if (on) "aktiv" else "wählen").setOnClickListener {
-                SoundCtl.send(carContext, "char", i, show = i)
-                if (mode != 1) SoundCtl.send(carContext, "charmode", 1, show = 1)
-                invalidate()
-            }.build()
+            items += GridItem.Builder().setTitle(if (on) "✓ $name" else name).setText(SoundModel.CHARACTER_TEXT[i])
+                .setImage(SoundArt.eq(SoundModel.characterCurve(i), active = on), GridItem.IMAGE_TYPE_LARGE)
+                .setOnClickListener { done(SoundCtl.setCharacter(i, err)) }.build()
         }
-        rows += nav(if (mode == 0) "● Individuell" else "Individuell",
-            SoundModel.TONES.joinToString("  ") { "${it.label.take(4)} ${SoundModel.signed(SoundCtl.value(it.key))}" }) { SoundTonesScreen(carContext) }
-        return list("Klangcharakter", rows)
+        val tones = SoundModel.TONES.map { SoundCtl.value(it.key) ?: 0 }.toIntArray()
+        items += GridItem.Builder().setTitle(if (mode == 0) "✓ Individuell" else "Individuell").setText("Sub, Bass, Mitten, Höhen")
+            .setImage(SoundArt.eq(tones, active = mode == 0), GridItem.IMAGE_TYPE_LARGE)
+            .setOnClickListener {
+                if (mode != 0) SoundCtl.send("charmode", 0, show = 0, onError = err)
+                screenManager.push(SoundTonesScreen(carContext))
+            }.build()
+        return grid("Klangcharakter", items)
     }
 }
 
 class SoundTonesScreen(c: CarContext) : SoundBase(c) {
     override fun onGetTemplate(): Template {
         val rows = ArrayList<Row>()
-        for (s in SoundModel.TONES) {
-            val r = SoundCtl.range(s)
-            rows += nav(s.label, "${SoundModel.signed(SoundCtl.value(s.key))}  (${r.first} … ${r.last})") { SoundAdjustScreen(carContext, s) }
-        }
+        for (s in SoundModel.TONES) rows += sliderRow(s)
         rows += Row.Builder().setTitle("Alle auf 0").addText("Subwoofer, Bass, Mitten, Höhen").setOnClickListener {
-            for (s in SoundModel.TONES) SoundCtl.send(carContext, s.key, 0, show = 0)
-            invalidate()
+            var ok = true
+            for (s in SoundModel.TONES) ok = SoundCtl.setTone(s.key, 0, err) && ok
+            done(ok)
         }.build()
         return list("Individuell", rows)
     }
@@ -212,68 +174,68 @@ class SoundFocusScreen(c: CarContext) : SoundBase(c) {
     override fun onGetTemplate(): Template {
         val mode = SoundCtl.value("focusmode")
         val cur = SoundCtl.value("focus")
-        val rows = ArrayList<Row>()
+        val items = ArrayList<GridItem>()
         SoundModel.FOCUS.forEachIndexed { i, name ->
             val on = mode != 0 && cur == i
-            rows += Row.Builder().setTitle(if (on) "● $name" else name).addText(if (on) "aktiv" else "wählen").setOnClickListener {
-                if (mode != 1) SoundCtl.send(carContext, "focusmode", 1, show = 1)
-                SoundCtl.send(carContext, "focus", i, show = i)
-                invalidate()
-            }.build()
+            val (b, f) = SoundModel.focusPoint(i)
+            items += GridItem.Builder().setTitle(if (on) "✓ $name" else name)
+                .setImage(SoundArt.focus(b, f, active = on), GridItem.IMAGE_TYPE_LARGE)
+                .setOnClickListener { done(SoundCtl.setFocus(i, err)) }.build()
         }
-        rows += nav(if (mode == 0) "● Individuell" else "Individuell",
-            "Balance ${SoundModel.signed(SoundCtl.value("bal"))}  Fader ${SoundModel.signed(SoundCtl.value("fad"))}") { SoundBalFadScreen(carContext) }
-        return list("Klangfokus", rows)
+        val bal = SoundCtl.value("bal") ?: 0
+        val fad = SoundCtl.value("fad") ?: 0
+        items += GridItem.Builder().setTitle(if (mode == 0) "✓ Individuell" else "Individuell")
+            .setText("Bal ${SoundModel.signed(bal)}  Fad ${SoundModel.signed(fad)}")
+            .setImage(SoundArt.focus(bal, fad, active = mode == 0), GridItem.IMAGE_TYPE_LARGE)
+            .setOnClickListener { screenManager.push(SoundBalFadScreen(carContext)) }.build()
+        return grid("Klangfokus", items)
     }
 }
 
 class SoundBalFadScreen(c: CarContext) : SoundBase(c) {
     override fun onGetTemplate(): Template {
         val rows = ArrayList<Row>()
-        for (s in listOf(SoundModel.BALANCE, SoundModel.FADER)) {
-            val r = SoundCtl.range(s)
-            rows += nav(s.label, "${SoundModel.signed(SoundCtl.value(s.key))}  (${r.first} … ${r.last})") { SoundAdjustScreen(carContext, s) }
-        }
+        val bal = SoundCtl.value("bal") ?: 0
+        val fad = SoundCtl.value("fad") ?: 0
+        rows += Row.Builder().setTitle("Hörposition").addText("Balance ${SoundModel.signed(bal)}  ·  Fader ${SoundModel.signed(fad)}")
+            .setImage(SoundArt.focus(bal, fad, size = 160), Row.IMAGE_TYPE_LARGE).build()
+        rows += sliderRow(SoundModel.BALANCE)
+        rows += sliderRow(SoundModel.FADER)
         rows += Row.Builder().setTitle("Mitte").addText("Balance 0, Fader 0").setOnClickListener {
-            if (SoundCtl.value("focusmode") != 0) SoundCtl.send(carContext, "focusmode", 0, show = 0)
-            SoundCtl.send(carContext, "balfad", 0, 0, showKey = "bal", show = 0)
-            invalidate()
+            done(SoundCtl.setBalFad(0, 0, err))
         }.build()
         return list("Klangfokus individuell", rows)
     }
 }
 
-/** Ein Regler: aktueller Wert, "−" und "+" (je ein Schritt, wie die Tasten im VW-Menue). */
+/**
+ * Ein Regler: grosser Bogen mit Wert (Pane-Bild, ab Car-API 4) und "−"/"+" (je ein Schritt, wie die
+ * Tasten im VW-Menue). Bei Werten mit Vorzeichen setzt "0" in der Kopfleiste auf die Mitte.
+ */
 class SoundAdjustScreen(c: CarContext, private val s: Slider) : SoundBase(c) {
     private fun change(delta: Int) {
-        val r = SoundCtl.range(s)
-        val n = SoundModel.step(SoundCtl.value(s.key), delta, r) ?: return
-        when (s.key) {
-            "sub", "bass", "mid", "treble" -> {
-                if (SoundCtl.value("charmode") == 1) SoundCtl.send(carContext, "charmode", 0, show = 0)
-                SoundCtl.send(carContext, s.key, n, show = n)
-            }
-            "bal", "fad" -> {
-                if (SoundCtl.value("focusmode") != 0) SoundCtl.send(carContext, "focusmode", 0, show = 0)
-                val bal = if (s.key == "bal") n else SoundCtl.value("bal") ?: 0
-                val fad = if (s.key == "fad") n else SoundCtl.value("fad") ?: 0
-                SoundCtl.send(carContext, "balfad", bal, fad, showKey = s.key, show = n)
-            }
-            else -> SoundCtl.send(carContext, s.key, n, show = n)
-        }
-        invalidate()
+        val n = SoundModel.step(SoundCtl.value(s.key), delta, SoundCtl.range(s)) ?: return
+        done(SoundCtl.set(s, n, err))
     }
 
     override fun onGetTemplate(): Template {
         val r = SoundCtl.range(s)
         val v = SoundCtl.value(s.key)
+        val text = if (r.first < 0) SoundModel.signed(v) else (v?.toString() ?: "--")
         val p = Pane.Builder()
         hint()?.let { p.addRow(it) }
-        p.addRow(Row.Builder().setTitle(if (s.min < 0) SoundModel.signed(v) else (v?.toString() ?: "--"))
-            .addText("Bereich ${r.first} … ${r.last}").build())
-        p.addAction(Action.Builder().setTitle("  −  ").setOnClickListener { change(-1) }.build())
-        p.addAction(Action.Builder().setTitle("  +  ").setOnClickListener { change(1) }.build())
-        return PaneTemplate.Builder(p.build()).setTitle(s.label).setHeaderAction(Action.BACK).build()
+        val api = try { carContext.carAppApiLevel } catch (e: Exception) { 1 }
+        if (api >= 4) p.setImage(SoundArt.dial(v, r, text))
+        p.addRow(Row.Builder().setTitle(if (api >= 4) s.label else "${s.label}: $text").addText("${SoundArt.bar(v, r, 14)}   Bereich ${r.first} … ${r.last}").build())
+        p.addAction(Action.Builder().setIcon(icon(R.drawable.ic_snd_minus)).setTitle("Leiser".takeIf { s in SoundModel.VOLUMES } ?: "−")
+            .setOnClickListener { change(-1) }.build())
+        p.addAction(Action.Builder().setIcon(icon(R.drawable.ic_snd_plus)).setTitle("Lauter".takeIf { s in SoundModel.VOLUMES } ?: "+")
+            .setOnClickListener { change(1) }.build())
+        val t = PaneTemplate.Builder(p.build()).setTitle(s.label).setHeaderAction(Action.BACK)
+        if (r.first < 0) t.setActionStrip(ActionStrip.Builder().addAction(Action.Builder().setTitle("0").setOnClickListener {
+            if (v != 0) done(SoundCtl.set(s, 0, err))
+        }.build()).build())
+        return t.build()
     }
 }
 
@@ -282,8 +244,8 @@ class SoundChoiceScreen(c: CarContext, private val title: String, private val ke
     override fun onGetTemplate(): Template {
         val cur = SoundCtl.value(key)
         val rows = names.mapIndexed { i, n ->
-            Row.Builder().setTitle(if (cur == i) "● $n" else n).setOnClickListener {
-                SoundCtl.send(carContext, key, i, show = i); invalidate()
+            Row.Builder().setTitle(if (cur == i) "✓ $n" else n).setOnClickListener {
+                done(SoundCtl.send(key, i, show = i, onError = err))
             }.build()
         }
         return list(title, rows)

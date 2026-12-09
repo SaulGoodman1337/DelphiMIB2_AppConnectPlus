@@ -103,6 +103,7 @@ object LinkManager {
         } else if (!on) {
             loop?.cancel(); loop = null
             infoRead = false
+            openSeen = false
             UpdateCheck.resetSd()
             if (::app.isInitialized) DongleLink.get(app).dropDirect("Android Auto getrennt")
             WlanAuto.stop("Android Auto getrennt")
@@ -199,10 +200,37 @@ object LinkManager {
                     probeOnce()
                 }
                 if (users.get() > 0 && _state.value.tunnel && tick % 2 == 0) pollValues()
+                if (_state.value.tunnel) checkOpen()
             }
             tick++
             delay(1000)
         }
+    }
+
+    /** false bis zum ersten Lesen von open.txt nach Tunnelaufbau (siehe [checkOpen]). */
+    @Volatile private var openSeen = false
+    private var openLast = ""
+    /** Empfaenger fuer "Seite oeffnen" (car/CarOpen, gesetzt in App.onCreate). */
+    @Volatile var onOpen: ((String) -> Unit)? = null
+
+    /**
+     * SOUND-Taste am Radio (aakeys v4.2): aakeys schreibt ram/aaapp/open.txt ("<ms> sound").
+     * Jede Sekunde lesen (kleine Datei, fehlt sie: FileNotFound, ein Paket hin und zurueck),
+     * danach loeschen, damit dieselbe Anfrage nicht zweimal wirkt (klappt das Loeschen nicht,
+     * schuetzt der Vergleich mit dem letzten Inhalt). Eine Anfrage, die beim Tunnelaufbau schon
+     * dalag, stammt evtl. aus einer frueheren AA-Verbindung und wird nur geloescht, nicht ausgefuehrt.
+     */
+    private fun checkOpen() {
+        val f = DongleLink.get(app).files()
+        val txt = try { f.readText(RadioPaths.OPEN) } catch (_: FileNotFoundException) { openSeen = true; return } catch (e: Exception) { return }
+        val removed = try { f.remove(RadioPaths.OPEN) } catch (e: Exception) { false }
+        val first = !openSeen
+        openSeen = true
+        if (first || (!removed && txt == openLast)) { openLast = txt; return }
+        openLast = txt
+        val page = de.mib2mods.aafahrzeug.data.SoundModel.parseOpen(txt) ?: return
+        AppLog.log("Radio: Taste fordert App-Seite '$page' an")
+        onOpen?.invoke(page)
     }
 
     private fun pollValues() {

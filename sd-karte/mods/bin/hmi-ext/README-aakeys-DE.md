@@ -1,6 +1,6 @@
 # aakeys – Tasten am Radio und Lenkrad umbelegen
 
-Teil der HMI-Erweiterung (Bundle 77 „AAHmiExt“). Stand 30.11.2026, v2 nach Daniels erstem Test: Aktionen kombinierbar, Fokus wird geholt, CarPlay berücksichtigt.
+Teil der HMI-Erweiterung (Bundle 77 „AAHmiExt“). Stand 30.11.2026, v2 nach Daniels erstem Test (Ergänzungen bis v4.2 vom 09.12.2026 weiter unten): Aktionen kombinierbar, Fokus wird geholt, CarPlay berücksichtigt.
 
 ## Was es macht
 - **Logger** (`log=1`): jede Taste, die das Radio bekommt, landet mit Tastatur, Tasten-ID und Zustand in `mods/log/aakeys.log`, z. B. `KEY kbd=4 key=50 st=1 … aa=1`. Zustand 1 = gedrückt, 0 = losgelassen, 3–5 = lang.
@@ -50,6 +50,23 @@ Wichtig: Laut Daniel lief die HMI-Installation auf der frischen Karte nicht. Das
 - MEDIA (13:1) soll auf den AA-Startbildschirm: Regel jetzt `x:1 = screen+aa:3`. AA kommt nach vorne, dann folgt KEYCODE_HOME (3, steht in der Liste der Tastencodes, die AA annimmt). Mit CarPlay gilt weiter nur `screen`: aa:-Teile werden übersprungen, die Regel greift aber trotzdem. Vorher fiel eine Regel mit aa: unter CarPlay komplett an VW.
 - RADIO soll direkt die AA-Radio-App öffnen: Der Radio-Thread hat im Binary AndroidAuto (keycodes_supported ab 0x12b4e0) gefunden, dass VW auch 65537 MEDIA, 65538 NAV, 65539 RADIO und 65540 TEL ans Handy meldet. Meine frühere Angabe "nicht freigegeben" (Tabelle 0x12b454) war falsch. Regel jetzt `x:15 = radio+aa:65539`: Erst schaltet radio den Tuner im Hintergrund, dann geht KEYCODE_RADIO ans Handy. Was das Handy mit 65539 macht, zeigt erst der Test (erwartet: AA-Radio-Ansicht). Fallback wäre `aa:65537` (Medienansicht). Doku: docs/analysis/radio-taste-aa-radio-app.md (Branch l7zeg2).
 - Stop/Play springt ins VW-Radiomenü: Das behebt aaradio v3.4 (ViewGuard), das im Jar dc80815f steckt, aber noch nicht installiert war.
+
+## SOUND-Taste öffnet die Sound-Seite der App (v4.2, 09.12.2026)
+Wunsch Daniel: „Button remapping für den Sound-Button auf dem Radio: bei AA-Verbindung öffnet der die Sound-Option.“
+
+**Taste.** SOUND am Radio = Tastatur 13, Taste 86 (`org.dsi.ifc.keypanel.Constants.KEY_TONE = 86`, im aakeys.log als `KEY kbd=13 key=86`). Regel `x:86 = sound` in `mods/config/aakeys.cfg`, nur wenn Android Auto verbunden ist. Mit CarPlay bleibt die Taste bei VW (die Aktion `sound` zählt wie `voice`/`radio` als AA-only, die Regel fällt dann an VW). Langer Druck (`long=1`) = VW-Soundmenü.
+
+**Ablauf.**
+1. `performVideoFocusRequestNotification(1)` holt AA nach vorne (wie Aktion `screen`).
+2. aakeys schreibt `/ramdisk/sdmods/aaapp/open.txt` mit `<ms> sound` (über `.part` + rename, wie `aa_radio.req`).
+3. Die App AppConnect+ (ab 1.0.45) liest `ram/aaapp/open.txt` jede Sekunde, solange die Verbindung zum Radio steht, und löscht die Datei danach (`OP_REMOVE`). Sie ruft `CarContext.startCarApp(Intent)` mit der Komponente ihres eigenen `FahrzeugService` auf. Laut androidx-Quelle (`CarContext.startCarApp`) ist ein Intent erlaubt, dessen Komponente der eigene CarAppService ist; andere Komponenten werfen `SecurityException`. Das Intent landet in `Session.onNewIntent`, die App springt auf die Startseite und legt die Seite Sound darüber.
+4. Hat die App in dieser AA-Verbindung keine Sitzung (nie geöffnet), gibt es kein `CarContext`. Dann zeigt die App eine Benachrichtigung mit `CarAppExtender` (Heads-up in AA, „Sound öffnen“); ein Tipp startet die App über `CarPendingIntent.getCarApp` direkt auf der Seite (`Session.onCreateScreen`).
+
+**Warum so.** Android Auto nimmt vom Radio nur feste Tastencodes an (Liste `keycodes_supported` im AndroidAuto-Binary: Medien, Navi, Radio, Telefon, Home, Weiter/Zurück usw.). Es gibt keinen Code, der eine bestimmte Fremd-App öffnet. Der Weg über die App ist der einzige ohne Eingriff ins AA-Protokoll.
+
+**Grenzen.** Ohne Verbindung zur App (kein Tunnel, kein WLAN direkt) passiert nach dem Holen von AA nichts weiter. Eine Anfrage, die beim Verbindungsaufbau schon dalag (z. B. aus einer früheren AA-Verbindung), löscht die App nur und führt sie nicht aus. Verzögerung: bis 1 s Abfrage plus Tunnel-Umlaufzeit.
+
+**Host-Test.** `test/aakeys/run.sh`: Regel `x:86 = sound` wird als `A_SOUND` gelesen (41/41).
 
 ## Offen
 - Echte Tasten-IDs des Golf-7-Lenkrads (Telefon 53 oder 55?) – Logger.

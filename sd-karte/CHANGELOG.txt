@@ -18,7 +18,12 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
     welche Grundlatenz hat das Framework. Aendert nichts am AA-Pfad.
   - Sonst wie SD-69/SD-68: RC61-AA7F Standard (vkeep), RC60-AA7E Rueckfall, mcpfast + MCP-Logger,
     aatouch, aasound (Sound-Kachel in AA), aawlan (WLAN_AUTO), aaradio v3.7, alle Logger an.
-  - Passende App: AppConnect+ 1.0.45 (dev).
+  - Neu: SOUND-Taste (13:86, KEY_TONE) oeffnet bei verbundenem AA die Seite Sound von AppConnect+:
+    aakeys v4.2, Aktion "sound", Regel "x:86 = sound" in mods/config/aakeys.cfg. aakeys holt AA nach vorne
+    und schreibt /ramdisk/sdmods/aaapp/open.txt ("<ms> sound"); die App (ab 1.0.45) liest die Datei ueber
+    den Link und oeffnet ihre Seite. Langer Druck = VW-Soundmenue (long=1), mit CarPlay bleibt die Taste
+    bei VW. Abschalten: Regel auskommentieren oder GEM "AA Tasten" -> Umbelegung aus.
+  - Passende App: AppConnect+ 1.0.45 (dev; Sound-Tab in der Handy-App, neue AA-Sound-Seiten).
   - AP-Schutz: nur mods/bin/gst, /ramdisk/sdmods/gst und mods/log beschrieben, kein geschuetzter Pfad.
 2026-12-09 07:55  SD-69 (Kanal dev): erstes Paket im neuen Update-Kanal Dev, Inhalt wie SD-68
   - Karteninhalt unveraendert gegenueber SD-68: RC61-AA7F Standard (vkeep, AA-Video im VW-Menue

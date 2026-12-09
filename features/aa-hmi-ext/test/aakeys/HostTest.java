@@ -99,6 +99,9 @@ public final class HostTest {
         Object[] vw = k(4, 46, 1);
         check(Component.KEYS.before("t", 0, 7, vw) && ((Integer) vw[1]).intValue() == 4, "long=1: vw rule still plain remap");
         Component.KEYS.before("t", 0, 7, k(4, 46, 0));
+        // sound (v4.2): SOUND key 13:86 -> AA front + open.txt request for the app; CarPlay keeps VW
+        Config sr = Config.parse("remap=1\nkey_method=7\nx:86 = sound\n");
+        check(sr.n == 1 && sr.act[0][0] == Config.A_SOUND && sr.find(13, 86) == 0, "sound action parsed, SOUND 13:86");
         // bad args never throw
         check(Component.KEYS.before("t", 0, 7, new Object[] { "a", null, null, null, null }), "garbage passes");
         System.out.println("aakeys host test: " + (checks - fails) + "/" + checks + " ok");

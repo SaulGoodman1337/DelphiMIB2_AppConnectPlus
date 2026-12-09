@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,16 +36,18 @@ import de.mib2mods.aafahrzeug.core.Prefs
 import de.mib2mods.aafahrzeug.update.UpdateCheck
 
 /**
- * Handy-App: vier Bereiche unten (Start, Pakete, Dashboard, Werkzeuge).
+ * Handy-App: fuenf Bereiche unten (Start, Sound, Pakete, Dashboard, Werkzeuge).
  * Fragt beim ersten Start die noetigen Berechtigungen ab: Benachrichtigungen
  * (Flash-Fortschritt), Standort (Tempolimit, GPS-Tempo), Bluetooth (OBD).
  */
 class MainActivity : ComponentActivity() {
-    private val tabs = listOf<Pair<String, ImageVector>>(
-        "Start" to Icons.Rounded.DirectionsCar,
-        "Pakete" to Icons.Rounded.SystemUpdate,
-        "Dashboard" to Icons.Rounded.Dashboard,
-        "Werkzeuge" to Icons.Rounded.Build,
+    /** Tab-Nummern bleiben fest (Benachrichtigungen oeffnen "tab"=1 = Pakete); Sound ist Nr. 4, steht aber an 2. Stelle. */
+    private val tabs = listOf<Triple<Int, String, ImageVector>>(
+        Triple(0, "Start", Icons.Rounded.DirectionsCar),
+        Triple(4, "Sound", Icons.Rounded.GraphicEq),
+        Triple(1, "Pakete", Icons.Rounded.SystemUpdate),
+        Triple(2, "Dashboard", Icons.Rounded.Dashboard),
+        Triple(3, "Werkzeuge", Icons.Rounded.Build),
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,7 +65,7 @@ class MainActivity : ComponentActivity() {
                     containerColor = MaterialTheme.colorScheme.background,
                     bottomBar = {
                         NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-                            tabs.forEachIndexed { i, (label, icon) ->
+                            tabs.forEach { (i, label, icon) ->
                                 NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = { Icon(icon, label) }, label = { Text(label) })
                             }
                         }
@@ -75,6 +78,7 @@ class MainActivity : ComponentActivity() {
                                 0 -> HomeTab(onOpenPackages = { tab = 1 })
                                 1 -> PackagesTab()
                                 2 -> DashboardTab()
+                                4 -> SoundTab()
                                 else -> ToolsTab()
                             }
                         }

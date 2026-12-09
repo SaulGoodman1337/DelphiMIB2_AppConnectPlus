@@ -211,7 +211,7 @@ public final class Component implements Runnable {
         if (cpActive()) {
             if (c.noCall[r] && cpCalls()) return false;
             if (!c.has(r, Config.A_SCREEN) && !c.has(r, Config.A_PHONE) && !c.has(r, Config.A_OFF)) return false;
-            return !c.has(r, Config.A_VOICE) && !c.has(r, Config.A_RADIO);   /* aa: parts are skipped with CarPlay */
+            return !c.has(r, Config.A_VOICE) && !c.has(r, Config.A_RADIO) && !c.has(r, Config.A_SOUND);   /* aa: parts are skipped with CarPlay */
         }
         return connected();
     }
@@ -257,6 +257,9 @@ public final class Component implements Runnable {
                 } else if (a == Config.A_RADIO) {
                     aaScreen();
                     radio();
+                } else if (a == Config.A_SOUND) {
+                    aaScreen();
+                    openApp("sound");
                 } else if (a == Config.A_VOICE) {
                     aaScreen();
                     WORKER.later(c.voiceDelay);
@@ -288,6 +291,36 @@ public final class Component implements Runnable {
             note("radio: aa_radio.req play 0");
         } catch (Throwable e) {
             fail("radio", e);
+        } finally {
+            try { if (o != null) o.close(); } catch (Throwable e) { }
+        }
+    }
+
+    static final String OPEN_REQ = "/ramdisk/sdmods/aaapp/open.txt";
+
+    /**
+     * Asks the phone app AppConnect+ to open one of its pages in Android Auto (v4.2, Daniel 09.12.:
+     * SOUND key -> sound page). The app reads ram/aaapp/open.txt through the tunnel ("<ms> <page>")
+     * and brings its car screen to the front (CarContext.startCarApp); AA itself has no key code for that.
+     */
+    private static void openApp(String page) {
+        FileOutputStream o = null;
+        try {
+            new File("/ramdisk/sdmods/aaapp").mkdirs();
+            String line = cat(String.valueOf(System.currentTimeMillis()), " ", cat(page, "\n", ""));
+            File part = new File(cat(OPEN_REQ, ".part", ""));
+            o = new FileOutputStream(part);
+            o.write(line.getBytes("ISO-8859-1"));
+            o.close();
+            o = null;
+            File dst = new File(OPEN_REQ);
+            if (!part.renameTo(dst)) {
+                dst.delete();
+                part.renameTo(dst);
+            }
+            note(cat("open app page ", page, ""));
+        } catch (Throwable e) {
+            fail("open", e);
         } finally {
             try { if (o != null) o.close(); } catch (Throwable e) { }
         }
