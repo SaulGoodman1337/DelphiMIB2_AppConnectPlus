@@ -21,6 +21,8 @@ B="$out/mods/bin/hmi-ext"; C="$out/mods/config"
 mkdir -p "$B" "$C"
 python3 "$here/tools/package.py" "$oemjar" "$oemprops" "$cls" "$B"
 cp "$here/installer/"*.sh "$here/installer/LIESMICH-hmi-ext.txt" "$B/"
+# Einzige Quelle der HMI-cfgs (aanav, aacar, aakeys, aatouch, aasound, aanotif, aasetup) ist dieser Ordner;
+# sd-karte/mods/config enthält sie seit 10.12.2026 nicht mehr (waren identische, hier überschriebene Kopien).
 cp "$here/aanav.cfg" "$C/aanav.cfg"   # optional nav settings (read from mods/config, fallback mods/)
 cp "$here/aacar.cfg" "$C/aacar.cfg"   # vehicle values logger/MFA page
 cp "$here/aakeys.cfg" "$C/aakeys.cfg" # key logger/remapping

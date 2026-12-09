@@ -231,6 +231,16 @@ public final class RadioFilesTest {
         check(f.list("many").size() == 400, "LIST pages with more=1 (400 names)");
         try { f.list("mods/log/aa6.log"); check(false, "list file"); } catch (IOException e) { check(!(e instanceof FileNotFoundException), "LIST of a file -> error -6"); }
 
+        // live log: size by probing, readAt for the new part
+        check(f.size("mods/log/aa6.log") == big.length, "size() of 123457 bytes by probing");
+        check(f.size("mods/log/exact.log") == 8000, "size() of exactly 8000 bytes");
+        check(f.size("mods/log/empty.log") == 0, "size() of an empty file");
+        s.fs.put("/sdc1/mods/log/one.log", new byte[] { 'x' });
+        check(f.size("mods/log/one.log") == 1, "size() of 1 byte");
+        check(f.size("mods/log/core/AndroidAuto.core") == 10, "size() of 10 bytes");
+        try { f.size("mods/log/none.log"); check(false, "size missing"); } catch (FileNotFoundException e) { check(true, "size() of a missing file -> FileNotFoundException"); }
+        check(Arrays.equals(f.readAt("mods/log/aa6.log", 123000, 4000), Arrays.copyOfRange(big, 123000, 123457)), "readAt tail piece");
+        check(f.readAt("mods/log/aa6.log", 123457, 4000).length == 0 && f.readAt("mods/log/aa6.log", 999999, 10).length == 0, "readAt at/after EOF -> empty");
         byte[] w = rnd(50001, 4);
         f.write("mods/aa/test.bin", w);
         check(Arrays.equals(s.fs.get("/sdc1/mods/aa/test.bin"), w), "write 50001 bytes (8000-byte frames)");

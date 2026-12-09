@@ -277,6 +277,38 @@ public final class RadioFiles {
         return flushed;
     }
 
+    /**
+     * Up to len (max 4000) bytes at off, one READ. Empty array at or past the end of the file
+     * (aaappd answers status 1 with no data, link.c may answer -3 for a seek past the end).
+     * Used by the live log (only the new part of a growing file is fetched).
+     */
+    public byte[] readAt(String p, long off, int len) throws IOException {
+        Answer a = call(OP_READ, u32(off), u16(Math.max(1, Math.min(len, READ_CHUNK))), path(p));
+        if (a.status == -3 && off > 0) return new byte[0];
+        if (a.status < 0) throw err("Lesen", p, a.status);
+        return a.data;
+    }
+
+    /**
+     * File size without a stat operation in the protocol: probe single bytes at doubling
+     * offsets, then bisect until less than one READ is left, then read that rest.
+     * About 2 x log2(size / 4000) + 2 requests (a 256 KB log: about 14).
+     */
+    public long size(String p) throws IOException {
+        if (readAt(p, 0, 1).length == 0) return 0;   // empty; a missing file throws
+        long lo = 0, hi = READ_CHUNK;                 // byte at lo exists
+        while (readAt(p, hi, 1).length > 0) {
+            lo = hi;
+            hi *= 2;
+            if (hi > (1L << 33)) throw new IOException("Groesse " + p + ": unplausibel");
+        }
+        while (hi - lo > READ_CHUNK) {                // byte at hi does not exist
+            long mid = lo + (hi - lo) / 2;
+            if (readAt(p, mid, 1).length > 0) lo = mid; else hi = mid;
+        }
+        return lo + readAt(p, lo, READ_CHUNK).length;
+    }
+
     public String readText(String p) throws IOException {
         return new String(read(p, null), StandardCharsets.UTF_8);
     }
