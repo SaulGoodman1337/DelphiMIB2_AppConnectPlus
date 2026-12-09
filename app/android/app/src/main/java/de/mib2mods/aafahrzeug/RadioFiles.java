@@ -204,11 +204,23 @@ public final class RadioFiles {
 
     /** Whole file. Several READs are in flight at once. */
     public synchronized byte[] read(String p, Progress pr) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        readTo(p, out, pr);
+        return out.toByteArray();
+    }
+
+    /**
+     * Whole file streamed into out, in order. Several READs are in flight at once; every piece
+     * that continues the already written part is written at once and dropped from memory, so
+     * large files (fs0 backup, 1 GiB parts) need only READ_WINDOW x 4000 bytes of RAM.
+     * Returns the number of bytes written.
+     */
+    public synchronized long readTo(String p, java.io.OutputStream out, Progress pr) throws IOException {
         byte[] bp = path(p);
         TreeMap<Long, byte[]> got = new TreeMap<>();
         Map<Integer, Long> inflight = new HashMap<>();
         Map<Integer, Long> sentAt = new HashMap<>();
-        long next = 0, end = Long.MAX_VALUE;
+        long next = 0, end = Long.MAX_VALUE, flushed = 0;
         int resend = 0;
         while (true) {
             while (inflight.size() < READ_WINDOW && next < end) {
@@ -241,30 +253,28 @@ public final class RadioFiles {
                     if (off > 0 && a.status == -3) { end = Math.min(end, off); continue; }   // seek past the end
                     throw err("Lesen", p, a.status);
                 }
-                if (off < end) got.put(off, a.data);
+                if (off < end && off >= flushed) got.put(off, a.data);
                 if (a.status == 1 || a.data.length < READ_CHUNK) end = Math.min(end, off + a.data.length);
             }
             if (end != Long.MAX_VALUE) {
                 final long e0 = end;
                 inflight.values().removeIf(o -> o >= e0);
-                long have = 0;
-                boolean complete = true;
-                for (long o = 0; o < end; o += READ_CHUNK) {
-                    byte[] d = got.get(o);
-                    if (d == null) { complete = false; break; }
-                    have += d.length;
-                }
-                if (pr != null) pr.at(Math.min(have, end), end);
-                if (complete) break;
-            } else if (pr != null) pr.at(got.size() * (long) READ_CHUNK, -1);
+                got.keySet().removeIf(o -> o >= e0);
+            }
+            // contiguous pieces out, then forget them
+            while (true) {
+                byte[] d = got.get(flushed);
+                if (d == null) break;
+                got.remove(flushed);
+                int n = (int) Math.min(d.length, end - flushed);
+                if (n > 0) out.write(d, 0, n);
+                flushed += Math.max(n, 0);
+                if (n < READ_CHUNK) break;
+            }
+            if (pr != null) pr.at(flushed, end == Long.MAX_VALUE ? -1 : end);
+            if (end != Long.MAX_VALUE && flushed >= end) break;
         }
-        ByteArrayOutputStream out = new ByteArrayOutputStream((int) Math.min(end, 1 << 24));
-        for (Map.Entry<Long, byte[]> e : got.entrySet()) {
-            if (e.getKey() >= end) break;
-            int n = (int) Math.min(e.getValue().length, end - e.getKey());
-            out.write(e.getValue(), 0, n);
-        }
-        return out.toByteArray();
+        return flushed;
     }
 
     public String readText(String p) throws IOException {
