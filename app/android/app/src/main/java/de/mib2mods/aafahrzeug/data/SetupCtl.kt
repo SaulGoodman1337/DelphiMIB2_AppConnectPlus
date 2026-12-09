@@ -1,0 +1,101 @@
+package de.mib2mods.aafahrzeug.data
+
+import de.mib2mods.aafahrzeug.core.AppLog
+import de.mib2mods.aafahrzeug.link.LinkManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
+
+/**
+ * Steuerung des VW-Fahrzeugmenues (AA-App "Fahrzeug-Einstellungen", car/SetupScreens.kt).
+ * Gleiches Muster wie SoundCtl: Befehle nacheinander ueber aaapp -> aasetup (LinkManager.command,
+ * je bis 6 s), pro Schluessel nur der neueste Wert; ein gesendeter Wert wird bis 8 s sofort
+ * angezeigt (Steuergeraete im Auto antworten ueber BAP langsamer als der Verstaerker).
+ * Sound-, Fahrzeug- und Reifenseite teilen sich die eine Befehlsdatei cmd.txt; LinkManager.command
+ * ist deshalb synchronisiert (ein Befehl nach dem anderen).
+ */
+object SetupCtl {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val latest = ConcurrentHashMap<String, String>()
+    private val shown = ConcurrentHashMap<String, Pair<Int, Long>>()
+    private val open = AtomicInteger(0)
+    private var keep: Job? = null
+    private var worker: Job? = null
+    private val queue = Channel<Pair<String, ((String) -> Unit)?>>(Channel.UNLIMITED)
+
+    private val _result = MutableStateFlow("")
+    val result: StateFlow<String> = _result
+    val lastResult: String get() = _result.value
+
+    private val _rev = MutableStateFlow(0)
+    val rev: StateFlow<Int> = _rev
+
+    fun value(key: String): Int? {
+        shown[key]?.let { (v, t) -> if (System.currentTimeMillis() - t < 8000) return v else shown.remove(key) }
+        return DataHub.get("cs.$key")?.text?.trim()?.toIntOrNull()
+    }
+
+    /** Im Auto vorhanden (Radio hat den Punkt geschrieben). */
+    fun exists(key: String) = DataHub.get("cs.$key.a") != null
+    /** Gerade bedienbar (VW: ausgegraut, z. B. Zündung aus). */
+    fun enabled(key: String) = DataHub.get("cs.$key.a")?.text != "0"
+    fun raw(key: String) = DataHub.get("cs.$key")?.text
+    fun available() = DataHub.get("cs.ok") != null
+    fun canSet() = DataHub.get("cs.set")?.text != "0"
+
+    /**
+     * Sendet "car <key> [v]". [onError] laeuft auf dem Main-Thread, wenn das Radio nicht mit OK antwortet.
+     * Rueckgabe false = Aendern im Radio gesperrt (aasetup.cfg set=0), nichts gesendet.
+     */
+    fun send(key: String, v: Int? = null, onError: ((String) -> Unit)? = null): Boolean {
+        if (!canSet()) return false
+        if (v != null) { shown[key] = v to System.currentTimeMillis(); _rev.value++ }
+        if (latest.put(key, SetupModel.cmd(key, v)) == null) queue.trySend(key to onError)
+        if (worker == null) synchronized(this) {
+            if (worker == null) worker = scope.launch {
+                for ((k, err) in queue) {
+                    val todo = latest.remove(k) ?: continue
+                    val r = LinkManager.command(todo)
+                    _result.value = r
+                    AppLog.log("Fahrzeug: $todo -> $r")
+                    if (!r.startsWith("OK")) {
+                        shown.remove(k); _rev.value++
+                        if (err != null) withContext(Dispatchers.Main) { err(r) }
+                    }
+                }
+            }
+        }
+        return true
+    }
+
+    /** Einstellungsseite sichtbar: setup.txt mitlesen und das Radio alle 10 s wach halten ("car get"). */
+    fun opened() {
+        if (open.incrementAndGet() == 1) {
+            SetupModel.active = true
+            keep?.cancel()
+            keep = scope.launch {
+                while (true) {
+                    if (LinkManager.state.value.tunnel) _result.value = LinkManager.command("car get")
+                    delay(10_000)
+                }
+            }
+        }
+    }
+
+    fun closed() {
+        if (open.decrementAndGet() <= 0) {
+            open.set(0)
+            SetupModel.active = false
+            keep?.cancel()
+        }
+    }
+}

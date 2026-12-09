@@ -244,8 +244,9 @@ object LinkManager {
     private fun pollValues() {
         val f = DongleLink.get(app).files()
         val m = HashMap<String, String>()
-        val files = if (de.mib2mods.aafahrzeug.data.SoundModel.active) listOf(RadioPaths.VALUES, RadioPaths.AA_CAR, RadioPaths.AA_BATTERY, RadioPaths.SOUND)
-            else listOf(RadioPaths.VALUES, RadioPaths.AA_CAR, RadioPaths.AA_BATTERY)
+        val files = ArrayList(listOf(RadioPaths.VALUES, RadioPaths.AA_CAR, RadioPaths.AA_BATTERY))
+        if (de.mib2mods.aafahrzeug.data.SoundModel.active) files += RadioPaths.SOUND
+        if (de.mib2mods.aafahrzeug.data.SetupModel.active) files += RadioPaths.SETUP
         for (p in files) {
             try {
                 m.putAll(RadioValues.parse(p, f.readText(p)))
@@ -263,6 +264,7 @@ object LinkManager {
      * Befehl an die HMI-Komponente aaapp (cmd.txt -> res.txt, z. B. "rdk_set").
      * Blockiert bis 6 s. Rueckgabe "OK ..." oder "ERR ...".
      */
+    @Synchronized // eine Befehlsdatei fuer alle (Sound, Fahrzeug, Reifen): nie zwei Befehle gleichzeitig
     fun command(cmd: String): String {
         val f = DongleLink.get(app).files()
         val id = (System.currentTimeMillis() % 100000).toString()

@@ -25,7 +25,7 @@ import org.dsi.ifc.carcomfort.DSICarComfort;
  *               250 ms, renamed to cmd.work, executed
  *   res.txt     written here: "<id> OK|ERR <text>", returned to the app
  *
- * Commands: ping, snd <...> (sound menu, forwarded to aasound.Component, v5), rdk_set (tyre pressure monitor "SET", the same DSI
+ * Commands: ping, snd <...> (sound menu, forwarded to aasound.Component, v5), car <...> (vehicle settings, aasetup.Component, v6), rdk_set (tyre pressure monitor "SET", the same DSI
  * call DSICarComfort.setRDKPressureChanged() the OEM car menu sends; only when
  * rdk=1 in mods/config/aaapp.cfg), bt_info. Everything else is answered with ERR.
  *
@@ -55,7 +55,7 @@ public final class Component implements Runnable {
     private int fails;
 
     public void run() {
-        Log.i("aaapp v5 running (snd commands -> aasound)");
+        Log.i("aaapp v6 running (snd -> aasound, car -> aasetup)");
         for (int i = 0; i < typeIdx.length; i++) typeIdx[i] = -1;
         long lastCfg = -100000, lastValues = 0;
         /*
@@ -313,6 +313,7 @@ public final class Component implements Runnable {
         else if (what.equals("rdk_set")) res = rdkSet();
         else if (what.equals("bt_info")) res = c("OK ", btInfo(), "");
         else if (what.startsWith("snd ")) res = sound(what.substring(4).trim());
+        else if (what.startsWith("car ")) res = setup(what.substring(4).trim());
         else res = "ERR unbekannter Befehl";
         Log.i(c("aaapp cmd ", what, c(" -> ", res, "")));
         write("res.txt", c(id, " ", c(res, "\n", "")));
@@ -324,6 +325,15 @@ public final class Component implements Runnable {
             return aasound.Component.command(args);
         } catch (Throwable e) {
             return "ERR aasound fehlt im HMI-Jar";
+        }
+    }
+
+    /** Vehicle settings commands for the app page "Fahrzeug-Einstellungen" (component aasetup, mods/config/aasetup.cfg). */
+    private static String setup(String args) {
+        try {
+            return aasetup.Component.command(args);
+        } catch (Throwable e) {
+            return "ERR aasetup fehlt im HMI-Jar";
         }
     }
 

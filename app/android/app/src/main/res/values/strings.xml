@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">AppConnect+</string>
     <string name="dash_name">AC+ Dashboard</string>
+    <string name="setup_name">Fahrzeug-Einstellungen</string>
     <string name="widget_label">AC+ Kompakt</string>
     <string name="widget_desc">Fahrzeugwerte kompakt (Auswahl wie die Kompaktansicht im Dashboard)</string>
 </resources>

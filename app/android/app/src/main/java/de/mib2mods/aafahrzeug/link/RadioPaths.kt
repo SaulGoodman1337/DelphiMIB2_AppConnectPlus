@@ -35,6 +35,8 @@ object RadioPaths {
     const val AA_BATTERY = "ram/aa_battery"
     /** Sound-Menue des Radios (HMI-Komponente aasound, nur solange die Sound-Seite offen ist). */
     const val SOUND = "ram/aaapp/sound.txt"
+    /** VW-Fahrzeugmenue (HMI-Komponente aasetup, nur solange eine Einstellungsseite offen ist). */
+    const val SETUP = "ram/aaapp/setup.txt"
     /**
      * Seite der App in AA oeffnen (aakeys v4.2, SOUND-Taste): "<ms> <seite>". Die App liest die Datei
      * jede Sekunde, solange der Tunnel steht, und loescht sie nach dem Oeffnen.
