@@ -5,7 +5,13 @@ Quelle für die Release-Texte: `app-apk.yml` setzt beim Bau auf main alle Abschn
 Changelog an (Update-Dialog und Pakete > App-Update > „Changelog aller Versionen“).
 Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf Deutsch.
 
-## 1.0.50 (2026-12-09)
+## 1.0.51 (2026-12-10)
+
+**Neue Navigation: fünf Bereiche statt sechs (ungetestet)**
+- Unten jetzt Start · Auto · Cockpit · Pakete · Tools. „Sound“ und „Fahrzeug“ sind im neuen Bereich **Auto**
+  zusammengefasst, oben schaltest du zwischen den Seiten um (der Radio-Tab kommt dort als dritte Seite dazu).
+  Nur die sichtbare Seite fragt das Radio ab.
+- Benachrichtigungen, die früher den Tab Fahrzeug geöffnet hätten, öffnen Auto > Fahrzeug.
 
 **Radio im Handy: neue Seite „Radio“ (ungetestet, braucht HMI-Erweiterung mit aaradio v4 / aaapp v7)**
 - Oben der laufende Sender (Name, Frequenz, „spielt“ oder „Quelle ist nicht das Radio“), Wiedergabe/Pause
@@ -30,16 +36,35 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
   gilt als übernommen, sobald sich der Ist-Wert ändert. Das Ergebnis bleibt 6 s stehen.
 - Gemeinsamer Mechanismus `data/WriteCheck.kt`, nutzbar für alle weiteren Einstellungs-Seiten.
 
+**Fahrzeug-Tab immer vollständig (ungetestet)**
+- Aufbau wie der Sound-Tab: die ganze Seite ist immer sichtbar, auch ohne Verbindung (Werte dann „--“,
+  Bedienung gesperrt). Was das verbundene Radio als nicht verbaut meldet, steht gesperrt mit „im Auto nicht vorhanden“ da.
+- „Dashboard“ heißt jetzt „Cockpit“, „Werkzeuge“ heißt „Tools“ (vorher abgeschnitten).
+
+**Tools neu sortiert und aufgeräumt (ungetestet)**
+- Kopfkarte wie bei Sound/Fahrzeug mit Verbindungsstand und „Neu prüfen“.
+- Statt 17 Karten untereinander eine Übersicht in vier Gruppen: *Radio & SD-Karte* (SD-Einstellungen,
+  Radio-Backup), *Verbindung* (Verbindung zum Radio, Dongle), *Funktionen im Auto* (Nachrichten & Playlist,
+  Tempolimit-Schild, VZE-Modul, OBD-Adapter), *App & Diagnose* (Logs & Protokoll, Darstellung, AA-Flags).
+  Jede Zeile zeigt den aktuellen Zustand; Tippen öffnet das Werkzeug als eigene Seite mit Zurück.
+- Radio-Werkzeuge ohne Verbindung sind blass markiert („Radio nicht verbunden“).
+- Schneller und sparsamer: Es wird nur die geöffnete Seite aufgebaut. Vorher las der Tab beim Öffnen sofort
+  den Backup-Zustand vom Radio und prüfte alle 2 s den Benachrichtigungsstatus, auch wenn alles zugeklappt war.
+- Lange Erklärtexte stehen hinter „Wie funktioniert das?“.
+- Entfernt: das doppelte „App-Update“ (steht vollständig unter Pakete).
+- Verschoben: GitHub-Token nach Pakete > „GitHub-Zugang“; Schalter „Navi-Vorschlagskarte“ von den
+  Root-Flags ins Cockpit unter die Kompaktansicht (er zeigt genau diese Werte und braucht kein Root).
+- Log-Export und App-Protokoll sind jetzt eine Seite „Logs & Protokoll“.
+
+## 1.0.50 (2026-12-09)
+
 **VW-Einstellungen im Handy: neuer Tab „Fahrzeug“ (ungetestet)**
 - Unten zwischen „Sound“ und „Pakete“. Er zeigt dieselben Einstellungen wie die AA-App „Fahrzeug-Einstellungen“:
   VW-Fahrzeugmenü (Licht, Spiegel und Wischer, Öffnen und Schließen, Einparkhilfe, Auto Hold,
   Multifunktionsanzeige), Radio-Anzeige, Uhrzeit und Datum, Einheiten sowie Ölwechsel-Reset und
   Fahrzeug-Werkseinstellungen (mit Rückfrage), dazu der Service-Stand.
 - Schalter, Auswahl-Chips, Schieberegler (Wert geht beim Loslassen ans Radio) und −/+ für Uhrzeit, Datum und
-  Zeitzone. Aufbau wie der Sound-Tab: die ganze Seite ist immer sichtbar, auch ohne Verbindung (Werte dann „--“,
-  Bedienung gesperrt). Was das verbundene Radio als nicht verbaut meldet, steht gesperrt mit „im Auto nicht vorhanden“ da.
-- Untere Leiste mit 6 Bereichen: kleinere Beschriftung, „Dashboard“ heißt jetzt „Cockpit“, „Werkzeuge“ heißt „Tools“
-  (vorher abgeschnitten).
+  Zeitzone. Es erscheint nur, was das Radio als vorhanden meldet.
 - Gleicher Weg wie in AA (Befehl „car …“ über die Verbindung zum Radio); braucht das SD-Paket mit aasetup.
 
 **Dongle-Firmware: installierten Stand vom Dongle lesen (ungetestet)**

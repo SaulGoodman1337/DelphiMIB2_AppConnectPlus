@@ -35,7 +35,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Werkzeuge > "Radio-Backup (fs0)": Zeigt, ob auf der Karte ein geprüfter fs0-Dump liegt,
+ * Tools > "Radio-Backup (fs0)": Zeigt, ob auf der Karte ein geprüfter fs0-Dump liegt,
  * startet ihn auf dem Radio (backup.sh, nur lesend auf dem Radio) und holt die Dateien aufs
  * Handy (FlashService.backupDownload). Aktualisiert alle 5 s, solange ein Backup läuft.
  */
@@ -78,7 +78,7 @@ fun BackupSection(online: Boolean) {
         else -> "wird gelesen …"
     }
     Section("Radio-Backup (fs0)", Icons.Rounded.Save, subtitle = subtitle, collapsible = true, startOpen = false) {
-        Hint("Sichert nur den Flash fs0 (QSPI-NOR, alle Partitionen) und /ffs als tar auf die SD-Karte nach backup/<datum>-fs0/. Auf dem Radio wird nur gelesen. Danach lassen sich die Dateien hier aufs Handy laden (Download/AppConnectPlus/<ordner>/), mit SHA-256-Prüfung gegen SHA256SUMS.txt des Dumps.")
+        MoreInfo("Sichert nur den Flash fs0 (QSPI-NOR, alle Partitionen) und /ffs als tar auf die SD-Karte nach backup/<datum>-fs0/. Auf dem Radio wird nur gelesen. Danach lassen sich die Dateien hier aufs Handy laden (Download/AppConnectPlus/<ordner>/), mit SHA-256-Prüfung gegen SHA256SUMS.txt des Dumps.")
         err?.let { Hint(it, Warn) }
         st?.let { s ->
             Text(s.summary(), style = MaterialTheme.typography.bodyMedium)

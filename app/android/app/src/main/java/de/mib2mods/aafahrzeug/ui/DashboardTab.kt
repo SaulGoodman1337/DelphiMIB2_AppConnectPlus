@@ -46,6 +46,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.material3.Switch
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -181,6 +182,17 @@ fun DashboardTab() {
         item {
             OutlinedButton(onClick = { DashConfig.saveCompact(DashConfig.COMPACT_DEFAULT) }) {
                 Icon(Icons.Rounded.RestartAlt, null); Spacer(Modifier.width(6.dp)); Text("Kompakt: Standard")
+            }
+        }
+        // Navi-Vorschlagskarte (bis 1.0.50 unter Werkzeuge > AA-Flags): zeigt genau diese Kompaktwerte, darum hier.
+        item {
+            var nav by remember { mutableStateOf(de.mib2mods.aafahrzeug.navkarte.NavCardProvider.enabled) }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("Auch in der Navi-Vorschlagskarte von Android Auto", style = MaterialTheme.typography.bodyMedium)
+                    Hint("LSPosed-Modul mit Scope Android Auto nötig (kein Root). Wirkt nach Neustart von Android Auto.")
+                }
+                Switch(nav, { nav = it; de.mib2mods.aafahrzeug.navkarte.NavCardProvider.enabled = it })
             }
         }
     }

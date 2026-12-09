@@ -67,7 +67,7 @@ object LinkManager {
     private lateinit var app: Context
     @Volatile private var infoRead = false
 
-    /** Verbindung auch ohne erkannte Android-Auto-Verbindung versuchen (Werkzeuge > Verbindung). */
+    /** Verbindung auch ohne erkannte Android-Auto-Verbindung versuchen (Tools > Verbindung). */
     var force: Boolean
         get() = Prefs.sp.getBoolean("link_force", false)
         set(v) {
