@@ -9,6 +9,15 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-09 07:55  SD-69 (Kanal dev): erstes Paket im neuen Update-Kanal Dev, Inhalt wie SD-68
+  - Karteninhalt unveraendert gegenueber SD-68: RC61-AA7F Standard (vkeep, AA-Video im VW-Menue
+    weiterlaufen), RC60-AA7E Rueckfall, mcpfast + MCP-Logger, aatouch, aasound, aaradio v3.7.
+  - Neu ist der Release-Weg: Pakete entstehen als "Kanal: dev" (GitHub-Vorabversion) und werden erst
+    auf Daniels Anweisung per Workflow release-kanal als stabil freigegeben (Datei bleibt bitgleich).
+    Der Release-Text enthaelt ab jetzt die neuen CHANGELOG-Eintraege seit dem vorigen Paket; die App
+    zeigt ihn als Changelog.
+  - Passende App: AppConnect+ 1.0.44 (Kanalwahl Stabil/Dev fuer App und SD, Changelog-Anzeige,
+    AA-Flags per Root, VZE-Modul WeAct vorbereitet).
 2026-12-09 07:15  SD-68 gesamttest: RC61-AA7F Standard (AA-Video im VW-Menue weiterlaufen), RC60-AA7E Rueckfall
   - AA: RC61-AA7F (sha 0f65bb60...) = RC60 + vkeep=300: Beim Wechsel ins VW-Menue (auch Kamera/Pop-up) wird das
     AA-Fenster nur ausgeblendet (OEM 0x11d590), das Handy bekommt kein NATIVE und streamt weiter. Zurueck zu AA:
