@@ -9,7 +9,7 @@
 #   ksh <Karte>/mods/bin/btaudio/btaudio.sh dts      DTS-Trace-Abzug von Hand nach mods/log/btdts
 #   ksh <Karte>/mods/bin/btaudio/btaudio.sh off      Hook beenden (Breakpoints raus), Monitor bleibt
 #   ksh <Karte>/mods/bin/btaudio/btaudio.sh --boot   aus boot.sh: wartet auf PhoneServer, startet
-#                                                Hook (Schalter mods/config/schalter/BT_WIDEBAND) oder nur Monitor
+#                                                nur den Monitor (Breitband ab Werk, Schalter BT_WIDEBAND entfernt 10.12.)
 #
 # Log (immer, direkt auf die Karte): mods/log/btaudio.log
 #   "WBS aktiv=1 -> Gespraech in BREITBAND" = das Telefonat laeuft in mSBC 16 kHz.
@@ -82,7 +82,6 @@ case "$1" in
         $BIN status
         pid_ok hook && echo "hook=laeuft" || echo "hook=aus"
         pid_ok mon && echo "monitor=laeuft (eigen)" || { pid_ok hook && echo "monitor=laeuft (im hook)" || echo "monitor=aus"; }
-        [ -f $XSW/BT_WIDEBAND ] && echo "schalter=BT_WIDEBAND an" || echo "schalter=BT_WIDEBAND aus"
         ;;
     on)
         # v2 (05.12.2026): Breitband laeuft ab Werk (04.12.: 6:45 min WBS=1 ohne Hook), der Hook
@@ -97,8 +96,7 @@ case "$1" in
         if ! ps_running; then log "PhoneServer nach 300 s nicht gefunden"; exit 2; fi
         sleep 1
         # v2: nie mehr Hook beim Start. Breitband (mSBC) handelt das Modul ab Werk aus.
-        [ -f $XSW/BT_WIDEBAND ] && log "Start nach ${i}s, Schalter BT_WIDEBAND wird ignoriert (Breitband ab Werk an, Hook entfernt): nur Monitor" \
-                                || log "Start nach ${i}s: nur Monitor (Breitband ab Werk an)"
+        log "Start nach ${i}s: nur Monitor (Breitband ab Werk an)"
         start_mon
         ;;
     *)

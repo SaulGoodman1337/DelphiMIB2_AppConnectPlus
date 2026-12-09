@@ -2,54 +2,30 @@
 # MIB2 Delphi SD-Overlay (Testimage): AndroidAuto-Varianten + Dropbear, nur fluechtig.
 # Wird von ../delphi.sh beim Start aufgerufen. Manuell: ksh /sdc1/mods/boot.sh /sdc1
 #
-# Schalter (leere Dateien in mods/):
-#   ENABLE_AA         AndroidAuto-Variante per Prefix-Link /proc/boot/AndroidAuto einblenden
-#                     Standard: RC7-Pipeline (am Geraet bestaetigt 30.11.2026)
-#   DUMPER            Core-Dumps abgestuerzter Programme nach mods/log (dumper aus der Firmware, nur RAM)
-#   AUTO_REBOOT       nach einer HMI-Installation automatisch neu starten (mods/bin/reboot, VIPCmd, einmalig)
-#   WLAN_NO_IGNITION  WLAN/BT auch ohne Zuendung (Klemme S in PhoneServer-Daten gehalten, mods/bin/wlanign/), Log mods/log/wlanign.log
-#   BT_WIDEBAND       Bluetooth-Telefonie in Breitband (HFP WBS/mSBC 16 kHz, PhoneServer nur RAM/Register, mods/bin/btaudio/), Log mods/log/btaudio.log
-#   DIAG              Diagnose-Logger: Start-Schnappschuss, sloginfo alle 5 s, Monitor alle 10 s, PID-Ereignisse -> mods/log/
-#   WATCH             Hintergrund-Waechter: alle 30 s neue AA-Fehler/PID-Wechsel/Cores -> mods/log/watch.log
-#   INSTALL_HMI_EXT   einmalig die HMI-Erweiterung (AA-Titel/-Navi im Kombi) installieren, Neustart noetig
-#   UNINSTALL_HMI_EXT HMI-Erweiterung entfernen (OEM-Dateien zurueck), Neustart noetig
-#   HMI_NO_AUTOUPDATE keine automatische HMI-Aktualisierung, wenn das Karten-Jar vom installierten abweicht
-#   AA_PROTO          AA-Protokoll 1.7 (Inhalt 7) oder 1.6 (Inhalt 6) per gepatchter libautoreceiver im RAM
-#                     (nur mit Starter v7, /extbin/apps/lib bleibt unveraendert)
-#   AA_RC19           Variante RC19-ZeroCopy (RC18 + copy=4)
-#   AA_RC18           Variante RC18-Stream (RC17 + H.264-Strom im Profil)
-#   AA_RC17           Variante RC17-Latency (RC16 + vsync/buffers/prio)
-#   AA_RC16           Variante RC16-ARM (RC13 + copy=0..3, alles ARM, ersetzt RC14/RC15)
-#   AA_RC13           Variante RC13-PhoneTrace (RC12 + vtable-Fix)
-#   AA_RC12           Variante RC12-PhoneTrace (RC11 mit Fix fuer den Thread-Einsprung)
-#   AA_RC11           Variante RC11-PhoneTrace (RC10 + Telefonstatus-Trace -> mods/log/phone.log)
-#   AA_RC27           Variante RC27-AFReply (RC26 + sofortige Fokus-Antwort, afocus=2)
-#   AA_RC26           Variante RC26-AFocus (RC25 + Audio-Fokus, aa.cfg afocus)
-#   AA_RCn            jede kuenftige Variante mods/bin/aa/AndroidAuto.RCn-* (ohne Starter-Update)
-#   AA_RC10           Variante RC10-NavTrace (RC9 + Navigations-Trace, navtrace=1 in aa.cfg -> mods/log/nav.log)
-#   AA_RC9            Variante RC9-Profiler (wie RC8, plus profile=1 in aa.cfg -> mods/log/profile.log)
-#   AA_RC8            Variante RC8-Config (liest mods/config/aa.cfg: dpi, credits, fps, Kennung)
-#   AA_NO_RESTART     laufendes AndroidAuto NICHT neu starten (Overlay erst beim naechsten AA-Start)
-#   AA_FORCE_RESTART  laufendes AndroidAuto sofort neu starten, auch mit aktiver Telefonsitzung
-#   INSTALL_STARTER   einmalig den Starter in /extbin installieren (prueft Voraussetzungen, siehe starter/)
-#   ENABLE_CP         CarPlay mit den CP1-Dateien aus mods/bin/cp starten (Einstellungen mods/config/cp.cfg)
-#   INSTALL_CP_STARTER  einmalig den CarPlay-Starter in /extbin installieren (mods/bin/cp/install-cp.sh)
-#   UNINSTALL_CP_STARTER  OEM-CarPlay zurueck an seinen Platz
-#   ENABLE_SSH        Dropbear starten (WLAN sofort, USB-Ethernet sobald eine Adresse da ist)
-#   INSTALL_MENU      einmalig das AA-Mods-Menue im GEM einrichten (Link in /extbin/apps/GEM und GEM_PROD, siehe menu/)
-#   UNINSTALL_MENU    diesen Link wieder entfernen
-#   BT_PERSIST        Bluetooth-Kopplung/WLAN-Netze regelmaessig sichern (PersShell -f), Log mods/log/btpers.log
-#   (ohne Schalter)   RC45: mods/log/logio.log Schreibzeiten der Karte (aa.cfg logbuf=1),
-#                     mods/log/cpupin.log Kern-Aufteilung (aa.cfg cpu=, mods/bin/cpupin/cpupin.sh)
-#   WLAN_DIREKT       WLAN-Direktverbindung zur App: aaappd v3 auf dem WLAN-Stack (mods/bin/wlan/wlan.sh --boot), Log mods/log/wlan.log
-#   WLAN_AUTO         Radio verbindet sich mit dem Local-Only-Hotspot der App (Zugangsdaten ueber den Tunnel,
-#                     HMI-Komponente aawlan, DSIWLAN wie das VW-WLAN-Menue), Log mods/log/wlanap.log
-#   HIDE_STATUS       OEM-Statusbilder (iv) sofort schliessen, 45 s lang jede Sekunde
-#   MCP_FAST          Decoder-Firmware mcpfast (EDMA-Fertigbit statt 2x Task_sleep(2), ca. -3 ms je Bild geschaetzt)
-#                     fluechtig per ConnectMCP auf IPU2 laden, nur ohne AA-Sitzung (mods/bin/mcp), Log mods/log/mcp.log
-#   MCP_LOG           MCP-interner Logger (MCPUtility -log -get, Decoderzeiten) -> mods/log/mcplog.log
-#   (automatisch)     Chip-ID: einmal lesen, wenn mods/log/chipid.log fehlt (mods/bin/chipid)
-#   GST_PROBE         GStreamer-Probe (mods/bin/gst): 240 s nach dem Start einmal gstprobe info + lat -> mods/log/gst.log
+# Schalter = leere Dateien in mods/config/schalter/ (Uebersicht mit Erklaerung: AppConnect+ >
+# Tools > SD-Einstellungen, GEM > AA-Mods; Doku RE-Repo docs/projektstand/sd-einstellungen.md).
+# Stand 10.12.2026, aufgeraeumt (entfernt: ENABLE_AAAPP, BT_WIDEBAND, alte AA_RC-Liste).
+#   Dauerschalter (wirken beim Radiostart):
+#   ENABLE_AA         AA-Variante von der Karte (hoechster AA_RC<n> mit mods/bin/aa/AndroidAuto.RC<n>-*)
+#   AA_RC<n>          waehlt die Variante RC<n>; AA_PROTO (Inhalt 62) = AA-Protokoll 6.2 per lib im RAM
+#   MCP_FAST          Decoder-Firmware mcpfast (mods/bin/mcp, mcp.log)
+#   WLAN_DIREKT       aaappd v3 auf dem WLAN-Stack (App ohne Tunnel, wlan.log)
+#   WLAN_AUTO         Radio verbindet sich mit dem App-Hotspot (HMI aawlan, wlanap.log, wirkt nach <= 10 s)
+#   WLAN_NO_IGNITION  WLAN/BT auch ohne Zuendung (mods/bin/wlanign, wlanign.log)
+#   BT_PERSIST        Bluetooth-Kopplung/WLAN-Netze regelmaessig sichern (btpers.log)
+#   ENABLE_CP         CarPlay-Mods aus mods/bin/cp (cp.cfg), braucht den CarPlay-Starter
+#   ENABLE_SSH        Dropbear (WLAN sofort, USB-Ethernet sobald eine Adresse da ist)
+#   HIDE_STATUS       OEM-Statusbilder (iv) beim Start schliessen (delphi.sh)
+#   AUTO_REBOOT       nach einer HMI-Installation automatisch neu starten
+#   HMI_NO_AUTOUPDATE HMI-Erweiterung nicht automatisch aktualisieren, wenn das Karten-Jar abweicht
+#   AA_NO_RESTART / AA_FORCE_RESTART  laufendes AA beim Start nicht / immer neu starten
+#   HMI_OFF_<Komponente>.Component    eine HMI-Komponente abschalten (liest die HMI, ab Neustart)
+#   AARADIO_NO_RECLAIM aaradio holt den Tuner nach AA-Start nicht zurueck (liest die HMI sofort)
+#   Logger (nur Dev, der Stabil-Bau entfernt sie): DIAG, WATCH, DUMPER, GST_PROBE, MCP_LOG
+#   Einmal-Schalter (werden nach dem Lauf zu .done/.failed umbenannt):
+#   INSTALL_STARTER, INSTALL_HMI_EXT / UNINSTALL_HMI_EXT, INSTALL_CP_STARTER / UNINSTALL_CP_STARTER,
+#   INSTALL_MENU / UNINSTALL_MENU
+#   Ohne Schalter: rvcdyn (rvcdyn.cfg enable=), cpupin (aa.cfg cpu=), backup-Waechter, chipid einmalig.
 #
 # Rueckbau: Karte entnehmen und Radio neu starten. Niemals rm auf /proc/boot oder /extbin.
 
@@ -189,16 +165,12 @@ if [ -f $XBIN/mcp/mcp.sh ] && { [ -f $XSW/MCP_FAST ] || [ -f $XSW/MCP_LOG ]; }; 
     log "MCP: mcp.sh gestartet (MCP_FAST=$([ -f $XSW/MCP_FAST ] && echo an || echo aus), MCP_LOG=$([ -f $XSW/MCP_LOG ] && echo an || echo aus)), Log mods/log/mcp.log"
 fi
 
-# ---------- Bluetooth-Telefonie Breitband (mods/bin/btaudio, Schalter mods/config/schalter/BT_WIDEBAND) ----------
+# ---------- Bluetooth-Telefonie: WBS-Monitor (mods/bin/btaudio, ohne Schalter) ----------
 # Frueh starten: der Hook muss am PhoneServer haengen, bevor Bluetooth startet (PWR_StartBt).
-# Ohne Schalter laeuft nur der Monitor (nur lesend, WBS-Status jedes Telefonats -> mods/log/btaudio.log).
+# Nur lesend: WBS-Status jedes Telefonats -> mods/log/btaudio.log (Breitband ist ab Werk an).
 if [ -f $XBIN/btaudio/btaudio.sh ]; then
     ksh $XBIN/btaudio/btaudio.sh --boot </dev/null >/dev/null 2>&1 &
-    if [ -f $XSW/BT_WIDEBAND ]; then
-        log "BT_WIDEBAND: Schalter wird ignoriert (btaudio v2: Breitband ab Werk, Hook entfernt), nur Monitor (mods/log/btaudio.log, mods/log/btdts)"
-    else
-        log "btaudio v2: SCO/WBS-Monitor nur lesend (mods/log/btaudio.log, Trace mods/log/btdts)"
-    fi
+    log "btaudio v2: SCO/WBS-Monitor nur lesend (mods/log/btaudio.log, Trace mods/log/btdts)"
 fi
 
 # RC42 link / RC41 car: Zielordner fuer aalink und aaapp (link.c legt sie zur Not selbst an)
