@@ -9,7 +9,11 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
-2026-12-10 00:30  SD-Karte aufgeraeumt (kommt mit dem naechsten Paket), passend zu App 1.0.51 Tools > SD-Einstellungen
+2026-12-10 00:30  SD-76 (Kanal dev): SD-Karte aufgeraeumt + HMI aaradio v4/aaapp v7, passend zu App 1.0.51
+  - HMI-Erweiterung aaradio v4 + aaapp v7: rad-Befehle der Handy-Seite "Radio" (tune, play, pause, fav, pset, pdel,
+    pname, pmove) mit Ruecklesen, Wertedatei /ramdisk/sdmods/aaapp/radio.txt; aaapp leitet "rad ..." weiter. Kein
+    neuer Schalter. Ungetestet am Radio.
+  - Sonst wie SD-75 (RC64-AA7I). Aufraeumen der Karte (App Tools > SD-Einstellungen):
   - aa.cfg kompakt (16,3 -> 3,9 KB): Zeilen, die nur den eingebauten Standard wiederholten, sind raus (resolution,
     afocus, pace, par, phone_gps, *_log-Dateinamen) und die langen Kommentarbloecke. Verhalten unveraendert.
     Beschreibung jedes Werts: App Tools > SD-Einstellungen und RE-Repo docs/projektstand/sd-einstellungen.md.
