@@ -7,7 +7,7 @@
 #   menu.sh set <schluessel> <wert> Wert in mods/config/aa.cfg setzen (nur erlaubte Werte)
 #   menu.sh unset <schluessel>     Wert auskommentieren (eingebauter Standard gilt)
 #   menu.sh ident google|vw        Kennung gegenueber dem Telefon
-#   menu.sh proto off|7|6|61|62    AA-Protokoll (gepatchte libautoreceiver im RAM, Starter v7; 61 = 6.1, 62 = 6.2 nur mit Starter v8)
+#   menu.sh proto off|61|62    AA-Protokoll (gepatchte libautoreceiver im RAM, Starter v7; 61 = 6.1, 62 = 6.2 nur mit Starter v8)
 #   menu.sh defaults               stabile Werte (am Radio bestaetigt, RC17 copy=3)
 #   menu.sh btflush               Bluetooth-Kopplung/WLAN-Netze jetzt sichern (PersShell -f)
 #   menu.sh readhw chipid|dcan    Chip-ID bzw. DCAN-Register jetzt einmal lesen (nur manuell, nur lesend)
@@ -24,7 +24,6 @@
 #   menu.sh nav dest 0|1           Entfernung/Restzeit zum Ziel im Kombi (AA 1.7)
 #   menu.sh nav force_rg 0|1       Kombi-Zielfuehrung "aktiv" melden ohne Navi-Kartendaten (sonst Kompass)
 #   menu.sh wlanign on|off|status  WLAN ohne Zuendung (mods/bin/wlanign, Schalter WLAN_NO_IGNITION)
-#   menu.sh nettest status         Durchsatz-Messung (mods/bin/nettest, Schalter NET_TEST)
 #   menu.sh switch GST_PROBE on|off GStreamer-Probe (mods/bin/gst), Messung beim naechsten Start
 #   menu.sh therm                  Chiptemperatur + Drosselschwellen + Ende therm.log (mods/bin/therm, Schalter THERM_LOG)
 #   menu.sh btwb status|dts         Bluetooth-Telefonie: Breitband ab Werk, Monitor (btaudio v2), dts = Telefon-Trace sichern
@@ -46,7 +45,6 @@
 #   menu.sh sound set|log 0|1      aasound: Sound-Menue aus der App aendern erlauben / Log (mods/config/aasound.cfg)
 #   menu.sh sound comp on|off      Komponente aasound an/aus (mods/config/schalter/HMI_OFF_aasound.Component, ab Neustart)
 #   menu.sh keys long 0|1          1 = langer Druck auf eine umbelegte Taste = Original-VW-Funktion
-#   menu.sh hmilat start [sek] [notiz] | result | dauer   Touch-/HMI-Latenz messen (mods/bin/hmilat, nur lesend)
 #   menu.sh cp set|unset <k> [v]   CarPlay-Einstellung in mods/config/cp.cfg (fps video vsync buffers copy prio rxprio profile)
 #   menu.sh cp enable on|off       CarPlay-Mods (Schalter ENABLE_CP)
 #   menu.sh cp install|uninstall   CarPlay-Starter beim naechsten Start installieren/entfernen
@@ -374,8 +372,8 @@ do_proto() {
         [ -f $XSW/AA_PROTO ] && mv -f $XSW/AA_PROTO $XSW/AA_PROTO.off
         rm -f $RUN/lib/libautoreceiver.so.1 $RUN/proto
         say "AA-Protokoll: OEM (1.3)" ;;
-    6|7|61|62)
-        case "$1" in 61) PV=6.1 ;; 62) PV=6.2 ;; *) PV=1.$1 ;; esac
+    61|62)
+        case "$1" in 61) PV=6.1 ;; *) PV=6.2 ;; esac
         L=$XBIN/aa/lib/libautoreceiver.so.1.v$1
         [ "$(fsize $L)" = $LIBSIZE ] || { say "FEHLER: mods/bin/aa/lib/libautoreceiver.so.1.v$1 fehlt oder falsche Groesse"; return 1; }
         cv=$(card_variant)
@@ -394,7 +392,7 @@ do_proto() {
         say "AA-Protokoll: $PV"
         case "$1" in 61|62) say "HINWEIS: $PV ist eine Testoption (Standard bleibt aus). Wirkt nach Neustart von Android Auto." ;; esac
         return 0 ;;
-    *) say "FEHLER: proto off|6|7|61"; return 1 ;;
+    *) say "FEHLER: proto off|61|62"; return 1 ;;
     esac
 }
 
@@ -466,10 +464,6 @@ do_switch() {
         [ -f $XBIN/therm/therm.sh ] || { say "FEHLER: mods/bin/therm fehlt auf der Karte"; return 1; }
         sw_set HKP_HILFE $W
         say "HKP-Befehlsliste beim Start (HKP_HILFE): $W. Einmal 'HKPCmd help', nur lesend (mods/log/hkp.log)." ;;
-    HMI_LAT)
-        [ -f $XBIN/hmilat/hmilat.sh ] || { say "FEHLER: mods/bin/hmilat fehlt auf der Karte"; return 1; }
-        sw_set HMI_LAT $W
-        say "Touch-Messung beim Start (HMI_LAT): $W. Startet 45 s nach dem Radiostart, misst 90 s (mods/log/hmilat.log)." ;;
     AA_NO_RESTART|AA_FORCE_RESTART)
         sw_set $S $W
         if [ "$W" = on ]; then
@@ -510,10 +504,6 @@ do_switch() {
     WLAN_AUTO)
         sw_set WLAN_AUTO $W
         say "WLAN automatisch mit dem App-Hotspot verbinden (WLAN_AUTO): $W. Wirkt nach spaetestens 10 s (HMI-Komponente aawlan, mods/log/wlanap.log)." ;;
-    NET_TEST)
-        [ -f $XBIN/nettest/nettest.sh ] || { say "FEHLER: mods/bin/nettest fehlt auf der Karte"; return 1; }
-        sw_set NET_TEST $W
-        say "Durchsatz-Messung (NET_TEST): $W. Wirkt ab dem naechsten Radiostart (iperf-Server Port 5001, mods/log/nettest.log)." ;;
     GST_PROBE)
         [ -f $XBIN/gst/gst.sh ] || { say "FEHLER: mods/bin/gst fehlt auf der Karte"; return 1; }
         sw_set GST_PROBE $W
@@ -1057,7 +1047,7 @@ do_status() {
     echo "AA-Variante beim naechsten Start: $(card_variant)"
     starter_on && echo "Starter:    installiert ($(grep -o 'STARTER_VERSION=[0-9]*' $BIN/AndroidAuto 2>/dev/null))" || echo "Starter:    nicht installiert (Link-Modus)"
     echo "Protokoll:  $(cat $RUN/proto 2>/dev/null || echo 'OEM 1.3')"
-    S=""; for n in DUMPER WATCH DIAG BT_PERSIST AUTO_REBOOT ENABLE_SSH HIDE_STATUS HMI_LAT AA_NO_RESTART AA_FORCE_RESTART INSTALL_HMI_EXT UNINSTALL_HMI_EXT INSTALL_STARTER AA_PROTO; do sw_on $n && S="$S $n"; done
+    S=""; for n in DUMPER WATCH DIAG BT_PERSIST AUTO_REBOOT ENABLE_SSH HIDE_STATUS AA_NO_RESTART AA_FORCE_RESTART INSTALL_HMI_EXT UNINSTALL_HMI_EXT INSTALL_STARTER AA_PROTO; do sw_on $n && S="$S $n"; done
     echo "Schalter:  ${S:- keine}"
     hmi_on && echo "HMI-Erweiterung: installiert" || echo "HMI-Erweiterung: nicht installiert"
     if command -v lsusb >/dev/null 2>&1 && aoa_active; then echo "Telefon:    im Android-Auto-Modus verbunden"; else echo "Telefon:    keins im AA-Modus"; fi
@@ -1292,8 +1282,6 @@ do_gen() {
         scr "AA Protokoll: $P" "AA Bild und Leistung"
         item "OEM 1.3$( [ $P = OEM ] && echo '   <- aktiv')" "proto off"
         if [ "$CN" -ge 21 ]; then pn=""; else pn=" (nur mit RC21+)"; fi
-        item "1.7$pn$( [ $P = 1.7 ] && echo '   <- aktiv')" "proto 7"
-        item "1.6$pn$( [ $P = 1.6 ] && echo '   <- aktiv')" "proto 6"
         [ -f $XBIN/aa/lib/libautoreceiver.so.1.v62 ] && item "6.2 (neuestes, Telefon nimmt sein Maximum)$pn$( [ $P = 6.2 ] && echo '   <- aktiv')" "proto 62"
         [ -f $XBIN/aa/lib/libautoreceiver.so.1.v61 ] && item "6.1 (nur Messung, Starter v8)$pn$( [ $P = 6.1 ] && echo '   <- aktiv')" "proto 61"
 
@@ -1370,12 +1358,10 @@ do_gen() {
 
         hub "AA Schalter" "AA-Mods"
 
-        if [ -f $XBIN/btpers/btpers.sh ] || [ -f $XBIN/wlanign/wlanign.sh ] || [ -f $XBIN/btaudio/btaudio.sh ] || [ -f $XBIN/wlan/wlan.sh ] || [ -f $XBIN/nettest/nettest.sh ]; then
+        if [ -f $XBIN/btpers/btpers.sh ] || [ -f $XBIN/wlanign/wlanign.sh ] || [ -f $XBIN/btaudio/btaudio.sh ] || [ -f $XBIN/wlan/wlan.sh ]; then
             scr "AA Bluetooth / WLAN" "AA Schalter"
             [ -f $XBIN/wlan/wlan.sh ] && tog WLAN_DIREKT "WLAN-Direktverbindung zur App (aaappd 3, wlan.log, Neustart)"
             [ -f $XBIN/wlan/wlan.sh ] && tog WLAN_AUTO "WLAN automatisch mit App-Hotspot verbinden (aawlan, wlanap.log)"
-            [ -f $XBIN/nettest/nettest.sh ] && tog NET_TEST "Durchsatz-Messung (iperf-Server, nettest.log)"
-            [ -f $XBIN/nettest/nettest.sh ] && item "   Durchsatz-Messung: Zustand/Adresse anzeigen" "nettest status"
             [ -f $XBIN/btpers/btpers.sh ] && item "Bluetooth-Kopplung jetzt sichern" "btflush"
             [ -f $XBIN/btpers/btpers.sh ] && tog BT_PERSIST "Bluetooth-Kopplung/WLAN-Netze sichern (PersShell, btpers.log)"
         fi
@@ -1431,15 +1417,6 @@ do_gen() {
             tog MCP_LOG "Decoder-Log (MCP-intern, mcplog.log)"
             item "mcp.log anzeigen (Laden der Firmware)" "log mcp"
             item "mcplog.log anzeigen (Decoder-Zeiten)" "log mcplog"
-        fi
-
-        if [ -f $XBIN/hmilat/hmilat.sh ]; then
-            scr "Touch-Messung (Radiomenue)" "AA Schalter"
-            item "60 s messen OHNE Telefon (danach im Menue tippen)" "hmilat start 60 ohne-Telefon"
-            item "60 s messen MIT Android Auto (Radiomenue vorne)" "hmilat start 60 mit-AA"
-            item "Ergebnis der letzten Messung" "hmilat result"
-            tog HMI_LAT "Messung automatisch beim Start (45 s danach, 90 s)"
-            item "Dauermessung beim Start einschalten (aus = Schalter oben)" "hmilat dauer"
         fi
 
         if [ -f $M/bin/ssh/start-ssh.sh ]; then
@@ -1719,7 +1696,6 @@ ssh)      do_ssh "$1"; rc=$? ;;
 nav)      do_nav "$1" "$2"; rc=$? ;;
 wlanign)  do_wlanign "$1"; rc=$? ;;
 therm)    if [ -f $XBIN/therm/therm.sh ]; then ksh $XBIN/therm/therm.sh once 2>&1; rc=0; else say "FEHLER: mods/bin/therm fehlt auf der Karte"; rc=1; fi ;;
-nettest)  if [ -f $XBIN/nettest/nettest.sh ]; then echo "Durchsatz-Messung: $(ksh $XBIN/nettest/nettest.sh status 2>&1)"; rc=0; else say "FEHLER: mods/bin/nettest fehlt auf der Karte"; rc=1; fi ;;
 btwb)     do_btwb "$1"; rc=$? ;;
 car)      do_car "$1" "$2"; rc=$? ;;
 keys)     do_keys "$1" "$2" "$3"; rc=$? ;;
@@ -1730,16 +1706,6 @@ app)      do_app "$1" "$2"; rc=$? ;;
 rvc)      [ -n "$SD" ] && [ -f $XBIN/rvcdyn/rvcdyn.sh ] || { echo "FEHLER: mods/bin/rvcdyn fehlt auf der Karte"; exit 1; }
           log "Rueckfahrkamera-Linien: $*"
           ksh $XBIN/rvcdyn/rvcdyn.sh "$1" "$2" "$3"; rc=$? ;;
-hmilat)   need_card
-          [ -f $XBIN/hmilat/hmilat.sh ] || { echo "FEHLER: mods/bin/hmilat fehlt auf der Karte"; exit 1; }
-          case "$1" in
-          start)  log "Touch-Messung gestartet ($2 s, $3)"; ksh $XBIN/hmilat/hmilat.sh bg "${2:-60}" "$3" ;;
-          result) ksh $XBIN/hmilat/hmilat.sh summary ;;
-          dauer)  echo "45 dauer" > $XSW/HMI_LAT; rm -f $XSW/HMI_LAT.off; sync 2>/dev/null
-                  log "Touch-Dauermessung an"; echo "Dauermessung an: ab 45 s nach jedem Radiostart fortlaufend (mods/log/hmilat.log, rotiert bei 2 MB)." ;;
-          *) echo "hmilat start [sek] [notiz] | result"; exit 2 ;;
-          esac
-          exit 0 ;;
 backup)   need_card
           [ -f $XBIN/backup/backup.sh ] || { echo "FEHLER: mods/bin/backup fehlt auf der Karte"; exit 1; }
           case "$1" in start|status|verify|list|check) ;; *) echo "backup start fs0|voll | status | verify | list | check"; exit 2 ;; esac

@@ -41,8 +41,6 @@
 #   INSTALL_CP_STARTER  einmalig den CarPlay-Starter in /extbin installieren (mods/bin/cp/install-cp.sh)
 #   UNINSTALL_CP_STARTER  OEM-CarPlay zurueck an seinen Platz
 #   ENABLE_SSH        Dropbear starten (WLAN sofort, USB-Ethernet sobald eine Adresse da ist)
-#   HMI_LAT           Touch-/HMI-Latenz messen (mods/bin/hmilat, nur lesend): Inhalt "[verzoegerung] [dauer]",
-#                     Standard 45 s nach boot.sh, 90 s lang; dauer "dauer" = fortlaufend -> mods/log/hmilat.log
 #   INSTALL_MENU      einmalig das AA-Mods-Menue im GEM einrichten (Link in /extbin/apps/GEM und GEM_PROD, siehe menu/)
 #   UNINSTALL_MENU    diesen Link wieder entfernen
 #   BT_PERSIST        Bluetooth-Kopplung/WLAN-Netze regelmaessig sichern (PersShell -f), Log mods/log/btpers.log
@@ -53,7 +51,6 @@
 #                     HMI-Komponente aawlan, DSIWLAN wie das VW-WLAN-Menue), Log mods/log/wlanap.log
 #   THERM_LOG         Thermik-Logger (mods/bin/therm, nur lesend): Chiptemperatur je Minute, Drossel-Ereignisse -> mods/log/therm.log
 #   HKP_HILFE         mit THERM_LOG: einmal 'HKPCmd help' (Shell-Befehlsliste des HKP, nur lesend) -> mods/log/hkp.log
-#   NET_TEST          Durchsatz-Messung: OEM-iperf als Server auf dem WLAN/BT-Stack, Port 5001 (mods/bin/nettest), Log mods/log/nettest.log
 #   HIDE_STATUS       OEM-Statusbilder (iv) sofort schliessen, 45 s lang jede Sekunde
 #   MCP_FAST          Decoder-Firmware mcpfast (EDMA-Fertigbit statt 2x Task_sleep(2), ca. -3 ms je Bild geschaetzt)
 #                     fluechtig per ConnectMCP auf IPU2 laden, nur ohne AA-Sitzung (mods/bin/mcp), Log mods/log/mcp.log
@@ -309,13 +306,6 @@ if [ -f $XSW/THERM_LOG ] && [ -f $XBIN/therm/therm.sh ]; then
     log "THERM_LOG: therm.sh --boot gestartet (Log mods/log/therm.log$([ -f $XSW/HKP_HILFE ] && echo ', HKP-Befehlsliste mods/log/hkp.log'))"
 fi
 
-# ---------- Durchsatz-Messung Handy <-> Radio (nettest, OEM-iperf 2, Port 5001) ----------
-# nettest.sh wartet selbst auf den WLAN/BT-Stack, Firewall-Regel nur im RAM, Log mods/log/nettest.log.
-if [ -f $XSW/NET_TEST ] && [ -f $XBIN/nettest/nettest.sh ]; then
-    ksh $XBIN/nettest/nettest.sh --boot </dev/null >/dev/null 2>&1 &
-    log "NET_TEST: nettest.sh --boot gestartet (iperf-Server Port 5001, Log mods/log/nettest.log)"
-fi
-
 # ---------- GStreamer-Probe (gstprobe, nur Messung) ----------
 # gst.sh wartet selbst 240 s, misst mit nice +10 und Zeitgrenze, Log mods/log/gst.log.
 if [ -f $XSW/GST_PROBE ] && [ -f $XBIN/gst/gst.sh ]; then
@@ -547,22 +537,6 @@ if [ -f $XBIN/menu/menu.sh ]; then
     sync 2>/dev/null
 fi
 
-# ---------- Touch-/HMI-Latenz-Messung (optional, mods/config/schalter/HMI_LAT = "[verzoegerung] [dauer]") ----------
-# Nur lesend: CPU-Takt/-Last/Temperatur je Sekunde, CPU-Fresser, Thread-Prioritaeten (Issue #30).
-if [ -f $XSW/HMI_LAT ] && [ -f $XBIN/hmilat/hmilat.sh ]; then
-    HL=$(awk 'NR==1 {print $1, $2}' 2>/dev/null < $XSW/HMI_LAT)
-    set -- $HL
-    HL_WAIT=${1:-45}; HL_DUR=${2:-90}
-    case "$HL_WAIT" in *[!0-9]*) HL_WAIT=45 ;; esac
-    case "$HL_DUR" in dauer|0)
-        log "HMI_LAT: Dauermessung ab ${HL_WAIT}s in Bloecken a 60 s, solange mods/config/schalter/HMI_LAT liegt (Log mods/log/hmilat.log)"
-        ( sleep $HL_WAIT; log "HMI_LAT: Dauermessung startet jetzt" >>$M/log/boot.log; ksh $XBIN/hmilat/hmilat.sh loop 60; log "HMI_LAT: hmilat.sh beendet (rc=$?)" >>$M/log/boot.log ) </dev/null >>$M/log/hmilat.err 2>&1 & ;;
-    *)  case "$HL_DUR" in *[!0-9]*) HL_DUR=90 ;; esac
-        log "HMI_LAT: Messung startet in ${HL_WAIT}s, Dauer ${HL_DUR}s (Log mods/log/hmilat.log)"
-        ( sleep $HL_WAIT; log "HMI_LAT: Messung startet jetzt" >>$M/log/boot.log; ksh $XBIN/hmilat/hmilat.sh run $HL_DUR boot-auto; log "HMI_LAT: hmilat.sh beendet (rc=$?)" >>$M/log/boot.log ) </dev/null >>$M/log/hmilat.err 2>&1 & ;;
-    esac
-fi
-
 # ---------- Display-Aufloesungstest (optional, mods/config/schalter/RES_TEST = "<modus> [haltezeit]") ----------
 if [ -f $XSW/RES_TEST ] && [ -f $M/restest/restest.sh ]; then
     RT=$(awk 'NR==1 {print $1, $2}' 2>/dev/null < $XSW/RES_TEST)
@@ -673,7 +647,7 @@ diag() {
     if [ -d $RUN/media ]; then
         log "Medien (RC20) $RUN/media:"; ls -l $RUN/media 2>&1; cat $RUN/media/now.txt 2>&1
     fi
-    for f in $M/log/profile.log $M/log/nav.log $M/log/phone.log $M/log/media.log $M/log/hmi-ext.log $M/log/crash.log $M/log/hmilat.log $M/log/aacar.log $XBIN/aa/*.log; do
+    for f in $M/log/profile.log $M/log/nav.log $M/log/phone.log $M/log/media.log $M/log/hmi-ext.log $M/log/crash.log $M/log/aacar.log $XBIN/aa/*.log; do
         [ -f "$f" ] || continue
         ls -l "$f"
         last 20 < "$f"

@@ -176,7 +176,6 @@ jobs:
           # Gepatchte OEM-Bibliotheken (ohne Quell-Kette) und Verzeichnisse
           mkdir -p "$out/mods/bin/cp" "$out/mods/bin/aa/lib" "$out/mods/log"
           cp build-deps/radio-patched/cp/* "$out/mods/bin/cp/"
-          cp build-deps/radio-patched/aa-lib/libautoreceiver.so.1.v7 "$out/mods/bin/aa/lib/"
           cp build-deps/radio-patched/aa-lib/libautoreceiver.so.1.v62 "$out/mods/bin/aa/lib/"
           cp build-deps/radio-patched/aa-lib/README-PROTO.md "$out/mods/bin/aa/lib/"
           cp features/dcan2/README-dcan2-DE.md "$out/mods/bin/dcan2/"
