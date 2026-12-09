@@ -9,6 +9,18 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-09 11:05  SD-73 (Kanal dev): Aufraeumen, delphi.sh v3, rvcdyn-Glaettung, Backup-Waechter, Chip-ID-Autostart
+  - Enthaelt alles, was nach dem SD-72-Bau dazukam (Details im SD-72-Eintrag darunter ab "Auf Daniels Anweisung",
+    dort nachgetragen, aber erst ab SD-73 im Image):
+  - Aufraeumen: AA-Protokoll 1.7/1.6, hmilat, nettest, dcan2, therm, LIESMICH/README, Modul-SHA256SUMS, werkzeug/,
+    tote boot.sh-Bloecke, GEM-Seite "AA aeltere Varianten", Protokoll 6.1 entfernt. CarPlay bleibt.
+  - delphi.sh v3: kein Probelauf/Rollback mehr; Vorstand liegt in aaflash/old, zurueck per aelterem Paket.
+    Passend dazu hat App 1.0.47 die Knoepfe "Rueckfall"/"Bestaetigen" entfernt.
+  - rvcdyn: Lenkwinkel-Glaettung (smooth_ms, Standard 150 ms), alte PNG + iv-Test entfernt. Ungetestet im Auto.
+  - Backup nur fs0 + /ffs, "backup exists", Waechter backup.sh watch fuer App 1.0.47 (Werkzeuge > Radio-Backup).
+  - chipid laeuft einmal automatisch, wenn mods/log/chipid.log fehlt.
+  - GStreamer-Probe (GST_PROBE) bleibt im Dev-Paket; Stabil-Bauten entfernen Logger und Testdinge.
+  - AA: RC62-AA7G (unveraendert seit SD-72).
 2026-12-09 10:15  SD-72 (Kanal dev): MEDIA-Taste auf den AA-Hauptbildschirm
   - aakeys.cfg: MEDIA (13:1) war "screen+aa:3". KEYCODE_HOME (3) oeffnet im aktuellen AA (Coolwalk) den
     App-Launcher statt des Hauptbildschirms (Daniel 09.12.). Jetzt "screen+aa:3+aa:4": AA nach vorne,
@@ -50,7 +62,7 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
     PNG samt iv-Testcode (Stufe 1) entfernt, Menue-Eintrag "Alter Test Stufe 1" ebenso. Ungetestet im Auto.
     delphi.sh v3: Probelauf (TRIAL/tries) und Rollback (ROLLBACK, aaflash/bad) entfernt; das Einspielen der App-Pakete
     bleibt (aaflash/up_*, READY, Austausch mit aaflash/old als Handsicherung). Zurueck auf einen alten Stand geht
-    ueber ein aelteres Paket aus der App. Die App-Knoepfe "Rueckfall" und "Bestaetigen" laufen ins Leere.
+    ueber ein aelteres Paket aus der App. Die App-Knoepfe "Rueckfall" und "Bestaetigen" sind ab App 1.0.47 entfernt.
     Stabil-Regel (Daniel 09.12.): Die Freigabe eines SD-Pakets auf stabil (Workflow release-kanal) stoesst einen
     eigenen Bau mit kanal=stabil an (naechste freie Paketnummer, Quellstand = das freigegebene Dev-Tag, nicht der
     aktuelle main-Kopf; Release-Text: Stabile Freigabe von <tag> + Changelog seit dem vorigen stabilen Release). Dieser Bau enthaelt keine
