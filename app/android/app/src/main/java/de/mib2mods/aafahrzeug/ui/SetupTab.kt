@@ -184,7 +184,21 @@ private fun SetupRow(item: Item, ready: Boolean, ok: (Boolean) -> Unit, err: (St
             }
             Kind.ACTION -> FilledTonalButton(onClick = onAction, enabled = on) { Text(item.label) }
         }
-        if (ready && !present) Text("im Auto nicht vorhanden", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val ws = SetupCtl.status(item.key)
+        if (ws != null) WriteStatus(ws)
+        else if (ready && !present) Text("im Auto nicht vorhanden", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         else if (ready && !SetupCtl.enabled(item.key)) Text("gerade nicht verfügbar", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+}
+
+/** Rueckmeldung nach dem Schreiben (WriteCheck): grau = wird gesetzt, gruen = übernommen, rot = Fehler. */
+@Composable
+fun WriteStatus(s: de.mib2mods.aafahrzeug.data.WriteCheck.Status?) {
+    if (s == null) return
+    val c = when (s.phase) {
+        de.mib2mods.aafahrzeug.data.WriteCheck.Phase.OK -> androidx.compose.ui.graphics.Color(0xFF2E7D32)
+        de.mib2mods.aafahrzeug.data.WriteCheck.Phase.FAIL -> MaterialTheme.colorScheme.error
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Text(s.text, style = MaterialTheme.typography.bodySmall, color = c)
 }

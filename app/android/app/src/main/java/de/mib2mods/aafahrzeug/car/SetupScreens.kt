@@ -58,7 +58,7 @@ abstract class SetupBase(c: CarContext) : LiveScreen(c, 1000) {
     }
 
     override fun key(): String = DataHub.values.value.entries.filter { it.key.startsWith("cs.") }
-        .joinToString { it.key + it.value.text } + SetupCtl.lastResult + SetupCtl.rev.value + LinkManager.state.value.tunnel
+        .joinToString { it.key + it.value.text } + SetupCtl.lastResult + SetupCtl.rev.value + LinkManager.state.value.tunnel + SetupCtl.check.signature()
 
     val err: (String) -> Unit = { r -> CarToast.makeText(carContext, r, CarToast.LENGTH_LONG).show() }
 
@@ -101,7 +101,9 @@ abstract class SetupBase(c: CarContext) : LiveScreen(c, 1000) {
         val on = SetupCtl.enabled(item.key)
         val v = SetupCtl.value(item.key)
         val b = Row.Builder().setTitle(item.label)
-        if (!on) b.addText("gerade nicht verfügbar")
+        // Rueckmeldung nach dem Schreiben (wird gesetzt / übernommen / Fehler) hat Vorrang vor "nicht verfügbar"
+        val st = SetupCtl.status(item.key)
+        if (st != null) b.addText(st.text) else if (!on) b.addText("gerade nicht verfügbar")
         when {
             item.kind == Kind.TOGGLE && on && v != null -> b.setToggle(Toggle.Builder { checked ->
                 done(SetupCtl.send(item.key, if (checked) 1 else 0, err))
@@ -163,8 +165,9 @@ class SetupRowsScreen(c: CarContext, private val title: String, private val rows
 class SetupChoiceScreen(c: CarContext, private val item: Item, private val from: Int = 0) : SetupBase(c) {
     override fun onGetTemplate(): Template {
         val cur = SetupCtl.value(item.key)
+        val st = SetupCtl.status(item.key)
         val rows = item.options.mapIndexed { i, n -> i to n }.filter { it.second.isNotEmpty() }.drop(from).map { (i, n) ->
-            Row.Builder().setTitle(if (cur == i) "✓ $n" else n).setOnClickListener {
+            Row.Builder().setTitle(if (cur == i) "✓ $n" else n).apply { if (cur == i && st != null) addText(st.text) }.setOnClickListener {
                 if (cur != i) done(SetupCtl.send(item.key, i, err))
             }.build()
         }
@@ -179,7 +182,8 @@ class SetupStepScreen(c: CarContext, private val item: Item) : SetupBase(c) {
         hint()?.let { r -> p.addRow(r) }
         val clock = "${SetupModel.text(SetupModel.item("time.h")!!, SetupCtl.value("time.h"))}:${SetupModel.text(SetupModel.item("time.m")!!, SetupCtl.value("time.m"))}"
         val date = "${SetupModel.text(SetupModel.item("date.d")!!, SetupCtl.value("date.d"))}.${SetupModel.text(SetupModel.item("date.mo")!!, SetupCtl.value("date.mo"))}.${SetupCtl.value("date.y") ?: "--"}"
-        p.addRow(Row.Builder().setTitle("${item.label}: ${SetupModel.text(item, SetupCtl.value(item.key))}").addText("Radio: $clock   $date").build())
+        p.addRow(Row.Builder().setTitle("${item.label}: ${SetupModel.text(item, SetupCtl.value(item.key))}").addText("Radio: $clock   $date")
+            .apply { SetupCtl.status(item.key)?.let { addText(it.text) } }.build())
         p.addAction(Action.Builder().setIcon(icon(R.drawable.ic_snd_minus)).setTitle("−").setOnClickListener { done(SetupCtl.send(item.key, -1, err)) }.build())
         p.addAction(Action.Builder().setIcon(icon(R.drawable.ic_snd_plus)).setTitle("+").setOnClickListener { done(SetupCtl.send(item.key, 1, err)) }.build())
         return PaneTemplate.Builder(p.build()).setTitle(item.label).setHeaderAction(Action.BACK).build()
@@ -200,7 +204,8 @@ class SetupAdjustScreen(c: CarContext, private val item: Item) : SetupBase(c) {
         val steps = (item.max - item.min) / item.step
         val filled = if (v == null || steps <= 0) 0 else ((v - item.min) / item.step).coerceIn(0, steps)
         val bar = if (steps in 1..20) "▰".repeat(filled) + "▱".repeat(steps - filled) else ""
-        p.addRow(Row.Builder().setTitle("${item.label}: ${SetupModel.text(item, v)}").addText("$bar   Bereich ${item.min} … ${item.max} ${item.unit}".trim()).build())
+        p.addRow(Row.Builder().setTitle("${item.label}: ${SetupModel.text(item, v)}").addText("$bar   Bereich ${item.min} … ${item.max} ${item.unit}".trim())
+            .apply { SetupCtl.status(item.key)?.let { addText(it.text) } }.build())
         p.addAction(Action.Builder().setIcon(icon(R.drawable.ic_snd_minus)).setTitle("−").setOnClickListener { change(-1) }.build())
         p.addAction(Action.Builder().setIcon(icon(R.drawable.ic_snd_plus)).setTitle("+").setOnClickListener { change(1) }.build())
         return PaneTemplate.Builder(p.build()).setTitle(item.label).setHeaderAction(Action.BACK).build()

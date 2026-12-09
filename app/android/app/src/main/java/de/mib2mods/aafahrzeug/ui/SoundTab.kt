@@ -102,6 +102,7 @@ fun SoundTab() {
                     if (i < 4) ok(SoundCtl.setCharacter(i, err))
                     else ok(SoundCtl.send("charmode", 0, show = 0, onError = err))
                 }
+                WriteStatus(SoundCtl.status("char") ?: SoundCtl.status("charmode"))
                 for (s in SoundModel.TONES) SoundSlider(s, ready, ok, err)
                 TextButton(onClick = { var all = true; for (s in SoundModel.TONES) all = SoundCtl.setTone(s.key, 0, err) && all; ok(all) }, enabled = ready) {
                     Text("Alle auf 0")
@@ -118,6 +119,7 @@ fun SoundTab() {
                     if (i < 4) ok(SoundCtl.setFocus(i, err))
                     else ok(SoundCtl.send("focusmode", 0, show = 0, onError = err))
                 }
+                WriteStatus(SoundCtl.status("focus") ?: SoundCtl.status("focusmode"))
                 val p = if (mode == 0) (SoundCtl.value("bal") ?: 0) to (SoundCtl.value("fad") ?: 0) else SoundModel.focusPoint(cur ?: 2)
                 FocusPad(p.first, p.second, ready, Modifier.fillMaxWidth().padding(vertical = 8.dp)) { b, f -> ok(SoundCtl.setBalFad(b, f, err)) }
                 Hint("Punkt ziehen oder tippen: links/rechts = Balance, oben/unten = Fader (vorn/hinten).")
@@ -130,6 +132,7 @@ fun SoundTab() {
                 for (s in SoundModel.VOLUMES) SoundSlider(s, ready, ok, err)
                 Text("AUX-Lautstärke", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
                 Chips(SoundModel.AUX, SoundCtl.value("aux"), ready) { i -> ok(SoundCtl.send("aux", i, show = i, onError = err)) }
+                WriteStatus(SoundCtl.status("aux"))
             }
         }
         item {
@@ -137,9 +140,11 @@ fun SoundTab() {
                 SwitchRow("Touchscreen-Ton", SoundCtl.value("touch") == 1, ready) { on ->
                     ok(SoundCtl.send("touch", if (on) 1 else 0, show = if (on) 1 else 0, onError = err))
                 }
+                WriteStatus(SoundCtl.status("touch"))
                 SwitchRow("Keine Navi-Ansagen bei Telefonaten", SoundCtl.value("navcall") == 0, ready) { on ->
                     ok(SoundCtl.send("navcall", show = if (on) 0 else 1, onError = err))
                 }
+                WriteStatus(SoundCtl.status("navcall"))
             }
         }
         item {
@@ -221,6 +226,7 @@ private fun SoundSlider(s: SoundModel.Slider, enabled: Boolean, ok: (Boolean) ->
             )
             IconButton(onClick = { SoundModel.step(cur, 1, r)?.let { sent = null; push(it) } }, enabled = enabled && cur != null) { Icon(Icons.Rounded.Add, "mehr") }
         }
+        WriteStatus(SoundCtl.status(s.key))
     }
 }
 

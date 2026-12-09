@@ -246,4 +246,32 @@ class PureLogicTest {
         org.junit.Assert.assertEquals("14,2 V", s[2].tta)
         org.junit.Assert.assertTrue(de.mib2mods.aafahrzeug.navkarte.NavCard.slots(listOf(Triple("x", null, ""))).isEmpty())
     }
+
+    @Test fun writeCheck() {
+        var t = 0L
+        val vals = HashMap<String, Int>()
+        val c = de.mib2mods.aafahrzeug.data.WriteCheck({ vals[it] }, { t })
+        vals["a"] = 0
+        c.start("a", 1)
+        assertEquals("wird gesetzt …", c.status("a")!!.text)
+        c.sent("a", "OK car a 1")
+        assertEquals(de.mib2mods.aafahrzeug.data.WriteCheck.Phase.PENDING, c.status("a")!!.phase)
+        vals["a"] = 1; t = 1000
+        assertEquals("✓ übernommen", c.status("a")!!.text)
+        t = 1000 + de.mib2mods.aafahrzeug.data.WriteCheck.HOLD_MS + 1
+        assertNull(c.status("a"))
+        // Fehler vom Radio
+        c.start("b", 2); c.sent("b", "ERR gerade nicht verfuegbar: b")
+        assertEquals("✗ gerade nicht verfuegbar: b", c.status("b")!!.text)
+        // Zeitueberschreitung: OK, aber Ist-Wert bleibt
+        vals["d"] = 0; c.start("d", 1); c.sent("d", "OK"); t += de.mib2mods.aafahrzeug.data.WriteCheck.TIMEOUT_MS + 1
+        assertEquals("✗ nicht übernommen (Ist: 0)", c.status("d")!!.text)
+        // Aktion ohne Zielwert
+        c.start("r", null); c.sent("r", "OK car r")
+        assertEquals("✓ vom Radio ausgeführt", c.status("r")!!.text)
+        // Schritt: Erfolg, sobald sich der Ist-Wert aendert
+        vals["h"] = 9; c.start("h", null, step = true); c.sent("h", "OK"); assertEquals(de.mib2mods.aafahrzeug.data.WriteCheck.Phase.PENDING, c.status("h")!!.phase)
+        vals["h"] = 10; assertEquals("✓ übernommen", c.status("h")!!.text)
+        c.start("u", 1); c.sent("u", "OK unveraendert u 1"); assertEquals("✓ war schon so", c.status("u")!!.text)
+    }
 }

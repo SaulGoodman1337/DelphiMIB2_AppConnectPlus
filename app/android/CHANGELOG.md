@@ -7,6 +7,15 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 
 ## 1.0.50 (2026-12-09)
 
+**Rückmeldung nach jedem Schreiben (Fahrzeug und Sound, Handy und AA, ungetestet)**
+- Unter jedem Schalter, Regler und jeder Auswahl steht nach einer Änderung „wird gesetzt …“, danach
+  „✓ übernommen“ (grün) oder „✗ …“ (rot). Erfolg heißt: Das Radio hat den Befehl angenommen UND der vom Radio
+  zurückgelesene Ist-Wert (Datapool, den das Steuergerät bestätigt) entspricht dem Wunsch. Fehler: Antwort ERR
+  des Radios (z. B. „gerade nicht verfügbar“), keine Antwort, oder nach 8 s steht noch der alte Wert
+  („nicht übernommen (Ist: x)“). Aktionen ohne Wert (Resets) zeigen „✓ vom Radio ausgeführt“, Uhrzeit/Datum −/+
+  gilt als übernommen, sobald sich der Ist-Wert ändert. Das Ergebnis bleibt 6 s stehen.
+- Gemeinsamer Mechanismus `data/WriteCheck.kt`, nutzbar für alle weiteren Einstellungs-Seiten.
+
 **VW-Einstellungen im Handy: neuer Tab „Fahrzeug“ (ungetestet)**
 - Unten zwischen „Sound“ und „Pakete“. Er zeigt dieselben Einstellungen wie die AA-App „Fahrzeug-Einstellungen“:
   VW-Fahrzeugmenü (Licht, Spiegel und Wischer, Öffnen und Schließen, Einparkhilfe, Auto Hold,
