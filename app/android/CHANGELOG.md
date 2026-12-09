@@ -7,6 +7,15 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 
 ## 1.0.50 (2026-12-09)
 
+**VW-Einstellungen im Handy: neuer Tab „Fahrzeug“ (ungetestet)**
+- Unten zwischen „Sound“ und „Pakete“. Er zeigt dieselben Einstellungen wie die AA-App „Fahrzeug-Einstellungen“:
+  VW-Fahrzeugmenü (Licht, Spiegel und Wischer, Öffnen und Schließen, Einparkhilfe, Auto Hold,
+  Multifunktionsanzeige), Radio-Anzeige, Uhrzeit und Datum, Einheiten sowie Ölwechsel-Reset und
+  Fahrzeug-Werkseinstellungen (mit Rückfrage), dazu der Service-Stand.
+- Schalter, Auswahl-Chips, Schieberegler (Wert geht beim Loslassen ans Radio) und −/+ für Uhrzeit, Datum und
+  Zeitzone. Es erscheint nur, was das Radio als vorhanden meldet.
+- Gleicher Weg wie in AA (Befehl „car …“ über die Verbindung zum Radio); braucht das SD-Paket mit aasetup.
+
 **Dongle-Firmware: installierten Stand vom Dongle lesen (ungetestet)**
 - Ab Dongle-2 meldet der Dongle seine Paketkennung: `GET /version` (über die Brücke 9999) enthält das Feld
   `image` mit der ersten Zeile von `/etc/image-version`, z. B. „dongle-2-20261209 dev 1a2b3c4“ (aa-proxy-rs-
