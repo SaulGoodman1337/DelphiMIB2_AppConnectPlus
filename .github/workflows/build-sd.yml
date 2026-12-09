@@ -156,7 +156,7 @@ jobs:
           out=$(cat "$RUNNER_TEMP/karte.path")
           cc() { ntoarmv7-gcc -marm -O2 -Wall "$@"; }
           b="$out/mods/bin"
-          mkdir -p "$b/rvcdyn" "$b/therm" "$b/wlan" "$b/wlanign" "$b/cpupin" "$b/backup" "$b/chipid" "$b/dcan2" "$b/ssh"
+          mkdir -p "$b/rvcdyn" "$b/therm" "$b/wlan" "$b/wlanign" "$b/cpupin" "$b/backup" "$b/chipid" "$b/ssh"
           cc -fno-strict-aliasing -o "$b/rvcdyn/rvcdyn" features/rvcdyn/src/rvcdyn.c -lm
           cc -o "$b/therm/thermrd" features/therm/thermrd.c
           cc -o "$b/cpupin/cpupin" features/cpupin/cpupin.c
@@ -166,7 +166,7 @@ jobs:
           cp "$RUNNER_TEMP/aaappd/aaappd" "$b/wlan/aaappd"
           sh features/full-backup/src/build-qnx.sh "$b/backup"
           sh features/chipid/src/build-qnx.sh "$b/chipid"
-          sh features/dcan2/src/build-qnx.sh "$b/dcan2"
+          sh features/dcan2/src/build-qnx.sh
           for p in rvcdyn/rvcdyn therm/thermrd cpupin/cpupin wlanign/wlanhold wlanign/wlanign; do ntoarmv7-strip "$b/$p" || true; done
           sh features/ssh-dropbear/build.sh "$out/mods/bin" "${SSH_PASSWORD:-}" </dev/null
       - name: Gepatchte Bibliotheken und Verzeichnisse
@@ -178,7 +178,6 @@ jobs:
           cp build-deps/radio-patched/cp/* "$out/mods/bin/cp/"
           cp build-deps/radio-patched/aa-lib/libautoreceiver.so.1.v62 "$out/mods/bin/aa/lib/"
           cp build-deps/radio-patched/aa-lib/README-PROTO.md "$out/mods/bin/aa/lib/"
-          cp features/dcan2/README-dcan2-DE.md "$out/mods/bin/dcan2/"
           ( cd "$out/mods/bin/cp" && grep -E "CP1$|RX$|CP60$" SHA256SUMS.txt | sha256sum -c - )
       - name: ZIP und Prüfsummen
         run: |

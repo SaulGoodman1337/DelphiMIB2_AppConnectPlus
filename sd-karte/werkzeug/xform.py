@@ -1,5 +1,5 @@
 import re,sys
-TOOLS='aa|cp|hmi-ext|starter|menu|backup|btaudio|btpers|chipid|cpupin|dcan2|diaglog|hmilat|reboot'
+TOOLS='aa|cp|hmi-ext|starter|menu|backup|btaudio|btpers|chipid|cpupin|diaglog|hmilat|reboot'
 def xf(s):
     # variable paths
     s=re.sub(r'\$M/aa/aa\.cfg',r'$XCFG/aa.cfg',s)

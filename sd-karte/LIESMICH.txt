@@ -25,7 +25,7 @@ Ordner
   mods/bin/            PROGRAMME - nichts aendern
       aa/                Android-Auto-Varianten (RC62, OEM) und lib/
       starter/ cp/ hmi-ext/ menu/ ssh/   Starter, CarPlay, HMI-Erweiterung, GEM-Menue, SSH
-      backup/ btaudio/ btpers/ chipid/ cpupin/ dcan2/ diaglog/ reboot/ therm/   Werkzeuge
+      backup/ btaudio/ btpers/ chipid/ cpupin/ diaglog/ reboot/ therm/   Werkzeuge
   mods/log/            LOGS - alles, was die Programme schreiben (App-Export nimmt den Ordner mit)
 
 Bedienung

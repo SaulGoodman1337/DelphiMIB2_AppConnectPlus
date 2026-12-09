@@ -1,6 +1,6 @@
 import os,re,shutil,sys
 src,dst=sys.argv[1],sys.argv[2]
-TOOLS={'aa','cp','hmi-ext','starter','menu','backup','btaudio','btpers','chipid','cpupin','dcan2','diaglog','hmilat','reboot'}
+TOOLS={'aa','cp','hmi-ext','starter','menu','backup','btaudio','btpers','chipid','cpupin','diaglog','hmilat','reboot'}
 DROP={'mods/aaapp','mods/aaapp.cfg','mods/ENABLE_AAAPP'}
 CFGMAP={'mods/aa/aa.cfg':'mods/config/aa.cfg','mods/aa/radio.txt':'mods/config/radio.txt','mods/cp/cp.cfg':'mods/config/cp.cfg',
  'mods/aacar.cfg':'mods/config/aacar.cfg','mods/aanav.cfg':'mods/config/aanav.cfg','mods/aakeys.cfg':'mods/config/aakeys.cfg'}

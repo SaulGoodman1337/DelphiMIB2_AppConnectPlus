@@ -10,7 +10,7 @@
 #   menu.sh proto off|61|62    AA-Protokoll (gepatchte libautoreceiver im RAM, Starter v7; 61 = 6.1, 62 = 6.2 nur mit Starter v8)
 #   menu.sh defaults               stabile Werte (am Radio bestaetigt, RC17 copy=3)
 #   menu.sh btflush               Bluetooth-Kopplung/WLAN-Netze jetzt sichern (PersShell -f)
-#   menu.sh readhw chipid|dcan    Chip-ID bzw. DCAN-Register jetzt einmal lesen (nur manuell, nur lesend)
+#   menu.sh readhw chipid          Chip-ID jetzt einmal lesen (nur manuell, nur lesend)
 #   menu.sh switch <NAME> on|off   Schalter in mods/ (DUMPER, WATCH, ENABLE_SSH, HIDE_STATUS, ...)
 #   menu.sh log crash|boot|menu|car|gps|bt|aa6  Ende eines Logs anzeigen
 #   menu.sh net                    WLAN-/USB-Adressen und SSH-Zustand
@@ -550,7 +550,6 @@ do_log() {
     hmi)   F=$M/log/hmi-ext.log ;;
     backup) F=$M/log/backup.log ;;
     chipid) F=$M/log/chipid.log ;;
-    dcan)  F=$M/log/dcan.log ;;
     gps)   F=$M/log/$(gps_logname) ;;
     bt)    F=$M/log/bt.log ;;
     aa6)   F=$M/log/$(logname aa6 aa6.log) ;;
@@ -1409,7 +1408,6 @@ do_gen() {
         [ -f $XBIN/therm/therm.sh ] && tog HKP_HILFE "HKP-Befehlsliste beim Start (Luefter-Suche, hkp.log)"
         [ -f $XBIN/gst/gst.sh ] && tog GST_PROBE "GStreamer-Probe beim Start (gstprobe info + Latenz, gst.log)"
         [ -f $XBIN/chipid/chipid ] && item "Chip-ID jetzt auslesen (nur lesend, chipid.log)" "readhw chipid"
-        [ -f $XBIN/dcan2/dcan2read ] && item "DCAN jetzt auslesen (nur lesend, DCAN2+DCAN1, dcan.log)" "readhw dcan"
 
         if [ -f $XBIN/mcp/mcp.sh ]; then
             scr "AA Decoder (MCP)" "AA Schalter"
@@ -1635,7 +1633,6 @@ do_gen() {
         [ -f $M/log/cp-starter.log ] && item "cp-starter.log (CarPlay-Starter)" "log cpstart"
         [ -f $M/log/backup.log ] && item "backup.log (Full-Backup)" "log backup"
         [ -f $M/log/chipid.log ] && item "chipid.log (Die-ID, ID_CODE, GP/HS)" "log chipid"
-        [ -f $M/log/dcan.log ] && item "dcan.log (DCAN2-Status)" "log dcan"
     fi
     if [ -n "$CAT" ]; then cat_flush; return 0; fi
     mv -f $E $ESD
@@ -1644,14 +1641,12 @@ do_gen() {
 # ---------- Hauptteil ----------
 cmd=${1:-status}; [ $# -gt 0 ] && shift
 # ---------- Hardware jetzt auslesen (nur manuell aus dem GEM, nie beim Start) ----------
-# chipid: Die-ID/ID_CODE/CTRL_CORE_STATUS; dcan: DCAN2 dann DCAN1, je ein eigener Prozess,
-# "8 250 - n" (nie "es": ES-Register loescht Bits beim Lesen). Laeuft im Hintergrund, damit
+# chipid: Die-ID/ID_CODE/CTRL_CORE_STATUS. Laeuft im Hintergrund, damit
 # das GEM nicht haengt, falls ein Registerzugriff nicht zurueckkommt.
 do_readhw() {
     case "$1" in
     chipid) B=$XBIN/chipid/chipid;   L=$M/log/chipid.log ;;
-    dcan)   B=$XBIN/dcan2/dcan2read; L=$M/log/dcan.log ;;
-    *) echo "readhw chipid|dcan"; return 2 ;;
+    *) echo "readhw chipid"; return 2 ;;
     esac
     [ -f $B ] || { say "FEHLER: $B fehlt auf der Karte"; return 1; }
     mkdir -p $RUN 2>/dev/null; X=$RUN/hw_$1; D=$RUN/hw_$1.done
@@ -1660,11 +1655,7 @@ do_readhw() {
     log "readhw $1: manuell aus dem GEM gestartet"
     (
         echo "----- $(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null) manuell (GEM) -----"
-        if [ "$1" = chipid ]; then
-            $X 2>&1; echo "(chipid rc=$?)"
-        else
-            for CB in 2 1; do $X 8 250 - $CB 2>&1; echo "(DCAN$CB rc=$?)"; done
-        fi
+        $X 2>&1; echo "(chipid rc=$?)"
         : > $D
     ) </dev/null >> $L 2>&1 &
     n=0; while [ $n -lt 15 ] && [ ! -f $D ]; do sleep 1; n=$((n+1)); done
