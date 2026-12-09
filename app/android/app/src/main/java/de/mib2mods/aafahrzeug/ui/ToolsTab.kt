@@ -137,7 +137,9 @@ private class ToolPage(
     /** Seite mit nur einem Bereich: aufgeklappt öffnen */
     val single: Boolean = true,
     val status: @Composable (LinkState) -> String,
-    val content: LazyListScope.(LinkState) -> Unit,
+    val content: LazyListScope.(LinkState) -> Unit = {},
+    /** Vollseite mit eigener Scroll-Liste (z. B. SdTab vom SD-Thread); ersetzt [content]. */
+    val full: (@Composable () -> Unit)? = null,
 )
 
 private const val G_RADIO = "Radio & SD-Karte"
@@ -267,7 +269,9 @@ private fun ToolPageView(p: ToolPage, st: LinkState, onBack: () -> Unit) {
             }
         }
         CompositionLocalProvider(LocalSectionsOpen provides p.single) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            val full = p.full
+            if (full != null) Box(Modifier.fillMaxSize()) { full() }
+            else LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 p.content(this, st)
             }
         }
