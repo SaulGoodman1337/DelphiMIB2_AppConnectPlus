@@ -113,6 +113,7 @@ fun ToolsTab() {
         item { GroupLabel("App", "Aussehen und Fehlersuche") }
         item { UpdateSection() }
         item { LookSection() }
+        item { AaFlagsSection() }
         item { DiagSection() }
     }
 }
