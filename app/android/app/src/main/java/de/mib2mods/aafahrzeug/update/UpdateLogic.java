@@ -112,4 +112,87 @@ public final class UpdateLogic {
         if (dn != null && dc != null && dn.compareTo(dc) > 0) return newest;
         return null;
     }
+
+    // ---------------------------------------------------------------------------------
+    // Update-Kanal stabil/dev (Daniel, 09.12.2026). Gilt fuer App (app-v*) und SD (sd-*).
+    // Ein neuer Bau erscheint als "Kanal: dev" (GitHub-Vorabversion). Erst auf Daniels
+    // Anweisung setzt der Workflow release-kanal.yml dasselbe Release auf "Kanal: stabil".
+    // Kanal "stabil" zeigt nur stabile Releases, Kanal "dev" zeigt alles (stabil + dev),
+    // damit der Dev-Kanal nie hinter einem stabilen Stand zurueckbleibt.
+    // ---------------------------------------------------------------------------------
+
+    public static final String STABIL = "stabil";
+    public static final String DEV = "dev";
+    private static final Pattern KANAL = Pattern.compile("(?im)^\\s*Kanal:\\s*(\\S+)");
+
+    /**
+     * Kanal eines Releases aus der Zeile "Kanal: ..." im Release-Text; ohne Zeile entscheidet
+     * das GitHub-Flag prerelease. "test" (alte SD-Releases bis SD-68) zaehlt als dev.
+     */
+    public static String channel(String body, boolean prerelease) {
+        Matcher m = KANAL.matcher(body == null ? "" : body);
+        if (m.find()) {
+            String k = m.group(1).toLowerCase(java.util.Locale.ROOT);
+            if (k.startsWith("stab")) return STABIL;   // stabil, stable
+            return DEV;                                 // dev, test, beta, ...
+        }
+        return prerelease ? DEV : STABIL;
+    }
+
+    /** Gewaehlter Kanal aus den Einstellungen, alles Unbekannte = stabil. */
+    public static String normSelected(String sel) {
+        return DEV.equalsIgnoreCase(sel == null ? "" : sel.trim()) ? DEV : STABIL;
+    }
+
+    /** Ist ein Release mit Kanal relChannel im gewaehlten Kanal sichtbar? */
+    public static boolean visible(String relChannel, String selected) {
+        return DEV.equals(normSelected(selected)) || STABIL.equals(relChannel);
+    }
+
+    /**
+     * Rueckwechsel dev -> stabil fuer die App. Android installiert eine kleinere versionCode
+     * nicht ueber eine groessere (PackageInstaller lehnt Downgrades ohne Systemrecht ab), also
+     * braucht der Rueckweg eine Neuinstallation. Liefert die neueste stabile Version, wenn die
+     * installierte Version ein Dev-Bau und neuer als jede stabile ist, sonst null.
+     * Ist eine stabile Version gleich oder neuer, regelt das der normale Weg (newerApp).
+     * @param stable       stabile Versionen (beliebige Reihenfolge)
+     * @param installedDev true, wenn die installierte Version als dev-Release gefuehrt wird
+     *                     oder gar nicht unter den Releases steht (Pruefbau)
+     */
+    public static String appBackToStable(List<String> stable, String installed, boolean installedDev) {
+        if (!installedDev || stable == null || stable.isEmpty()) return null;
+        String best = null;
+        for (String v : stable) if (best == null || compareVersions(v, best) > 0) best = v;
+        return compareVersions(best, installed) < 0 ? best : null;
+    }
+
+    /**
+     * Rueckwechsel dev -> stabil fuer die Karte. SD-Pakete lassen sich anders als die App
+     * frei "abwaerts" uebertragen (delphi.sh tauscht die Eintraege, Rueckfall bleibt).
+     * Liefert das neueste stabile Paket, wenn auf der Karte ein Dev-Paket steckt.
+     * @param stableTags stabile sd-Tags neueste zuerst
+     * @param cardDev    true, wenn der Kartentag als dev-Release gefuehrt wird
+     */
+    public static String sdBackToStable(List<String> stableTags, String card, boolean cardDev, String skipped) {
+        if (!cardDev || card == null || stableTags == null || stableTags.isEmpty()) return null;
+        String t = stableTags.get(0);
+        if (t.equals(card) || t.equals(skipped)) return null;
+        return t;
+    }
+
+    /** true, wenn Version v im Bereich (from, to] liegt (fuer den Sammel-Changelog). */
+    public static boolean appInRange(String v, String from, String to) {
+        return compareVersions(v, from) > 0 && compareVersions(v, to) <= 0;
+    }
+
+    /**
+     * true, wenn sd-Tag t neuer als die Karte und hoechstens das angebotene Paket ist
+     * (Paketnummer, sonst Datum). Karte unbekannt: nur das angebotene Paket selbst.
+     */
+    public static boolean sdInRange(String t, String card, String to) {
+        if (t.equals(to)) return true;
+        int nt = tagNumber(t), nto = tagNumber(to), nc = tagNumber(card);
+        if (nt < 0 || nto < 0 || nc < 0) return false;
+        return nt > nc && nt <= nto;
+    }
 }

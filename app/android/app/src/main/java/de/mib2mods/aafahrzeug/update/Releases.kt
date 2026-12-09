@@ -12,8 +12,11 @@ import org.json.JSONArray
  * ein, dann gehen Liste und Downloads ueber die API mit Anmeldung.
  * Konvention (abgestimmt mit dem Repo-Umzug, 2026-12-02):
  *  - Tag "sd-<name>-<datum>" + ein .zip im Kartenformat = SD-Paket.
- *    Release-Text mit Zeile "Kanal: stabil" oder "Kanal: test".
- *  - Tag "app-v<version>" + .apk = diese App.
+ *    Release-Text mit Zeile "Kanal: stabil" oder "Kanal: dev" (alt: "test" = dev).
+ *  - Tag "app-v<version>" + .apk = diese App, ebenfalls mit Zeile "Kanal: ...".
+ *  - Neue Baue sind dev (GitHub-Vorabversion); stabil wird ein Release erst durch den
+ *    Workflow release-kanal.yml auf Daniels Anweisung (09.12.2026), siehe UpdateLogic.
+ *  - Der Release-Text ist zugleich der Changelog, den die App anzeigt.
  *  - fw-* und archive-* (Firmware, Dumps) ignoriert die App.
  * Die GitHub-API erlaubt ohne Anmeldung 60 Abrufe pro Stunde und IP; die App
  * fragt nur auf Knopfdruck bzw. einmal beim Oeffnen der Paket-Seite.
@@ -32,9 +35,14 @@ data class Release(
 ) {
     /** Download-Adresse: mit Token ueber die API (geht auch bei privatem Repo), sonst direkt. */
     val downloadUrl: String get() = if (Prefs.githubToken.isNotEmpty() && apiUrl.isNotEmpty()) apiUrl else assetUrl
-    val channel: String
-        get() = Regex("(?im)^\\s*Kanal:\\s*(\\S+)").find(body)?.groupValues?.get(1)?.lowercase()
-            ?: if (prerelease) "test" else "stabil"
+    /** "stabil" oder "dev" (UpdateLogic.channel). */
+    val channel: String get() = UpdateLogic.channel(body, prerelease)
+    val isDev get() = channel == UpdateLogic.DEV
+    /** Changelog-Text: Release-Text ohne die Kopfzeilen Kanal/Paket/AA-Variante/ZIP-SHA. */
+    val changelog: String
+        get() = body.replace("\r", "").lines()
+            .filterNot { Regex("^\\s*(Kanal|Paket|AA-Variante|ZIP-SHA-256|APK-SHA-256):").containsMatchIn(it) }
+            .joinToString("\n").trim()
     val isSd get() = tag.startsWith("sd-")
     val isApp get() = tag.startsWith("app-v")
     val version get() = if (isApp) tag.removePrefix("app-v") else tag
@@ -42,7 +50,7 @@ data class Release(
 
 object Releases {
     fun fetch(): List<Release> {
-        val j = JSONArray(Net.get("https://api.github.com/repos/${BuildConfig.RELEASE_REPO}/releases?per_page=50"))
+        val j = JSONArray(Net.get("https://api.github.com/repos/${BuildConfig.RELEASE_REPO}/releases?per_page=100"))
         val out = ArrayList<Release>()
         for (i in 0 until j.length()) {
             val r = j.getJSONObject(i)

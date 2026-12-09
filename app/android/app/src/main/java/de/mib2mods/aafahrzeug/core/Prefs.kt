@@ -26,10 +26,18 @@ object Prefs {
         get() = sp.getBoolean("limit_on", true)
         set(v) = sp.edit().putBoolean("limit_on", v).apply()
 
-    /** Auch Test-Pakete (Kanal: test) in der Paketliste zeigen. */
-    var showTest: Boolean
-        get() = sp.getBoolean("show_test", true)
-        set(v) = sp.edit().putBoolean("show_test", v).apply()
+    /**
+     * Update-Kanal der App bzw. der SD-Pakete: "stabil" (nur freigegebene Releases) oder
+     * "dev" (alles, auch neue Baue vor der Freigabe). Standard dev, weil die App bisher
+     * auch Test-Pakete gezeigt hat (alter Schalter show_test, Standard an, wird uebernommen).
+     */
+    var appChannel: String
+        get() = de.mib2mods.aafahrzeug.update.UpdateLogic.normSelected(sp.getString("chan_app", null) ?: "dev")
+        set(v) = sp.edit().putString("chan_app", de.mib2mods.aafahrzeug.update.UpdateLogic.normSelected(v)).apply()
+    var sdChannel: String
+        get() = de.mib2mods.aafahrzeug.update.UpdateLogic.normSelected(
+            sp.getString("chan_sd", null) ?: if (sp.getBoolean("show_test", true)) "dev" else "stabil")
+        set(v) = sp.edit().putString("chan_sd", de.mib2mods.aafahrzeug.update.UpdateLogic.normSelected(v)).apply()
 
     /** Nach erfolgreichem Flash das Radio automatisch neu starten. */
     var autoReboot: Boolean

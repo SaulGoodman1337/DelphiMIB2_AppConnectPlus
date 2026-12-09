@@ -18,8 +18,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-/** Ein Update-Angebot, das die App als Dialog zeigt. */
-data class UpdateOffer(val sd: Boolean, val release: Release, val current: String)
+/**
+ * Ein Update-Angebot, das die App als Dialog zeigt.
+ * @param changelog Sammel-Changelog aller Releases zwischen installiert/Karte und Angebot
+ * @param downgrade true = Rueckwechsel dev -> stabil auf einen aelteren Stand (nur SD; die App
+ *                  geht diesen Weg ueber die Pakete-Seite, siehe ChannelSwitch)
+ */
+data class UpdateOffer(val sd: Boolean, val release: Release, val current: String,
+                       val changelog: String = "", val downgrade: Boolean = false)
 
 /**
  * Automatische Update-Pruefung (Daniel, 2026-12-06):
@@ -31,6 +37,8 @@ data class UpdateOffer(val sd: Boolean, val release: Release, val current: Strin
  * Laeuft immer auf einem eigenen IO-Scope: ohne Netz oder bei Fehlern passiert
  * nichts ausser einer Logzeile, die Verbindung zum Radio wird nie aufgehalten.
  * Schalter: Prefs.updateCheckApp / Prefs.updateCheckSd (Pakete-Seite), Standard an.
+ * Kanal (09.12.2026): Prefs.appChannel / Prefs.sdChannel, "stabil" zeigt nur freigegebene
+ * Releases, "dev" alles. Der Dialog zeigt den Sammel-Changelog aus den Release-Texten.
  */
 object UpdateCheck {
     const val CHANNEL = "update"
@@ -64,11 +72,12 @@ object UpdateCheck {
         appChecked = true
         scope.launch {
             try {
-                val apps = releases().filter { it.isApp }
+                val all = releases()
+                val apps = all.filter { it.isApp && UpdateLogic.visible(it.channel, Prefs.appChannel) }
                 val v = UpdateLogic.newerApp(apps.map { it.version }, BuildConfig.VERSION_NAME, Prefs.updateSkipApp) ?: return@launch
                 val r = apps.first { it.version == v }
-                AppLog.log("Update-Prüfung: App $v verfügbar (installiert ${BuildConfig.VERSION_NAME})")
-                if (_offer.value == null) _offer.value = UpdateOffer(false, r, BuildConfig.VERSION_NAME)
+                AppLog.log("Update-Prüfung: App $v (${r.channel}) verfügbar (installiert ${BuildConfig.VERSION_NAME}, Kanal ${Prefs.appChannel})")
+                if (_offer.value == null) _offer.value = UpdateOffer(false, r, BuildConfig.VERSION_NAME, appChangelog(all, BuildConfig.VERSION_NAME, v))
             } catch (e: Exception) {
                 AppLog.log("Update-Prüfung App: offline/Fehler (${e.message})")
             }
@@ -88,24 +97,47 @@ object UpdateCheck {
         val app = c.applicationContext
         scope.launch {
             try {
-                val sd = releases().filter { it.isSd && (Prefs.showTest || it.channel != "test") }
+                val all = releases()
+                val sd = all.filter { it.isSd && UpdateLogic.visible(it.channel, Prefs.sdChannel) }
                 // Gerade per App uebertragen, Radio aber noch nicht neu gestartet: 12 h nicht erneut anbieten
                 val recent = Prefs.sp.getString("upd_flashed_sd", "") ?: ""
                 val recentOk = System.currentTimeMillis() - Prefs.sp.getLong("upd_flashed_at", 0L) < 12 * 3600_000L
-                val tag = UpdateLogic.newerSd(sd.map { it.tag }, card, Prefs.updateSkipSd)?.takeUnless { recentOk && it == recent } ?: run {
-                    AppLog.log("Update-Prüfung SD: Karte ${card ?: "unbekannt"} ist aktuell")
+                var down = false
+                val tag = (UpdateLogic.newerSd(sd.map { it.tag }, card, Prefs.updateSkipSd)
+                    ?: if (Prefs.sdChannel == UpdateLogic.STABIL) {
+                        // Kanal stabil, auf der Karte steckt ein Dev-Paket: neuestes stabiles anbieten
+                        val cardDev = all.firstOrNull { it.isSd && it.tag == card }?.isDev == true
+                        UpdateLogic.sdBackToStable(sd.map { it.tag }, card, cardDev, Prefs.updateSkipSd)?.also { down = true }
+                    } else null)
+                    ?.takeUnless { recentOk && it == recent } ?: run {
+                    AppLog.log("Update-Prüfung SD: Karte ${card ?: "unbekannt"} ist aktuell (Kanal ${Prefs.sdChannel})")
                     return@launch
                 }
                 val r = sd.first { it.tag == tag }
                 val cur = card ?: "unbekannt (Karte ohne Release-Zeile)"
-                AppLog.log("Update-Prüfung SD: $tag verfügbar, Karte $cur")
-                _offer.value = UpdateOffer(true, r, cur)
+                AppLog.log("Update-Prüfung SD: $tag (${r.channel}) verfügbar, Karte $cur" + if (down) ", Rückwechsel auf stabil" else "")
+                _offer.value = UpdateOffer(true, r, cur, if (down) r.changelog else sdChangelog(all, card, tag), down)
                 if (!foreground) notify(app, r, cur)
             } catch (e: Exception) {
                 AppLog.log("Update-Prüfung SD: offline/Fehler (${e.message})")
             }
         }
     }
+
+    /**
+     * Sammel-Changelog der App: Release-Texte aller app-v-Releases in (installiert, ziel],
+     * neueste zuerst. So sieht man beim Sprung 1.0.41 -> 1.0.44 auch was in 1.0.42/43 kam.
+     */
+    fun appChangelog(all: List<Release>, installed: String, target: String): String =
+        all.filter { it.isApp && UpdateLogic.appInRange(it.version, installed, target) }
+            .sortedWith { a, b -> UpdateLogic.compareVersions(b.version, a.version) }
+            .joinToString("\n\n") { "── ${it.version} (${it.date}, ${it.channel}) ──\n${it.changelog.ifBlank { "(kein Text im Release)" }}" }
+
+    /** Sammel-Changelog der SD-Pakete zwischen Karte und Ziel (Paketnummer), neueste zuerst. */
+    fun sdChangelog(all: List<Release>, card: String?, target: String): String =
+        all.filter { it.isSd && UpdateLogic.sdInRange(it.tag, card, target) }
+            .sortedByDescending { UpdateLogic.tagNumber(it.tag) }
+            .joinToString("\n\n") { "── ${it.name} ──\n${it.changelog.ifBlank { "(kein Text im Release)" }}" }
 
     /** Merkt sich ein per App uebertragenes SD-Release (aktiv erst nach Radio-Neustart). */
     fun markFlashed(tag: String) {

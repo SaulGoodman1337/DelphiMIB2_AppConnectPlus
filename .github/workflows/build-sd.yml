@@ -1,5 +1,9 @@
 # SD-Karten-Paket aus Repo-Quellen bauen. Nur per Hand: Actions -> build-sd -> Run workflow.
-# Eingaben: nummer (Paketnummer, leer = naechste freie), kanal (stabil|test).
+# Eingaben: nummer (Paketnummer, leer = naechste freie), kanal (dev|stabil; "test" = dev).
+# Kanal (Daniel, 09.12.2026): neue Pakete sind dev (GitHub-Vorabversion, "Kanal: dev") und
+# gehoeren zum Dev-Kanal der App, bis Daniel sie freigibt (release-kanal.yml -> stabil).
+# Release-Text = Changelog: alle Eintraege, die seit dem vorigen sd-Tag in sd-karte/CHANGELOG.txt
+# dazugekommen sind (.github/scripts/release_notes.py); die App zeigt ihn an.
 # Versionsschema (07.12.2026): Paketstand "SD-<n>" (Tag sd-<n>-<yyyymmdd>, z. B. sd-64-20261207) ist
 # getrennt von der AA-Binaervariante "RC<n>-AA..". Das Kuerzel "rc" ist allein der AA-Variante vorbehalten.
 # Alte Tags sd-gesamttest-rc<n>-<datum> zaehlen als Paket <n> weiter (rc63 -> naechstes Paket SD-64).
@@ -15,9 +19,11 @@ on:
         required: false
         default: ''
       kanal:
-        description: 'stabil oder test'
+        description: 'dev (neuer Bau, Standard) oder stabil (nur auf Daniels Anweisung)'
         required: true
-        default: 'test'
+        type: choice
+        options: ['dev', 'stabil', 'test']
+        default: 'dev'
 permissions:
   contents: write
 jobs:
@@ -27,6 +33,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: false
+          fetch-depth: 0   # Tags + Verlauf fuer den Changelog seit dem vorigen sd-Release
       - name: Paketnummer und Tag festlegen
         env:
           GH_TOKEN: ${{ github.token }}
@@ -34,7 +41,7 @@ jobs:
           KANAL: ${{ github.event.inputs.kanal }}
         run: |
           set -eu
-          case "$KANAL" in stabil|test) ;; *) echo "kanal muss stabil oder test sein"; exit 1 ;; esac
+          case "$KANAL" in stabil) ;; dev|test) KANAL=dev ;; *) echo "kanal muss dev oder stabil sein"; exit 1 ;; esac
           tags=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
           # Bisherige Paketnummern: neues Schema sd-<n>-<datum>, altes sd-<name>-rc<n>-<datum>
           nums=$(echo "$tags" | sed -nE 's/^sd-([0-9]+)-[0-9]{8}$/\1/p; s/^sd-.*-rc([0-9]+)-[0-9]{8}$/\1/p' | sort -n)
@@ -42,13 +49,24 @@ jobs:
           if [ -z "$n" ]; then last=$(echo "$nums" | tail -1); n=$(( ${last:-0} + 1 )); fi
           case "$n" in ""|*[!0-9]*) echo "nummer muss eine Zahl sein: $n"; exit 1 ;; esac
           if echo "$nums" | grep -qx "$n"; then echo "Paketnummer $n gibt es schon als Release"; exit 1; fi
+          # voriges sd-Release (hoechste Nummer < n) fuer den Changelog
+          prev=$(echo "$tags" | python3 -c '
+          import re, sys
+          n = int(sys.argv[1]); best = (-1, "")
+          for t in sys.stdin.read().split():
+              m = re.match(r"^sd-(\d+)-\d{8}$", t) or re.match(r"^sd-.*-rc(\d+)-\d{8}$", t)
+              if m and best[0] < int(m.group(1)) < n:
+                  best = (int(m.group(1)), t)
+          print(best[1])' "$n")
           d=$(TZ=Europe/Berlin date +%Y%m%d)
           {
             echo "PAKET=SD-$n"
             echo "TAG=sd-$n-$d"
             echo "DATUM_DE=$(TZ=Europe/Berlin date +%d.%m.%Y)"
             echo "KANAL=$KANAL"
+            echo "PREV_TAG=${prev:--}"
           } >> "$GITHUB_ENV"
+          echo "Voriges Release: ${prev:-keins}"
           echo "Paketstand SD-$n, Tag sd-$n-$d, Kanal $KANAL"
       - name: Eingaben prüfen
         run: |
@@ -186,11 +204,20 @@ jobs:
           cd "$out" && find . -type f ! -name SHA256SUMS.txt -exec sha256sum {} + > SHA256SUMS.txt
           zipname="$RUNNER_TEMP/mib2-$TAG.zip"   # Tag beginnt schon mit sd-
           cd "$out" && zip -qr "$zipname" .
-          printf 'Kanal: %s\nPaket: %s\nAA-Variante: %s\n\nSD-Paket aus Repo-Quellen, gebaut von GitHub Actions.\nZIP-SHA-256: %s\n' "$KANAL" "$PAKET" "$aa" "$(sha256sum "$zipname" | cut -c1-64)" > "$RUNNER_TEMP/BODY.md"
+          {
+            printf 'Kanal: %s\nPaket: %s\nAA-Variante: %s\nZIP-SHA-256: %s\n\n' "$KANAL" "$PAKET" "$aa" "$(sha256sum "$zipname" | cut -c1-64)"
+            printf '%s vom %s, AA-Standardvariante %s. SD-Paket aus Repo-Quellen, gebaut von GitHub Actions aus %s.\n\n' "$PAKET" "$DATUM_DE" "$aa" "${GITHUB_SHA::7}"
+            echo "Aenderungen seit ${PREV_TAG}:"
+            echo
+            cd "$GITHUB_WORKSPACE" && git fetch -q --tags origin || true
+            python3 .github/scripts/release_notes.py sd "$PREV_TAG" sd-karte/CHANGELOG.txt
+          } > "$RUNNER_TEMP/BODY.md"
+          cat "$RUNNER_TEMP/BODY.md"
           echo "$zipname" > "$RUNNER_TEMP/zip.path"
       - name: Release anlegen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "$PAKET ($DATUM_DE, $KANAL, AA $AA_VAR)" --notes-file "$RUNNER_TEMP/BODY.md" "$(cat "$RUNNER_TEMP/zip.path")"
+          pre=""; [ "$KANAL" = stabil ] || pre="--prerelease"
+          gh release create "$TAG" $pre --target "$GITHUB_SHA" --title "$PAKET ($DATUM_DE, $KANAL, AA $AA_VAR)" --notes-file "$RUNNER_TEMP/BODY.md" "$(cat "$RUNNER_TEMP/zip.path")"

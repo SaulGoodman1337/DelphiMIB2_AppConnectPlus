@@ -8,7 +8,11 @@ Nur auf GitHub Actions (die Cloud-Sitzungen erreichen das Android SDK nicht):
 `.github/workflows/app-apk.yml` baut bei jedem Push auf `app/android/**`, lässt die
 JVM-Tests laufen und legt APK, Log und Status auf den Branch `ci/app-build`.
 Auf `main` hängt der Workflow die APK an das Release `app-v<VERSION>`
-(Datei `VERSION`), von anderen Branches an das Vorab-Release `app-dev`.
+(Datei `VERSION`), von anderen Branches an das Vorab-Release `app-dev` (Prüfbau).
+Neue `app-v…`-Releases sind Kanal **dev** (Vorabversion, Zeile `Kanal: dev`); stabil werden sie
+nur über den Workflow `release-kanal` (siehe 3.1a). Ein schon stabiles Release wird nie
+überschrieben: dann bricht der Lauf ab, `VERSION` erhöhen. Release-Text = Abschnitte aus
+`CHANGELOG.md` seit dem vorigen `app-v…`-Release.
 
 Lokal, mit Android SDK: `gradle -p app/android assembleRelease testReleaseUnitTest`.
 
@@ -117,13 +121,48 @@ installiert oder mitm aus?)“. Die Sockets werden an das WLAN-Netz gebunden
 Die App liest `https://api.github.com/repos/SaulGoodman1337/DelphiMIB2_AppConnectPlus/releases`
 (öffentlich, kein Token; GitHub erlaubt 60 Abrufe pro Stunde und IP, die App fragt nur
 beim Öffnen der Paketseite und auf Knopfdruck):
-- Tag `sd-<name>-<datum>` mit einem `.zip` im Kartenformat = SD-Paket; Release-Text mit
-  Zeile `Kanal: stabil` oder `Kanal: test` (ohne Zeile: Vorab-Release = test). Test-Pakete
-  lassen sich ausblenden.
-- Tag `app-v<version>` mit `.apk` = App-Update.
+- Tag `sd-<n>-<datum>` mit einem `.zip` im Kartenformat = SD-Paket; Release-Text mit
+  Zeile `Kanal: stabil` oder `Kanal: dev` (alt `test` = dev; ohne Zeile: Vorab-Release = dev).
+- Tag `app-v<version>` mit `.apk` = App-Update, ebenfalls mit Kanalzeile (alte ohne = stabil).
+- Der Release-Text ist der Changelog, den die App zeigt (ohne die Kopfzeilen Kanal/Paket/
+  AA-Variante/ZIP-SHA-256/APK-SHA-256).
 - `fw-*`, `archive-*` (Firmware, Dumps) und `app-dev` ignoriert die App.
 Downloads laufen über ein Netz mit bestätigtem Internet, das kein WLAN ist (Mobilfunk),
 weil das WLAN während AA der Dongle ohne Internet ist (`core/Net.kt`, wie Overpass in 0.9.4).
+
+#### 3.1a Update-Kanal Stabil/Dev (ab 1.0.44, Daniel 09.12.2026)
+Regel: Ein neuer Bau (App oder SD) gehört zum Kanal Dev, bis Daniel sagt, dass er stabil ist.
+
+| Schritt | wie |
+|---|---|
+| Bauen | `app-apk` (main-Push) bzw. `build-sd` (Eingabe `kanal`, Standard `dev`) legen das Release als Vorabversion mit `Kanal: dev` an |
+| Freigeben | Actions → `release-kanal` → Tag (`app-v1.0.44`, `sd-69-20261209`) + `stabil`: Kanalzeile → `stabil`, prerelease aus, Titel angepasst; Datei bleibt bitgleich |
+| Zurückziehen | dasselbe mit `dev` |
+
+App (Pakete-Seite): je eine Kanalwahl für App und SD (`Prefs.appChannel`/`sdChannel`, Schlüssel
+`chan_app`/`chan_sd`, Standard dev; `chan_sd` übernimmt den alten Schalter `show_test`).
+Stabil zeigt nur stabile Releases, Dev zeigt alle (damit Dev nie hinter Stabil zurückfällt).
+Logik rein in `update/UpdateLogic.java` (Hosttest `hosttest/UpdateLogicTest.java`).
+
+Wechsel Dev → Stabil:
+- **App**: versionCode = a·10000+b·100+c. Android lehnt eine kleinere versionCode über einer
+  größeren ab (`INSTALL_FAILED_VERSION_DOWNGRADE`; `setRequestDowngrade` gilt nur für System-/
+  Debug-Apps). Ist die installierte Version dev (oder gar kein Release = Prüfbau) und neuer als
+  jede stabile (`UpdateLogic.appBackToStable`), zeigt die Seite: (1) warten, bis eine Version ≥
+  installiert stabil wird, oder (2) `ChannelSwitch`: Einstellungen als JSON + stabile APK nach
+  Download/AppConnectPlus (MediaStore, ab Android 10), dann `ACTION_UNINSTALL_PACKAGE`
+  (Berechtigung `REQUEST_DELETE_PACKAGES`); danach APK installieren, „Einstellungen importieren“.
+- **SD**: Kartentag ist ein Dev-Release und Kanal stabil → `UpdateLogic.sdBackToStable` bietet beim
+  Verbinden das neueste stabile Paket an (Dialog „Zurück auf stabiles SD-Paket“). Abwärts flashen
+  ist bei SD unkritisch (delphi.sh-Tausch mit Rückfall).
+
+Wechsel Stabil → Dev: sofort; die Prüfung nimmt beim nächsten Mal alle Releases.
+
+Changelog: Update-Dialog = Sammel-Changelog (App: alle Versionen in (installiert, angeboten],
+SD: alle Pakete zwischen Kartennummer und Angebot), scrollbar. Pakete-Seite: Paketkarte antippen
+= ganzer Text; „Changelog aller Versionen“ listet die App-Releases des Kanals.
+Erzeugt von `.github/scripts/release_notes.py` (App: `CHANGELOG.md`; SD: neue Zeilen in
+`sd-karte/CHANGELOG.txt` per `git diff <voriges sd-Tag>..HEAD`).
 
 #### 3.2 Flash als Vordergrund-Dienst
 `FlashService` ist ein Vordergrund-Dienst vom Typ `dataSync` (Android 14 verlangt einen
@@ -234,6 +273,7 @@ UDS-Kennungen folgen aus dem Thread „Original-Tempolimitschild in der MFA erzw
 | `FOREGROUND_SERVICE_DATA_SYNC`, `WAKE_LOCK` | Flash im Hintergrund |
 | `POST_NOTIFICATIONS` | Fortschritt oben |
 | `REQUEST_INSTALL_PACKAGES` | App-Update aus Releases |
+| `REQUEST_DELETE_PACKAGES` | Rückwechsel Dev → Stabil (Deinstallationsdialog) |
 | `BLUETOOTH_CONNECT` | OBDLink MX+ |
 | `androidx.car.app.NAVIGATION_TEMPLATES`, `ACCESS_SURFACE` | AA-Dashboard |
 
