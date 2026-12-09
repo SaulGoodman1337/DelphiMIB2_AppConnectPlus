@@ -92,6 +92,16 @@ jobs:
           lib=$GITHUB_WORKSPACE/build-deps/radio-patched/aa-lib/libautoreceiver.so.1.v62
           for t in emu_rc61 emu_rc60 emu_rc49; do python3 $t.py "$b" "$RUNNER_TEMP/b61/aa.sym" | tail -1; done
           for t in emu_rc59 emu_rc57 emu_rc43 emu_rc42 emu_rc41 emu_rc50 emu_rc54 emu_rc56 emu_rc26 emu_rc27; do python3 $t.py "$b" "$lib" "$RUNNER_TEMP/b61/aa.sym" | tail -1; done
+      - name: Emulatortests RC62 (Radio-Sendesperre nach Sitzungsende) + Regression
+        run: |
+          set -eu
+          cd features/aa-rc/rc62-aa7g
+          mkdir -p "$RUNNER_TEMP/b62"
+          sh build_blob.sh "$RUNNER_TEMP/b62"
+          b=$RUNNER_TEMP/aarc/AndroidAuto.RC62-AA7G
+          lib=$GITHUB_WORKSPACE/build-deps/radio-patched/aa-lib/libautoreceiver.so.1.v62
+          for t in emu_rc61 emu_rc60 emu_rc49; do python3 $t.py "$b" "$RUNNER_TEMP/b62/aa.sym" | tail -1; done
+          for t in emu_radio emu_rc59 emu_rc57 emu_rc51 emu_rc43 emu_rc42 emu_rc41 emu_rc50 emu_rc54 emu_rc56 emu_rc26 emu_rc27; do python3 $t.py "$b" "$lib" "$RUNNER_TEMP/b62/aa.sym" | tail -1; done
       - name: HMI-Erweiterung bauen + Host-Test aatouch
         run: |
           set -eu
@@ -108,7 +118,7 @@ jobs:
           sh features/aa-hmi-ext/build.sh build-deps/hmi "$apps" "$out"
           sh -n "$out/mods/bin/menu/menu.sh"
           mkdir -p "$RUNNER_TEMP/art"
-          cp "$RUNNER_TEMP/aarc/AndroidAuto.RC60-AA7E" "$RUNNER_TEMP/aarc/AndroidAuto.RC61-AA7F" "$RUNNER_TEMP/art/"
+          cp "$RUNNER_TEMP/aarc/AndroidAuto.RC61-AA7F" "$RUNNER_TEMP/aarc/AndroidAuto.RC62-AA7G" "$RUNNER_TEMP/art/"
           find "$out/mods/bin/hmi-ext" -name '*.jar' -exec cp {} "$RUNNER_TEMP/art/" \;
           cp "$out/mods/config/aatouch.cfg" "$RUNNER_TEMP/art/"
           (cd "$RUNNER_TEMP/art" && sha256sum * | tee SHA256SUMS)

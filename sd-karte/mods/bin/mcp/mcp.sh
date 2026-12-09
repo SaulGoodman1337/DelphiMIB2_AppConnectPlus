@@ -79,13 +79,15 @@ load_fast() {
     cp -f $BIN $RUN/mcp.bin 2>/dev/null || { state "aus: Kopie nach $RUN fehlgeschlagen"; return 1; }
     log "Prozesse: AndroidAuto=[$(pids_of AndroidAuto)] CarPlay=[$(pids_of CarPlay)] MCPUtility=[$(pids_of MCPUtility)]"
     log "Lade: $CMCP -b $RUN/mcp.bin $ARGS"
-    t0=$(date +%s 2>/dev/null)
+    # Dauer per ksh-SECONDS: das QNX-date kennt kein +%s; "%s - %s" in $((..)) brach am 09.12. die Funktion ab,
+    # bevor state() lief (kein Status in mcp.log/mcp.state, Logger-Kopf meldete Firmware OEM trotz geladenem mcpfast).
+    t0=$SECONDS
     $CMCP -b $RUN/mcp.bin $ARGS > $RUN/connectmcp.out 2>&1
     rc=$?
     cat $RUN/connectmcp.out >> $L
-    t1=$(date +%s 2>/dev/null)
+    t1=$SECONDS
     if [ $rc = 0 ] && ! awk '/CRC FAIL|Exiting|exiting|Failed|failed/ {f=1} END {exit f?0:1}' < $RUN/connectmcp.out 2>/dev/null; then
-        state "an: mcpfast geladen ($(( ${t1:-0} - ${t0:-0} )) s, rc=0)"
+        state "an: mcpfast geladen ($((t1 - t0)) s, rc=0)"
         return 0
     fi
     state "FEHLER: ConnectMCP rc=$rc, siehe mcp.log (AA-Video evtl. schwarz: Schalter MCP_FAST aus + Neustart)"
