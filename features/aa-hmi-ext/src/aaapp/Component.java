@@ -107,7 +107,7 @@ public final class Component implements Runnable {
     }
 
     /** key=text in a cfg text, def when missing. */
-    static String str(String cfg, String key, String def) {
+    public static String str(String cfg, String key, String def) {
         if (cfg == null) return def;
         int p = 0;
         while (p < cfg.length()) {
@@ -126,7 +126,7 @@ public final class Component implements Runnable {
         return def;
     }
 
-    static int num(String cfg, String key, int def) {
+    public static int num(String cfg, String key, int def) {
         try {
             String v = str(cfg, key, null);
             return v == null || v.length() == 0 ? def : Integer.parseInt(v);

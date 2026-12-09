@@ -39,6 +39,32 @@ object Prefs {
             sp.getString("chan_sd", null) ?: if (sp.getBoolean("show_test", true)) "dev" else "stabil")
         set(v) = sp.edit().putString("chan_sd", de.mib2mods.aafahrzeug.update.UpdateLogic.normSelected(v)).apply()
 
+    /** Wunsch 1: Handy-Benachrichtigungen in die MFA (HMI-Komponente aanotif). Standard an (Dev). */
+    var notifOn: Boolean
+        get() = sp.getBoolean("notif_on", true)
+        set(v) = sp.edit().putBoolean("notif_on", v).apply()
+
+    /** F7 (Daniel 09.12.): true = Benachrichtigungen aller Apps, false = nur die in [notifApps] gewaehlten. */
+    var notifAll: Boolean
+        get() = sp.getBoolean("notif_all", false)
+        set(v) = sp.edit().putBoolean("notif_all", v).apply()
+
+    /** F7: Paketnamen der Apps, deren Benachrichtigungen in die MFA gehen. */
+    var notifApps: Set<String>
+        get() = sp.getStringSet("notif_apps", null)?.toSet() ?: NOTIF_DEFAULT_APPS
+        set(v) = sp.edit().putStringSet("notif_apps", HashSet(v)).apply()
+
+    /** Vorauswahl, bis Daniel selbst waehlt: gaengige Messenger, SMS, Telefon. */
+    val NOTIF_DEFAULT_APPS = setOf(
+        "com.whatsapp", "org.thoughtcrime.securesms", "org.telegram.messenger", "com.google.android.apps.messaging",
+        "com.google.android.dialer", "com.facebook.orca", "com.instagram.android", "com.threema.app",
+    )
+
+    /** Wunsch 2: Playlist der spielenden Medien-App in die MFA, Titelwahl per Lenkrad. Standard an (Dev). */
+    var queueOn: Boolean
+        get() = sp.getBoolean("queue_on", true)
+        set(v) = sp.edit().putBoolean("queue_on", v).apply()
+
     /** Nach erfolgreichem Flash das Radio automatisch neu starten. */
     var autoReboot: Boolean
         get() = sp.getBoolean("auto_reboot", false)

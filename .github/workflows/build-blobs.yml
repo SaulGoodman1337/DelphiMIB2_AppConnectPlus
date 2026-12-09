@@ -102,6 +102,16 @@ jobs:
           lib=$GITHUB_WORKSPACE/build-deps/radio-patched/aa-lib/libautoreceiver.so.1.v62
           for t in emu_rc61 emu_rc60 emu_rc49; do python3 $t.py "$b" "$RUNNER_TEMP/b62/aa.sym" | tail -1; done
           for t in emu_radio emu_rc59 emu_rc57 emu_rc51 emu_rc43 emu_rc42 emu_rc41 emu_rc50 emu_rc54 emu_rc56 emu_rc26 emu_rc27; do python3 $t.py "$b" "$lib" "$RUNNER_TEMP/b62/aa.sym" | tail -1; done
+      - name: Emulatortests RC63 (Koppelnavigation dr=) + Regression
+        run: |
+          set -eu
+          cd features/aa-rc/rc63-aa7h
+          mkdir -p "$RUNNER_TEMP/b63"
+          sh build_blob.sh "$RUNNER_TEMP/b63"
+          b=$RUNNER_TEMP/aarc/AndroidAuto.RC63-AA7H
+          lib=$GITHUB_WORKSPACE/build-deps/radio-patched/aa-lib/libautoreceiver.so.1.v62
+          for t in emu_rc61 emu_rc60 emu_rc49; do python3 $t.py "$b" "$RUNNER_TEMP/b63/aa.sym" | tail -1; done
+          for t in emu_rc63 emu_gps emu_radio emu_rc59 emu_rc57 emu_rc51 emu_rc43 emu_rc42 emu_rc41 emu_rc50 emu_rc54 emu_rc56 emu_rc26 emu_rc27; do python3 $t.py "$b" "$lib" "$RUNNER_TEMP/b63/aa.sym" | tail -1; done
       - name: HMI-Erweiterung bauen + Host-Test aatouch
         run: |
           set -eu
@@ -110,6 +120,7 @@ jobs:
           test "$(sha256sum build-deps/hmi/MIBHMI.jar | cut -c1-64)" = "$(cut -c1-64 build-deps/hmi/MIBHMI.jar.sha256)"
           sh features/aa-hmi-ext/test/aatouch/run.sh build-deps/hmi
           sh features/aa-hmi-ext/test/aasetup/run.sh build-deps/hmi
+          sh features/aa-hmi-ext/test/aanotif/run.sh build-deps/hmi
           apps=$RUNNER_TEMP/apps
           mkdir -p "$apps/hmi/HMI/jar" "$apps/hmi/HMI/config" "$apps/J9/lib/jclFoundation11"
           cp build-deps/oem/TestInterface-H29.319.115.jar "$apps/hmi/HMI/jar/"
@@ -119,7 +130,7 @@ jobs:
           sh features/aa-hmi-ext/build.sh build-deps/hmi "$apps" "$out"
           sh -n "$out/mods/bin/menu/menu.sh"
           mkdir -p "$RUNNER_TEMP/art"
-          cp "$RUNNER_TEMP/aarc/AndroidAuto.RC61-AA7F" "$RUNNER_TEMP/aarc/AndroidAuto.RC62-AA7G" "$RUNNER_TEMP/art/"
+          cp "$RUNNER_TEMP/aarc/AndroidAuto.RC62-AA7G" "$RUNNER_TEMP/aarc/AndroidAuto.RC63-AA7H" "$RUNNER_TEMP/art/"
           find "$out/mods/bin/hmi-ext" -name '*.jar' -exec cp {} "$RUNNER_TEMP/art/" \;
           cp "$out/mods/config/aatouch.cfg" "$RUNNER_TEMP/art/"
           (cd "$RUNNER_TEMP/art" && sha256sum * | tee SHA256SUMS)

@@ -39,10 +39,14 @@
 #   menu.sh app cmd pan_connect|bt_info   Befehl an die hmi-ext-Komponente aaapp (Antwort im GEM)
 #   menu.sh keys rule <T:K> on|off einzelne Regel in mods/config/aakeys.cfg an/aus (z. B. 4:50, *:1)
 #   menu.sh touch abt|log 0|1      aatouch: ABT-Anpassung bei AA / Einzelzeilen (mods/config/aatouch.cfg)
+#   menu.sh touch beep 0|1         aatouch: VW-Klickton bei jeder Beruehrung in Android Auto (Wunsch 6)
 #   menu.sh touch drag_pct|mclick_pct 100|50|25   ABT Drag-Schritt / Mehrfachklick-Zeit bei AA
 #   menu.sh touch summary | comp on|off           Zusammenfassung aatouch.log / Komponente an/aus
 #   menu.sh sound set|log 0|1      aasound: Sound-Menue aus der App aendern erlauben / Log (mods/config/aasound.cfg)
 #   menu.sh sound comp on|off      Komponente aasound an/aus (mods/config/schalter/HMI_OFF_aasound.Component, ab Neustart)
+#   menu.sh notif on|popup|app 0|1 aanotif: Benachrichtigungen/Playlist aus AppConnect+ in der MFA (mods/config/aanotif.cfg)
+#   menu.sh notif secs 4|8|15      Popup-Dauer; notif width 0|20|24|30 Zeilenumbruch; notif log 0|1|2
+#   menu.sh notif comp on|off      Komponente aanotif an/aus (mods/config/schalter/HMI_OFF_aanotif.Component, ab Neustart)
 #   menu.sh setup set|log|on 0|1   aasetup: VW-Fahrzeugmenue aus der AA-App "Fahrzeug-Einstellungen" (mods/config/aasetup.cfg)
 #   menu.sh setup comp on|off      Komponente aasetup an/aus (mods/config/schalter/HMI_OFF_aasetup.Component, ab Neustart)
 #   menu.sh keys long 0|1          1 = langer Druck auf eine umbelegte Taste = Original-VW-Funktion
@@ -207,7 +211,7 @@ key_min() {
     dpi|credits|fps|make|model|hu_make|hu_model) echo 8 ;;
     profile) echo 9 ;; navtrace) echo 10 ;; phonetrace) echo 11 ;;
     copy) echo 16 ;; vsync|buffers|prio) echo 17 ;; media) echo 20 ;; rxprio) echo 25 ;; afocus) echo 26 ;; gps) echo 28 ;; bt) echo 29 ;;
-    touch|touch_to|ui|ui_l|ui_t|ui_r|ui_b|ui_theme|ui_hide|myou|guid48|bye) echo 31 ;; radio) echo 32 ;; cmedia) echo 33 ;; huui) echo 35 ;; trace) echo 36 ;; vr_media|ping_to|fuel|car_name) echo 37 ;; gps_lead|gps_rate|phone_gps|nav_back) echo 38 ;; compass|call_avail|sdu|ui_upd) echo 39 ;; car) echo 41 ;; link) echo 42 ;; logbuf|cpu) echo 45 ;; jitter) echo 47 ;; tlat) echo 60 ;; vkeep) echo 61 ;; pace) echo 50 ;; vim) echo 54 ;; par) echo 55 ;; guidduck) echo 56 ;;
+    touch|touch_to|ui|ui_l|ui_t|ui_r|ui_b|ui_theme|ui_hide|myou|guid48|bye) echo 31 ;; radio) echo 32 ;; cmedia) echo 33 ;; huui) echo 35 ;; trace) echo 36 ;; vr_media|ping_to|fuel|car_name) echo 37 ;; gps_lead|gps_rate|phone_gps|nav_back) echo 38 ;; compass|call_avail|sdu|ui_upd) echo 39 ;; car) echo 41 ;; link) echo 42 ;; logbuf|cpu) echo 45 ;; jitter) echo 47 ;; tlat) echo 60 ;; vkeep) echo 61 ;; dr) echo 63 ;; pace) echo 50 ;; vim) echo 54 ;; par) echo 55 ;; guidduck) echo 56 ;;
     *) echo 0 ;;
     esac
 }
@@ -318,7 +322,7 @@ allowed() {
     afocus=[0-3]) return 0 ;;
     gps=[01]) return 0 ;;                         # GPS-Logger (ab RC28)
     bt=[01]) return 0 ;;                          # BT-/Kanal-Logger (ab RC29)
-    touch=[012]|ui=[01]|guid48=[01]|bye=[01]|radio=[01234]|cmedia=[01]|huui=[012]|trace=[01]|vr_media=[01]|phone_gps=[012]|nav_back=[012]|compass=[01]|call_avail=[01]|sdu=[01]|ui_upd=[01]|car=[01]|link=[01]|logbuf=[01]|cpu=[012]|jitter=[01]|tlat=[01]|vkeep=[0-9]|vkeep=[1-9][0-9]|vkeep=[1-9][0-9][0-9]|vkeep=[12][0-9][0-9][0-9]|vkeep=3[0-5][0-9][0-9]|vkeep=3600|pace=0|pace=[2-9][0-9]|pace=1[0-4][0-9]|pace=150|vim=[0123]|guidduck=[01]|par=[5-9][0-9][0-9][0-9]|par=1[0-9][0-9][0-9][0-9]|par=20000|gps_rate=[0-9]|gps_rate=10|gps_lead=0|gps_lead=[1-9][0-9][0-9]|gps_lead=1[0-9][0-9][0-9]|gps_lead=2000|fuel=[0-9]|fuel=1[0-2]|ping_to=0|ping_to=[1-9][0-9][0-9][0-9]|ping_to=[12][0-9][0-9][0-9][0-9]|ping_to=30000|ui_theme=[012]|ui_hide=[0-7]|myou=[023]) return 0 ;;   # AA 6.x (ab RC31)
+    touch=[012]|ui=[01]|guid48=[01]|bye=[01]|radio=[01234]|cmedia=[01]|huui=[012]|trace=[01]|vr_media=[01]|phone_gps=[012]|nav_back=[012]|compass=[01]|call_avail=[01]|sdu=[01]|ui_upd=[01]|car=[01]|link=[01]|logbuf=[01]|cpu=[012]|jitter=[01]|tlat=[01]|vkeep=[0-9]|vkeep=[1-9][0-9]|vkeep=[1-9][0-9][0-9]|vkeep=[12][0-9][0-9][0-9]|vkeep=3[0-5][0-9][0-9]|vkeep=3600|pace=0|pace=[2-9][0-9]|pace=1[0-4][0-9]|pace=150|vim=[0123]|dr=[012]|guidduck=[01]|par=[5-9][0-9][0-9][0-9]|par=1[0-9][0-9][0-9][0-9]|par=20000|gps_rate=[0-9]|gps_rate=10|gps_lead=0|gps_lead=[1-9][0-9][0-9]|gps_lead=1[0-9][0-9][0-9]|gps_lead=2000|fuel=[0-9]|fuel=1[0-2]|ping_to=0|ping_to=[1-9][0-9][0-9][0-9]|ping_to=[12][0-9][0-9][0-9][0-9]|ping_to=30000|ui_theme=[012]|ui_hide=[0-7]|myou=[023]) return 0 ;;   # AA 6.x (ab RC31)
     touch_to=[3-9][0-9][0-9]|touch_to=[1-9][0-9][0-9][0-9]|touch_to=10000) return 0 ;;
     ui_[ltrb]=[0-9]|ui_[ltrb]=[1-9][0-9]|ui_[ltrb]=1[0-9][0-9]|ui_[ltrb]=2[0-3][0-9]|ui_[ltrb]=240) return 0 ;;
     profile=[01]|phonetrace=[01]|media=[01]|navtrace=[012]) return 0 ;;
@@ -720,8 +724,8 @@ do_touch() {
     summary=*) [ -f $M/log/aatouch.log ] || { say "Noch kein mods/log/aatouch.log (AA verbinden, tippen, 10 s warten)."; return 0; }
               awk '/^A |^W |^R |^F |^cfg/ { a[++n] = $0 } /^S / { s[++m] = $0 } END { for (i = (n > 20 ? n - 19 : 1); i <= n; i++) print a[i]; for (i = (m > 12 ? m - 11 : 1); i <= m; i++) print s[i] }' < $M/log/aatouch.log
               return 0 ;;
-    log=[01]|abt=[01]|drag_pct=100|drag_pct=50|drag_pct=25|mclick_pct=100|mclick_pct=50|mclick_pct=25) ;;
-    *) say "FEHLER: touch log 0|1, touch abt 0|1, touch drag_pct 100|50|25, touch mclick_pct 100|50|25, touch summary, touch comp on|off"; return 1 ;;
+    log=[01]|abt=[01]|beep=[01]|drag_pct=100|drag_pct=50|drag_pct=25|mclick_pct=100|mclick_pct=50|mclick_pct=25) ;;
+    *) say "FEHLER: touch log 0|1, touch abt 0|1, touch beep 0|1, touch drag_pct 100|50|25, touch mclick_pct 100|50|25, touch summary, touch comp on|off"; return 1 ;;
     esac
     [ -f $M/$TOUCHCFG_REL ] || { say "FEHLER: mods/config/aatouch.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
     O=$CFG; CFG=$M/$TOUCHCFG_REL; NORAM=1
@@ -733,6 +737,8 @@ do_touch() {
     abt=1) say "ABT-Anpassung an: Drag-Schritt/Mehrfachklick nur solange Android Auto vorne ist, danach VW-Werte zurueck." ;;
     log=0) say "Einzelzeilen G/P aus, Zusammenfassung S bleibt." ;;
     log=1) say "Einzelzeilen G/P an: mods/log/aatouch.log." ;;
+    beep=0) say "Klickton bei AA-Beruehrung aus." ;;
+    beep=1) say "Klickton bei AA-Beruehrung an (VW-Tastenklick bei jedem Aufsetzen des Fingers)." ;;
     *) say "$1=$2 gesetzt." ;;
     esac
     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
@@ -766,6 +772,32 @@ do_sound() {
     *) say "$1=$2 gesetzt." ;;
     esac
     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
+    hmi_on || say "HINWEIS: die HMI-Erweiterung ist noch nicht installiert (Seite AA Schalter)."
+    return 0
+}
+
+# ---------- Benachrichtigungen + Playlist in der MFA (HMI-Erweiterung aanotif, mods/config/aanotif.cfg) ----------
+NOTIFCFG_REL=config/aanotif.cfg
+notif_get() { O=$CFG; CFG=$M/$NOTIFCFG_REL; cfg_get "$1"; CFG=$O; }
+do_notif() {
+    need_card
+    k=$1; v=$2
+    case "$k=$v" in
+    comp=on)  rm -f $XSW/HMI_OFF_aanotif.Component; sync 2>/dev/null; log "aanotif an"
+              say "aanotif an (wirkt nach dem naechsten Radiostart)."; return 0 ;;
+    comp=off) : > $XSW/HMI_OFF_aanotif.Component; sync 2>/dev/null; log "aanotif aus"
+              say "aanotif komplett aus (wirkt nach dem naechsten Radiostart)."; return 0 ;;
+    on=[01]|popup=[01]|app=[01]|log=[012]) ;;
+    secs=4|secs=8|secs=15) k=popup_s ;;
+    width=0|width=20|width=24|width=30) ;;
+    *) say "FEHLER: notif on|popup|app 0|1, notif secs 4|8|15, notif width 0|20|24|30, notif log 0|1|2, notif comp on|off"; return 1 ;;
+    esac
+    [ -f $M/$NOTIFCFG_REL ] || { say "FEHLER: mods/config/aanotif.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
+    O=$CFG; CFG=$M/$NOTIFCFG_REL; NORAM=1
+    cfg_edit "$k" "$v" set; r=$?
+    CFG=$O; NORAM=""
+    [ $r = 0 ] || return 1
+    say "$k=$v gesetzt. Wirkt nach hoechstens 10 s, kein Neustart noetig."
     hmi_on || say "HINWEIS: die HMI-Erweiterung ist noch nicht installiert (Seite AA Schalter)."
     return 0
 }
@@ -1175,7 +1207,7 @@ chint() {
     case "$1=$2" in
     touch=0) echo " aus" ;; touch=1) echo " abbrechen (CANCEL)" ;; touch=2) echo " loslassen statt Abbruch" ;;
     touch_to=4000) echo " an (nach 4 s ohne Ereignis)" ;;
-    ui=0|guid48=0|bye=0|myou=0|radio=0|cmedia=0) echo " aus" ;; radio=1) echo " nur mitschreiben" ;; huui=0|trace=0|vr_media=0|ping_to=0|fuel=0|gps_lead=0|gps_rate=0|phone_gps=0|nav_back=0|compass=0|call_avail=0|sdu=0|ui_upd=0|car=0|link=0|logbuf=0|cpu=0|jitter=0|pace=0|vim=0|guidduck=0) echo " aus" ;; guidduck=1) echo " an: Musik bei Ansage leiser statt Pause (ab RC56)" ;; vkeep=0) echo " aus: Video wird bei jeder Rueckkehr neu aufgebaut (OEM)" ;; vkeep=60) echo " 1 min" ;; vkeep=300) echo " 5 min (Standard)" ;; vkeep=900) echo " 15 min" ;; par=10000) echo " quadratisch (wie Radio)" ;; par=11800) echo " Tastatur breit, mit dpi 130 (empfohlen)" ;; par=10900) echo " halber Weg" ;; par=8500) echo " Gegenrichtung (nur Test)" ;; vim=1) echo " Fahrstatus, Gang P, Handbremse" ;; vim=2) echo " + Tempo und Gyro 0 (Standard)" ;; vim=3) echo " + GPS-Tempo/Kurs 0 (wie aa-proxy)" ;; pace=*) echo " ${1#pace=} ms spaeter, gleichmaessiger" ;; jitter=1) echo " an" ;; tlat=1) echo " an (tlat.log)" ;; tlat=0) echo " aus" ;; compass=1|call_avail=1|sdu=1|ui_upd=1|car=1|link=1|logbuf=1) echo " an" ;; cpu=1) echo " AA Kern 2, HMI Kern 1" ;; cpu=2) echo " AA Kern 1, HMI Kern 2" ;; nav_back=1) echo " nur bei aktiver Zielfuehrung" ;; nav_back=2) echo " immer" ;; gps_rate=1) echo " wie das Radio liefert" ;; gps_rate=*) echo " Meldungen pro Sekunde" ;; gps_lead=*) echo " ms voraus" ;; phone_gps=1) echo " Handy-GPS statt Auto-GPS" ;; phone_gps=2) echo " Handy-GPS, auch ohne Gyro vom Auto" ;; vr_media=1) echo " an" ;; ping_to=*) echo " ms" ;; fuel=1) echo " Benzin" ;; fuel=3) echo " Diesel" ;; fuel=7) echo " Autogas" ;; fuel=8) echo " Erdgas" ;; trace=1) echo " an (alle Kanaele, aatrace.log)" ;; huui=1) echo " nur mitschreiben" ;; huui=2) echo " mitschreiben und bestaetigen" ;; radio=2) echo " antworten, Senderliste (ab RC34)" ;; radio=3) echo " v2, Pfeile springen Sender (ab RC51)" ;; radio=4) echo " v2, Pfeile stimmen Frequenz durch (ab RC53)" ;; ui=1|guid48=1|bye=1) echo " an" ;; cmedia=1) echo " an (anmelden und loggen)" ;;
+    ui=0|guid48=0|bye=0|myou=0|radio=0|cmedia=0) echo " aus" ;; radio=1) echo " nur mitschreiben" ;; huui=0|trace=0|vr_media=0|ping_to=0|fuel=0|gps_lead=0|gps_rate=0|phone_gps=0|nav_back=0|compass=0|call_avail=0|sdu=0|ui_upd=0|car=0|link=0|logbuf=0|cpu=0|jitter=0|pace=0|vim=0|guidduck=0) echo " aus" ;; guidduck=1) echo " an: Musik bei Ansage leiser statt Pause (ab RC56)" ;; vkeep=0) echo " aus: Video wird bei jeder Rueckkehr neu aufgebaut (OEM)" ;; vkeep=60) echo " 1 min" ;; vkeep=300) echo " 5 min (Standard)" ;; vkeep=900) echo " 15 min" ;; par=10000) echo " quadratisch (wie Radio)" ;; par=11800) echo " Tastatur breit, mit dpi 130 (empfohlen)" ;; par=10900) echo " halber Weg" ;; par=8500) echo " Gegenrichtung (nur Test)" ;; vim=1) echo " Fahrstatus, Gang P, Handbremse" ;; vim=2) echo " + Tempo und Gyro 0 (Standard)" ;; vim=3) echo " + GPS-Tempo/Kurs 0 (wie aa-proxy)" ;; pace=*) echo " ${1#pace=} ms spaeter, gleichmaessiger" ;; jitter=1) echo " an" ;; tlat=1) echo " an (tlat.log)" ;; dr=0) echo " aus (wie RC62)" ;; dr=1) echo " an: Lenkwinkel + Tempo ans Handy" ;; dr=2) echo " an, Lenkwinkel gespiegelt" ;; tlat=0) echo " aus" ;; compass=1|call_avail=1|sdu=1|ui_upd=1|car=1|link=1|logbuf=1) echo " an" ;; cpu=1) echo " AA Kern 2, HMI Kern 1" ;; cpu=2) echo " AA Kern 1, HMI Kern 2" ;; nav_back=1) echo " nur bei aktiver Zielfuehrung" ;; nav_back=2) echo " immer" ;; gps_rate=1) echo " wie das Radio liefert" ;; gps_rate=*) echo " Meldungen pro Sekunde" ;; gps_lead=*) echo " ms voraus" ;; phone_gps=1) echo " Handy-GPS statt Auto-GPS" ;; phone_gps=2) echo " Handy-GPS, auch ohne Gyro vom Auto" ;; vr_media=1) echo " an" ;; ping_to=*) echo " ms" ;; fuel=1) echo " Benzin" ;; fuel=3) echo " Diesel" ;; fuel=7) echo " Autogas" ;; fuel=8) echo " Erdgas" ;; trace=1) echo " an (alle Kanaele, aatrace.log)" ;; huui=1) echo " nur mitschreiben" ;; huui=2) echo " mitschreiben und bestaetigen" ;; radio=2) echo " antworten, Senderliste (ab RC34)" ;; radio=3) echo " v2, Pfeile springen Sender (ab RC51)" ;; radio=4) echo " v2, Pfeile stimmen Frequenz durch (ab RC53)" ;; ui=1|guid48=1|bye=1) echo " an" ;; cmedia=1) echo " an (anmelden und loggen)" ;;
     ui_theme=0) echo " automatisch" ;; ui_theme=1) echo " hell" ;; ui_theme=2) echo " dunkel" ;;
     ui_t=0) echo " kein Rand" ;; ui_t=*) echo " Pixel Rand oben" ;;
     ui_hide=0) echo " alles zeigen" ;; ui_hide=1) echo " Uhr aus" ;; ui_hide=3) echo " Uhr + Akku aus" ;; ui_hide=7) echo " Uhr + Akku + Empfang aus" ;;
@@ -1338,6 +1370,7 @@ do_gen() {
                 [ "$(vnum $(card_variant))" -ge 61 ] 2>/dev/null && choices vkeep "AA-Video im VW-Menue weiterlaufen vkeep (s, RC61)" "aus" 0 60 300 900
                 choices phone_gps "Nur zum Vergleich: Auto-GPS nicht anbieten phone_gps" "aus" 0 1 2
                 [ "$(vnum $(card_variant))" -ge 54 ] 2>/dev/null && choices vim "Video waehrend der Fahrt vim (RC54, vim.log)" "aus" 0 1 2 3
+                [ "$(vnum $(card_variant))" -ge 63 ] 2>/dev/null && choices dr "Koppelnavigation dr (RC63, carsens.log D)" "aus" 0 1 2
             fi
             if [ "$(vnum $(card_variant))" -ge 39 ] 2>/dev/null; then
                 scr "AA 6.x Zusatzmeldungen (RC39)" "AA 6.x$pw"
@@ -1509,8 +1542,10 @@ do_gen() {
 
         if [ -f $M/$TOUCHCFG_REL ]; then
             TL=$(touch_get log); TL=${TL:-1}; TA=$(touch_get abt); TA=${TA:-1}
-            TD=$(touch_get drag_pct); TD=${TD:-50}; TM=$(touch_get mclick_pct); TM=${TM:-50}
+            TD=$(touch_get drag_pct); TD=${TD:-50}; TM=$(touch_get mclick_pct); TM=${TM:-50}; TB=$(touch_get beep); TB=${TB:-1}
             scr "AA Touch (Latenz + ABT)" "AA Module"
+            if [ "$TB" = 1 ]; then item "Klickton bei AA-Beruehrung: AN   (waehlen = aus)" "touch beep 0"
+            else item "Klickton bei AA-Beruehrung: aus   (waehlen = an)" "touch beep 1"; fi
             if [ "$TA" = 1 ]; then item "ABT-Anpassung bei AA: AN   (waehlen = aus)" "touch abt 0"
             else item "ABT-Anpassung bei AA: aus   (waehlen = an)" "touch abt 1"; fi
             item "Drag-Schritt 50 %$(mark "$TD" 50)" "touch drag_pct 50"
@@ -1542,6 +1577,30 @@ do_gen() {
                 item "aasound ist AUS   (waehlen = an, ab Neustart)" "sound comp on"
             else
                 item "aasound komplett aus (ab Neustart)" "sound comp off"
+            fi
+        fi
+
+        if [ -f $M/$NOTIFCFG_REL ]; then
+            NO=$(notif_get on); NO=${NO:-1}; NP=$(notif_get popup); NP=${NP:-1}; NA=$(notif_get app); NA=${NA:-1}
+            NS=$(notif_get popup_s); NS=${NS:-8}; NW=$(notif_get width); NW=${NW:-0}; NL=$(notif_get log); NL=${NL:-1}
+            scr "AA Nachrichten (Handy-Benachrichtigungen, Playlist)" "AA Module"
+            if [ "$NO" = 1 ]; then item "Nachrichten + Playlist: AN   (waehlen = aus)" "notif on 0"
+            else item "Nachrichten + Playlist: aus   (waehlen = an)" "notif on 1"; fi
+            if [ "$NP" = 1 ]; then item "Popup auf der Audio-Seite der MFA: AN   (waehlen = aus)" "notif popup 0"
+            else item "Popup auf der Audio-Seite der MFA: aus   (waehlen = an)" "notif popup 1"; fi
+            item "Popup-Dauer 4 s$(mark "$NS" 4)" "notif secs 4"
+            item "Popup-Dauer 8 s$(mark "$NS" 8)" "notif secs 8"
+            if [ "$NA" = 1 ]; then item "App-Name vor Absender: AN   (waehlen = aus)" "notif app 0"
+            else item "App-Name vor Absender: aus   (waehlen = an)" "notif app 1"; fi
+            item "Zeilenumbruch: keiner (Kombi schneidet ab)$(mark "$NW" 0)" "notif width 0"
+            item "Zeilenumbruch nach 20 Zeichen$(mark "$NW" 20)" "notif width 20"
+            item "Zeilenumbruch nach 24 Zeichen$(mark "$NW" 24)" "notif width 24"
+            if [ "$NL" = 0 ]; then item "Log: aus   (waehlen = an, ohne Text)" "notif log 1"
+            else item "Log: AN   (waehlen = aus)" "notif log 0"; fi
+            if [ -f $XSW/HMI_OFF_aanotif.Component ]; then
+                item "aanotif ist AUS   (waehlen = an, ab Neustart)" "notif comp on"
+            else
+                item "aanotif komplett aus (ab Neustart)" "notif comp off"
             fi
         fi
 
@@ -1714,6 +1773,7 @@ car)      do_car "$1" "$2"; rc=$? ;;
 keys)     do_keys "$1" "$2" "$3"; rc=$? ;;
 touch)    do_touch "$1" "$2"; rc=$? ;;
 sound)    do_sound "$1" "$2"; rc=$? ;;
+notif)    do_notif "$1" "$2"; rc=$? ;;
 setup)    do_setup "$1" "$2"; rc=$? ;;
 cp)       do_cp "$1" "$2" "$3"; rc=$? ;;
 app)      do_app "$1" "$2"; rc=$? ;;
