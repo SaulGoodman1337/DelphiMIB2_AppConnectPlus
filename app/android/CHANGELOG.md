@@ -5,6 +5,26 @@ Quelle für die Release-Texte: `app-apk.yml` setzt beim Bau auf main alle Abschn
 Changelog an (Update-Dialog und Pakete > App-Update > „Changelog aller Versionen“).
 Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf Deutsch.
 
+## 1.0.47 (2026-12-09)
+
+**Radio-Backup (fs0) aus der App starten und aufs Handy laden (ungetestet)**
+- Werkzeuge > Radio-Backup (fs0) zeigt, ob auf der SD-Karte schon ein geprüfter fs0-Dump liegt
+  (Ordner `backup/<datum>-fs0/`, Ergebnis „FERTIG OK“), mit Dateiliste und Größen. Läuft ein Backup,
+  aktualisiert die Seite alle 5 s.
+- „Backup auf dem Radio starten“ legt den Auftrag `ram/aaapp/backup.req` ab; `backup.sh watch` auf dem
+  Radio holt ihn innerhalb von 5 s ab. Liegt schon ein Dump, fragt die App, ob trotzdem ein neuer
+  angelegt werden soll („start neu“). „Auf der Karte prüfen“ liest alle Teile auf dem Radio zurück.
+  Auf dem Radio wird nur gelesen (fs0 + /ffs als tar), geschrieben nur auf die Karte.
+- „Aufs Handy laden“: Vordergrund-Dienst (wie das Flashen, mit Fortschritt, KB/s, Restzeit und
+  Abbrechen) holt alle Dateien über den Tunnel nach Download/AppConnectPlus/<ordner>/, dazu
+  SHA256SUMS.txt, info.txt und ERGEBNIS.txt. Jede Datei wird beim Laden mit SHA-256 gerechnet und mit
+  SHA256SUMS.txt des Dumps verglichen; Abweichungen stehen in der Meldung. Bei Abbruch oder Fehler wird
+  die halb geladene Datei gelöscht.
+- Technisch: neues `RadioFiles.readTo` streamt eine Datei in Reihenfolge und hält nur das Lesefenster
+  (6 × 4000 Byte) im Speicher, damit auch große Abbilder (bis 1 GiB je Teil) kein RAM-Problem sind.
+- Braucht ein SD-Paket mit `backup.sh watch` und `mibdump` (Radio-Seite vom 09.12., ab dem nächsten
+  SD-Paket nach SD-72). Fehlt sie, sagt die Seite das.
+
 ## 1.0.46 (2026-12-09)
 
 **Pakete: neueste zuerst, kein Angebot eines älteren SD-Pakets mehr**

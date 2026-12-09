@@ -164,6 +164,13 @@ SD: alle Pakete zwischen Kartennummer und Angebot), scrollbar. Pakete-Seite: Pak
 Erzeugt von `.github/scripts/release_notes.py` (App: `CHANGELOG.md`; SD: neue Zeilen in
 `sd-karte/CHANGELOG.txt` per `git diff <voriges sd-Tag>..HEAD`).
 
+#### 3.1b Radio-Backup (fs0) aus der App (ab 1.0.47)
+Werkzeuge > „Radio-Backup (fs0)“ (`ui/BackupSection.kt`, `tools/BackupTool.kt`, Parser `BackupState.java`
+mit Hosttest). Zustand vom Radio: `ram/aaapp/backup.state` (`lauf=`, `dump=`, `status=`, `datei=<pfad> <byte>`),
+alle 5 s von `mods/bin/backup/backup.sh watch` geschrieben. Auftrag: `ram/aaapp/backup.req` = `start` |
+`start neu` | `verify`. Download: `FlashService.backupDownload` streamt jede Datei mit `RadioFiles.readTo`
+nach Download/AppConnectPlus/<ordner>/ und vergleicht SHA-256 mit SHA256SUMS.txt des Dumps.
+
 #### 3.2 Flash als Vordergrund-Dienst
 `FlashService` ist ein Vordergrund-Dienst vom Typ `dataSync` (Android 14 verlangt einen
 Typ; `dataSync` ist der für Datenübertragungen vorgesehene) mit `PARTIAL_WAKE_LOCK`

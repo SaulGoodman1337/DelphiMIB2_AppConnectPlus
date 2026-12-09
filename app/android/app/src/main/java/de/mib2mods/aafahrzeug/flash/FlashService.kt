@@ -50,9 +50,14 @@ class FlashService : Service() {
         private const val EX_URL = "url"
         private const val EX_URI = "uri"
         private const val EX_NAME = "name"
+        private const val EX_BACKUP = "backup"
 
         fun fromRelease(c: Context, url: String, name: String) =
             start(c, Intent(c, FlashService::class.java).putExtra(EX_URL, url).putExtra(EX_NAME, name))
+
+        /** fs0-Dump des Radios aufs Handy holen (BackupTool, Download/AppConnectPlus/<ordner>/). */
+        fun backupDownload(c: Context) =
+            start(c, Intent(c, FlashService::class.java).putExtra(EX_BACKUP, true).putExtra(EX_NAME, "fs0-Backup"))
 
         fun fromFile(c: Context, uri: Uri, name: String) =
             start(c, Intent(c, FlashService::class.java).putExtra(EX_URI, uri.toString()).putExtra(EX_NAME, name)
@@ -93,7 +98,8 @@ class FlashService : Service() {
         wake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "appconnect:flash").apply { acquire(3 * 60 * 60 * 1000L) }
         val url = i.getStringExtra(EX_URL)
         val uri = i.getStringExtra(EX_URI)?.let { Uri.parse(it) }
-        thread(name = "flash") { work(name, url, uri) }
+        if (i.getBooleanExtra(EX_BACKUP, false)) thread(name = "backup") { backup(name) }
+        else thread(name = "flash") { work(name, url, uri) }
         return START_NOT_STICKY
     }
 
@@ -152,6 +158,82 @@ class FlashService : Service() {
             FlashState.update { it.copy(running = false, phase = "Fehler", error = e.message ?: e.toString()) }
         } finally {
             zip.delete()
+            try { wake?.release() } catch (_: Exception) { }
+            val end = FlashState.progress.value
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
+            getSystemService(NotificationManager::class.java).notify(ID, note(end))
+            stopSelf()
+        }
+    }
+
+    /**
+     * fs0-Dump vom Radio holen: jede Datei aus backup.state gestreamt (RadioFiles.readTo, nur
+     * READ_WINDOW x 4000 Byte im Speicher) nach Download/AppConnectPlus/<ordner>/, dabei SHA-256
+     * gerechnet und mit SHA256SUMS.txt des Dumps verglichen. Abbruch/Fehler loescht die halbe Datei.
+     */
+    private fun backup(name: String) {
+        var partial: Uri? = null
+        try {
+            if (!LinkManager.aaConnected) throw IllegalStateException("Android Auto ist nicht verbunden. Bitte AA über den Dongle starten und erneut versuchen.")
+            phase("Prüfen", -1, "Backup-Zustand vom Radio")
+            val files = DongleLink.get(this).files()
+            val st = de.mib2mods.aafahrzeug.BackupState.parse(files.readText(de.mib2mods.aafahrzeug.tools.BackupTool.STATE))
+            if (st.running) throw IllegalStateException("Auf dem Radio läuft gerade ein Backup (${st.status}). Bitte warten, bis es fertig ist.")
+            val dump = st.dump ?: throw IllegalStateException("Kein geprüfter fs0-Dump auf der Karte. Erst „Backup auf dem Radio starten“.")
+            if (st.files.isEmpty()) throw IllegalStateException("Dump backup/$dump meldet keine Dateien.")
+            val extras = LinkedHashMap<String, ByteArray>()
+            for (p in st.extras()) try { extras[p] = files.read(p, null) } catch (_: java.io.IOException) { }
+            val sums = de.mib2mods.aafahrzeug.BackupState.sums(extras["backup/$dump/SHA256SUMS.txt"]?.toString(Charsets.UTF_8))
+            val total = st.totalBytes()
+            var base = 0L
+            val ok = ArrayList<String>(); val bad = ArrayList<String>(); val unchecked = ArrayList<String>()
+            AppLog.log("Backup-Download $dump startet (${st.files.size} Dateien, ${mb(total)})")
+            val t0 = System.currentTimeMillis()
+            for ((k, p) in st.files.withIndex()) {
+                val fn = p.substringAfterLast('/')
+                val what = "Datei ${k + 1}/${st.files.size}: $fn"
+                val uri = de.mib2mods.aafahrzeug.tools.BackupTool.newDownload(this, dump, fn)
+                partial = uri
+                val md = java.security.MessageDigest.getInstance("SHA-256")
+                val b0 = base
+                contentResolver.openOutputStream(uri)!!.use { os ->
+                    java.security.DigestOutputStream(java.io.BufferedOutputStream(os, 1 shl 16), md).use { out ->
+                        files.readTo(p, out) { done, _ ->
+                            val s = maxOf(1L, System.currentTimeMillis() - t0) / 1000.0
+                            val all = b0 + done
+                            val rate = all / 1024.0 / s
+                            if (total > 0) {
+                                val eta = ((total - all) / maxOf(1.0, all / s)).toLong()
+                                phase(what, (all * 100 / total).toInt().coerceIn(0, 100), String.format(Locale.GERMANY, "%s von %s · %.0f KB/s · noch %d:%02d min", mb(all), mb(total), rate, eta / 60, eta % 60))
+                            } else phase(what, -1, mb(all))
+                        }
+                    }
+                }
+                partial = null
+                val hex = md.digest().joinToString("") { "%02x".format(it) }
+                when (sums[fn]) { null -> unchecked += fn; hex -> ok += fn; else -> bad += fn }
+                base += st.sizes[p]?.takeIf { it > 0 } ?: 0L
+            }
+            for ((p, d) in extras) {
+                val u = de.mib2mods.aafahrzeug.tools.BackupTool.newDownload(this, dump, p.substringAfterLast('/'))
+                contentResolver.openOutputStream(u)!!.use { it.write(d) }
+            }
+            var msg = "${st.files.size} Dateien (${mb(total)}) in Download/AppConnectPlus/$dump. SHA-256: ${ok.size} stimmen"
+            if (unchecked.isNotEmpty()) msg += ", ${unchecked.size} ohne Prüfsumme (${unchecked.joinToString()})"
+            if (bad.isNotEmpty()) msg += ", ABWEICHUNG bei ${bad.joinToString()} (bitte erneut laden)"
+            msg += "."
+            AppLog.log("Backup-Download $dump fertig: $msg")
+            if (bad.isNotEmpty()) FlashState.update { it.copy(running = false, phase = "Prüfsumme falsch", error = msg) }
+            else FlashState.update { it.copy(running = false, done = true, phase = "Fertig", percent = 100, detail = msg) }
+        } catch (e: FlashCancelled) {
+            partial?.let { try { contentResolver.delete(it, null, null) } catch (_: Exception) { } }
+            AppLog.log("Backup-Download abgebrochen")
+            FlashState.update { it.copy(running = false, phase = "Abgebrochen", error = "Abgebrochen. Halb geladene Datei gelöscht.") }
+        } catch (e: Throwable) {
+            partial?.let { try { contentResolver.delete(it, null, null) } catch (_: Exception) { } }
+            AppLog.log("Backup-Download Fehler: ${e.message}")
+            FlashState.update { it.copy(running = false, phase = "Fehler", error = e.message ?: e.toString()) }
+        } finally {
             try { wake?.release() } catch (_: Exception) { }
             val end = FlashState.progress.value
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
