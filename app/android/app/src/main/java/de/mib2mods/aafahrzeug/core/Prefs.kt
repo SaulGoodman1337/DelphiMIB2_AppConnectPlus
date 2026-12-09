@@ -149,6 +149,15 @@ object Prefs {
         get() = sp.getString("vze_rules", "") ?: ""
         set(v) = sp.edit().putString("vze_rules", v).apply()
 
+    /** WLAN des VZE-Moduls (WeAct CAN485); Standard der Firmware: VZE-Kamera-XXXX / golf7vze. */
+    var vzeModSsid: String
+        get() = sp.getString("vze_mod_ssid", "") ?: ""
+        set(v) = sp.edit().putString("vze_mod_ssid", v).apply()
+
+    var vzeModPass: String
+        get() = sp.getString("vze_mod_pass", "golf7vze") ?: "golf7vze"
+        set(v) = sp.edit().putString("vze_mod_pass", v).apply()
+
     var vzeSpeed: Int
         get() = sp.getInt("vze_speed", 50)
         set(v) = sp.edit().putInt("vze_speed", v).apply()
