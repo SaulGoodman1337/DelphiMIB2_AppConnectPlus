@@ -5,11 +5,10 @@ die 11 AP-geprueften Dateien werden nie angefasst.
 
 Ordner
 ------
-  delphi.sh            Autostart des Radios (muss in der Wurzel liegen, v2 mit App-Flash
-                       und automatischem Rueckfall). Nicht umbenennen.
+  delphi.sh            Autostart des Radios (muss in der Wurzel liegen, v3 mit App-Flash). Nicht umbenennen.
   VERSION.txt          Paketstand SD-<n> und AA-Standardvariante RC<n>-.. (zeigt die App an)
   CHANGELOG.txt        alle Aenderungen
-  aaflash/             legt nur die App beim Einspielen an (alte Staende, Rueckfall)
+  aaflash/             legt nur die App beim Einspielen an (alter Stand)
 
   mods/boot.sh         Startskript, ruft delphi.sh auf. Fester Pfad.
   mods/config/         EINSTELLUNGEN - hier wird eingestellt

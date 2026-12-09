@@ -6,7 +6,8 @@ name: release-kanal
 #    UpdateLogic.channel; der Rest des Textes = Changelog bleibt unveraendert),
 #  - GitHub-Flag prerelease aus, Titel "(dev)"/", dev,"/", test," -> stabil.
 # Mit kanal=dev geht es auch zurueck (Freigabe zurueckziehen).
-# Datei/APK/ZIP bleiben bitgleich: Freigabe ist nur eine Markierung, kein neuer Bau.
+# App-Tags: Datei/APK bleiben bitgleich, Freigabe ist nur eine Markierung. SD-Pakete (sd-*): Die Freigabe auf
+# stabil stoesst einen eigenen Stabil-Bau an (build-sd kanal=stabil: ohne Logger und Testdinge), das Dev-Release bleibt.
 # Nur per Hand bzw. auf Daniels Anweisung: Actions -> release-kanal -> Run workflow.
 on:
   workflow_dispatch:
@@ -22,6 +23,7 @@ on:
         default: 'stabil'
 permissions:
   contents: write
+  actions: write
 jobs:
   kanal:
     runs-on: ubuntu-latest
@@ -31,10 +33,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.inputs.tag }}
           KANAL: ${{ github.event.inputs.kanal }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -eu
           case "$TAG" in app-v*|sd-*) ;; *) echo "::error::nur app-v* oder sd-* Tags"; exit 1 ;; esac
           case "$KANAL" in stabil|dev) ;; *) echo "::error::kanal stabil oder dev"; exit 1 ;; esac
+          # SD-Pakete: Stabil ist ein EIGENER Bau ohne Logger und ohne Testdinge (Regel Daniel 09.12.2026).
+          # Das Dev-Paket bleibt Dev; die Freigabe stoesst build-sd mit kanal=stabil auf dem Hauptzweig an.
+          case "$TAG:$KANAL" in sd-*:stabil)
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/build-sd.yml/dispatches" -f ref="$DEFAULT_BRANCH" -f "inputs[kanal]=stabil"
+            echo "Freigabe von $TAG: Stabil-Bau (build-sd, kanal=stabil, naechste freie Nummer) angestossen. Das Dev-Release bleibt unveraendert."
+            exit 0 ;;
+          esac
           api="repos/$GITHUB_REPOSITORY/releases/tags/$TAG"
           gh api "$api" --jq '.body // ""' > body.old
           gh api "$api" --jq '.name' > name.old
