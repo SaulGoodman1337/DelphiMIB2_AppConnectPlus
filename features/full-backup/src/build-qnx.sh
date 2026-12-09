@@ -6,4 +6,4 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 out=${1:-$here/../../../sd-karte/mods/bin/backup}
 ntoarmv7-gcc -O2 -marm -Wall -o "$out/mibdump" "$here/mibdump.c" && ntoarmv7-strip "$out/mibdump"
-(cd "$out" && sha256sum mibdump backup.sh LIESMICH-backup.txt > SHA256SUMS)
+# Keine Modul-SHA256SUMS mehr (SD-Aufraeumen 09.12.); SHA256SUMS.txt im Kartenwurzelordner erzeugt build-sd.
