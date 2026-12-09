@@ -171,6 +171,16 @@ class PureLogicTest {
         assertEquals("snd navcall", SoundModel.cmd("navcall"))
         assertEquals("+2", SoundModel.signed(2))
         assertEquals("--", SoundModel.signed(null))
+        // SOUND-Taste (aakeys v4.2): ram/aaapp/open.txt
+        assertEquals("sound", SoundModel.parseOpen("1733731200000 sound\n"))
+        assertEquals("sound", SoundModel.parseOpen(" 42 SOUND "))
+        assertNull(SoundModel.parseOpen(""))
+        assertNull(SoundModel.parseOpen(null))
+        assertNull(SoundModel.parseOpen("sound"))
+        assertNull(SoundModel.parseOpen("x sound"))
+        assertNull(SoundModel.parseOpen("1 ../etc"))
+        assertEquals(4, SoundModel.characterCurve(3).size)
+        assertEquals(0 to 0, SoundModel.focusPoint(2))
     }
 
     @Test fun aaFlagsParse() {

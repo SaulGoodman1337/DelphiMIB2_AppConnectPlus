@@ -49,10 +49,23 @@ class FahrzeugService : CarAppService() {
 
     override fun onCreateSession(): Session {
         val s = object : Session() {
-            override fun onCreateScreen(intent: Intent): Screen = HomeScreen(carContext)
+            override fun onCreateScreen(intent: Intent): Screen {
+                // Start mit Seitenwunsch (SOUND-Taste ohne laufende Sitzung, CarOpen): Startseite unten, Seite oben
+                val page = CarOpen.screenFor(carContext, intent) ?: return HomeScreen(carContext)
+                carContext.getCarService(androidx.car.app.ScreenManager::class.java).push(HomeScreen(carContext))
+                return page
+            }
+
+            override fun onNewIntent(intent: Intent) =
+                CarOpen.route(carContext, carContext.getCarService(androidx.car.app.ScreenManager::class.java), intent)
         }
+        CarOpen.lifecycle = s.lifecycle
         // Tempolimit (GPS + OSM) laeuft, solange AA die App-Sitzung hat.
         s.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onCreate(owner: LifecycleOwner) {
+                CarOpen.carContext = s.carContext; CarOpen.lifecycle = s.lifecycle
+            }
+
             override fun onStart(owner: LifecycleOwner) {
                 LimitService.start(s.carContext)
                 de.mib2mods.aafahrzeug.vze.VzeAutoService.learnRadio()
@@ -62,6 +75,7 @@ class FahrzeugService : CarAppService() {
             // Kombi zeigte kein Schild. Laeuft "VZE automatisch", gehoert das Tempolimit diesem Dienst
             // (er stoppt es selbst bei Fahrtende); nur ohne ihn endet es mit der AA-Sitzung.
             override fun onDestroy(owner: LifecycleOwner) {
+                if (CarOpen.lifecycle === s.lifecycle) { CarOpen.carContext = null; CarOpen.lifecycle = null }
                 if (de.mib2mods.aafahrzeug.vze.VzeAutoService.running) {
                     de.mib2mods.aafahrzeug.core.AppLog.log("Android Auto: App-Sitzung beendet, Tempolimit laeuft weiter (VZE automatisch aktiv)")
                 } else LimitService.stop(s.carContext)

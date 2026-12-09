@@ -42,6 +42,39 @@ object SoundModel {
 
     val AUX = listOf("Leise", "Mittel", "Laut")
 
+    /** Kurzbeschreibung der Dynaudio-Presets (Anzeige, eigene Worte; der genaue Frequenzgang ist VW-intern). */
+    val CHARACTER_TEXT = listOf("Neutral, wie aufgenommen", "Weich, Höhen zurück", "Kräftig, Bass und Höhen", "Sprache klar, Mitten vorn")
+
+    /**
+     * Symbolischer Frequenzgang je Preset fuer die Bilder (Sub, Bass, Mitten, Hoehen, je -9..9).
+     * Nur zur Darstellung, keine Messung.
+     */
+    fun characterCurve(i: Int): IntArray = when (i) {
+        1 -> intArrayOf(1, 2, 0, -4)
+        2 -> intArrayOf(5, 4, -1, 4)
+        3 -> intArrayOf(-4, -3, 5, 1)
+        else -> intArrayOf(0, 0, 0, 0)
+    }
+
+    /** Hoerposition je Klangfokus-Preset als (Balance, Fader) fuer das Bild; Fader + = vorn. */
+    fun focusPoint(i: Int): Pair<Int, Int> = when (i) {
+        0 -> -6 to 5
+        1 -> 6 to 5
+        3 -> 0 to -6
+        else -> 0 to 0
+    }
+
+    /**
+     * Anfrage der HMI-Komponente aakeys (SOUND-Taste, v4.2) aus ram/aaapp/open.txt: "<ms> <seite>".
+     * Rueckgabe Seitenname ("sound") oder null bei leer/ungueltig.
+     */
+    fun parseOpen(text: String?): String? {
+        val p = text?.trim()?.split(Regex("\\s+")) ?: return null
+        if (p.size < 2 || p[0].toLongOrNull() == null) return null
+        val page = p[1].lowercase()
+        return if (page.matches(Regex("[a-z]{1,16}"))) page else null
+    }
+
     /** Bereich aus "snd.<key>.r" = "<min> <max>", sonst der feste Standard. */
     fun range(s: Slider, raw: String?): IntRange {
         val p = raw?.trim()?.split(Regex("\\s+"))
