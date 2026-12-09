@@ -5,6 +5,20 @@ Quelle für die Release-Texte: `app-apk.yml` setzt beim Bau auf main alle Abschn
 Changelog an (Update-Dialog und Pakete > App-Update > „Changelog aller Versionen“).
 Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf Deutsch.
 
+## 1.0.49 (2026-12-09)
+
+**Dongle-Seite (Werkzeuge → „Dongle (aa-proxy)“)**
+- Die App spricht jetzt direkt mit dem AAWireless-Dongle (aa-proxy-rs): Der Dongle verbindet sich während
+  Android Auto von sich aus auf Port 9999 zum Handy und leitet auf seine Web-API weiter (wie Port 9998 für den
+  Tunnel). Die App hört ab dem Start auf 9999. Die aa-proxy-Companion-App darf den Port nicht belegen.
+- „Lesen“: Version und die freigegebenen Einstellungen (Kanalbreite, USB-Transfergröße, USB-Pipelining,
+  Handy wach halten, TCP-Quickack, Latenzstatistik, Statistik-Intervall, plain_link, MITM, quick_reconnect,
+  legacy, debug). Antippen ändert einen Wert (`POST /config-entry`); gilt nach Dongle-Neustart.
+- „Latenz live“ (nur Dongle-Dev-Image mit `latency_stats`): alle 10 s Handy-Ping p90 (über 60 ms = Handy-WLAN
+  döst), Funkstrecke je Nachricht p90, USB-Schreiben p90, TCP-RTT, USB-Stau, Retransmits und Spitzen über 50 ms.
+- Latenzprofil „Maximal“ (80 MHz, 16-KiB-USB, Pipelining, Handy wach halten 25 ms, Quickack) und „Kompatibel“
+  (alles wie Upstream), dazu „Neustart“ des Dongles. Passt zum Dongle-Latenzpaket (buildroot `dongle-latenz`).
+
 ## 1.0.48 (2026-12-09)
 
 **Nachtrag nach Daniels Antworten (09.12. abends, ungetestet)**

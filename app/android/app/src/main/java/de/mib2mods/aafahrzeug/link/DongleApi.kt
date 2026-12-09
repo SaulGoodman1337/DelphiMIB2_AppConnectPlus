@@ -1,0 +1,67 @@
+package de.mib2mods.aafahrzeug.link
+
+import de.mib2mods.aafahrzeug.DongleHttp
+import de.mib2mods.aafahrzeug.ReverseBridge
+import de.mib2mods.aafahrzeug.core.AppLog
+import org.json.JSONObject
+
+/**
+ * Settings and status of the aa-proxy-rs dongle over its HTTP API. The dongle connects to the
+ * phone on TCP 9999 while Android Auto runs (companion reverse bridge "HTTP") and pipes that
+ * connection to its web server (127.0.0.1:80). One request per bridged connection.
+ * Only reachable during an AA session; the aa-proxy companion app must not hold port 9999.
+ */
+object DongleApi {
+    /** Keys the app may change (everything else stays web UI only). */
+    val EDITABLE = listOf(
+        "wifi_channel_width", "usb_gadget_write_transfer_bytes", "usb_gadget_write_pipelined",
+        "phone_keepawake_ms", "phone_tcp_quickack", "latency_stats", "stats_interval",
+        "plain_link", "mitm", "quick_reconnect", "legacy", "debug",
+    )
+
+    /** Latency profile "Maximal" and "Kompatibel" (all keys apply after a dongle reboot). */
+    val PROFILE_MAX = linkedMapOf(
+        "wifi_channel_width" to "0", "usb_gadget_write_transfer_bytes" to "16384",
+        "usb_gadget_write_pipelined" to "true", "phone_keepawake_ms" to "25", "phone_tcp_quickack" to "true",
+    )
+    val PROFILE_COMPAT = linkedMapOf(
+        "wifi_channel_width" to "20", "usb_gadget_write_transfer_bytes" to "0",
+        "usb_gadget_write_pipelined" to "false", "phone_keepawake_ms" to "0", "phone_tcp_quickack" to "false",
+    )
+
+    fun bridgeStatus(): String = ReverseBridge.http().status()
+
+    private fun call(method: String, path: String, body: String? = null, waitMs: Long = 4000): DongleHttp.Response {
+        val s = ReverseBridge.http().take(waitMs)
+            ?: throw IllegalStateException("Dongle nicht erreichbar (läuft Android Auto? ${bridgeStatus()})")
+        return DongleHttp.exchange(s, method, path, body, 5000)
+    }
+
+    fun version(): String = call("GET", "/version").body
+
+    fun config(): JSONObject = JSONObject(call("GET", "/config").body)
+
+    fun latency(): JSONObject = JSONObject(call("GET", "/latency-stats").body)
+
+    /** Sets one key; [raw] is a JSON literal (true, 25, "text"). */
+    fun set(key: String, raw: String): Boolean {
+        val r = call("POST", "/config-entry", DongleHttp.configEntry(key, raw))
+        AppLog.log("Dongle: $key = $raw -> HTTP ${r.status}")
+        return r.ok()
+    }
+
+    /** Applies a profile, returns a short result text. */
+    fun apply(profile: Map<String, String>): String {
+        val failed = profile.filter { (k, v) -> !runCatching { set(k, v) }.getOrDefault(false) }.keys
+        return if (failed.isEmpty()) "${profile.size} Werte gesetzt, gilt nach Dongle-Neustart" else "Fehler bei: ${failed.joinToString()}"
+    }
+
+    fun reboot(): Boolean = runCatching { call("POST", "/reboot").ok() }.getOrDefault(false)
+
+    /** JSON literal for a value typed in the UI, based on the current value's type. */
+    fun literal(current: Any?, typed: String): String = when (current) {
+        is Boolean -> if (typed.trim().lowercase() in listOf("true", "1", "an", "ja")) "true" else "false"
+        is Number -> typed.trim().toLongOrNull()?.toString() ?: throw IllegalArgumentException("Zahl erwartet: $typed")
+        else -> DongleHttp.jsonString(typed)
+    }
+}
