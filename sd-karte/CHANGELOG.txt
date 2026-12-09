@@ -48,6 +48,9 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
     rvcdyn: Lenkwinkel-Glaettung (neuer Schluessel smooth_ms in mods/config/rvcdyn.cfg, Standard 150 ms,
     0 = aus; Zeichnen mit ca. 30 Bildern/s statt nur bei jedem der ca. 9 Messwerte/s) und die 37 alten
     PNG samt iv-Testcode (Stufe 1) entfernt, Menue-Eintrag "Alter Test Stufe 1" ebenso. Ungetestet im Auto.
+    delphi.sh v3: Probelauf (TRIAL/tries) und Rollback (ROLLBACK, aaflash/bad) entfernt; das Einspielen der App-Pakete
+    bleibt (aaflash/up_*, READY, Austausch mit aaflash/old als Handsicherung). Zurueck auf einen alten Stand geht
+    ueber ein aelteres Paket aus der App. Die App-Knoepfe "Rueckfall" und "Bestaetigen" laufen ins Leere.
     gstprobe bleibt, bis die Messwerte ausgewertet sind. Alte Schalterdateien dieser Funktionen wirken nicht mehr.
 2026-12-09 08:40  SD-71 (Kanal dev): Fixes aus den Radio-Logs vom 09.12. 08:09 (RC62 Absturz-Fix, mcp.sh, wlan.sh, aatouch)
   - AA: RC62-AA7G Standard, RC61-AA7F Rueckfall (RC60 entfernt, Schalter AA_RC62). RC62 = RC61 + Absturz-Fix
