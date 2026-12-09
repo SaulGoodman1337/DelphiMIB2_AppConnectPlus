@@ -9,11 +9,11 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 
 **Neue Navigation: fünf Bereiche statt sechs (ungetestet)**
 - Unten jetzt Start · Auto · Cockpit · Pakete · Tools. „Sound“ und „Fahrzeug“ sind im neuen Bereich **Auto**
-  zusammengefasst, oben schaltest du zwischen den Seiten um (der Radio-Tab kommt dort als dritte Seite dazu).
+  zusammengefasst, oben schaltest du zwischen den Seiten um (Reihenfolge Radio · Sound · Fahrzeug).
   Nur die sichtbare Seite fragt das Radio ab.
 - Benachrichtigungen, die früher den Tab Fahrzeug geöffnet hätten, öffnen Auto > Fahrzeug.
 
-**Radio im Handy: neue Seite „Radio“ (ungetestet, braucht HMI-Erweiterung mit aaradio v4 / aaapp v7)**
+**Radio im Handy: neue Seite Auto > „Radio“ (ungetestet, braucht HMI-Erweiterung mit aaradio v4 / aaapp v7)**
 - Oben der laufende Sender (Name, Frequenz, „spielt“ oder „Quelle ist nicht das Radio“), Wiedergabe/Pause
   (Pause gibt die Quelle an Android Auto zurück) und vorheriger/nächster Sender der Senderliste im selben Band.
 - Frequenz: Umschalter UKW/MW, Schieberegler (UKW im 100-kHz-Raster, MW 9 kHz, gesendet beim Loslassen) und −/+
