@@ -27,8 +27,11 @@ public final class ReverseBridge {
     public static final int PORT = 9998;
     /** aa-proxy-rs "companion reverse bridge HTTP": dongle connects to phone:9999, pipes to its port 80. */
     public static final int HTTP_PORT = 9999;
+    /** aa-proxy-rs "companion reverse bridge SWUPDATE": dongle connects to phone:9997, pipes to swupdate 127.0.0.1:8080. */
+    public static final int SWU_PORT = 9997;
     private static ReverseBridge instance;
     private static ReverseBridge httpInstance;
+    private static ReverseBridge swuInstance;
 
     private final int port;
     private final ArrayDeque<Socket> queue = new ArrayDeque<>();
@@ -58,6 +61,15 @@ public final class ReverseBridge {
             httpInstance.start();
         }
         return httpInstance;
+    }
+
+    /** Listener for the swupdate bridge (port 9997, Dongle-Update ueber die App), once per process. */
+    public static synchronized ReverseBridge swupdate() {
+        if (swuInstance == null) {
+            swuInstance = new ReverseBridge(SWU_PORT);
+            swuInstance.start();
+        }
+        return swuInstance;
     }
 
     void start() {

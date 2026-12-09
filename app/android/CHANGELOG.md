@@ -19,6 +19,28 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 - Latenzprofil „Maximal“ (80 MHz, 16-KiB-USB, Pipelining, Handy wach halten 25 ms, Quickack) und „Kompatibel“
   (alles wie Upstream), dazu „Neustart“ des Dongles. Passt zum Dongle-Latenzpaket (buildroot `dongle-latenz`).
 
+**Dongle-Firmware über die App aktualisieren (Pakete → „Dongle-Firmware“, ungetestet)**
+- Daniel 09.12.: Der Dongle ist das dritte Produkt neben App und SD-Paket und muss sich wie diese über die App
+  aktualisieren lassen. Quelle sind die GitHub-Releases `dongle-<n>-<datum>` (Workflow build-dongle.yml) mit
+  der Datei `aaw1-cs317-dongle-<n>.swu` und den Kopfzeilen Kanal/Paket/SWU-SHA-256.
+- Eigener Kanal Stabil | Dev wie bei den SD-Paketen: Stabil ist ein eigener Bau ohne Testwerkzeuge (iperf3),
+  darum zeigt jeder Kanal nur seine eigenen Releases. Standard Dev.
+- „Auf den Dongle“: Die App lädt die .swu, prüft die SHA-256 gegen die Zeile im Release (ohne Zeile oder bei
+  Abweichung wird nichts übertragen) und lädt sie per `POST /upload` (multipart, wie die swupdate-Webseite) an
+  swupdate 2025.05 auf dem Dongle. Weg 1: die Rückwärts-Brücke Port 9997 (aa-proxy-rs verbindet sich während
+  einer AA-Sitzung selbst zum Handy und leitet auf swupdate 127.0.0.1:8080), die App hört dafür ab dem Start
+  auf 9997. Weg 2, wenn innerhalb von 15 s keine Brücke kommt: direkt `10.0.0.1:8080` (Handy ohne AA im
+  Dongle-WLAN). Fortschritt, KB/s, Restzeit und Abbrechen wie beim SD-Flash (Vordergrund-Dienst).
+- swupdate schreibt die inaktive Partition und startet den Dongle danach selbst neu (`postupdatecmd`), AA ist
+  rund eine Minute weg. Startet das neue System nicht, bootet U-Boot die alte Partition (altbootcmd). Die
+  Einstellungen des Dongles bleiben.
+- Das Image trägt seine Paketnummer noch nicht in sich (`GET /version` liefert nur die aa-proxy-rs-Version,
+  Knopf „Version vom Dongle abfragen“). Darum merkt sich die App das zuletzt erfolgreich eingespielte Release
+  und zeigt „Neu: Dongle-n“, wenn im Kanal ein anderes neuer ist.
+- Technisch: `DongleHttp.upload` (exakte Content-Length, swupdate braucht sie für die Gesamtlänge), Hosttest
+  mit nachgebautem swupdate hinter der Brücke; `ReverseBridge.swupdate()` (9997); `Releases`: dongle-* mit
+  .swu, `Release.sha256`; Paketnummer dongle-<n> in `UpdateLogic.tagNumber`.
+
 ## 1.0.48 (2026-12-09)
 
 **Nachtrag nach Daniels Antworten (09.12. abends, ungetestet)**

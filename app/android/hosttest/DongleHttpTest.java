@@ -53,6 +53,52 @@ public class DongleHttpTest {
             check(r.ok() && r.body.contains("enabled"), "exchange " + r.status + " " + r.body);
         }
         b.shutdown();
+
+        // swupdate upload (Dongle-Update 1.0.49): fake "swupdate" behind bridge 39997 reads exactly
+        // Content-Length bytes, checks the multipart frame and the payload, answers like mongoose.
+        byte[] payload = new byte[200_000];
+        for (int i = 0; i < payload.length; i++) payload[i] = (byte) (i * 31 + 7);
+        final String[] seen = new String[1];
+        ReverseBridge sb2 = new ReverseBridge(39997);
+        sb2.start();
+        Thread.sleep(300);
+        Thread swu = new Thread(() -> {
+            try (Socket c = new Socket("127.0.0.1", 39997)) {
+                InputStream in = c.getInputStream();
+                StringBuilder h = new StringBuilder();
+                while (!h.toString().endsWith("\r\n\r\n")) h.append((char) in.read());
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("Content-Length: (\\d+)").matcher(h);
+                int len = m.find() ? Integer.parseInt(m.group(1)) : -1;
+                byte[] body = new byte[len];
+                int got = 0;
+                while (got < len) { int r2 = in.read(body, got, len - got); if (r2 < 0) break; got += r2; }
+                String bs = new String(body, StandardCharsets.ISO_8859_1);
+                int start = bs.indexOf("\r\n\r\n") + 4;
+                int end = bs.lastIndexOf("\r\n--" + DongleHttp.BOUNDARY + "--\r\n");
+                boolean same = got == len && start > 4 && end - start == payload.length;
+                for (int i = 0; same && i < payload.length; i++) same = body[start + i] == payload[i];
+                seen[0] = h.toString().split("\r\n")[0] + "|" + (h.indexOf("boundary=" + DongleHttp.BOUNDARY) > 0) + "|"
+                    + bs.contains("filename=\"aaw1-cs317-dongle-1.swu\"") + "|" + same + "|" + (bs.indexOf("\r\n--" + DongleHttp.BOUNDARY + "--\r\n") == end);
+                c.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nConnection: close\r\n\r\nOk, aaw1-cs317-dongle-1.swu - " + payload.length + " bytes.\r\n").getBytes(StandardCharsets.UTF_8));
+            } catch (Exception e) { System.out.println("swupdate: " + e); }
+        });
+        swu.start();
+        Socket us = sb2.take(2000);
+        check(us != null, "swupdate bridge socket");
+        if (us != null) {
+            final long[] last = {0};
+            r = DongleHttp.upload(us, new ByteArrayInputStream(payload), payload.length, "aaw1-cs317-dongle-1.swu", 3000, (d, tot) -> last[0] = d);
+            swu.join(3000);
+            check(r.ok() && r.body.startsWith("Ok, aaw1-cs317-dongle-1.swu - 200000"), "upload answer " + r.status + " " + r.body);
+            check("POST /upload HTTP/1.1|true|true|true|true".equals(seen[0]), "upload frame " + seen[0]);
+            check(last[0] == payload.length, "upload progress " + last[0]);
+        }
+        boolean shortFile = false;
+        try { DongleHttp.upload(new Socket() { @Override public java.io.OutputStream getOutputStream() { return new java.io.ByteArrayOutputStream(); } @Override public void setSoTimeout(int t) { } },
+                new ByteArrayInputStream(new byte[10]), 20, "x.swu", 100, null); }
+        catch (java.io.IOException e) { shortFile = e.getMessage().contains("kuerzer"); }
+        check(shortFile, "upload short file rejected");
+        sb2.shutdown();
         System.out.println(fails == 0 ? "DongleHttp host test OK" : "DongleHttp host test FAILED " + fails);
         System.exit(fails == 0 ? 0 : 1);
     }

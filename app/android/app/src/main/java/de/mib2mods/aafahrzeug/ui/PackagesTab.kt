@@ -101,6 +101,8 @@ fun PackagesTab() {
     var appProgress by remember { mutableStateOf(-1) }
     var autoApp by remember { mutableStateOf(Prefs.updateCheckApp) }
     var autoSd by remember { mutableStateOf(Prefs.updateCheckSd) }
+    var dongleChan by remember { mutableStateOf(Prefs.dongleChannel) }
+    var dongleInfo by remember { mutableStateOf<String?>(null) }
 
     fun load() {
         loading = true
@@ -147,7 +149,7 @@ fun PackagesTab() {
         item {
             Column(Modifier.padding(start = 4.dp, top = 8.dp)) {
                 Text("Pakete", style = MaterialTheme.typography.headlineMedium)
-                Hint("SD-Pakete aus GitHub-Releases (${BuildConfig.RELEASE_REPO}) oder als ZIP vom Handy. Der Upload läuft im Hintergrund weiter, Fortschritt oben in der Benachrichtigung.")
+                Hint("SD-Pakete und Dongle-Firmware aus GitHub-Releases (${BuildConfig.RELEASE_REPO}), SD-Pakete auch als ZIP vom Handy. Der Upload läuft im Hintergrund weiter, Fortschritt oben in der Benachrichtigung.")
             }
         }
         item { FlashCard(fp) }
@@ -189,6 +191,38 @@ fun PackagesTab() {
         item {
             OutlinedButton(onClick = { pick.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }, enabled = !fp.running, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Rounded.FolderOpen, null); Spacer(Modifier.width(8.dp)); Text("ZIP vom Handy wählen")
+            }
+        }
+        // Dongle-Firmware (AAWireless CS317, aa-proxy-rs) aus den Releases dongle-*, ab 1.0.49
+        val dongles = releases.orEmpty().filter { it.isDongle && UpdateLogic.visibleSd(it.channel, dongleChan) }
+        item {
+            val flashed = Prefs.dongleFlashed
+            val newest = dongles.firstOrNull()
+            Section("Dongle-Firmware", Icons.Rounded.SystemUpdate,
+                subtitle = if (flashed.isNotEmpty()) "Zuletzt über die App eingespielt: ${UpdateLogic.tagNumber(flashed).let { if (it >= 0) "Dongle-$it" else flashed }}" else "Noch nicht über die App eingespielt") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Kanal", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    ChannelChips(dongleChan) { dongleChan = it; Prefs.dongleChannel = it }
+                }
+                when {
+                    releases == null -> {}
+                    newest == null -> Hint("Kein Dongle-Release im Kanal ${if (dongleChan == UpdateLogic.DEV) "Dev" else "Stabil"} (Tag dongle-…).")
+                    newest.tag == flashed -> Hint("Aktuell: ${newest.name} ist eingespielt.")
+                    else -> Text("Neu: ${newest.name}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                }
+                OutlinedButton(onClick = {
+                    dongleInfo = "frage den Dongle …"
+                    scope.launch { dongleInfo = withContext(Dispatchers.IO) { runCatching { "Dongle meldet: " + de.mib2mods.aafahrzeug.link.DongleApi.version().trim().take(120) }.getOrElse { "Version: ${it.message}" } } }
+                }) { Text("Version vom Dongle abfragen") }
+                dongleInfo?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                Hint("Einspielen: Android Auto über den Dongle laufen lassen (dann geht der Upload über die Brücke Port 9997) oder das Handy ohne AA ins Dongle-WLAN bringen (direkt 10.0.0.1:8080). Die App prüft die SHA-256 des Releases, swupdate beschreibt die inaktive Partition und der Dongle startet neu, die Einstellungen bleiben. Schlägt der Start fehl, bootet der Dongle die alte Partition.")
+            }
+        }
+        items(dongles.take(10), key = { "dongle-" + it.tag }) { r ->
+            ReleaseCard(r, enabled = !fp.running, button = "Auf den Dongle") {
+                confirm = "„${r.name}“ (${mb(r.size)}) laden und auf den Dongle spielen? Der Dongle startet danach neu, Android Auto ist kurz weg." to {
+                    FlashService.dongleFromRelease(ctx, r.downloadUrl, r.name, r.tag, r.sha256, r.assetName)
+                }
             }
         }
         val allApps = releases.orEmpty().filter { it.isApp }
@@ -324,7 +358,7 @@ private fun FlashCard(fp: de.mib2mods.aafahrzeug.flash.FlashProgress) {
 }
 
 @Composable
-private fun ReleaseCard(r: Release, enabled: Boolean, onFlash: () -> Unit) {
+private fun ReleaseCard(r: Release, enabled: Boolean, button: String = "Aufs Radio", onFlash: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     Card(onClick = { open = !open }, shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), modifier = Modifier.animateContentSize()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -338,7 +372,7 @@ private fun ReleaseCard(r: Release, enabled: Boolean, onFlash: () -> Unit) {
             if (open) Text(r.changelog.ifBlank { "(kein Changelog im Release)" }, style = MaterialTheme.typography.bodySmall)
             else if (r.changelog.isNotBlank()) Text("Tippen für den Changelog", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             Button(onClick = onFlash, enabled = enabled) {
-                Icon(Icons.Rounded.CloudDownload, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Aufs Radio")
+                Icon(Icons.Rounded.CloudDownload, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(button)
             }
         }
     }

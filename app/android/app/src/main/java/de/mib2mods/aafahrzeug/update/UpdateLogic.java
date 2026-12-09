@@ -20,8 +20,8 @@ public final class UpdateLogic {
     private static final Pattern DATE = Pattern.compile("(\\d{8})$");
     private static final Pattern PAKET = Pattern.compile("(?im)^\\s*Paket:\\s*(.+?)\\s*$");
     private static final Pattern AA_VAR = Pattern.compile("(?im)^\\s*AA-Variante:\\s*(\\S+)");
-    /** Paketnummer: neues Schema sd-<n>-<datum>, altes sd-<name>-rc<n>-<datum>. */
-    private static final Pattern NUM_NEW = Pattern.compile("^sd-(\\d+)-\\d{8}$");
+    /** Paketnummer: neues Schema sd-<n>-<datum> bzw. dongle-<n>-<datum> (ab 09.12.), altes sd-<name>-rc<n>-<datum>. */
+    private static final Pattern NUM_NEW = Pattern.compile("^(?:sd|dongle)-(\\d+)-\\d{8}$");
     private static final Pattern NUM_OLD = Pattern.compile("^sd-.*-rc(\\d+)-\\d{8}$");
 
     /** Vergleicht "1.2.3" mit "1.10.0" numerisch; &gt;0 wenn a neuer ist. */
