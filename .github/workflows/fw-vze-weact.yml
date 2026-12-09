@@ -1,6 +1,7 @@
 # Baut die VZE-Kamera-Firmware fuer das WeAct CAN485 (ESP32, ESP-IDF 6.0.2).
-# Jeder Push, der firmware/vze-weact/ aendert, baut und legt ein Release fw-vze-weact-<Datum>-<sha> an
-# (auf main als normales Release, sonst als Vorabversion). Tag-Praefix fw- wird von der App ignoriert.
+# Jeder Push/PR, der firmware/vze-weact/ aendert, laeuft Hosttest + Build (Artefakt).
+# Ein Release fw-vze-weact-<Datum>-<sha> entsteht nur bei Push auf main oder per Hand-Start.
+# Tag-Praefix fw- wird vom App-Selbstupdate ignoriert; die OTA-Funktion der App sucht genau dieses Praefix.
 name: fw-vze-weact
 on:
   push:
@@ -19,10 +20,18 @@ jobs:
       tag: ${{ steps.pack.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+      - name: Hosttest BAP
+        shell: bash
+        working-directory: firmware/vze-weact/test
+        run: |
+          gcc -Wall -Wextra -Werror -I../main test_bap.c ../main/bap.c -o test_bap
+          ./test_bap
       - name: Bauen
         shell: bash
         working-directory: firmware/vze-weact
         run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          export FW_VERSION="$(date -u +%Y%m%d)-$(git rev-parse --short=8 HEAD)"
           . $IDF_PATH/export.sh
           idf.py set-target esp32
           idf.py build
@@ -38,6 +47,7 @@ jobs:
           cp $B/merged.bin "out/vze-weact-${DATE}-${SHA}-komplett-0x0.bin"
           cp $B/vze-weact.bin "out/vze-weact-${DATE}-${SHA}-app-0x10000.bin"
           cp $B/flasher_args.json out/
+          ls -l $B/vze-weact.bin
           (cd out && sha256sum * > SHA256SUMS)
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "tag=fw-vze-weact-${DATE}-${SHA}" >> "$GITHUB_OUTPUT"
@@ -47,7 +57,7 @@ jobs:
           path: out/
   release:
     needs: build
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'push' && github.ref_name == 'main') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -61,12 +71,16 @@ jobs:
         run: |
           PRE=""; [ "$GITHUB_REF_NAME" = "main" ] || PRE="--prerelease"
           cat > notes.md <<'NOTES'
-          VZE-Kamera-Emulator fuer das WeAct CAN485 direkt am Kombi-CAN (Golf 7, BAP LSG 0x21).
+          VZE-Kamera-Responder fuer das WeAct CAN485 am Golf 7 (BAP LSG 0x21): beantwortet die Kombi-Anfragen
+          sofort (keine Meldung "Dynamic Road Sign Display"), meldet als Platzhalter "kein Schild" und schweigt,
+          sobald die App ueber MX+ echte Schilddaten sendet.
 
-          Flashen ohne Installation: Board per USB-C anstecken, im Chrome/Edge https://espressif.github.io/esptool-js/
-          oeffnen, "Connect", Datei `*-komplett-0x0.bin` an Adresse 0x0, "Program".
-          Befehle per BLE (Geraet "VZE-Kamera", Dienst FFF0, schreiben FFF2, Antwort FFF1):
-          `VZE <km/h>`, `VZE ?`, `VZE ON|OFF`, `VZE TTL <min>`. Log: `vze.log` auf der microSD.
+          Erstes Flashen (USB): Chrome/Edge https://espressif.github.io/esptool-js/ , "Connect",
+          `*-komplett-0x0.bin` an Adresse 0x0, "Program".
+          Update im eingebauten Zustand (OTA): mit dem WLAN "VZE-Kamera-XXXX" verbinden (Passwort Standard
+          golf7vze), http://192.168.4.1/ oeffnen, `*-app-0x10000.bin` aufspielen. Oder AppConnect+ > Werkzeuge >
+          VZE-Modul. Neues Image wird nach 30 s Lauf bestaetigt, sonst automatisch zurueck auf das alte.
+          Log: http://192.168.4.1/api/log bzw. vze.log auf der microSD.
           NOTES
           gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" $PRE \
             --title "VZE WeAct ${TAG#fw-vze-weact-}" --notes-file notes.md

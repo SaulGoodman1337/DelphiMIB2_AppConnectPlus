@@ -110,6 +110,7 @@ fun ToolsTab() {
         item { GroupLabel("Fahrzeug & Tempolimit", "OBD-Adapter und Tempolimitschild im Tacho") }
         item { ObdSection() }
         item { VzeSection() }
+        item { VzeModulSection() }
         item { GroupLabel("App", "Aussehen und Fehlersuche") }
         item { UpdateSection() }
         item { LookSection() }
