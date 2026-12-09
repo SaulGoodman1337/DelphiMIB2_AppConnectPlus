@@ -36,6 +36,15 @@ public final class HostTest {
         check(c.target(102, 8) == 2 && c.target(105, 40) == -1 && c.target(101, 30) == 15, "percentages");
         check(c.target(109, 255) == 7 && c.target(109, 7) == -1, "absolute value");
         check(c.target(116, 3) == -1, "id out of range");
+        check(d.beep && d.beepTone == 4 && d.beepMs == 80, "beep defaults");
+        Config b = Config.parse("beep=0\nbeep_tone=0\nbeep_ms=9999\n");
+        check(!b.beep && b.beepTone == 0 && b.beepMs == 80, "beep parse + range");
+        Component.cfg = Config.parse("beep=1\nbeep_ms=0\n");
+        Component.beep(1000);
+        check(Component.beeps + Component.beepFails == 1, "beep tried once (no OEM sound service on the host)");
+        Component.cfg = Config.parse("beep=0\n");
+        Component.beep(5000);
+        check(Component.beeps + Component.beepFails == 1, "beep=0 plays nothing");
 
         // interceptors: always pass the OEM delivery
         Component.GESTURES.gestureMethod = 6;

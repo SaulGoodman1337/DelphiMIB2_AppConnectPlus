@@ -39,6 +39,7 @@
 #   menu.sh app cmd pan_connect|bt_info   Befehl an die hmi-ext-Komponente aaapp (Antwort im GEM)
 #   menu.sh keys rule <T:K> on|off einzelne Regel in mods/config/aakeys.cfg an/aus (z. B. 4:50, *:1)
 #   menu.sh touch abt|log 0|1      aatouch: ABT-Anpassung bei AA / Einzelzeilen (mods/config/aatouch.cfg)
+#   menu.sh touch beep 0|1         aatouch: VW-Klickton bei jeder Beruehrung in Android Auto (Wunsch 6)
 #   menu.sh touch drag_pct|mclick_pct 100|50|25   ABT Drag-Schritt / Mehrfachklick-Zeit bei AA
 #   menu.sh touch summary | comp on|off           Zusammenfassung aatouch.log / Komponente an/aus
 #   menu.sh sound set|log 0|1      aasound: Sound-Menue aus der App aendern erlauben / Log (mods/config/aasound.cfg)
@@ -721,8 +722,8 @@ do_touch() {
     summary=*) [ -f $M/log/aatouch.log ] || { say "Noch kein mods/log/aatouch.log (AA verbinden, tippen, 10 s warten)."; return 0; }
               awk '/^A |^W |^R |^F |^cfg/ { a[++n] = $0 } /^S / { s[++m] = $0 } END { for (i = (n > 20 ? n - 19 : 1); i <= n; i++) print a[i]; for (i = (m > 12 ? m - 11 : 1); i <= m; i++) print s[i] }' < $M/log/aatouch.log
               return 0 ;;
-    log=[01]|abt=[01]|drag_pct=100|drag_pct=50|drag_pct=25|mclick_pct=100|mclick_pct=50|mclick_pct=25) ;;
-    *) say "FEHLER: touch log 0|1, touch abt 0|1, touch drag_pct 100|50|25, touch mclick_pct 100|50|25, touch summary, touch comp on|off"; return 1 ;;
+    log=[01]|abt=[01]|beep=[01]|drag_pct=100|drag_pct=50|drag_pct=25|mclick_pct=100|mclick_pct=50|mclick_pct=25) ;;
+    *) say "FEHLER: touch log 0|1, touch abt 0|1, touch beep 0|1, touch drag_pct 100|50|25, touch mclick_pct 100|50|25, touch summary, touch comp on|off"; return 1 ;;
     esac
     [ -f $M/$TOUCHCFG_REL ] || { say "FEHLER: mods/config/aatouch.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
     O=$CFG; CFG=$M/$TOUCHCFG_REL; NORAM=1
@@ -734,6 +735,8 @@ do_touch() {
     abt=1) say "ABT-Anpassung an: Drag-Schritt/Mehrfachklick nur solange Android Auto vorne ist, danach VW-Werte zurueck." ;;
     log=0) say "Einzelzeilen G/P aus, Zusammenfassung S bleibt." ;;
     log=1) say "Einzelzeilen G/P an: mods/log/aatouch.log." ;;
+    beep=0) say "Klickton bei AA-Beruehrung aus." ;;
+    beep=1) say "Klickton bei AA-Beruehrung an (VW-Tastenklick bei jedem Aufsetzen des Fingers)." ;;
     *) say "$1=$2 gesetzt." ;;
     esac
     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
@@ -1506,8 +1509,10 @@ do_gen() {
 
         if [ -f $M/$TOUCHCFG_REL ]; then
             TL=$(touch_get log); TL=${TL:-1}; TA=$(touch_get abt); TA=${TA:-1}
-            TD=$(touch_get drag_pct); TD=${TD:-50}; TM=$(touch_get mclick_pct); TM=${TM:-50}
+            TD=$(touch_get drag_pct); TD=${TD:-50}; TM=$(touch_get mclick_pct); TM=${TM:-50}; TB=$(touch_get beep); TB=${TB:-1}
             scr "AA Touch (Latenz + ABT)" "AA Module"
+            if [ "$TB" = 1 ]; then item "Klickton bei AA-Beruehrung: AN   (waehlen = aus)" "touch beep 0"
+            else item "Klickton bei AA-Beruehrung: aus   (waehlen = an)" "touch beep 1"; fi
             if [ "$TA" = 1 ]; then item "ABT-Anpassung bei AA: AN   (waehlen = aus)" "touch abt 0"
             else item "ABT-Anpassung bei AA: aus   (waehlen = an)" "touch abt 1"; fi
             item "Drag-Schritt 50 %$(mark "$TD" 50)" "touch drag_pct 50"

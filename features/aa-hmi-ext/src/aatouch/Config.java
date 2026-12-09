@@ -9,6 +9,10 @@ package aatouch;
  *   mclick_pct=n   new TOUCHSCREEN_MCLICKTIME (105) = read value * n / 100
  *   click_pct=n    new TOUCHSCREEN_CLICKTIME (101) = read value * n / 100
  *   set_<id>=v     absolute value for setting id 101..115 (wins over the *_pct keys)
+ *   beep=0|1       Wunsch 6 (09.12.2026): OEM key click on every touch-down sent to Android Auto
+ *                  (ASLSoundServices.createBeep, the same wave player tone the VW sensor keys use)
+ *   beep_tone=n    tone id for createBeep (4 = sensor key click, 0 = error beep), default 4
+ *   beep_ms=n      minimum time between two beeps, default 80
  * A percentage of 100 (or a missing key) leaves the setting alone. Values never go below 1
  * when the read value was above 0. Settings that never answered the read request are never written.
  */
@@ -17,6 +21,8 @@ final class Config {
 
     boolean log = true;
     boolean abt = true;
+    boolean beep = true;
+    int beepTone = 4, beepMs = 80;
     final int[] pct = new int[N];      /* 0 = untouched */
     final int[] abs = new int[N];
     final boolean[] hasAbs = new boolean[N];
@@ -58,6 +64,9 @@ final class Config {
             int iv = num(v);
             if (k.equals("log")) c.log = iv != 0;
             else if (k.equals("abt")) c.abt = iv != 0;
+            else if (k.equals("beep")) c.beep = iv != 0;
+            else if (k.equals("beep_tone")) c.beepTone = iv >= 0 && iv <= 255 ? iv : 4;
+            else if (k.equals("beep_ms")) c.beepMs = iv >= 0 && iv <= 5000 ? iv : 80;
             else if (k.equals("drag_pct")) c.pct[102 - FIRST] = clampPct(iv, 50);
             else if (k.equals("mclick_pct")) c.pct[105 - FIRST] = clampPct(iv, 50);
             else if (k.equals("click_pct")) c.pct[101 - FIRST] = clampPct(iv, 100);
