@@ -48,8 +48,8 @@ class MainActivity : ComponentActivity() {
         Triple(4, "Sound", Icons.Rounded.GraphicEq),
         Triple(5, "Fahrzeug", Icons.Rounded.Tune),
         Triple(1, "Pakete", Icons.Rounded.SystemUpdate),
-        Triple(2, "Dashboard", Icons.Rounded.Dashboard),
-        Triple(3, "Werkzeuge", Icons.Rounded.Build),
+        Triple(2, "Cockpit", Icons.Rounded.Dashboard),
+        Triple(3, "Tools", Icons.Rounded.Build),
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -68,7 +68,7 @@ class MainActivity : ComponentActivity() {
                     bottomBar = {
                         NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                             tabs.forEach { (i, label, icon) ->
-                                NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = { Icon(icon, label) }, label = { Text(label, maxLines = 1, softWrap = false) })
+                                NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = { Icon(icon, label) }, label = { Text(label, maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelSmall) })
                             }
                         }
                     },

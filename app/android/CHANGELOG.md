@@ -13,7 +13,10 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
   Multifunktionsanzeige), Radio-Anzeige, Uhrzeit und Datum, Einheiten sowie Ölwechsel-Reset und
   Fahrzeug-Werkseinstellungen (mit Rückfrage), dazu der Service-Stand.
 - Schalter, Auswahl-Chips, Schieberegler (Wert geht beim Loslassen ans Radio) und −/+ für Uhrzeit, Datum und
-  Zeitzone. Es erscheint nur, was das Radio als vorhanden meldet.
+  Zeitzone. Aufbau wie der Sound-Tab: die ganze Seite ist immer sichtbar, auch ohne Verbindung (Werte dann „--“,
+  Bedienung gesperrt). Was das verbundene Radio als nicht verbaut meldet, steht gesperrt mit „im Auto nicht vorhanden“ da.
+- Untere Leiste mit 6 Bereichen: kleinere Beschriftung, „Dashboard“ heißt jetzt „Cockpit“, „Werkzeuge“ heißt „Tools“
+  (vorher abgeschnitten).
 - Gleicher Weg wie in AA (Befehl „car …“ über die Verbindung zum Radio); braucht das SD-Paket mit aasetup.
 
 **Dongle-Firmware: installierten Stand vom Dongle lesen (ungetestet)**

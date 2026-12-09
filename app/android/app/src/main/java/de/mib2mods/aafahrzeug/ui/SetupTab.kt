@@ -60,7 +60,9 @@ import kotlin.math.roundToInt
  * Handy-Tab "Fahrzeug" (Daniel 09.12. 23:46 "Bau mal die VW Settings in die App ein"): dieselben
  * Einstellungen wie die AA-App "Fahrzeug-Einstellungen" (VW CAR-Menue + Radio-SETUP, Uhrzeit/Datum,
  * Einheiten, Resets), gleicher Weg SetupCtl -> aaapp ("car ...") -> HMI-Komponente aasetup.
- * Gezeigt wird nur, was das Radio als vorhanden meldet (cs.<key>.a in setup.txt).
+ * Aufbau wie der Sound-Tab (Daniel 10.12. 00:03): die ganze Seite mit allen Schaltern, Chips und Reglern ist immer
+ * sichtbar, auch ohne Verbindung; unbekannte Werte bleiben leer ("--"), Bedienelemente sind dann gesperrt.
+ * Meldet das verbundene Radio einen Punkt als nicht vorhanden (kein cs.<key>.a), bleibt er sichtbar, aber gesperrt.
  */
 @Composable
 fun SetupTab() {
@@ -78,27 +80,20 @@ fun SetupTab() {
     val ready = st.tunnel && SetupCtl.available()
     var confirm by remember { mutableStateOf<Item?>(null) }
 
-    val groups = SetupModel.GROUPS.map { g -> g to g.items.filter { SetupCtl.exists(it.key) } }.filter { it.second.isNotEmpty() }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { SetupHero(st.tunnel, ready, st.status, result) }
-        if (ready) {
-            val sia = SetupModel.service(SetupCtl.raw("sia"))
-            val oil = SetupModel.service(SetupCtl.raw("oil"))
-            if (sia != null || oil != null) item {
-                Section("Service", Icons.Rounded.Settings) {
-                    KeyValue("Inspektion", sia ?: "--")
-                    KeyValue("Ölwechsel", oil ?: "--")
-                }
+        item {
+            Section("Service", Icons.Rounded.Settings) {
+                KeyValue("Inspektion", SetupModel.service(SetupCtl.raw("sia")) ?: "--")
+                KeyValue("Ölwechsel", SetupModel.service(SetupCtl.raw("oil")) ?: "--")
             }
         }
-        items(groups, key = { it.first.id }) { (g, have) ->
-            Section(g.title, collapsible = true, startOpen = false,
-                subtitle = have.filter { it.kind != Kind.ACTION }.take(2).joinToString("  ·  ") { "${it.label.substringBefore(" (")} ${SetupModel.text(it, SetupCtl.value(it.key))}" }
-                    .ifEmpty { "${have.size} Punkte" }) {
-                for (it in have) SetupRow(it, ready, ok, err) { confirm = it }
+        items(SetupModel.GROUPS, key = { it.id }) { g ->
+            Section(g.title, subtitle = g.items.filter { it.kind != Kind.ACTION && it.kind != Kind.STEP }.take(2)
+                .joinToString("  ·  ") { "${it.label.substringBefore(" (")} ${SetupModel.text(it, SetupCtl.value(it.key))}" }.ifEmpty { null }) {
+                for (it in g.items) SetupRow(it, ready, ok, err) { confirm = it }
             }
         }
-        if (ready && groups.isEmpty()) item { Hint("Das Radio meldet keine Einstellungen (Fahrzeug-Optionen noch nicht ausgewertet oder nicht codiert).") }
     }
 
     confirm?.let { item ->
@@ -138,7 +133,8 @@ private fun SetupHero(tunnel: Boolean, ready: Boolean, status: String, result: S
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SetupRow(item: Item, ready: Boolean, ok: (Boolean) -> Unit, err: (String) -> Unit, onAction: () -> Unit) {
-    val on = ready && SetupCtl.enabled(item.key)
+    val present = !ready || SetupCtl.exists(item.key)
+    val on = ready && present && SetupCtl.enabled(item.key)
     val v = SetupCtl.value(item.key)
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         when (item.kind) {
@@ -188,6 +184,7 @@ private fun SetupRow(item: Item, ready: Boolean, ok: (Boolean) -> Unit, err: (St
             }
             Kind.ACTION -> FilledTonalButton(onClick = onAction, enabled = on) { Text(item.label) }
         }
-        if (ready && !SetupCtl.enabled(item.key)) Text("gerade nicht verfügbar", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (ready && !present) Text("im Auto nicht vorhanden", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        else if (ready && !SetupCtl.enabled(item.key)) Text("gerade nicht verfügbar", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
