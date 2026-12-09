@@ -46,6 +46,17 @@
             android:name="androidx.car.app.minCarApiLevel"
             android:value="1" />
 
+        <!-- LSPosed-Modul: Navi-Vorschlagskarte in Android Auto mit Fahrzeugwerten (navkarte/NavCardHook) -->
+        <meta-data android:name="xposedmodule" android:value="true" />
+        <meta-data android:name="xposeddescription" android:value="AppConnect+: Fahrzeugwerte in der AA-Navi-Vorschlagskarte" />
+        <meta-data android:name="xposedminversion" android:value="82" />
+        <meta-data android:name="xposedscope" android:resource="@array/xposed_scope" />
+
+        <provider
+            android:name=".navkarte.NavCardProvider"
+            android:authorities="de.mib2mods.aafahrzeug.navkarte"
+            android:exported="true" />
+
         <!-- AA-App 1: Einstellungen, Werte, Tempolimit, Reifen, Paket (Vorlagen) -->
         <service
             android:name=".car.FahrzeugService"

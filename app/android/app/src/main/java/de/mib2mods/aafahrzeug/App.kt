@@ -32,6 +32,8 @@ class App : Application() {
         FlashService.channel(this)
         de.mib2mods.aafahrzeug.update.UpdateCheck.channel(this)
         LinkManager.init(this)
+        // Navi-Vorschlagskarte (LSPosed): Werte vom Radio lesen, solange AA verbunden ist
+        if (de.mib2mods.aafahrzeug.navkarte.NavCardProvider.enabled) LinkManager.acquire()
         de.mib2mods.aafahrzeug.widget.KompaktWidget.start(this)
         ReverseBridge.get()   // Port 9998 sofort oeffnen: der Dongle verbindet sich von sich aus zum Handy
         AppLog.log("AppConnect+ ${BuildConfig.VERSION_NAME} gestartet")

@@ -11,6 +11,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -55,7 +58,12 @@ fun AaFlagsSection() {
         }
     }
 
+    var nav by remember { mutableStateOf(de.mib2mods.aafahrzeug.navkarte.NavCardProvider.enabled) }
     Section("Android-Auto-Flags (Root)", Icons.Rounded.Tune, subtitle = "Widget-Flags in der phenotype.db der Play-Dienste", collapsible = true, startOpen = false) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Navi-Vorschlagskarte mit Fahrzeugwerten (LSPosed-Modul, Scope Android Auto; Werte = Kompaktansicht des Dashboards; wirkt nach AA-Neustart)", Modifier.weight(1f), style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
+            Switch(nav, { nav = it; de.mib2mods.aafahrzeug.navkarte.NavCardProvider.enabled = it })
+        }
         Hint("Braucht Root (su). Ändert nur, wenn du unten bestätigst; vorher wird phenotype.db gesichert. Zeilen: Name oder Name=Wert (Standard true), # = Kommentar.")
         OutlinedTextField(terms, { terms = it }, Modifier.fillMaxWidth(), label = { Text("Suchbegriffe (Komma)") }, singleLine = true)
         OutlinedButton(onClick = {
