@@ -40,6 +40,17 @@ Ein Punkt erscheint nur, wenn `ASLCarContainer.functionExistent[funktions-id]` t
 | `as.autohold` | Auto Hold (immer/nie/letzter) | 0..2 | 1073744948 | DP 10230 |
 | `mfa.*` (14) | Multifunktionsanzeige-Inhalte | Schalter | 1073745192 (P0 Zeile 0..13) | Liste 10129 |
 | `bc.reset1` / `bc.reset2` | Zurücksetzen Seit Start / Langzeit | Aktion | 1073744867 / 1073744868 | – |
+| `reset.oil` | Ölwechsel-Service zurücksetzen (Rückfrage in der App) | Aktion | 1073744978 | – |
+| `reset.factory` | Fahrzeug-Werkseinstellungen (nur Fahrzeug, Rückfrage) | Aktion, P0 0 | 1073744866 | – |
+| `disp.bright` / `disp.daynight` | Radio-Helligkeit 0 (hell)..4, Tag/Nacht/Auto | 0..4 / 0..2 | 1073743164 / 1073743156 | DP 1605 / 1602 |
+| `disp.prox` / `disp.clock` | Annäherungssensor, Uhr im Standby | Schalter | 1073743194 / 1073743198 | DP 1684 / 1693 |
+| `time.h` `time.m` `date.d` `date.mo` `date.y` | Radio-Uhr/Datum, `car time.h 1` / `-1` | Schritt | INCREASE/DECREASE_* | DP 1640/1641/1598/1599/1600 |
+| `time.src` `time.zone` `time.dst` `time.autodst` `time.fmt` `date.fmt` | Zeitquelle (0/2), Zeitzone 0..34, Sommerzeit, auto, 12/24 h, Datumsformat | s. RE-Doku | ASLSystemSetter | DP 1593/1594/1631/1648/1643/1601 |
+| `unit.dist` `unit.speed` `unit.temp` `unit.vol` `unit.press` `unit.cons` | Einheiten | 0/1 bzw. Auswahl | ASLSystemSetter | DP 1584/1590/1592/1596/1588/1587 |
+
+Radio-SETUP-Punkte (ab aasetup v2) erscheinen nur, wenn das Radio sie selbst als vorhanden führt
+(Datapool `*_OPTION_AVAILABLE`); ausgegraut über `*_OPTION_ACCESSIBLE`. Details und Herleitung:
+RE-Repo `docs/radio-hmi/vw-fahrzeugmenue.md` Abschnitt 6.
 
 TOGGLE-Events kippen im VW-Target den zuletzt gemeldeten Zustand. aasetup sendet sie deshalb nur, wenn der
 gelesene Wert vom gewünschten abweicht, und lehnt ab, solange der Wert unbekannt ist.
