@@ -1,0 +1,50 @@
+name: Navi-Attrappe (AA-Vorschlagskarte)
+# Baut app/android/navattrappe (Paket com.locnall.KimGiSa) und haengt die APK an das
+# Vorab-Release navattrappe-<VERSION>-<yyyyMMdd> (Kanal: dev). Nur workflow_dispatch
+# (= Daniels Bauauftrag). Die AppConnect+-Updatesuche ignoriert diese Tags.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build
+        run: gradle -p app/android --no-daemon --console=plain :navattrappe:assembleRelease
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(tr -d ' \r\n' < app/android/navattrappe/VERSION)
+          D=$(TZ=Europe/Berlin date +%Y%m%d)
+          tag="navattrappe-$V-$D"
+          f="NaviAttrappe-$V.apk"
+          cp app/android/navattrappe/build/outputs/apk/release/navattrappe-release.apk "$f"
+          sha=$(sha256sum "$f" | cut -c1-64)
+          {
+            echo "Kanal: dev"
+            echo "APK-SHA-256: $sha"
+            echo
+            echo "Navi-Attrappe $V (Paket com.locnall.KimGiSa) fuer die Android-Auto-Vorschlagskarte, gebaut aus ${GITHUB_SHA::7}."
+            echo "Zeigt die Kompaktwerte aus AppConnect+ dort, wo sonst Wetter bzw. Navi-Vorschlaege stehen."
+            echo
+            echo "Installation (PC, ohne Root, Play-Installer-Markierung ist Pflicht):"
+            echo '    adb install -r -i com.android.vending '"$f"
+            echo "Danach in Android Auto einmal \"AC+ Kartenwerte\" oeffnen (wird Navi-App der Startseite)."
+          } > "$RUNNER_TEMP/notes.md"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "$tag" --prerelease --target "$GITHUB_SHA" --title "Navi-Attrappe $V (dev)" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+          gh release upload "$tag" "$f" --clobber
+          echo "$tag $sha" >> "$GITHUB_STEP_SUMMARY"

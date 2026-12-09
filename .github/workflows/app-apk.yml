@@ -50,6 +50,9 @@ jobs:
           if [ "${{ steps.build.outcome }}" = success ] && [ -f "$apk" ]; then
             cp "$apk" "out/AppConnectPlus-$V.apk"
             (cd out && sha256sum "AppConnectPlus-$V.apk" > SHA256SUMS.txt)
+            na=app/android/navattrappe/build/outputs/apk/release/navattrappe-release.apk
+            if [ -f "$na" ]; then cp "$na" "out/NaviAttrappe-$(tr -d ' \r\n' < app/android/navattrappe/VERSION).apk"; fi
+            (cd out && sha256sum *.apk > SHA256SUMS.txt)
             echo "OK ${GITHUB_SHA} ${GITHUB_REF_NAME} $V" > out/build-status.txt
             echo "ok=1" >> "$GITHUB_OUTPUT"
           else
@@ -113,6 +116,7 @@ jobs:
             gh release edit "$tag" --notes "Automatischer Build von ${GITHUB_REF_NAME} (${GITHUB_SHA::7}), Version $V. Nicht als Update angeboten."
             for a in $(gh release view "$tag" --json assets -q '.assets[].name'); do gh release delete-asset "$tag" "$a" -y; done
             gh release upload "$tag" "$f" --clobber
+            for na in out/NaviAttrappe-*.apk; do [ -f "$na" ] && gh release upload "$tag" "$na" --clobber; done
           fi
       - name: Fehlschlag melden
         if: steps.res.outputs.ok != '1'
