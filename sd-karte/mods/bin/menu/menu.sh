@@ -43,6 +43,9 @@
 #   menu.sh touch summary | comp on|off           Zusammenfassung aatouch.log / Komponente an/aus
 #   menu.sh sound set|log 0|1      aasound: Sound-Menue aus der App aendern erlauben / Log (mods/config/aasound.cfg)
 #   menu.sh sound comp on|off      Komponente aasound an/aus (mods/config/schalter/HMI_OFF_aasound.Component, ab Neustart)
+#   menu.sh notif on|popup|app 0|1 aanotif: Benachrichtigungen/Playlist aus AppConnect+ in der MFA (mods/config/aanotif.cfg)
+#   menu.sh notif secs 4|8|15      Popup-Dauer; notif width 0|20|24|30 Zeilenumbruch; notif log 0|1|2
+#   menu.sh notif comp on|off      Komponente aanotif an/aus (mods/config/schalter/HMI_OFF_aanotif.Component, ab Neustart)
 #   menu.sh keys long 0|1          1 = langer Druck auf eine umbelegte Taste = Original-VW-Funktion
 #   menu.sh cp set|unset <k> [v]   CarPlay-Einstellung in mods/config/cp.cfg (fps video vsync buffers copy prio rxprio profile)
 #   menu.sh cp enable on|off       CarPlay-Mods (Schalter ENABLE_CP)
@@ -764,6 +767,32 @@ do_sound() {
     *) say "$1=$2 gesetzt." ;;
     esac
     say "Wirkt nach hoechstens 10 s, kein Neustart noetig."
+    hmi_on || say "HINWEIS: die HMI-Erweiterung ist noch nicht installiert (Seite AA Schalter)."
+    return 0
+}
+
+# ---------- Benachrichtigungen + Playlist in der MFA (HMI-Erweiterung aanotif, mods/config/aanotif.cfg) ----------
+NOTIFCFG_REL=config/aanotif.cfg
+notif_get() { O=$CFG; CFG=$M/$NOTIFCFG_REL; cfg_get "$1"; CFG=$O; }
+do_notif() {
+    need_card
+    k=$1; v=$2
+    case "$k=$v" in
+    comp=on)  rm -f $XSW/HMI_OFF_aanotif.Component; sync 2>/dev/null; log "aanotif an"
+              say "aanotif an (wirkt nach dem naechsten Radiostart)."; return 0 ;;
+    comp=off) : > $XSW/HMI_OFF_aanotif.Component; sync 2>/dev/null; log "aanotif aus"
+              say "aanotif komplett aus (wirkt nach dem naechsten Radiostart)."; return 0 ;;
+    on=[01]|popup=[01]|app=[01]|log=[012]) ;;
+    secs=4|secs=8|secs=15) k=popup_s ;;
+    width=0|width=20|width=24|width=30) ;;
+    *) say "FEHLER: notif on|popup|app 0|1, notif secs 4|8|15, notif width 0|20|24|30, notif log 0|1|2, notif comp on|off"; return 1 ;;
+    esac
+    [ -f $M/$NOTIFCFG_REL ] || { say "FEHLER: mods/config/aanotif.cfg fehlt auf der Karte (kommt mit der HMI-Erweiterung)"; return 1; }
+    O=$CFG; CFG=$M/$NOTIFCFG_REL; NORAM=1
+    cfg_edit "$k" "$v" set; r=$?
+    CFG=$O; NORAM=""
+    [ $r = 0 ] || return 1
+    say "$k=$v gesetzt. Wirkt nach hoechstens 10 s, kein Neustart noetig."
     hmi_on || say "HINWEIS: die HMI-Erweiterung ist noch nicht installiert (Seite AA Schalter)."
     return 0
 }
@@ -1513,6 +1542,30 @@ do_gen() {
             fi
         fi
 
+        if [ -f $M/$NOTIFCFG_REL ]; then
+            NO=$(notif_get on); NO=${NO:-1}; NP=$(notif_get popup); NP=${NP:-1}; NA=$(notif_get app); NA=${NA:-1}
+            NS=$(notif_get popup_s); NS=${NS:-8}; NW=$(notif_get width); NW=${NW:-0}; NL=$(notif_get log); NL=${NL:-1}
+            scr "AA Nachrichten (Handy-Benachrichtigungen, Playlist)" "AA Module"
+            if [ "$NO" = 1 ]; then item "Nachrichten + Playlist: AN   (waehlen = aus)" "notif on 0"
+            else item "Nachrichten + Playlist: aus   (waehlen = an)" "notif on 1"; fi
+            if [ "$NP" = 1 ]; then item "Popup auf der Audio-Seite der MFA: AN   (waehlen = aus)" "notif popup 0"
+            else item "Popup auf der Audio-Seite der MFA: aus   (waehlen = an)" "notif popup 1"; fi
+            item "Popup-Dauer 4 s$(mark "$NS" 4)" "notif secs 4"
+            item "Popup-Dauer 8 s$(mark "$NS" 8)" "notif secs 8"
+            if [ "$NA" = 1 ]; then item "App-Name vor Absender: AN   (waehlen = aus)" "notif app 0"
+            else item "App-Name vor Absender: aus   (waehlen = an)" "notif app 1"; fi
+            item "Zeilenumbruch: keiner (Kombi schneidet ab)$(mark "$NW" 0)" "notif width 0"
+            item "Zeilenumbruch nach 20 Zeichen$(mark "$NW" 20)" "notif width 20"
+            item "Zeilenumbruch nach 24 Zeichen$(mark "$NW" 24)" "notif width 24"
+            if [ "$NL" = 0 ]; then item "Log: aus   (waehlen = an, ohne Text)" "notif log 1"
+            else item "Log: AN   (waehlen = aus)" "notif log 0"; fi
+            if [ -f $XSW/HMI_OFF_aanotif.Component ]; then
+                item "aanotif ist AUS   (waehlen = an, ab Neustart)" "notif comp on"
+            else
+                item "aanotif komplett aus (ab Neustart)" "notif comp off"
+            fi
+        fi
+
         if [ -f $M/aaapp/aaapp.sh ]; then
             AR=$(awk -F= '/^rdk=/ { print $2; exit }' 2>/dev/null < $M/aaapp.cfg); AR=${AR:-1}
             AP=$(awk -F= '/^pan=/ { print $2; exit }' 2>/dev/null < $M/aaapp.cfg); AP=${AP:-0}
@@ -1666,6 +1719,7 @@ car)      do_car "$1" "$2"; rc=$? ;;
 keys)     do_keys "$1" "$2" "$3"; rc=$? ;;
 touch)    do_touch "$1" "$2"; rc=$? ;;
 sound)    do_sound "$1" "$2"; rc=$? ;;
+notif)    do_notif "$1" "$2"; rc=$? ;;
 cp)       do_cp "$1" "$2" "$3"; rc=$? ;;
 app)      do_app "$1" "$2"; rc=$? ;;
 rvc)      [ -n "$SD" ] && [ -f $XBIN/rvcdyn/rvcdyn.sh ] || { echo "FEHLER: mods/bin/rvcdyn fehlt auf der Karte"; exit 1; }

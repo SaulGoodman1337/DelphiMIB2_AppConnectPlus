@@ -108,6 +108,7 @@ fun ToolsTab() {
         item { SwitchSection(st.tunnel) }
         item { LogSection(st.tunnel) }
         item { BackupSection(st.tunnel) }
+        item { NotifSection() }
         item { GroupLabel("Fahrzeug & Tempolimit", "OBD-Adapter und Tempolimitschild im Tacho") }
         item { ObdSection() }
         item { VzeSection() }

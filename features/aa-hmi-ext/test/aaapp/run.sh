@@ -5,5 +5,5 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd); src=$here/../../src
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 cp=$1/MIBHMI.jar
-javac -nowarn -cp "$cp" -d "$t" $(find "$src/aaapp" "$src/aasound" "$src/aacar" "$src/aamedia" "$src/aahmi" -name '*.java') "$here/HostTest.java"
+javac -nowarn -cp "$cp" -d "$t" $(find "$src/aaapp" "$src/aasound" "$src/aanotif" "$src/aacar" "$src/aamedia" "$src/aahmi" -name '*.java') "$here/HostTest.java"
 java -cp "$t:$cp" aaapp.HostTest

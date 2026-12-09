@@ -34,6 +34,8 @@ public final class ClusterHook implements BAPStageContext {
     /** aacar: when set, these lines (max. 4) replace the audio text for every source. */
     public static volatile String[] override;
     public static volatile int overrideType = PI_TITLE;
+    /** aanotif: phone notification popup (max. 4 lines), wins over override and the AA text, every source. */
+    public static volatile String[] notify;
     static final int MAX_BYTES = 70;   /* BAPString(73) keeps 70 (host test) */
 
     ClusterHook(BAPStageContext pool, BAPStage stage) {
@@ -117,8 +119,9 @@ public final class ClusterHook implements BAPStageContext {
         public boolean statusProperty(BAPEntity e, Property p) {
             try {
                 if (e instanceof CurrentStationInfo_Status) {
-                    String[] o = override;
-                    if (o != null) overrideAll((CurrentStationInfo_Status) e, o, overrideType);
+                    String[] n = notify, o = override;
+                    if (n != null) overrideAll((CurrentStationInfo_Status) e, n, PI_TITLE);
+                    else if (o != null) overrideAll((CurrentStationInfo_Status) e, o, overrideType);
                     else rewrite((CurrentStationInfo_Status) e, current);
                 }
             } catch (Throwable t) {

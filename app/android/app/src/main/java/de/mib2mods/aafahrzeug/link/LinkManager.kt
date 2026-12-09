@@ -201,11 +201,19 @@ object LinkManager {
                 }
                 if (users.get() > 0 && _state.value.tunnel && tick % 2 == 0) pollValues()
                 if (_state.value.tunnel) checkOpen()
+                // Wunsch 1 + 2: Benachrichtigungen und Playlist in die MFA (aanotif), Titelwahl zurueck
+                val tun = _state.value.tunnel
+                if (tun && !mfaTunnel) de.mib2mods.aafahrzeug.notif.MfaBridge.reset()
+                mfaTunnel = tun
+                if (tun) try { de.mib2mods.aafahrzeug.notif.MfaBridge.tick(app, DongleLink.get(app).files()) } catch (e: Exception) { AppLog.log("MFA: ${e.javaClass.simpleName} ${e.message}") }
             }
             tick++
             delay(1000)
         }
     }
+
+    /** Tunnelzustand beim letzten Durchlauf (MfaBridge.reset bei neuem Tunnel). */
+    private var mfaTunnel = false
 
     /** false bis zum ersten Lesen von open.txt nach Tunnelaufbau (siehe [checkOpen]). */
     @Volatile private var openSeen = false

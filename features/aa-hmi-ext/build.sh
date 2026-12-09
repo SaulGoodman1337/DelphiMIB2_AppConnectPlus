@@ -26,4 +26,5 @@ cp "$here/aacar.cfg" "$C/aacar.cfg"   # vehicle values logger/MFA page
 cp "$here/aakeys.cfg" "$C/aakeys.cfg" # key logger/remapping
 cp "$here/aatouch.cfg" "$C/aatouch.cfg" # touch latency + ABT settings
 cp "$here/aasound.cfg" "$C/aasound.cfg" # sound menu for the AA app
-cp "$here/README-aanav-DE.md" "$here/README-aacar-DE.md" "$here/README-aakeys-DE.md" "$here/README-aatouch-DE.md" "$here/README-aasound-DE.md" "$B/"
+cp "$here/aanotif.cfg" "$C/aanotif.cfg" # notifications + playlist in the MFA
+cp "$here/README-aanav-DE.md" "$here/README-aacar-DE.md" "$here/README-aakeys-DE.md" "$here/README-aatouch-DE.md" "$here/README-aasound-DE.md" "$here/README-aanotif-DE.md" "$B/"

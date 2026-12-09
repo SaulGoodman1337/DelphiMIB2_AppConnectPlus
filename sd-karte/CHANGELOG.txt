@@ -9,6 +9,16 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+(naechstes Paket nach SD-73, noch nicht gebaut)  HMI-Komponente aanotif: Benachrichtigungen + Playlist in der MFA
+  - Wunschliste 1 und 2. Daten kommen von AppConnect+ ab 1.0.48 (Benachrichtigungszugriff, MediaSession-Warteschlange)
+    ueber die bestehende Verbindung (Tunnel oder WLAN direkt) nach /ramdisk/sdmods/aaapp/notif.txt und queue.txt.
+  - Popup: neue Benachrichtigung ersetzt popup_s (8) Sekunden lang den Audiotext der MFA (jede Quelle),
+    Zeile 1 Absender, danach der Text. Danach rechnet die OEM-Funktion den normalen Text neu.
+  - Telefonmenue des Kombis (aacar phone=1): list1 endet jetzt mit "@msg Nachrichten|@queue Playlist".
+    Nachrichten = letzte 10; Playlist = bis 20 Titel, OK springt zum Titel (play.txt -> App). Danach meldet
+    das Kombi "Anruf fehlgeschlagen", es wird nie angerufen (Kennungen ohne Ziffern wie bei der Werteliste).
+  - mods/config/aanotif.cfg, GEM-Seite "AA Nachrichten", komplett aus: schalter/HMI_OFF_aanotif.Component.
+  - Kein Eingriff in AndroidAuto/RC, keine AP-geschuetzte Datei. Ungetestet im Auto.
 2026-12-09 11:05  SD-73 (Kanal dev): Aufraeumen, delphi.sh v3, rvcdyn-Glaettung, Backup-Waechter, Chip-ID-Autostart
   - Enthaelt alles, was nach dem SD-72-Bau dazukam (Details im SD-72-Eintrag darunter ab "Auf Daniels Anweisung",
     dort nachgetragen, aber erst ab SD-73 im Image):
