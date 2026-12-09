@@ -9,6 +9,17 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-10 00:30  SD-Karte aufgeraeumt (kommt mit dem naechsten Paket), passend zu App 1.0.51 Tools > SD-Einstellungen
+  - aa.cfg kompakt (16,3 -> 3,9 KB): Zeilen, die nur den eingebauten Standard wiederholten, sind raus (resolution,
+    afocus, pace, par, phone_gps, *_log-Dateinamen) und die langen Kommentarbloecke. Verhalten unveraendert.
+    Beschreibung jedes Werts: App Tools > SD-Einstellungen und RE-Repo docs/projektstand/sd-einstellungen.md.
+  - Schalter ENABLE_AAAPP und mods/bin/aaapp/aaapp.sh (alter PAN-Weg) entfernt. GEM-Seite "AppConnect+ (Handy-App)"
+    setzt jetzt mods/config/aaapp.cfg (on, rdk).
+  - rvcdyn.cfg ohne Stufe-1-Schluessel, boot.sh/btaudio.sh ohne BT_WIDEBAND-Reste, GEM ohne afocus/phone_gps/pace/par.
+  - aacar/aakeys/aanav.cfg kommen nur noch aus der HMI-Erweiterung (waren doppelt im Kartenordner).
+  - Stabil-Bau: auch log=0 in den HMI-cfgs (aaapp, aacar, aakeys, aatouch, aasound, aanotif, aasetup) und cp.cfg profile=0.
+
+---------------------------------------------------------------------------
 2026-12-09 23:30  SD-75 (Kanal dev): AA RC64-AA7I, Mess-Paket fuer die Latenz der ganzen Kette (plat=)
   - Sonst wie SD-74. Messplan: 5 Minuten bedienen mit jitter=1, tlat=1, plat=1, davon 1 Minute nur tippen bei ruhigem Bild, dann Logs schicken.
   - Einzige AA-Variante ist jetzt RC64-AA7I (Schalter AA_RC64). RC64 = RC63 + aa.cfg plat=.

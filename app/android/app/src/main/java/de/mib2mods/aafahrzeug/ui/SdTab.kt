@@ -256,14 +256,15 @@ private fun DevBadge() {
 @Composable
 fun SdWriteLine(w: SdSettings.Write?) {
     if (w == null) return
-    val c = when (w.phase) {
-        SdSettings.Phase.OK -> Color(0xFF2E7D32)
-        SdSettings.Phase.FAIL -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    // gleiche Anzeige wie Fahrzeug/Sound (WriteStatus in SetupTab.kt), dazu ein Balken während des Schreibens
+    val phase = when (w.phase) {
+        SdSettings.Phase.OK -> de.mib2mods.aafahrzeug.data.WriteCheck.Phase.OK
+        SdSettings.Phase.FAIL -> de.mib2mods.aafahrzeug.data.WriteCheck.Phase.FAIL
+        else -> de.mib2mods.aafahrzeug.data.WriteCheck.Phase.PENDING
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (w.phase == SdSettings.Phase.PENDING) LinearProgressIndicator(Modifier.width(36.dp).padding(end = 8.dp))
-        Text(w.text, style = MaterialTheme.typography.bodySmall, color = c, fontWeight = FontWeight.Medium)
+        WriteStatus(de.mib2mods.aafahrzeug.data.WriteCheck.Status(phase, w.text))
     }
 }
 
