@@ -13,6 +13,20 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
   Nur die sichtbare Seite fragt das Radio ab.
 - Benachrichtigungen, die früher den Tab Fahrzeug geöffnet hätten, öffnen Auto > Fahrzeug.
 
+**Rückmeldung nach jedem Schreiben (Fahrzeug und Sound, Handy und AA, ungetestet)**
+- Unter jedem Schalter, Regler und jeder Auswahl steht nach einer Änderung „wird gesetzt …“, danach
+  „✓ übernommen“ (grün) oder „✗ …“ (rot). Erfolg heißt: Das Radio hat den Befehl angenommen UND der vom Radio
+  zurückgelesene Ist-Wert (Datapool, den das Steuergerät bestätigt) entspricht dem Wunsch. Fehler: Antwort ERR
+  des Radios (z. B. „gerade nicht verfügbar“), keine Antwort, oder nach 8 s steht noch der alte Wert
+  („nicht übernommen (Ist: x)“). Aktionen ohne Wert (Resets) zeigen „✓ vom Radio ausgeführt“, Uhrzeit/Datum −/+
+  gilt als übernommen, sobald sich der Ist-Wert ändert. Das Ergebnis bleibt 6 s stehen.
+- Gemeinsamer Mechanismus `data/WriteCheck.kt`, nutzbar für alle weiteren Einstellungs-Seiten.
+
+**Fahrzeug-Tab immer vollständig (ungetestet)**
+- Aufbau wie der Sound-Tab: die ganze Seite ist immer sichtbar, auch ohne Verbindung (Werte dann „--“,
+  Bedienung gesperrt). Was das verbundene Radio als nicht verbaut meldet, steht gesperrt mit „im Auto nicht vorhanden“ da.
+- „Dashboard“ heißt jetzt „Cockpit“, „Werkzeuge“ heißt „Tools“ (vorher abgeschnitten).
+
 **Tools neu sortiert und aufgeräumt (ungetestet)**
 - Kopfkarte wie bei Sound/Fahrzeug mit Verbindungsstand und „Neu prüfen“.
 - Statt 17 Karten untereinander eine Übersicht in vier Gruppen: *Radio & SD-Karte* (SD-Einstellungen,
@@ -30,25 +44,13 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 
 ## 1.0.50 (2026-12-09)
 
-**Rückmeldung nach jedem Schreiben (Fahrzeug und Sound, Handy und AA, ungetestet)**
-- Unter jedem Schalter, Regler und jeder Auswahl steht nach einer Änderung „wird gesetzt …“, danach
-  „✓ übernommen“ (grün) oder „✗ …“ (rot). Erfolg heißt: Das Radio hat den Befehl angenommen UND der vom Radio
-  zurückgelesene Ist-Wert (Datapool, den das Steuergerät bestätigt) entspricht dem Wunsch. Fehler: Antwort ERR
-  des Radios (z. B. „gerade nicht verfügbar“), keine Antwort, oder nach 8 s steht noch der alte Wert
-  („nicht übernommen (Ist: x)“). Aktionen ohne Wert (Resets) zeigen „✓ vom Radio ausgeführt“, Uhrzeit/Datum −/+
-  gilt als übernommen, sobald sich der Ist-Wert ändert. Das Ergebnis bleibt 6 s stehen.
-- Gemeinsamer Mechanismus `data/WriteCheck.kt`, nutzbar für alle weiteren Einstellungs-Seiten.
-
 **VW-Einstellungen im Handy: neuer Tab „Fahrzeug“ (ungetestet)**
 - Unten zwischen „Sound“ und „Pakete“. Er zeigt dieselben Einstellungen wie die AA-App „Fahrzeug-Einstellungen“:
   VW-Fahrzeugmenü (Licht, Spiegel und Wischer, Öffnen und Schließen, Einparkhilfe, Auto Hold,
   Multifunktionsanzeige), Radio-Anzeige, Uhrzeit und Datum, Einheiten sowie Ölwechsel-Reset und
   Fahrzeug-Werkseinstellungen (mit Rückfrage), dazu der Service-Stand.
 - Schalter, Auswahl-Chips, Schieberegler (Wert geht beim Loslassen ans Radio) und −/+ für Uhrzeit, Datum und
-  Zeitzone. Aufbau wie der Sound-Tab: die ganze Seite ist immer sichtbar, auch ohne Verbindung (Werte dann „--“,
-  Bedienung gesperrt). Was das verbundene Radio als nicht verbaut meldet, steht gesperrt mit „im Auto nicht vorhanden“ da.
-- Untere Leiste mit 6 Bereichen: kleinere Beschriftung, „Dashboard“ heißt jetzt „Cockpit“, „Werkzeuge“ heißt „Tools“
-  (vorher abgeschnitten).
+  Zeitzone. Es erscheint nur, was das Radio als vorhanden meldet.
 - Gleicher Weg wie in AA (Befehl „car …“ über die Verbindung zum Radio); braucht das SD-Paket mit aasetup.
 
 **Dongle-Firmware: installierten Stand vom Dongle lesen (ungetestet)**
