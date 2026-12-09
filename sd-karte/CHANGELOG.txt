@@ -9,6 +9,15 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-09        SD-70 (Kanal dev): SOUND-Taste oeffnet die Sound-Seite von AppConnect+ in AA
+  - aakeys v4.2: neue Aktion "sound" und Regel "x:86 = sound" in mods/config/aakeys.cfg. Kurzer Druck
+    auf SOUND (13:86, KEY_TONE) bei verbundenem AA: AA nach vorne + Anfrage /ramdisk/sdmods/aaapp/open.txt
+    ("<ms> sound"), die App AppConnect+ (ab 1.0.45) oeffnet daraufhin ihre Seite Sound in AA.
+    Langer Druck = VW-Soundmenue (long=1). Mit CarPlay bleibt die Taste bei VW.
+  - Abschalten: Regel in aakeys.cfg auskommentieren oder GEM "AA Tasten" -> Umbelegung aus.
+  - Passende App: AppConnect+ 1.0.45 (Sound-Tab in der Handy-App, neue AA-Sound-Seiten).
+
+---------------------------------------------------------------------------
 2026-12-09 07:55  SD-69 (Kanal dev): erstes Paket im neuen Update-Kanal Dev, Inhalt wie SD-68
   - Karteninhalt unveraendert gegenueber SD-68: RC61-AA7F Standard (vkeep, AA-Video im VW-Menue
     weiterlaufen), RC60-AA7E Rueckfall, mcpfast + MCP-Logger, aatouch, aasound, aaradio v3.7.

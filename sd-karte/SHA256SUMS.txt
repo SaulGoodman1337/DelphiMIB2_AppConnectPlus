@@ -1,4 +1,4 @@
-4be17229d073480184c6c008b5cf71b715435cd1d3d9cc6aa4f703d0cc6950fa  ./CHANGELOG.txt
+1e6907b5e6e3d8ed9f9f33c05a712d8e94a8c2212cf998514204ed11a0d7ee24  ./CHANGELOG.txt
 2f9350cb3535cca4f92ceef7a55c726500660ea50b85e3057bb40d3eb3afc13c  ./LIESMICH.txt
 ad57b37dfa3fda92e782c961d5ea7cf235da7bdf9dcac057f92719381561a4a5  ./VERSION.txt
 a48aae4eadcdc9d3bd035c3d0bff63f248047f3932e9573ab28d399320515a04  ./delphi.sh
@@ -32,7 +32,7 @@ ea141eaacf2b1232a4df85f4f362bcc91d27ff9c8f5de36fa5492b81e22ade06  ./mods/bin/cp/
 87ecd11905e7687ac0d835171f8e9072411cbc6c201e27259945bdea5092a1cb  ./mods/bin/diaglog/diag.sh
 e91a9babd80d7a6df0ce48aea14c4b636f2bb3ebe557eb3a3cae4b50631aa717  ./mods/bin/hmi-ext/LIESMICH-hmi-ext.txt
 a75b5ffda47f8364b092b3aac6dae687cc9027635c4950092912c9ea5ecb7efe  ./mods/bin/hmi-ext/README-aacar-DE.md
-94676124cef7992f3947bcaa78addc5d77996ac15d094e081735a8f4266872f8  ./mods/bin/hmi-ext/README-aakeys-DE.md
+e5bf5ba8b83b2856f6f04bfa78b16dc813a7e3552087f6c3992cc93c30a394ba  ./mods/bin/hmi-ext/README-aakeys-DE.md
 19f00ba57d3576d0455c25eaf672d9d74d8c826edb055950d60775121113ba15  ./mods/bin/hmi-ext/README-aanav-DE.md
 7211c8fb0d9ce6404a656649c68998a1e09db6e3e979f31bd677e834d384eb78  ./mods/bin/hmi-ext/TestInterface-H29.319.115.jar
 5375019f1779f6077a47f296c28a3e2b0434bfdd6de2c35bd8e2fd2149e9f6c4  ./mods/bin/hmi-ext/bundles.properties
@@ -130,7 +130,7 @@ a60602d7c7b4fccbd139f4ccc5e85461b0a3f5cae57f26fa575a1c0736225b94  ./mods/bin/wla
 c23cf6ededf41fb347ef1d138cc3c42c3a89e2838a48eb43a18fbee434bca5f1  ./mods/config/aa.cfg
 1521ca71e7b2e1b01d85ea93196aa1b49f604b19a6fa8de6b89057c532a9a92d  ./mods/config/aaapp.cfg
 2c8bc39194def95071160e245ea2501a0d0f0b6538b6b4858e309ed54afe0895  ./mods/config/aacar.cfg
-3b121914e64b0023cdf994c0b530bbe68bdc3d54760a68e46368432506ba5297  ./mods/config/aakeys.cfg
+181c262b4ac82dad7a8f6a180f7c24d4703ae295d0c6cf061259f9a44895966c  ./mods/config/aakeys.cfg
 28efafbc59af640e0e1f8a2e653d64023c29f3f3535ab1996c25abeafeeb2bd1  ./mods/config/aanav.cfg
 e19088a5e5d4c86a96cf4e320fe65e5b5d22fdb82ff9e665113e643942aff0bf  ./mods/config/cp.cfg
 a1751db1e261e459d2767bf9478c69bef9bbe03e07624c35bb17761ee9ceb45e  ./mods/config/radio.txt

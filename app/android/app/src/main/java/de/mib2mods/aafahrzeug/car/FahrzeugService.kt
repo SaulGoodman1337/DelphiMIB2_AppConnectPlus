@@ -59,7 +59,6 @@ class FahrzeugService : CarAppService() {
             override fun onNewIntent(intent: Intent) =
                 CarOpen.route(carContext, carContext.getCarService(androidx.car.app.ScreenManager::class.java), intent)
         }
-        CarOpen.lifecycle = s.lifecycle
         // Tempolimit (GPS + OSM) laeuft, solange AA die App-Sitzung hat.
         s.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onCreate(owner: LifecycleOwner) {

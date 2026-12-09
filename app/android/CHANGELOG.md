@@ -5,6 +5,43 @@ Quelle für die Release-Texte: `app-apk.yml` setzt beim Bau auf main alle Abschn
 Changelog an (Update-Dialog und Pakete > App-Update > „Changelog aller Versionen“).
 Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf Deutsch.
 
+## 1.0.45 (2026-12-09)
+
+**Sound: SOUND-Taste am Radio öffnet die Sound-Seite in Android Auto**
+- Kurzer Druck auf die SOUND-Taste des Radios (Tastatur 13, Taste 86 = KEY_TONE), solange Android Auto
+  verbunden ist: AA kommt nach vorne und AppConnect+ öffnet seine Seite „Sound“. Langer Druck = VW-Soundmenü
+  wie bisher (aakeys `long=1`). Mit CarPlay bleibt die Taste bei VW.
+- Weg: Die HMI-Erweiterung (aakeys v4.2) schreibt `/ramdisk/sdmods/aaapp/open.txt` („<ms> sound“). Die App liest
+  die Datei jede Sekunde über den Tunnel bzw. WLAN direkt, löscht sie und ruft `CarContext.startCarApp` mit der
+  eigenen Komponente auf; AA holt die App nach vorne, `Session.onNewIntent` öffnet die Seite. Android Auto selbst
+  kennt keinen Tastencode, der eine bestimmte Fremd-App öffnet, daher dieser Umweg.
+- War AppConnect+ in dieser AA-Verbindung noch nie offen (keine App-Sitzung), erscheint in AA eine
+  Benachrichtigung „Sound öffnen“; ein Tipp startet die App direkt auf der Seite.
+- Eine Anfrage, die beim Verbindungsaufbau schon auf dem Radio lag, wird nur gelöscht, nicht ausgeführt.
+- Braucht das SD-Paket mit aakeys v4.2 (SD-70) und eine stehende Verbindung zum Radio.
+
+**Sound: AA-Seiten neu gestaltet**
+- Startseite „Sound“: Klangcharakter und Klangfokus mit großem Vorschaubild (aktuelle Klangkurve,
+  Hörposition im Innenraum), Lautstärke mit den wichtigsten Werten, Schalter mit Symbolen.
+- Klangcharakter und Klangfokus als Kachelraster: Authentic/Soft/Dynamic/Speech mit Kurvenbild und
+  Kurzbeschreibung, Fahrer/Beifahrer/Alle/Hinten mit Innenraumbild, jeweils plus „Individuell“. Das aktive
+  Preset ist hervorgehoben (✓). Die Kurvenbilder der Presets sind symbolisch, der echte Frequenzgang ist VW-intern.
+- Reglerzeilen zeigen den Pegel als Balken (▰▰▰▱▱) plus Zahl. Die Reglerseite zeigt den Wert als großen Bogen
+  (ab Car-API 4, sonst als Text), Knöpfe „−/+“ bzw. „Leiser/Lauter“ und bei Werten mit Vorzeichen „0“ oben.
+- Balance/Fader-Seite mit Bild der Hörposition.
+
+**Sound: neuer Tab „Sound“ in der Handy-App**
+- Zweiter Tab unten. Das VW-Soundmenü mit Schiebereglern: Klangcharakter (Presets als Chips, Kurve, Sub/Bass/
+  Mitten/Höhen mit Schieberegler und −/+), Klangfokus (Presets, Hörposition als Fläche zum Ziehen oder Tippen,
+  Balance/Fader-Regler), Lautstärke (Ansagen, Sprachsteuerung, Einschaltlautstärke, GALA, AUX), Touchscreen-Ton
+  und „Keine Navi-Ansagen bei Telefonaten“.
+- Während des Ziehens geht jeder neue ganze Wert ans Radio; pro Wert wird nur der neueste gesendet, man hört
+  die Änderung also beim Ziehen im Auto.
+- Gleicher Weg wie in AA (aaapp → aasound, dieselben HMI-Events wie das VW-Menü), daher nur mit Verbindung
+  zum Radio (Android Auto verbunden). Ohne Verbindung zeigt der Tab, woran es liegt.
+- Technisch: Sound-Steuerung aus den AA-Seiten nach `data/SoundCtl.kt` verschoben, damit AA und Handy dieselbe
+  Warteschlange benutzen.
+
 ## 1.0.44 (2026-12-09)
 
 **Update-Kanal Stabil/Dev (App und SD-Pakete)**

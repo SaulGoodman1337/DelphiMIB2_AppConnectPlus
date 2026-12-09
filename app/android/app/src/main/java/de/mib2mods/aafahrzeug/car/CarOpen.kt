@@ -14,7 +14,6 @@ import androidx.car.app.ScreenManager
 import androidx.car.app.notification.CarAppExtender
 import androidx.car.app.notification.CarPendingIntent
 import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.Lifecycle
 import de.mib2mods.aafahrzeug.R
 import de.mib2mods.aafahrzeug.core.AppLog
@@ -88,7 +87,7 @@ object CarOpen {
             .extend(ext)
             .build()
         try {
-            NotificationManagerCompat.from(app).notify(NOTE_ID, n)
+            app.getSystemService(NotificationManager::class.java).notify(NOTE_ID, n)
             AppLog.log("AA: keine App-Sitzung, Benachrichtigung '$title' gezeigt")
         } catch (e: SecurityException) {
             AppLog.log("AA: Benachrichtigung nicht erlaubt (${e.message})")
@@ -107,6 +106,6 @@ object CarOpen {
         if (sm.top is SoundScreen && s is SoundScreen) return
         sm.popToRoot()
         sm.push(s)
-        try { NotificationManagerCompat.from(c).cancel(NOTE_ID) } catch (_: Exception) {}
+        try { c.getSystemService(NotificationManager::class.java)?.cancel(NOTE_ID) } catch (_: Exception) {}
     }
 }
