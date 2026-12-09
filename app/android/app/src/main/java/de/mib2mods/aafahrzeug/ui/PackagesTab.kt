@@ -199,7 +199,7 @@ fun PackagesTab() {
             val flashed = Prefs.dongleFlashed
             val newest = dongles.firstOrNull()
             Section("Dongle-Firmware", Icons.Rounded.SystemUpdate,
-                subtitle = if (flashed.isNotEmpty()) "Zuletzt über die App eingespielt: ${UpdateLogic.tagNumber(flashed).let { if (it >= 0) "Dongle-$it" else flashed }}" else "Noch nicht über die App eingespielt") {
+                subtitle = if (flashed.isNotEmpty()) "Installiert bzw. zuletzt eingespielt: ${UpdateLogic.tagNumber(flashed).let { if (it >= 0) "Dongle-$it" else flashed }}" else "Noch nicht über die App eingespielt") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Kanal", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     ChannelChips(dongleChan) { dongleChan = it; Prefs.dongleChannel = it }
@@ -212,7 +212,16 @@ fun PackagesTab() {
                 }
                 OutlinedButton(onClick = {
                     dongleInfo = "frage den Dongle …"
-                    scope.launch { dongleInfo = withContext(Dispatchers.IO) { runCatching { "Dongle meldet: " + de.mib2mods.aafahrzeug.link.DongleApi.version().trim().take(120) }.getOrElse { "Version: ${it.message}" } } }
+                    scope.launch {
+                        dongleInfo = withContext(Dispatchers.IO) {
+                            runCatching {
+                                val v = de.mib2mods.aafahrzeug.link.DongleApi.version()
+                                val img = UpdateLogic.dongleImageTag(v)
+                                if (img != null) { Prefs.dongleFlashed = img; "Installiert laut Dongle: ${img} (${v.trim().take(100)})" }
+                                else "Dongle meldet: ${v.trim().take(120)} (ohne Paketkennung, Image älter als Dongle-2)"
+                            }.getOrElse { "Version: ${it.message}" }
+                        }
+                    }
                 }) { Text("Version vom Dongle abfragen") }
                 dongleInfo?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 Hint("Einspielen: Android Auto über den Dongle laufen lassen (dann geht der Upload über die Brücke Port 9997) oder das Handy ohne AA ins Dongle-WLAN bringen (direkt 10.0.0.1:8080). Die App prüft die SHA-256 des Releases, swupdate beschreibt die inaktive Partition und der Dongle startet neu, die Einstellungen bleiben. Schlägt der Start fehl, bootet der Dongle die alte Partition.")

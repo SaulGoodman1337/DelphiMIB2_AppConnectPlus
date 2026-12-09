@@ -186,7 +186,8 @@ Pakete → „Dongle-Firmware“ listet die Releases `dongle-*` des gewählten K
 4. swupdate (`-e stable,part<n>`) schreibt die inaktive Partition, `postupdatecmd "(sleep 3 && reboot) &"`
    startet neu; Rückfall über U-Boot `altbootcmd`.
 Das Image enthält die Paketnummer nicht; die App merkt sich den Tag nach HTTP 200 (`Prefs.dongleFlashed`).
-Offen: Paketnummer im Image (z. B. `/etc/dongle-version` + Feld in `GET /version`), dann echter Vergleich.
+Ab 1.0.50 / Dongle-2: `GET /version` liefert `image` (erste Zeile `/etc/image-version`, „<tag> <kanal> <commit>“);
+„Version vom Dongle abfragen“ übernimmt den Tag (`UpdateLogic.dongleImageTag`). Dongle-1 hat das Feld nicht.
 
 #### 3.2 Flash als Vordergrund-Dienst
 `FlashService` ist ein Vordergrund-Dienst vom Typ `dataSync` (Android 14 verlangt einen

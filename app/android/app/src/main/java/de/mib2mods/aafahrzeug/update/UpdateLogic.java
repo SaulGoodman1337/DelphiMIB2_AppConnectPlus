@@ -223,4 +223,18 @@ public final class UpdateLogic {
         if (nt < 0 || nto < 0 || nc < 0) return false;
         return nt > nc && nt <= nto;
     }
+    private static final Pattern DONGLE_IMAGE = Pattern.compile("\"image\"\\s*:\\s*\"([^\"]*)\"");
+
+    /**
+     * Installiertes Dongle-Release aus der Antwort von GET /version (aa-proxy-rs-Patch 0008 ab Dongle-2):
+     * Feld "image" = erste Zeile von /etc/image-version, "<tag> <kanal> <commit>". Liefert den Tag
+     * (dongle-<n>-<datum>) oder null (Feld fehlt / null bei Dongle-1, kein dongle-Tag).
+     */
+    public static String dongleImageTag(String versionBody) {
+        if (versionBody == null) return null;
+        Matcher m = DONGLE_IMAGE.matcher(versionBody);
+        if (!m.find()) return null;
+        String t = m.group(1).trim().split("\\s+")[0];
+        return t.startsWith("dongle-") && tagNumber(t) >= 0 ? t : null;
+    }
 }

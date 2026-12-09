@@ -5,6 +5,16 @@ Quelle für die Release-Texte: `app-apk.yml` setzt beim Bau auf main alle Abschn
 Changelog an (Update-Dialog und Pakete > App-Update > „Changelog aller Versionen“).
 Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf Deutsch.
 
+## 1.0.50 (2026-12-09)
+
+**Dongle-Firmware: installierten Stand vom Dongle lesen (ungetestet)**
+- Ab Dongle-2 meldet der Dongle seine Paketkennung: `GET /version` (über die Brücke 9999) enthält das Feld
+  `image` mit der ersten Zeile von `/etc/image-version`, z. B. „dongle-2-20261209 dev 1a2b3c4“ (aa-proxy-rs-
+  Patch 0008, build-dongle.yml schreibt die Datei vor dem Bau).
+- „Version vom Dongle abfragen“ liest das Feld und übernimmt den Tag als installierten Stand. Damit stimmt
+  „Neu: Dongle-n“ auch, wenn der Dongle anders als über die App aktualisiert wurde. Dongle-1 hat das Feld
+  noch nicht; dann bleibt es beim zuletzt über die App eingespielten Release.
+
 ## 1.0.49 (2026-12-09)
 
 **Dongle-Seite (Werkzeuge → „Dongle (aa-proxy)“)**
