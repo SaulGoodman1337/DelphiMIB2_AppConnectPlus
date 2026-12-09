@@ -25,6 +25,20 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 - Braucht ein SD-Paket mit `backup.sh watch` und `mibdump` (Radio-Seite vom 09.12., ab dem nächsten
   SD-Paket nach SD-72). Fehlt sie, sagt die Seite das.
 
+**Kein Probelauf/Rückfall mehr beim Einspielen (delphi.sh v3)**
+- Die Knöpfe „Bestätigen“ und „Rückfall“ auf der Pakete-Seite sind weg, ebenso die Texte zum
+  automatischen Rückfall. delphi.sh v3 (SD-Paket ab 09.12.) spielt ein hochgeladenes Paket beim nächsten
+  Start ein, der vorherige Stand liegt in aaflash/old. Zurück geht es durch Einspielen eines älteren
+  Pakets aus der Liste.
+
+**SD-Kanal: Stabil ist ein eigener Bau**
+- Gibt Daniel ein SD-Paket frei, baut build-sd ein eigenes Stabil-Paket (eigene Nummer, ohne Logger und
+  Testdinge wie die GStreamer-Probe). Das Dev-Paket bleibt Dev. Deshalb zeigt der SD-Kanal Dev jetzt nur
+  Dev-Pakete und Stabil nur Stabil-Pakete (bei der App bleibt es bei „Dev zeigt alles“, weil dort dieselbe
+  APK freigegeben wird).
+- Kanalwechsel in beide Richtungen: Steckt auf der Karte ein Paket des anderen Kanals, bietet die App beim
+  Verbinden das neueste Paket des gewählten Kanals an, auch wenn es eine kleinere Nummer hat.
+
 ## 1.0.46 (2026-12-09)
 
 **Pakete: neueste zuerst, kein Angebot eines älteren SD-Pakets mehr**

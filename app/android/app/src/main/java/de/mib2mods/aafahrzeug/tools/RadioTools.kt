@@ -50,8 +50,6 @@ object RadioTools {
     }
 
     fun flashState(c: Context): String = f(c).flashState()
-    fun confirm(c: Context) = f(c).confirm()
-    fun rollback(c: Context) = f(c).requestRollback()
     fun reboot(c: Context, why: String): Boolean = f(c).reboot(why)
 
     private fun collect(files: RadioFiles, dir: String, cores: Boolean, out: MutableList<String>, depth: Int) {

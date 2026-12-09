@@ -71,10 +71,14 @@ public class UpdateLogicTest {
         check(UpdateLogic.appBackToStable(Collections.<String>emptyList(), "1.0.44", true) == null, "keine stabile Version");
         // Rueckwechsel SD
         List<String> sst = Arrays.asList("sd-66-20261208", "sd-64-20261207");
-        check(eq(UpdateLogic.sdBackToStable(sst, "sd-69-20261209", true, ""), "sd-66-20261208"), "Karte dev SD-69 -> stabil SD-66");
-        check(UpdateLogic.sdBackToStable(sst, "sd-69-20261209", false, "") == null, "Karte nicht dev -> nichts");
-        check(UpdateLogic.sdBackToStable(sst, "sd-69-20261209", true, "sd-66-20261208") == null, "uebersprungen");
-        check(UpdateLogic.sdBackToStable(sst, null, true, "") == null, "Karte unbekannt");
+        check(eq(UpdateLogic.sdChannelSwitch(sst, "sd-69-20261209", true, ""), "sd-66-20261208"), "Karte dev SD-69 -> stabil SD-66");
+        check(UpdateLogic.sdChannelSwitch(sst, "sd-69-20261209", false, "") == null, "Karte im selben Kanal -> nichts");
+        check(UpdateLogic.sdChannelSwitch(sst, "sd-69-20261209", true, "sd-66-20261208") == null, "uebersprungen");
+        check(UpdateLogic.sdChannelSwitch(sst, null, true, "") == null, "Karte unbekannt");
+        check(eq(UpdateLogic.sdChannelSwitch(Arrays.asList("sd-72-20261209"), "sd-75-20261210", true, ""), "sd-72-20261209"),
+            "Karte stabil SD-75 (eigener Stabil-Bau) -> Kanal dev bietet SD-72 an");
+        check(UpdateLogic.visibleSd("dev", "dev") && !UpdateLogic.visibleSd("stabil", "dev"), "SD dev zeigt nur dev");
+        check(UpdateLogic.visibleSd("stabil", "stabil") && !UpdateLogic.visibleSd("dev", "stabil"), "SD stabil zeigt nur stabil");
         // Bereich fuer den Sammel-Changelog
         check(UpdateLogic.appInRange("1.0.43", "1.0.41", "1.0.44") && !UpdateLogic.appInRange("1.0.41", "1.0.41", "1.0.44")
             && !UpdateLogic.appInRange("1.0.45", "1.0.41", "1.0.44"), "appInRange (from, to]");

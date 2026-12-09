@@ -430,8 +430,8 @@ public final class RadioFiles {
 
     /**
      * Uploads the ZIP into aaflash/up_<id>/ and marks it READY. The radio
-     * activates it at the next start (old version in aaflash/old, automatic
-     * rollback after 3 starts without 150 s of uptime).
+     * activates it at the next start (delphi.sh v3, 09.12.2026: old version in aaflash/old,
+     * no trial run and no rollback any more; going back = flashing an older package).
      */
     public synchronized String flash(ZipSource src, String id, Progress pr) throws IOException {
         Plan p = scan(src);
@@ -549,7 +549,7 @@ public final class RadioFiles {
         return false;
     }
 
-    /** "TRIAL n" (trial run, start n), "ROLLBACK" (requested), or "" (nothing pending), plus old/bad. */
+    /** Pending upload, old version in aaflash/old (delphi.sh v3 has no trial run/rollback any more). */
     public String flashState() throws IOException {
         List<String> l;
         try {
@@ -558,34 +558,14 @@ public final class RadioFiles {
             return "kein Paket eingespielt";
         }
         StringBuilder b = new StringBuilder();
-        if (l.contains("ROLLBACK")) b.append("Rueckfall beim naechsten Start angefordert. ");
-        if (l.contains("TRIAL")) {
-            String t = "?";
-            try { t = readText("aaflash/tries").trim(); } catch (IOException ignored) { }
-            b.append("Probelauf, Start ").append(t).append(" von 3 (gilt 150 s nach dem Start als gut). ");
-        }
         for (String n : l) if (n.startsWith("up_")) b.append("Paket ").append(n).append(" wartet auf den naechsten Start. ");
         if (l.contains("old")) b.append("Vorherige Version in aaflash/old. ");
-        if (l.contains("bad")) b.append("Verworfene Version in aaflash/bad. ");
         return b.length() == 0 ? "nichts offen" : b.toString().trim();
-    }
-
-    public void requestRollback() throws IOException {
-        write("aaflash/ROLLBACK", new byte[0]);
-        flashLog("App: Rueckfall angefordert (gilt beim naechsten Start)");
-    }
-
-    public void confirm() throws IOException {
-        String t = "?";
-        try { t = readText("aaflash/tries").trim(); } catch (IOException ignored) { }
-        remove("aaflash/TRIAL");
-        remove("aaflash/tries");
-        flashLog("App: Probelauf bei Start " + t + " bestaetigt, neue Version bleibt");
     }
 
     /**
      * One line appended to mods/log/flash.log (OPENW append mode), so that steps done from the app
-     * show up next to the lines of delphi.sh (07.12.2026: TRIAL vanished without any log line).
+     * show up next to the lines of delphi.sh (07.12.2026: lines from the app were missing).
      * Time = phone clock, because the radio clock starts at 07:00 after each boot. Best effort.
      */
     public synchronized void flashLog(String line) {

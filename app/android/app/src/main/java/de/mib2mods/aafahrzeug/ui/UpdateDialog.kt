@@ -49,14 +49,14 @@ fun UpdateDialog(onSd: () -> Unit) {
     val size = String.format(Locale.GERMANY, "%.1f MB", r.size / 1048576.0)
     AlertDialog(
         onDismissRequest = { if (progress < 0) UpdateCheck.later(ctx) },
-        title = { Text(when { off.downgrade -> "Zurück auf stabiles SD-Paket"; off.sd -> "Neues SD-Image verfügbar"; else -> "App-Update verfügbar" }) },
+        title = { Text(when { off.downgrade -> "SD-Paket im gewählten Kanal"; off.sd -> "Neues SD-Image verfügbar"; else -> "App-Update verfügbar" }) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (off.sd) {
-                    Text(if (off.downgrade) "Kanal stabil gewählt, auf der Karte steckt ein Dev-Paket.\nAuf der Karte: ${off.current}\nStabil: ${r.tag} (${r.date}, $size)\n\nStabiles Paket laden und aufs Radio übertragen?"
+                    Text(if (off.downgrade) "Kanal ${r.channel} gewählt, auf der Karte steckt ein Paket des anderen Kanals.\nAuf der Karte: ${off.current}\nKanal ${r.channel}: ${r.tag} (${r.date}, $size)\n\nDieses Paket laden und aufs Radio übertragen?"
                          else "Auf der Karte: ${off.current}\nNeu: ${r.tag} (${r.date}, ${r.channel}, $size)\n\nJetzt laden und aufs Radio übertragen?")
                     Text(
-                        if (st.tunnel) "Android Auto muss dabei über den Dongle laufen. Aktiviert wird erst beim nächsten Radiostart, mit automatischem Rückfall."
+                        if (st.tunnel) "Android Auto muss dabei über den Dongle laufen. Aktiviert wird beim nächsten Radiostart. Zurück geht es durch Einspielen eines älteren Pakets."
                         else "Die Verbindung zum Radio steht gerade nicht. Übertragen geht erst wieder mit Android Auto und aktivem Tunnel.",
                         style = MaterialTheme.typography.bodySmall,
                     )

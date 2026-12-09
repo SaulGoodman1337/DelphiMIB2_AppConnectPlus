@@ -98,24 +98,25 @@ object UpdateCheck {
         scope.launch {
             try {
                 val all = releases()
-                val sd = all.filter { it.isSd && UpdateLogic.visible(it.channel, Prefs.sdChannel) }
+                val sd = all.filter { it.isSd && UpdateLogic.visibleSd(it.channel, Prefs.sdChannel) }
                 // Gerade per App uebertragen, Radio aber noch nicht neu gestartet: 12 h nicht erneut anbieten
                 val recent = Prefs.sp.getString("upd_flashed_sd", "") ?: ""
                 val recentOk = System.currentTimeMillis() - Prefs.sp.getLong("upd_flashed_at", 0L) < 12 * 3600_000L
                 var down = false
                 val tag = (UpdateLogic.newerSd(sd.map { it.tag }, card, Prefs.updateSkipSd)
-                    ?: if (Prefs.sdChannel == UpdateLogic.STABIL) {
-                        // Kanal stabil, auf der Karte steckt ein Dev-Paket: neuestes stabiles anbieten
-                        val cardDev = all.firstOrNull { it.isSd && it.tag == card }?.isDev == true
-                        UpdateLogic.sdBackToStable(sd.map { it.tag }, card, cardDev, Prefs.updateSkipSd)?.also { down = true }
-                    } else null)
+                    ?: run {
+                        // Auf der Karte steckt ein Paket des anderen Kanals: neuestes des gewaehlten anbieten
+                        val cardRel = all.firstOrNull { it.isSd && it.tag == card }
+                        val other = cardRel != null && cardRel.channel != Prefs.sdChannel
+                        UpdateLogic.sdChannelSwitch(sd.map { it.tag }, card, other, Prefs.updateSkipSd)?.also { down = true }
+                    })
                     ?.takeUnless { recentOk && it == recent } ?: run {
                     AppLog.log("Update-Prüfung SD: Karte ${card ?: "unbekannt"} ist aktuell (Kanal ${Prefs.sdChannel})")
                     return@launch
                 }
                 val r = sd.first { it.tag == tag }
                 val cur = card ?: "unbekannt (Karte ohne Release-Zeile)"
-                AppLog.log("Update-Prüfung SD: $tag (${r.channel}) verfügbar, Karte $cur" + if (down) ", Rückwechsel auf stabil" else "")
+                AppLog.log("Update-Prüfung SD: $tag (${r.channel}) verfügbar, Karte $cur" + if (down) ", Kanalwechsel auf ${Prefs.sdChannel}" else "")
                 _offer.value = UpdateOffer(true, r, cur, if (down) r.changelog else sdChangelog(all, card, tag), down)
                 if (!foreground) notify(app, r, cur)
             } catch (e: Exception) {

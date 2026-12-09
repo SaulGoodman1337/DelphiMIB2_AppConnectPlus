@@ -184,15 +184,26 @@ public final class UpdateLogic {
     }
 
     /**
-     * Rueckwechsel dev -> stabil fuer die Karte. SD-Pakete lassen sich anders als die App
-     * frei "abwaerts" uebertragen (delphi.sh tauscht die Eintraege, Rueckfall bleibt).
-     * Liefert das neueste stabile Paket, wenn auf der Karte ein Dev-Paket steckt.
-     * @param stableTags stabile sd-Tags neueste zuerst
-     * @param cardDev    true, wenn der Kartentag als dev-Release gefuehrt wird
+     * SD-Kanal (ab 09.12.2026, Daniel): Ein stabiles SD-Paket ist ein EIGENER Bau (build-sd
+     * kanal=stabil, ohne Logger und Testdinge, eigene Paketnummer), nicht das markierte Dev-Paket.
+     * Darum zeigt jeder SD-Kanal nur seine eigenen Pakete: Dev nur Dev (mit Loggern),
+     * Stabil nur Stabil. Anders als bei der App (gleiche APK, Dev zeigt alles).
      */
-    public static String sdBackToStable(List<String> stableTags, String card, boolean cardDev, String skipped) {
-        if (!cardDev || card == null || stableTags == null || stableTags.isEmpty()) return null;
-        String t = stableTags.get(0);
+    public static boolean visibleSd(String relChannel, String selected) {
+        return normSelected(selected).equals(relChannel);
+    }
+
+    /**
+     * Kanalwechsel fuer die Karte (beide Richtungen). Steckt auf der Karte ein Paket des anderen
+     * Kanals, wird das neueste Paket des gewaehlten Kanals angeboten, auch wenn seine Nummer
+     * kleiner ist. SD-Pakete lassen sich frei "abwaerts" uebertragen (delphi.sh v3 tauscht die
+     * Eintraege, der vorige Stand liegt in aaflash/old).
+     * @param tags          sd-Tags des gewaehlten Kanals, neueste zuerst
+     * @param cardOtherChan true, wenn der Kartentag als Release des anderen Kanals gefuehrt wird
+     */
+    public static String sdChannelSwitch(List<String> tags, String card, boolean cardOtherChan, String skipped) {
+        if (!cardOtherChan || card == null || tags == null || tags.isEmpty()) return null;
+        String t = tags.get(0);
         if (t.equals(card) || t.equals(skipped)) return null;
         return t;
     }

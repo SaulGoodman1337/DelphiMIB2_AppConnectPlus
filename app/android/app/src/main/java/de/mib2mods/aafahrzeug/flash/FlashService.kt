@@ -143,7 +143,7 @@ class FlashService : Service() {
             AppLog.log("Flash $name startet (${mb(zip.length())})")
             val dir = files.flash({ FileInputStream(zip) }, stamp, progress("Hochladen"))
             val checked = files.lastVerified
-            var msg = "$checked Dateien geprüft, liegt in $dir. Wird beim nächsten Radiostart aktiviert (automatischer Rückfall nach 3 Fehlstarts)."
+            var msg = "$checked Dateien geprüft, liegt in $dir. Wird beim nächsten Radiostart aktiviert. Vorheriger Stand danach in aaflash/old; zurück geht es durch Einspielen eines älteren Pakets."
             if (Prefs.autoReboot) {
                 phase("Neustart", -1, "Radio wird neu gestartet")
                 msg += if (files.reboot("flash $name")) " Radio startet neu." else " Neustart nicht angenommen, bitte Zündung aus/an."

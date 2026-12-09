@@ -302,17 +302,12 @@ public final class RadioFilesTest {
         s.fs.remove("/ramdisk/sdmods/hmi_reboot.done");
         check(!f.reboot("test") && !s.fs.containsKey("/ramdisk/sdmods/hmi_reboot.req"), "reboot without aareboot: false, request removed");
         s.fs.keySet().removeIf(k -> k.contains("up_2026"));
-        s.fs.put("/sdc1/aaflash/TRIAL", new byte[0]);
-        s.fs.put("/sdc1/aaflash/tries", "2\n".getBytes());
         s.fs.put("/sdc1/aaflash/old/VERSION.txt", "v1".getBytes());
         String st = f.flashState();
-        check(st.contains("Start 2 von 3") && st.contains("aaflash/old"), "flashState: trial " + st);
-        f.confirm();
-        check(!s.fs.containsKey("/sdc1/aaflash/TRIAL") && !s.fs.containsKey("/sdc1/aaflash/tries"), "confirm removes TRIAL and tries");
+        check(st.contains("aaflash/old") && !st.contains("Probelauf"), "flashState (delphi.sh v3, ohne Probelauf): " + st);
+        f.flashLog("App: Test");
         String fl = new String(s.fs.getOrDefault("/sdc1/mods/log/flash.log", new byte[0]));
-        check(fl.contains("App: Probelauf bei Start 2 bestaetigt") && fl.contains("App: Paket aaflash/up_"), "confirm/flash write flash.log: " + fl);
-        f.requestRollback();
-        check(s.fs.containsKey("/sdc1/aaflash/ROLLBACK"), "rollback request");
+        check(fl.contains("App: Test") && fl.contains("App: Paket aaflash/up_"), "flash/flashLog write flash.log: " + fl);
         final byte[] bad = zip(new String[] { "mods/aa/aa.cfg" }, new byte[][] { "x=1".getBytes() });
         try { RadioFiles.scan(() -> new ByteArrayInputStream(bad)); check(false, "no boot.sh"); } catch (IOException e) { check(e.getMessage().contains("boot.sh"), "ZIP with mods/ but without boot.sh refused"); }
         final byte[] sp = zip(new String[] { "mods/boot.sh", "mods/a b.txt" }, new byte[][] { "x".getBytes(), "y".getBytes() });
