@@ -247,6 +247,7 @@ object LinkManager {
         val files = ArrayList(listOf(RadioPaths.VALUES, RadioPaths.AA_CAR, RadioPaths.AA_BATTERY))
         if (de.mib2mods.aafahrzeug.data.SoundModel.active) files += RadioPaths.SOUND
         if (de.mib2mods.aafahrzeug.data.SetupModel.active) files += RadioPaths.SETUP
+        if (de.mib2mods.aafahrzeug.data.RadioModel.active) files += RadioPaths.RADIO
         for (p in files) {
             try {
                 m.putAll(RadioValues.parse(p, f.readText(p)))

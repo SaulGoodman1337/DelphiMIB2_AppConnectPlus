@@ -7,6 +7,7 @@ package de.mib2mods.aafahrzeug.data
  *    aacar, rdk.* (car./snd./bt. Rohdumps bleiben aussen vor).
  *  - ram/aaapp/sound.txt (aasound): snd.* = Werte des VW-Sound-Menues.
  *  - ram/aaapp/setup.txt (aasetup): cs.* = Werte des VW-Fahrzeugmenues (CAR -> Einstellungen).
+ *  - ram/aaapp/radio.txt (aaradio v4): rad.* = Sender, Senderliste, Speicherplaetze (Radio-Tab).
  *  - ram/aa_car: "name=ganzzahl" je Zeile -> car.<name>; temp_c10 -> car.temp
  *    in Grad.
  *  - ram/aa_battery: "level time_s critical" -> phone.batt, phone.batt_crit.
@@ -34,7 +35,8 @@ object RadioValues {
                 val k = l.substring(0, e).trim()
                 if (k.startsWith("v.") || k == "ts" || k == "aacar" || k.startsWith("rdk.") ||
                     (path.endsWith("sound.txt") && k.startsWith("snd.")) ||
-                    (path.endsWith("setup.txt") && k.startsWith("cs."))) m[k] = l.substring(e + 1).trim()
+                    (path.endsWith("setup.txt") && k.startsWith("cs.")) ||
+                    (path.endsWith("radio.txt") && k.startsWith("rad."))) m[k] = l.substring(e + 1).trim()
             }
         }
         return m

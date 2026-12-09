@@ -9,9 +9,23 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 
 **Neue Navigation: fünf Bereiche statt sechs (ungetestet)**
 - Unten jetzt Start · Auto · Cockpit · Pakete · Tools. „Sound“ und „Fahrzeug“ sind im neuen Bereich **Auto**
-  zusammengefasst, oben schaltest du zwischen den Seiten um (der Radio-Tab kommt dort als dritte Seite dazu).
+  zusammengefasst, oben schaltest du zwischen den Seiten um (Reihenfolge Radio · Sound · Fahrzeug).
   Nur die sichtbare Seite fragt das Radio ab.
 - Benachrichtigungen, die früher den Tab Fahrzeug geöffnet hätten, öffnen Auto > Fahrzeug.
+
+**Radio im Handy: neue Seite Auto > „Radio“ (ungetestet, braucht HMI-Erweiterung mit aaradio v4 / aaapp v7)**
+- Oben der laufende Sender (Name, Frequenz, „spielt“ oder „Quelle ist nicht das Radio“), Wiedergabe/Pause
+  (Pause gibt die Quelle an Android Auto zurück) und vorheriger/nächster Sender der Senderliste im selben Band.
+- Frequenz: Umschalter UKW/MW, Schieberegler (UKW im 100-kHz-Raster, MW 9 kHz, gesendet beim Loslassen) und −/+
+  im Feinschritt (UKW 50 kHz).
+- Favoriten = die VW-Speicherplätze (dieselben wie im VW-Radio und in der AA-Radio-App). Antippen stellt den Sender
+  ein. Bearbeiten-Modus: Platz nach oben/unten verschieben (die anderen rücken nach), umbenennen, löschen, aktuellen
+  Sender auf einen leeren Platz speichern. Das Umbenennen gab es im VW-Radio bisher nicht (nur „Sendername
+  fixieren“ = RDS-Name einfrieren); der eigene Name bleibt, bis der Platz neu belegt wird.
+- Senderliste des Radios: Antippen stellt ein, Stern speichert auf den ersten freien Platz.
+- Jede Änderung zeigt die Rückmeldung wie bei Fahrzeug/Sound („wird gesetzt …“, „✓ übernommen“, „✗ …“): Erfolg erst,
+  wenn das Radio den neuen Sender bzw. Speicherplatz, Namen oder die neue Reihenfolge zurückmeldet.
+- Die Seite ist immer vollständig sichtbar; ohne Verbindung bleiben die Werte leer und alles ist gesperrt.
 
 **Rückmeldung nach jedem Schreiben (Fahrzeug und Sound, Handy und AA, ungetestet)**
 - Unter jedem Schalter, Regler und jeder Auswahl steht nach einer Änderung „wird gesetzt …“, danach

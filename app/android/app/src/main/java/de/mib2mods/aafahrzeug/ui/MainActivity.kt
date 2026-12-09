@@ -57,11 +57,9 @@ class MainActivity : ComponentActivity() {
         Triple(3, "Tools", Icons.Rounded.Build),
     )
 
-    /**
-     * Seiten im Tab Auto (VW-Bedienung ueber die HMI-Erweiterung). Der Radio-Tab-Thread stellt
-     * "Radio" to { RadioTab() } an die erste Stelle, sobald ui/RadioTab.kt auf main ist.
-     */
+    /** Seiten im Tab Auto (VW-Bedienung ueber die HMI-Erweiterung): Radio (aaradio v4), Sound (aasound), Fahrzeug (aasetup). */
     private val autoPages = listOf<Pair<String, @androidx.compose.runtime.Composable () -> Unit>>(
+        "Radio" to { RadioTab() },
         "Sound" to { SoundTab() },
         "Fahrzeug" to { SetupTab() },
     )

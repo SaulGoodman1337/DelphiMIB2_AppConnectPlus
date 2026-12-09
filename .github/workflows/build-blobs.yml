@@ -131,6 +131,8 @@ jobs:
           sh features/aa-hmi-ext/test/aatouch/run.sh build-deps/hmi
           sh features/aa-hmi-ext/test/aasetup/run.sh build-deps/hmi
           sh features/aa-hmi-ext/test/aanotif/run.sh build-deps/hmi
+          sh features/aa-hmi-ext/test/aaradio/run.sh build-deps/hmi
+          sh features/aa-hmi-ext/test/aaapp/run.sh build-deps/hmi
           apps=$RUNNER_TEMP/apps
           mkdir -p "$apps/hmi/HMI/jar" "$apps/hmi/HMI/config" "$apps/J9/lib/jclFoundation11"
           cp build-deps/oem/TestInterface-H29.319.115.jar "$apps/hmi/HMI/jar/"
