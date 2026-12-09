@@ -33,6 +33,7 @@ class NotifyListener : NotificationListenerService() {
             val ongoing = (n.flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE)) != 0
             val summary = (n.flags and Notification.FLAG_GROUP_SUMMARY) != 0
             if (!NotifFormat.wanted(s.packageName, n.category, ongoing, summary, media, title, text)) return
+            if (!NotifFormat.allowed(s.packageName, de.mib2mods.aafahrzeug.core.Prefs.notifAll, de.mib2mods.aafahrzeug.core.Prefs.notifApps)) return
             MfaBridge.posted(NotifFormat.Note(s.key, appLabel(s.packageName), title, text, System.currentTimeMillis()))
         } catch (e: Exception) {
             AppLog.log("Benachrichtigung: ${e.javaClass.simpleName} ${e.message}")

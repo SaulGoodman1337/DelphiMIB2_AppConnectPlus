@@ -1,0 +1,295 @@
+--- /tmp/claude-0/-home-user/65e157f7-5faa-5eae-a7da-f271fd03b6b2/scratchpad/r52/radio.c	2026-12-04 07:43:12.637482881 +0000
++++ radio.c	2026-12-04 20:08:12.402352052 +0000
+@@ -98,12 +98,16 @@
+     int nfav;                 /* RC52: favorites (was a bit mask per station) */
+     u32 favt;                 /* RC52: second of the last favorite toggle + 1 (0 = none) */
+     radio_st fav[RADIO_MAX_FAV];
++    /* RC53: VW tuner state (aa_radio.state from hmi-ext aaradio v3.2) */
++    volatile int lock;        /* r->tx, cur, muted: receiver thread vs radio_main */
++    u32 tid, mutet;           /* mutet: second + 1 of the last phone play/pause (0 = none) */
++    int vplay, vkhz;          /* last state read, vplay -1 = no file yet */
+     u8 tx[4096];
+ } radio_state;
+ 
+ static const char radio_default_log[] = "radio.log";
+ static const char radio_head[] =
+-    "# aa-radio v4 (RC52): s.ms B start | R service id | O/C channel open/close | M phone message (type, len, payload hex) | S station list | Q request | A answer sent\n";
++    "# aa-radio v5 (RC53): s.ms B start | R service id | O/C channel open/close | M phone message (type, len, payload hex) | S station list | Q request | A answer sent\n";
+ static const char f_rbegin[] = "%u.%03u B lib=%x gal=%x\n";
+ static const char f_rreg[] = "%u.%03u R id=%u ok=%d\n";
+ static const char f_rerr[] = "%u.%03u E radio not registered: step=%d val=%x\n";
+@@ -154,6 +158,9 @@
+ static const char f_rlist[] = "%u.%03u S stations=%d from=%s cur=%u\n";
+ static const char f_rfavl[] = "%u.%03u S favorites=%d from=%s\n";   /* RC52 */
+ static const char radio_fav_ram[] = "/ramdisk/sdmods/aa_radio.fav"; /* RC52: VW presets (hmi-ext aaradio v3) */
++static const char radio_state_ram[] = "/ramdisk/sdmods/aa_radio.state"; /* RC53: "<playing> <kHz>" (aaradio v3.2) */
++static const char f_rvw[] = "%u.%03u V vw playing=%d khz=%d -> muted=%d cur=%u%s\n";        /* RC53 */
++static const char s_rplay[] = "play", s_rpause[] = "pause", s_rhold[] = " (held: phone play/pause < 5 s)";
+ static const char f_rreq[] = "%u %s %u\n";
+ static const char s_rtune[] = "tune", s_rstep[] = "step", s_rseek[] = "seek", s_rscan[] = "scan", s_rsel[] = "select",
+     s_rlistq[] = "programlist", s_rcancel[] = "cancel", s_rspace[] = "spacing", s_rmute[] = "mute", s_rtraffic[] = "traffic",
+@@ -359,6 +366,26 @@
+     else r->cur = up ? (r->cur + 100 > RADIO_HI ? RADIO_LO : r->cur + 100) : (r->cur < RADIO_LO + 100 ? RADIO_HI : r->cur - 100);
+ }
+ 
++/* RC53 (radio=4): one channel step, FM 100 kHz 87.5..108, AM 9 kHz 531..1602 (LW/SW: 1 kHz) */
++static void radio_step(radio_state *r, int up)
++{
++    u32 k = r->cur;
++    if (RADIO_FM(k)) {
++        u32 m = k - RADIO_LO;                     /* onto the 100 kHz raster (no division in the blob) */
++        while (m >= 100) { m -= 100; __asm__("" : "+r"(m)); }
++        k = m >= 50 ? k + 100 - m : k - m;
++        k = up ? (k + 100 > RADIO_HI ? RADIO_LO : k + 100) : (k < RADIO_LO + 100 ? RADIO_HI : k - 100);
++    } else if (k >= 531 && k <= 1602) {
++        u32 m = k - 531;
++        while (m >= 9) { m -= 9; __asm__("" : "+r"(m)); }
++        k = m >= 5 ? k + 9 - m : k - m;
++        k = up ? (k + 9 > 1602 ? 531 : k + 9) : (k < 531 + 9 ? 1602 : k - 9);
++    } else {
++        k = up ? (k + 1 > RADIO_AM_HI ? RADIO_AM_LO : k + 1) : (k <= RADIO_AM_LO ? RADIO_AM_HI : k - 1);
++    }
++    r->cur = k;
++}
++
+ /* 1 = answered */
+ static void radio_answer(radio_state *r, radio_ep *ep, u32 type, const u8 *p, u32 len)
+ {
+@@ -567,7 +594,10 @@
+     case 0x801c: what = s_rmute; r->muted = v1 != 0; break;
+     case 0x801e: what = s_rtune; if (khz) r->cur = khz; break;
+     case 0x8021: what = s_rfav; radio_fav_set(r, v1 != 0); break;
+-    case 0x8022: what = s_rdir; radio_seek(r, v1 != 2); break;
++    case 0x8022: what = s_rdir;
++        if (cfg_get()->num[K_RADIO] == 4) radio_step(r, v1 != 2);      /* RC53: tune through the band */
++        else radio_seek(r, v1 != 2);
++        break;
+     case 0x8023: what = s_rsearch; {
+         /* RC52: a search text that is a frequency ("98.4", "98,4", "1440") tunes;
+          * "scan_fm"/"scan_am" (band_scan_action from six.c) reload the list */
+@@ -585,7 +615,10 @@
+     switch (type) {
+     case 0x801c: {
+         u8 *d = pb_var_field(r->tx + 2, 1, (u32)r->muted);
+-        radio_req(r, s_rmute, (u32)r->muted);
++        u32 ms;
++        radio_req(r, r->muted ? s_rpause : s_rplay, r->cur);   /* RC53: was "mute <0|1>" */
++        radio_time(r, &r->mutet, &ms);
++        ++r->mutet;
+         radio_send(r, ep, 0x801d, d);
+         break;
+     }
+@@ -609,6 +642,63 @@
+     }
+ }
+ 
++/* ---------------- RC53: VW tuner state -> phone ----------------
++ * Test 2026-12-04 evening: AA showed "playing" after the start although the
++ * VW radio was off, and showed nothing while the radio started in the VW menu
++ * played. aaradio v3.2 writes /ramdisk/sdmods/aa_radio.state "<playing> <kHz>".
++ * radio_main (own thread, 500 ms) reads it; on a change it sets is_muted =
++ * !playing and the current station = the VW station, and sends 0x801B while
++ * the channel is open (same queueOutgoing as the answers, ep->open checked,
++ * like nav_main's NavigationStatusStart). For 5 s after a phone play/pause the
++ * phone's choice wins (the switch takes up to 4 s). r->lock serialises r->tx
++ * and the state with the receiver thread. */
++static void radio_lock(radio_state *r)
++{
++    while (__atomic_exchange_n(&r->lock, 1, __ATOMIC_ACQUIRE)) oem_delay(1);
++}
++static void radio_unlock(radio_state *r) { __atomic_store_n(&r->lock, 0, __ATOMIC_RELEASE); }
++
++/* 1 = state changed (and applied) */
++static int radio_vw_state(radio_state *r)
++{
++    char b[32];
++    int fd = OEM_OPEN(radio_state_ram, 0), n, i = 0, play = 0, khz = 0, held;
++    u32 s, ms;
++    if (fd < 0) return 0;
++    n = OEM_READ(fd, b, sizeof b - 1);
++    OEM_CLOSE(fd);
++    if (n < 3) return 0;
++    if (b[0] == '1') play = 1;
++    else if (b[0] != '0') return 0;
++    for (i = 2; i < n && b[i] >= '0' && b[i] <= '9' && khz < 1000000; ++i) khz = khz * 10 + (b[i] - '0');
++    if (play == r->vplay && khz == r->vkhz) return 0;
++    r->vplay = play;
++    r->vkhz = khz;
++    radio_time(r, &s, &ms);
++    held = r->mutet && s + 1 - r->mutet < 5;
++    if (!held) {
++        r->muted = !play;
++        if (play && RADIO_OK((u32)khz)) r->cur = (u32)khz;
++    }
++    RADIO_LOG(r, f_rvw, s, ms, play, khz, r->muted, r->cur, held ? s_rhold : "");
++    return 1;
++}
++
++THREAD_ENTRY static void *radio_main(void *arg)
++{
++    radio_state *r = (radio_state *)arg;
++    for (;;) {
++        radio_ep *ep;
++        oem_delay(500);
++        ep = r->ep;
++        if (cfg_get()->num[K_RADIO] < 3 || !ep || !ep->open) continue;
++        radio_lock(r);
++        if (radio_vw_state(r) && ep->open) radio2_cur(r, ep);
++        radio_unlock(r);
++    }
++    return 0;
++}
++
+ /* IRadioCallbacks stub: never reached in stage 1 (see header). */
+ __attribute__((used)) int radio_cb_stub(void) { return 0; }
+ 
+@@ -623,9 +713,16 @@
+     }
+     EV('q', 1, ch, 0, 0);
+     if (cfg_get()->num[K_RADIO] >= 2 && *(volatile u32 *)(r->lib + LIB_MR_QOUT) == LIB_MR_QOUT_W) {   /* RC34 */
++        radio_lock(r);
++        r->ep = ep;                                                   /* RC53: for radio_main */
+         radio_load(r);
+-        if (cfg_get()->num[K_RADIO] == 3) radio2_open(r, ep);        /* RC51: v2 */
+-        else radio_state_msg(r, ep);
++        if (cfg_get()->num[K_RADIO] >= 3) {                           /* RC51: v2, RC53: 4 = step */
++            r->vplay = -1;
++            r->mutet = 0;
++            radio_vw_state(r);                                        /* RC53: real VW state, else not muted */
++            radio2_open(r, ep);
++        } else radio_state_msg(r, ep);
++        radio_unlock(r);
+     }
+ }
+ 
+@@ -667,8 +764,10 @@
+     }
+     EV('q', type, len, 0, 0);
+     if (cfg_get()->num[K_RADIO] >= 2 && ep && *(volatile u32 *)(r->lib + LIB_MR_QOUT) == LIB_MR_QOUT_W) {
+-        if (cfg_get()->num[K_RADIO] == 3) radio2_answer(r, ep, type, p, len);   /* RC51: v2 */
++        radio_lock(r);
++        if (cfg_get()->num[K_RADIO] >= 3) radio2_answer(r, ep, type, p, len);   /* RC51: v2, RC53: 4 */
+         else radio_answer(r, ep, type, p, len);                                 /* RC34: v1 */
++        radio_unlock(r);
+     }
+     return 0;
+ }
+@@ -708,7 +807,9 @@
+         r->props[0].af_switch = -1; r->props[0].ta = -1; r->props[0].traffic = -1;
+         r->props[0].loopback = -1; r->props[0].mute = -1; r->props[0].presets = -1;
+         r->enabled = 1;
++        r->vplay = -1;
+         c->radio = r;
++        if (c->num[K_RADIO] >= 3) oem_pthread_create(&r->tid, 0, radio_main, r);   /* RC53 */
+     }
+     if (r->gal == gal) return;                 /* once per GalReceiver */
+     lib = *(volatile u32 *)GOT_BT_VTABLE - LIB_BT_VTABLE;
+--- /tmp/claude-0/-home-user/65e157f7-5faa-5eae-a7da-f271fd03b6b2/scratchpad/r52/six.c	2026-12-04 07:41:43.188963651 +0000
++++ six.c	2026-12-04 20:07:47.835431774 +0000
+@@ -413,7 +413,7 @@
+             if (fuel) me = pb_var_field(me, 3, (u32)c->num[K_FUEL]);
+             if (d + (me - m) + 8 > lim) return 0;
+             d = pb_len_field(d, 2, m, (u32)(me - m));
+-        } else if (f.num == 7 && f.wt == 2 && c->num[K_RADIO] == 3 && !six_has(f.data, f.len, 2) && f.len < 200) {
++        } else if (f.num == 7 && f.wt == 2 && c->num[K_RADIO] >= 3 && !six_has(f.data, f.len, 2) && f.len < 200) {
+             /* RC51 radio v2: RadioService.bands (2) = RadioBands {1 group*}; AA >= 17.3 reads only this field.
+              * RC52: two groups (browse nodes) FM and AM, each {1 band_types (2 FM / 1 AM),
+              * 2 hide_empty_group true, 3 band_scan_action "scan_fm"/"scan_am"}; AM stays hidden
+@@ -663,7 +663,7 @@
+             SIX_T(s);
+             SIX_LOG(s, f_6sdr, s_, ms_, len - 2, out, st.video, st.vc, st.myou, st.clock, (int)tries + 1);
+             if (c->num[K_PGPS]) SIX_LOG(s, f_6sens, s_, ms_, st.sdrop, st.skept);
+-            if (c->num[K_RADIO] == 3) SIX_LOG(s, f_6rb, s_, ms_, st.radio2);
++            if (c->num[K_RADIO] >= 3) SIX_LOG(s, f_6rb, s_, ms_, st.radio2);
+             for (i = 0; i < out + 2; i += 96) {          /* the complete new SDR, 96 bytes a line */
+                 char hx[2 * 96 + 1];
+                 six_hex(hx, s->buf + i, out + 2 - i, 96);
+--- /tmp/claude-0/-home-user/65e157f7-5faa-5eae-a7da-f271fd03b6b2/scratchpad/r52/cfg.c	2026-12-04 06:03:27.387438297 +0000
++++ cfg.c	2026-12-04 20:07:47.835516006 +0000
+@@ -169,7 +169,7 @@
+     case K_FUEL: return number(v, 1, 12);    /* RC37: FuelType for the sensor service */
+     case K_TRACE: return number(v, 0, 1);    /* RC36 protocol trace (trace.c) */
+     case K_HUUI: return number(v, 0, 2);     /* RC35: video channel 0x8011 logger (1) and reply (2) */
+-    case K_RADIO: return number(v, 0, 3);    /* RC34: 2 = answer the phone (v1), RC51: 3 = radio API v2 */
++    case K_RADIO: return number(v, 0, 4);    /* RC34: 2 = answer the phone (v1), RC51: 3 = radio API v2, RC53: 4 = v2, arrows step the frequency */
+     case K_UI_L: case K_UI_T: case K_UI_R: case K_UI_B: return number(v, 0, 240);
+     case K_UI_THEME: return v[0] >= '0' && v[0] <= '2' && !v[1] ? v[0] - '0' + 1 : 0;   /* stored +1, 0 = not sent */
+     case K_UI_HIDE: return number(v, 0, 7);
+--- /tmp/claude-0/-home-user/65e157f7-5faa-5eae-a7da-f271fd03b6b2/scratchpad/r52/emu_radio.py	2026-12-04 07:43:01.454819440 +0000
++++ emu_radio.py	2026-12-04 20:08:44.362614222 +0000
+@@ -135,7 +135,7 @@
+     regs = [c for c in e.calls if c[0] == 'register' and c[4]]
+     check(len(regs) == 1 and regs[0][1] == B.GAL and regs[0][3] == 9, f'registered once with id 9: {regs}')
+     ep = regs[0][2]
+-    check(b'# aa-radio v4 (RC52)' in e.log and lines(e, 'B ') == ['B lib=40000000 gal=%x' % B.GAL], f'head/B {e.log}')
++    check(b'# aa-radio v5 (RC53)' in e.log and lines(e, 'B ') == ['B lib=40000000 gal=%x' % B.GAL], f'head/B {e.log}')
+     check(lines(e, 'R ') == ['R id=9 ok=1'], 'R line')
+     vt = e.word(ep)
+     mine = [e.word(vt - 8 + 4 * i) for i in range(10)]
+@@ -322,6 +322,7 @@
+     check(req2(0x8022, fv(1, 2)) == [(0x801f, [(1, 0, 1)]), cur(103200, b'N-JOY', fav=1)], 'v2 seek down, heart again')
+     check(req2(0x8021, fv(1, 0)) == [(0x8020, []), cur(103200, b'N-JOY')], 'v2 favorite remove')
+     check(req2(0x801c, fv(1, 1)) == [(0x801d, [(1, 0, 1)])], 'v2 mute')
++    check(e.files['/ramdisk/sdmods/aa_radio.req'].endswith(b'pause 103200\n'), 'RC53 pause request with station')
+     check(req2(0x801e, sel(92600))[1] == cur(92600, b'NDR 2', mute=1), 'station info carries mute')
+     r = req2(0x8023, fl(1, b'scan_fm'))
+     check([t for t, _ in r] == [0x8020, 0x801a, 0x801b] and 'Q action=scan_fm' in lines(e, 'Q '), f'v2 search: favorites + list again, action logged {lines(e, "Q ")[-2:]}')
+@@ -359,6 +360,44 @@
+     check(len(req2(0x801a, b'')) == 0, 'unknown type ignored after many toggles')
+     r = req2(0x8023, fl(1, b'scan_am'))
+     check(len(P(e.out[-3][2][2:])) <= 16, 'RC52 at most 16 favorites')
++    # ---- RC53: VW state file at open, play request, radio=4 frequency step ----
++    e = Emu2(aa, lib, base + 'radio=4\n', reg_ok_from=9, files={
++        '/ramdisk/sdmods/aa_radio.list': b'92600 NDR 2\n103200 N-JOY\n1440 RTL AM\n',
++        '/ramdisk/sdmods/aa_radio.state': b'0 104700\n'})
++    e.site()
++    ep = [c for c in e.calls if c[0] == 'register' and c[4]][0][2]
++    vt = e.word(ep)
++    opened, route = e.word(vt + 16), e.word(vt + 20)
++    e.call(opened, [ep, 12])
++    sent = [(o[2][0] << 8 | o[2][1], P(o[2][2:])) for o in e.out]
++    check(sent[-1] == cur(92600, b'NDR 2', mute=1), f'RC53 VW radio off -> AA shows paused {sent[-1]}')
++    check([l for l in lines(e, 'V ') if 'playing=0 khz=104700 -> muted=1' in l], lines(e, 'V '))
++    check(req2(0x801c, fv(1, 0)) == [(0x801d, [(1, 0, 0)])], 'RC53 play answered not muted')
++    check(e.files['/ramdisk/sdmods/aa_radio.req'].endswith(b'play 92600\n'), 'RC53 play request with station')
++    check(req2(0x8022, fv(1, 1)) == [(0x801f, [(1, 0, 1)]), cur(92700, b'')], 'RC53 radio=4 step up 100 kHz')
++    check(req2(0x8022, fv(1, 2))[1] == cur(92600, b'NDR 2'), 'RC53 step down back to NDR 2')
++    req2(0x801e, sel(108000))
++    check(req2(0x8022, fv(1, 1))[1] == cur(87500, b''), 'RC53 step wraps 108.0 -> 87.5')
++    check(req2(0x8022, fv(1, 2))[1] == cur(108000, b''), 'RC53 step wraps 87.5 -> 108.0')
++    req2(0x801e, sel(98450))
++    check(req2(0x8022, fv(1, 1))[1] == cur(98600, b''), 'RC53 step snaps 98.45 onto the raster, then up')
++    req2(0x801e, sel(1440))
++    check(req2(0x8022, fv(1, 1))[1] == cur(1449, b''), 'RC53 AM step 9 kHz')
++    req2(0x801e, sel(1602))
++    check(req2(0x8022, fv(1, 1))[1] == cur(531, b''), 'RC53 AM wraps 1602 -> 531')
++    check(e.files['/ramdisk/sdmods/aa_radio.req'].endswith(b'tune 531\n'), 'RC53 step tunes the VW radio')
++    # VW radio playing: AA shows playing and the VW station
++    e = Emu2(aa, lib, base + 'radio=3\n', reg_ok_from=9, files={
++        '/ramdisk/sdmods/aa_radio.list': b'92600 NDR 2\n103200 N-JOY\n',
++        '/ramdisk/sdmods/aa_radio.state': b'1 103200\n'})
++    e.site()
++    ep = [c for c in e.calls if c[0] == 'register' and c[4]][0][2]
++    vt = e.word(ep)
++    opened, route = e.word(vt + 16), e.word(vt + 20)
++    e.call(opened, [ep, 12])
++    sent = [(o[2][0] << 8 | o[2][1], P(o[2][2:])) for o in e.out]
++    check(sent[-1] == cur(103200, b'N-JOY'), f'RC53 VW radio playing N-JOY -> AA playing N-JOY {sent[-1]}')
++    check(req2(0x8022, fv(1, 1))[1] == cur(92600, b'NDR 2'), 'RC53 radio=3 arrows still jump stations')
+     # no list at all: band start, empty program list, still answers
+     e = Emu2(aa, lib, base + 'radio=2\n', reg_ok_from=9)
+     e.site()
+--- /tmp/claude-0/-home-user/65e157f7-5faa-5eae-a7da-f271fd03b6b2/scratchpad/r52/aa.cfg	2026-12-04 06:04:24.444423198 +0000
++++ aa.cfg	2026-12-04 20:07:56.933151295 +0000
+@@ -155,7 +155,10 @@
+ #       ab 16.2): Bandgruppe UKW in der Anmeldung, Senderliste, Favoriten
+ #       (Herz), aktueller Sender. Ohne v2 zeigt AA das Radio-Symbol, aber keine
+ #       Sender (Fahrt 02.12.).
+-radio=3
++#   4 = (RC53) wie 3, aber die Pfeile in AA stimmen die Frequenz durch:
++#       UKW 100 kHz, MW 9 kHz, ueber das ganze Band (mit Umlauf). Bei 3
++#       springen die Pfeile von Sender zu Sender der VW-Senderliste.
++radio=4
+ # cmedia (RC33): 1 = Dienst "Medien vom Auto" (USB/SD, car_local_media_service)
+ #   beim Handy anmelden und alles mitloggen, was das Handy darauf schickt
+ #   (mods/log/cmedia.log). Antwortet noch nicht. Lehnt das Handy die

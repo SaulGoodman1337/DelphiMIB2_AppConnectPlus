@@ -52,6 +52,9 @@ object NotifFormat {
         return title.isNotEmpty() || text.isNotEmpty()
     }
 
+    /** F7: App freigegeben? all = alle Apps, sonst nur die gewaehlten Pakete. */
+    fun allowed(pkg: String, all: Boolean, apps: Set<String>): Boolean = all || pkg in apps
+
     /** Neue Liste nach einer neuen Benachrichtigung: gleicher Schluessel ersetzt den alten Eintrag; null = unveraendert (Wiederholung). */
     fun add(list: List<Note>, n: Note): List<Note>? {
         val old = list.firstOrNull { it.key == n.key }
