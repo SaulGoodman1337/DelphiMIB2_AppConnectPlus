@@ -44,7 +44,7 @@ public final class Component implements Runnable {
     private static boolean warnedConnected;
 
     public void run() {
-        Log.i("aakeys v4.1 running (radio, long press, MEDIA home)");
+        Log.i("aakeys v4.3 running (radio, long press, MEDIA home, sound, setup)");
         Config c = load();
         KEYS.cfg = c;
         install();
@@ -211,7 +211,7 @@ public final class Component implements Runnable {
         if (cpActive()) {
             if (c.noCall[r] && cpCalls()) return false;
             if (!c.has(r, Config.A_SCREEN) && !c.has(r, Config.A_PHONE) && !c.has(r, Config.A_OFF)) return false;
-            return !c.has(r, Config.A_VOICE) && !c.has(r, Config.A_RADIO) && !c.has(r, Config.A_SOUND);   /* aa: parts are skipped with CarPlay */
+            return !c.has(r, Config.A_VOICE) && !c.has(r, Config.A_RADIO) && !c.has(r, Config.A_SOUND) && !c.has(r, Config.A_SETUP);   /* aa: parts are skipped with CarPlay */
         }
         return connected();
     }
@@ -260,6 +260,9 @@ public final class Component implements Runnable {
                 } else if (a == Config.A_SOUND) {
                     aaScreen();
                     openApp("sound");
+                } else if (a == Config.A_SETUP) {
+                    aaScreen();
+                    openApp("setup");
                 } else if (a == Config.A_VOICE) {
                     aaScreen();
                     WORKER.later(c.voiceDelay);

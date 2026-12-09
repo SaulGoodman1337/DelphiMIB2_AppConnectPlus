@@ -108,6 +108,11 @@ public final class HostTest {
         // sound (v4.2): SOUND key 13:86 -> AA front + open.txt request for the app; CarPlay keeps VW
         Config sr = Config.parse("remap=1\nkey_method=7\nx:86 = sound\n");
         check(sr.n == 1 && sr.act[0][0] == Config.A_SOUND && sr.find(13, 86) == 0, "sound action parsed, SOUND 13:86");
+        // setup (v4.3): CAR key 13:6 (KEY_CAR) -> AA front + open.txt "setup" for the app "Fahrzeug-Einstellungen"
+        Config su = Config.parse("remap=1\nkey_method=7\nx:6 = setup\n");
+        check(su.n == 1 && su.act[0][0] == Config.A_SETUP && su.find(13, 6) == 0, "setup action parsed, CAR 13:6");
+        int ca = sh.find(13, 6);
+        check(ca >= 0 && sh.act[ca][0] == Config.A_SETUP, "shipped cfg: CAR 13:6 = setup");
         // bad args never throw
         check(Component.KEYS.before("t", 0, 7, new Object[] { "a", null, null, null, null }), "garbage passes");
         System.out.println("aakeys host test: " + (checks - fails) + "/" + checks + " ok");

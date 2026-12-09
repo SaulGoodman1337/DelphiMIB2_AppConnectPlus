@@ -12,12 +12,14 @@ object SetupModel {
     /** true, solange eine Einstellungsseite offen ist: dann liest LinkManager auch setup.txt. */
     @Volatile var active = false
 
-    enum class Kind { TOGGLE, CHOICE, VALUE, ACTION }
+    enum class Kind { TOGGLE, CHOICE, VALUE, ACTION, STEP }
 
     /**
      * Ein Menuepunkt. [key] = Schluessel in setup.txt und Befehlsname im Radio (aasetup KEY).
      * CHOICE: [options] Index = Wert. VALUE: [min]..[max] in [step]-Schritten, Einheit [unit].
      * ACTION: Befehl ohne Wert, mit Rueckfrage [confirm].
+     * STEP: Radio-Uhr/Datum: Wert nur anzeigen, −/+ schicken "-1"/"1" (das Radio zaehlt selbst weiter).
+     * CHOICE-Optionen mit leerem Text gibt es nicht (Zeitquelle: Wert 1 nimmt das Radio nicht an).
      */
     data class Item(
         val key: String, val label: String, val kind: Kind,
@@ -31,6 +33,13 @@ object SetupModel {
     private fun ch(key: String, label: String, vararg o: String) = Item(key, label, Kind.CHOICE, o.toList(), 0, o.size - 1)
     private fun v(key: String, label: String, min: Int, max: Int, step: Int, unit: String) = Item(key, label, Kind.VALUE, min = min, max = max, step = step, unit = unit)
     private fun a(key: String, label: String, confirm: String) = Item(key, label, Kind.ACTION, confirm = confirm)
+    private fun st(key: String, label: String) = Item(key, label, Kind.STEP, min = -1, max = 1)
+
+    /** Zeitzonen wie ASLSystemSetter.TIME_ZONE (Index 0..34). */
+    val ZONES = listOf("UTC−12", "UTC−11", "UTC−10", "UTC−9:30", "UTC−9", "UTC−8", "UTC−7", "UTC−6", "UTC−5", "UTC−4:30",
+        "UTC−4", "UTC−3:30", "UTC−3", "UTC−2", "UTC−1", "UTC (GMT)", "UTC+1 (MEZ)", "UTC+2 (MESZ/OEZ)", "UTC+3", "UTC+4",
+        "UTC+4:30", "UTC+5", "UTC+5:30", "UTC+5:45", "UTC+6", "UTC+7", "UTC+8", "UTC+9", "UTC+9:30", "UTC+10",
+        "UTC+10:30", "UTC+11", "UTC+11:30", "UTC+12", "UTC+13")
 
     /** Reihenfolge und Namen wie im VW-Menue (Golf 7, MIB2). */
     val GROUPS = listOf(
@@ -93,6 +102,38 @@ object SetupModel {
             a("bc.reset1", "Zurücksetzen: Seit Start", "Werte \"Seit Start\" im Kombi auf 0 setzen?"),
             a("bc.reset2", "Zurücksetzen: Langzeit", "Werte \"Langzeit\" im Kombi auf 0 setzen?"),
         )),
+        // ab 1.0.49 (Daniel 09.12.): Radio-SETUP-Teile, Uhrzeit/Datum, Einheiten, Resets
+        Group("disp", "Anzeige (Radio)", listOf(
+            ch("disp.bright", "Helligkeit", "Sehr hell", "Hell", "Mittel", "Dunkel", "Sehr dunkel"),
+            ch("disp.daynight", "Tag-/Nachtmodus", "Tag", "Nacht", "Automatisch"),
+            t("disp.prox", "Annäherungssensor"),
+            t("disp.clock", "Uhr im Standby anzeigen"),
+        )),
+        Group("time", "Uhrzeit und Datum", listOf(
+            st("time.h", "Stunde"),
+            st("time.m", "Minute"),
+            st("date.d", "Tag"),
+            st("date.mo", "Monat"),
+            st("date.y", "Jahr"),
+            ch("time.src", "Zeitquelle", "Manuell", "", "GPS"),
+            Item("time.zone", "Zeitzone", Kind.CHOICE, ZONES, 0, ZONES.size - 1),
+            t("time.dst", "Sommerzeit"),
+            t("time.autodst", "Sommerzeit automatisch"),
+            ch("time.fmt", "Uhrzeitformat", "12 h", "24 h"),
+            ch("date.fmt", "Datumsformat", "TT.MM.JJJJ", "JJJJ-MM-TT", "MM/TT/JJJJ"),
+        )),
+        Group("unit", "Einheiten", listOf(
+            ch("unit.dist", "Entfernung", "km", "Meilen"),
+            ch("unit.speed", "Geschwindigkeit", "km/h", "mph"),
+            ch("unit.temp", "Temperatur", "°C", "°F"),
+            ch("unit.vol", "Volumen", "Liter", "Gallonen (US)", "Gallonen (UK)"),
+            ch("unit.cons", "Verbrauch", "l/100 km", "km/l", "mpg (US)", "mpg (UK)"),
+            ch("unit.press", "Reifendruck", "kPa", "bar", "psi"),
+        )),
+        Group("reset", "Service und Werkseinstellungen", listOf(
+            a("reset.oil", "Ölwechsel-Service zurücksetzen", "Ölwechsel-Intervall im Kombi zurücksetzen? Nur nach einem echten Ölwechsel."),
+            a("reset.factory", "Fahrzeug-Werkseinstellungen", "Alle Fahrzeug-Einstellungen (Licht, Spiegel, Öffnen, MFA, Einparkhilfe …) auf Werkszustand setzen?"),
+        )),
     )
 
     fun item(key: String): Item? = GROUPS.firstNotNullOfOrNull { g -> g.items.firstOrNull { it.key == key } }
@@ -111,7 +152,8 @@ object SetupModel {
     fun text(it: Item, v: Int?): String = when {
         v == null -> "--"
         it.kind == Kind.TOGGLE -> if (v == 1) "an" else "aus"
-        it.kind == Kind.CHOICE -> it.options.getOrNull(v) ?: v.toString()
+        it.kind == Kind.CHOICE -> it.options.getOrNull(v)?.ifEmpty { null } ?: v.toString()
+        it.kind == Kind.STEP && (it.key == "time.h" || it.key == "time.m" || it.key == "date.d" || it.key == "date.mo") -> v.toString().padStart(2, '0')
         it.unit.isEmpty() -> v.toString()
         else -> "$v ${it.unit}"
     }

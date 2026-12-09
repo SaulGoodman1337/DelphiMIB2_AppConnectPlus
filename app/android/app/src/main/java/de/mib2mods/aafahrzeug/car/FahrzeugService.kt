@@ -148,8 +148,10 @@ class HomeScreen(c: CarContext) : LiveScreen(c) {
         l.addItem(GridItem.Builder().setTitle("Sound").setText(DataHub.get("snd.char")?.text?.toIntOrNull()
             ?.let { de.mib2mods.aafahrzeug.data.SoundModel.CHARACTERS.getOrNull(it) } ?: "Klang, Lautstärke")
             .setImage(icon(R.drawable.ic_sound)).setOnClickListener { screenManager.push(SoundScreen(carContext)) }.build())
-        l.addItem(GridItem.Builder().setTitle("Reifen").setText("Druck speichern")
-            .setImage(icon(R.drawable.ic_tyre)).setOnClickListener { screenManager.push(TyresScreen(carContext)) }.build())
+        // Kachel "Fahrzeug" (Daniel 09.12.): dieselben Seiten wie die eigene AA-App "Fahrzeug-Einstellungen".
+        // Ersetzt die Kachel "Reifen" (Gitter bleibt bei 6 Kacheln = Fahr-Limit vieler AA-Hosts); Reifen steht dort als Zeile.
+        l.addItem(GridItem.Builder().setTitle("Fahrzeug").setText("Einstellungen, Reifen")
+            .setImage(icon(R.drawable.ic_setup)).setOnClickListener { screenManager.push(SetupScreen(carContext)) }.build())
         l.addItem(GridItem.Builder().setTitle("SD-Paket").setText(if (fp.running) "${fp.phase} ${maxOf(0, fp.percent)} %" else "Status")
             .setImage(icon(R.drawable.ic_flash)).setOnClickListener { screenManager.push(PackageScreen(carContext)) }.build())
         l.addItem(GridItem.Builder().setTitle("Verbindung").setText(if (st.tunnel) "Tunnel aktiv" else "offline")

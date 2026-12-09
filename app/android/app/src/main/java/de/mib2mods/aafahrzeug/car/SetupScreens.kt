@@ -30,7 +30,8 @@ import de.mib2mods.aafahrzeug.link.LinkManager
 /*
  * Dritte App in Android Auto: "Fahrzeug-Einstellungen" = VW-Menue CAR -> Einstellungen
  * (Licht, Spiegel und Wischer, Oeffnen und Schliessen, Einparkhilfe, Auto Hold, Multifunktionsanzeige,
- * Service, Reifen). Eigener Eintrag im AA-Startbildschirm (eigener CarAppService, Kategorie IOT).
+ * Service, Reifen), ab 1.0.49 dazu aus dem Radio-SETUP Anzeige, Uhrzeit und Datum, Einheiten sowie
+ * Oelwechsel-Reset und Fahrzeug-Werkseinstellungen (mit Rueckfrage). Auch als Kachel "Fahrzeug" in AppConnect+. Eigener Eintrag im AA-Startbildschirm (eigener CarAppService, Kategorie IOT).
  * Gezeigt wird nur, was das Radio als im Auto vorhanden meldet (HMI-Komponente aasetup, cs.*).
  * Befehle ueber SetupCtl; das Radio loest dieselben HMI-Events aus wie das VW-Menue.
  */
@@ -39,6 +40,11 @@ class SetupCarService : CarAppService() {
 
     override fun onCreateSession(): Session = object : Session() {
         override fun onCreateScreen(intent: Intent): Screen = SetupScreen(carContext)
+
+        /** CAR-Taste am Radio (aakeys "setup" -> open.txt -> CarOpen): App laeuft schon -> Startseite zeigen. */
+        override fun onNewIntent(intent: Intent) {
+            carContext.getCarService(androidx.car.app.ScreenManager::class.java).popToRoot()
+        }
     }
 }
 
@@ -108,6 +114,7 @@ abstract class SetupBase(c: CarContext) : LiveScreen(c, 1000) {
                     screenManager.push(when (item.kind) {
                         Kind.CHOICE -> SetupChoiceScreen(carContext, item)
                         Kind.VALUE -> SetupAdjustScreen(carContext, item)
+                        Kind.STEP -> SetupStepScreen(carContext, item)
                         else -> SetupConfirmScreen(carContext, item)
                     })
                 }
@@ -152,16 +159,30 @@ class SetupRowsScreen(c: CarContext, private val title: String, private val rows
     override fun onGetTemplate(): Template = list(title, rows)
 }
 
-/** Auswahl aus festen Werten (Einschaltzeitpunkt, Komfortöffnung, Entriegeln, Auto Hold). */
-class SetupChoiceScreen(c: CarContext, private val item: Item) : SetupBase(c) {
+/** Auswahl aus festen Werten (Einschaltzeitpunkt, Auto Hold, Einheiten, Zeitzone mit Folgeseiten ab [from]). */
+class SetupChoiceScreen(c: CarContext, private val item: Item, private val from: Int = 0) : SetupBase(c) {
     override fun onGetTemplate(): Template {
         val cur = SetupCtl.value(item.key)
-        val rows = item.options.mapIndexed { i, n ->
+        val rows = item.options.mapIndexed { i, n -> i to n }.filter { it.second.isNotEmpty() }.drop(from).map { (i, n) ->
             Row.Builder().setTitle(if (cur == i) "✓ $n" else n).setOnClickListener {
                 if (cur != i) done(SetupCtl.send(item.key, i, err))
             }.build()
         }
-        return list(item.label, rows)
+        return list(item.label, rows) { shown -> SetupChoiceScreen(carContext, item, from + shown) }
+    }
+}
+
+/** Radio-Uhr/Datum: −/+ zaehlt im Radio einen Schritt weiter (wie die Pfeile im VW-Menue SETUP -> Uhrzeit und Datum). */
+class SetupStepScreen(c: CarContext, private val item: Item) : SetupBase(c) {
+    override fun onGetTemplate(): Template {
+        val p = Pane.Builder()
+        hint()?.let { r -> p.addRow(r) }
+        val clock = "${SetupModel.text(SetupModel.item("time.h")!!, SetupCtl.value("time.h"))}:${SetupModel.text(SetupModel.item("time.m")!!, SetupCtl.value("time.m"))}"
+        val date = "${SetupModel.text(SetupModel.item("date.d")!!, SetupCtl.value("date.d"))}.${SetupModel.text(SetupModel.item("date.mo")!!, SetupCtl.value("date.mo"))}.${SetupCtl.value("date.y") ?: "--"}"
+        p.addRow(Row.Builder().setTitle("${item.label}: ${SetupModel.text(item, SetupCtl.value(item.key))}").addText("Radio: $clock   $date").build())
+        p.addAction(Action.Builder().setIcon(icon(R.drawable.ic_snd_minus)).setTitle("−").setOnClickListener { done(SetupCtl.send(item.key, -1, err)) }.build())
+        p.addAction(Action.Builder().setIcon(icon(R.drawable.ic_snd_plus)).setTitle("+").setOnClickListener { done(SetupCtl.send(item.key, 1, err)) }.build())
+        return PaneTemplate.Builder(p.build()).setTitle(item.label).setHeaderAction(Action.BACK).build()
     }
 }
 

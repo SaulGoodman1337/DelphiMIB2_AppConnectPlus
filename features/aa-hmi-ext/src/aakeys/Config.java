@@ -26,7 +26,7 @@ package aakeys;
  * "nocall": the rule does not apply while a call rings or is active.
  */
 final class Config {
-    static final int A_NONE = 0, A_AA = 1, A_SCREEN = 2, A_VOICE = 3, A_OFF = 4, A_VW = 5, A_PHONE = 6, A_RADIO = 7, A_SOUND = 8;
+    static final int A_NONE = 0, A_AA = 1, A_SCREEN = 2, A_VOICE = 3, A_OFF = 4, A_VW = 5, A_PHONE = 6, A_RADIO = 7, A_SOUND = 8, A_SETUP = 9;
     static final int MAXR = 32, MAXA = 3, ANY = -1;
 
     boolean log = true;
@@ -119,6 +119,7 @@ final class Config {
             else if (one.equals("phone")) a = A_PHONE;
             else if (one.equals("radio")) a = A_RADIO;
             else if (one.equals("sound")) a = A_SOUND;
+            else if (one.equals("setup") || one.equals("car")) a = A_SETUP;
             else if (one.equals("aus") || one.equals("off")) a = A_OFF;
             else if (one.startsWith("vw:") && cnt == 0 && val.indexOf('+') < 0) {
                 String r = one.substring(3);

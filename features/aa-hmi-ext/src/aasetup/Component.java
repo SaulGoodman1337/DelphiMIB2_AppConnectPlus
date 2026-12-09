@@ -47,6 +47,9 @@ public final class Component implements Runnable {
     static final char MFA = 'M';     /* MFA content: list 10129 row ROW (Boolean), toggle event P0 ROW */
     static final char PDC = 'P';     /* PDC tones: list 10162 row ROW (int[]{v}), event P0 value, P1 ROW */
     static final char ACTION = 'A';  /* no value, event without args ("car <key>") */
+    static final char ACTION1 = 'B'; /* no value, event with P0 = ROW (factory reset: 0 = all car settings) */
+    static final char ITOGGLE = 'I'; /* int datapool 0/1, TOGGLE event without args (radio SETUP units, time format) */
+    static final char STEP = 'S';    /* int datapool shown, "+1" fires EV, "-1" fires EV2 (radio SETUP time/date) */
 
     /* HMI events (generated.de.vw.mib.asl.internal.car.*.ASLCar*Setter), observed by the OEM targets named */
     static final int EV_COMING_LEAVING_HOME = 1073744871; /* ASLCarLightHsmTarget: P0 seconds, P1 0 coming / 1 leaving */
@@ -79,6 +82,31 @@ public final class Component implements Runnable {
     static final int EV_KOMBI_DISPLAY = 1073745192;       /* ASLCarBordComputerHsmTarget: P0 MFA item (toggle); only __1 id is observed */
     static final int EV_RESET_BC_1 = 1073744867;          /* reset "since start" */
     static final int EV_RESET_BC_2 = 1073744868;          /* reset "long-term" */
+    static final int EV_RESET_OIL = 1073744978;           /* HsmTargetCarService: dsiCarKombi.resetSIAValue(3) */
+    static final int EV_RESET_FACTORY = 1073744866;       /* viewoption StateWork: P0 0 -> FactoryResetService.reset(CAR) */
+
+    /* radio SETUP (ASLSystemSetter), receivers AslTargetSystemDate/Units/General, display management, proximity, clock manager */
+    static final int EV_DISPLAY_BRIGHTNESS = 1073743164;  /* ASLDisplayManagementTarget: P0 0 (brightest) .. 4 */
+    static final int EV_DAY_NIGHT_MODE = 1073743156;      /* P0 0 day / 1 night / 2 automatic */
+    static final int EV_TOGGLE_PROXIMITY = 1073743194;    /* toggle approach sensor */
+    static final int EV_TOGGLE_SHOW_CLOCK = 1073743198;   /* toggle clock in standby */
+    static final int EV_INC_HOUR = 0x40000545, EV_DEC_HOUR = 1073743162;
+    static final int EV_INC_MINUTE = 1073743174, EV_DEC_MINUTE = 1073743163;
+    static final int EV_INC_DAY = 1073743170, EV_DEC_DAY = 1073743159;
+    static final int EV_INC_MONTH = 1073743171, EV_DEC_MONTH = 1073743160;
+    static final int EV_INC_YEAR = 0x40000544, EV_DEC_YEAR = 1073743161;
+    static final int EV_TOGGLE_TIME_FORMAT = 1073743204;  /* DP 1643: 0 = 12 h, 1 = 24 h */
+    static final int EV_DATE_FORMAT = 1073743155;         /* P0 0 DMY / 1 YMD / 2 MDY */
+    static final int EV_TIME_MASTER = 1073743195;         /* P0 0 manual / 2 GPS (1 is not accepted by the receiver) */
+    static final int EV_TIME_ZONE = 1073743196;           /* P0 index 0..34 (UTC-12 .. UTC+13) */
+    static final int EV_TOGGLE_SUMMERTIME = 1073743201;
+    static final int EV_TOGGLE_AUTO_SUMMERTIME = 1073743202;
+    static final int EV_TOGGLE_DISTANCE_UNIT = 1073743197; /* DP 1584: 0 km / 1 mi */
+    static final int EV_TOGGLE_SPEED_UNIT = 1073743199;   /* DP 1590: 0 km/h / 1 mph */
+    static final int EV_TOGGLE_TEMP_UNIT = 1073743203;    /* DP 1592: 0 C / 1 F */
+    static final int EV_VOLUME_UNIT = 1073743210;         /* P0 0 l / 1 gal US / 2 gal UK */
+    static final int EV_PRESSURE_UNIT = 1073743182;       /* P0 0 kPa / 1 bar / 2 psi */
+    static final int EV_PETROL_UNIT = 1073743181;         /* P0 0 l/100km / 1 km/l / 2 mpg US / 3 mpg UK */
 
     static final int LIST_HOME = 10143, LIST_MFA = 10129, LIST_PDC = 10162, LIST_SIA = 10267, LIST_OIL = 10268;
 
@@ -92,7 +120,8 @@ public final class Component implements Runnable {
         "as.autohold",
         "mfa.cons", "mfa.avg", "mfa.refuel", "mfa.eco", "mfa.tips", "mfa.time", "mfa.dist", "mfa.speed",
         "mfa.digital", "mfa.warn", "mfa.oil", "mfa.tow", "mfa.cool", "mfa.sign",
-        "bc.reset1", "bc.reset2" };
+        "bc.reset1", "bc.reset2",
+        "reset.oil", "reset.factory", "disp.bright", "disp.daynight", "disp.prox", "disp.clock", "time.h", "time.m", "date.d", "date.mo", "date.y", "time.fmt", "date.fmt", "time.src", "time.zone", "time.dst", "time.autodst", "unit.dist", "unit.speed", "unit.temp", "unit.vol", "unit.press", "unit.cons" };
     static final char[] KIND = {
         VALUE, TOGGLE, TOGGLE, TOGGLE, TOGGLE, TOGGLE, VALUE,
         VALUE, VALUE, HOME, HOME,
@@ -101,7 +130,8 @@ public final class Component implements Runnable {
         TOGGLE, PDC, PDC, PDC, PDC,
         VALUE,
         MFA, MFA, MFA, MFA, MFA, MFA, MFA, MFA, MFA, MFA, MFA, MFA, MFA, MFA,
-        ACTION, ACTION };
+        ACTION, ACTION,
+        ACTION, ACTION1, VALUE, VALUE, TOGGLE, TOGGLE, STEP, STEP, STEP, STEP, STEP, ITOGGLE, VALUE, VALUE, VALUE, TOGGLE, TOGGLE, ITOGGLE, ITOGGLE, ITOGGLE, VALUE, VALUE, VALUE };
     static final int[] FID = {
         50, 51, 53, 49, 56, 54, 55,
         57, 59, 60, 61,
@@ -110,7 +140,8 @@ public final class Component implements Runnable {
         39, 40, 41, 42, 43,
         38,
         87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 215, 98, 99,
-        100, 101 };
+        100, 101,
+        80, 112, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
     static final int[] SRC = {
         10149, 10150, 10147, 10148, 10152, 10144, 10145,
         10151, 10155, LIST_HOME, LIST_HOME,
@@ -119,7 +150,8 @@ public final class Component implements Runnable {
         10161, LIST_PDC, LIST_PDC, LIST_PDC, LIST_PDC,
         10230,
         LIST_MFA, LIST_MFA, LIST_MFA, LIST_MFA, LIST_MFA, LIST_MFA, LIST_MFA, LIST_MFA, LIST_MFA, LIST_MFA, LIST_MFA, LIST_MFA, LIST_MFA, LIST_MFA,
-        0, 0 };
+        0, 0,
+        0, 0, 1605, 1602, 1684, 1693, 1640, 1641, 1598, 1599, 1600, 1643, 1601, 1593, 1594, 1631, 1648, 1584, 1590, 1592, 1596, 1588, 1587 };
     static final int[] ROW = {
         0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 1,
@@ -128,7 +160,8 @@ public final class Component implements Runnable {
         0, 0, 1, 2, 3,
         0,
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
-        0, 0 };
+        0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     static final int[] EV = {
         EV_AUTO_LIGHT_SENS, EV_AUTO_RAIN_LIGHT, EV_DAY_DRIVING_LIGHT, EV_AFS, EV_MDF, EV_COMFORT_BLINKING, EV_TOURIST_LIGHT,
         EV_INSTRUMENT_LIGHT, EV_FOOTSPACE_LIGHT, EV_COMING_LEAVING_HOME, EV_COMING_LEAVING_HOME,
@@ -138,7 +171,8 @@ public final class Component implements Runnable {
         EV_AUTOHOLD,
         EV_KOMBI_DISPLAY, EV_KOMBI_DISPLAY, EV_KOMBI_DISPLAY, EV_KOMBI_DISPLAY, EV_KOMBI_DISPLAY, EV_KOMBI_DISPLAY, EV_KOMBI_DISPLAY,
         EV_KOMBI_DISPLAY, EV_KOMBI_DISPLAY, EV_KOMBI_DISPLAY, EV_KOMBI_DISPLAY, EV_KOMBI_DISPLAY, EV_KOMBI_DISPLAY, EV_KOMBI_DISPLAY,
-        EV_RESET_BC_1, EV_RESET_BC_2 };
+        EV_RESET_BC_1, EV_RESET_BC_2,
+        EV_RESET_OIL, EV_RESET_FACTORY, EV_DISPLAY_BRIGHTNESS, EV_DAY_NIGHT_MODE, EV_TOGGLE_PROXIMITY, EV_TOGGLE_SHOW_CLOCK, EV_INC_HOUR, EV_INC_MINUTE, EV_INC_DAY, EV_INC_MONTH, EV_INC_YEAR, EV_TOGGLE_TIME_FORMAT, EV_DATE_FORMAT, EV_TIME_MASTER, EV_TIME_ZONE, EV_TOGGLE_SUMMERTIME, EV_TOGGLE_AUTO_SUMMERTIME, EV_TOGGLE_DISTANCE_UNIT, EV_TOGGLE_SPEED_UNIT, EV_TOGGLE_TEMP_UNIT, EV_VOLUME_UNIT, EV_PRESSURE_UNIT, EV_PETROL_UNIT };
     static final int[] MIN = {
         0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0,
@@ -147,7 +181,8 @@ public final class Component implements Runnable {
         0, 1, 1, 1, 1,
         0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0 };
+        0, 0,
+        0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     static final int[] MAX = {
         2, 1, 1, 1, 1, 1, 1,
         100, 100, 30, 30,
@@ -156,7 +191,18 @@ public final class Component implements Runnable {
         1, 9, 9, 9, 9,
         2,
         1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-        0, 0 };
+        0, 0,
+        0, 0, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 34, 1, 1, 1, 1, 1, 2, 2, 3 };
+
+    /* second event (STEP: "-1"), 0 = none */
+    static final int[] EV2 = {
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, EV_DEC_HOUR, EV_DEC_MINUTE, EV_DEC_DAY, EV_DEC_MONTH, EV_DEC_YEAR, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    /* radio SETUP: boolean datapool "option available" (exists), 0 = use FID */
+    static final int[] DPA = {
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1705, 1705, 1653, 1653, 1653, 1657, 1656, 1703, 1707, 1696, 1649, 1662, 1694, 1699, 1716, 1682, 1679 };
+    /* radio SETUP: boolean datapool "option accessible" (usable now), 0 = always */
+    static final int[] DPB = {
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1706, 1706, 1655, 1655, 1655, 1659, 1658, 1704, 1708, 1697, 1697, 1663, 1695, 1700, 1717, 1683, 1668 };
 
     static final int UNKNOWN = Integer.MIN_VALUE;
 
@@ -169,7 +215,7 @@ public final class Component implements Runnable {
 
     public void run() {
         running = true;
-        Log.i("aasetup v1 running");
+        Log.i("aasetup v2 running (car + radio setup)");
         long lastCfg = -100000;
         for (;;) {
             try {
@@ -213,11 +259,11 @@ public final class Component implements Runnable {
         StringBuffer s = new StringBuffer();
         line(s, "cs.ok", "1");
         for (int i = 0; i < KEY.length; i++) {
-            int e = exists(FID[i]);
+            int e = existsItem(i);
             if (e == 0) continue;                       /* not fitted / not coded in this car: like the VW menu, hide */
-            line(s, c("cs.", KEY[i], ".a"), available(FID[i]) ? "1" : "0");
+            line(s, c("cs.", KEY[i], ".a"), availableItem(i) ? "1" : "0");
             if (e < 0) line(s, c("cs.", KEY[i], ".e"), "?");
-            if (KIND[i] == ACTION) continue;
+            if (KIND[i] == ACTION || KIND[i] == ACTION1) continue;
             int v = value(i);
             if (v != UNKNOWN) line(s, c("cs.", KEY[i], ""), String.valueOf(v));
         }
@@ -225,6 +271,18 @@ public final class Component implements Runnable {
         sia(s, "cs.oil", LIST_OIL);
         line(s, "cs.set", set ? "1" : "0");
         return s.toString();
+    }
+
+    /** Car items: FunctionIds view options; radio SETUP items: the OEM "option available/accessible" datapool flags. */
+    static int existsItem(int i) {
+        if (DPA[i] == 0) return exists(FID[i]);
+        int v = dpBool(DPA[i]);
+        return v == UNKNOWN ? -1 : v;
+    }
+
+    static boolean availableItem(int i) {
+        if (DPA[i] == 0 && DPB[i] == 0) return available(FID[i]);
+        return DPB[i] == 0 || dpBool(DPB[i]) != 0;
     }
 
     /** 1 = exists, 0 = not, -1 = unknown (view options not evaluated yet). */
@@ -255,6 +313,8 @@ public final class Component implements Runnable {
         switch (KIND[i]) {
             case TOGGLE: return dpBool(SRC[i]);
             case VALUE: return dpInt(SRC[i]);
+            case ITOGGLE: return dpInt(SRC[i]);
+            case STEP: return dpInt(SRC[i]);
             case HOME: return listInt(SRC[i], ROW[i]);
             case MFA: return listInt(SRC[i], ROW[i]);
             case PDC: return listInt(SRC[i], ROW[i]);
@@ -354,10 +414,10 @@ public final class Component implements Runnable {
         String[] a = split(args);
         int i = index(a.length > 0 ? a[0] : "");
         if (i < 0) return c("ERR unbekannt: ", args, "");
-        if (exists(FID[i]) == 0) return c("ERR im Fahrzeug nicht vorhanden: ", KEY[i], "");
-        if (!available(FID[i])) return c("ERR gerade nicht verfuegbar: ", KEY[i], "");
+        if (existsItem(i) == 0) return c("ERR im Fahrzeug nicht vorhanden: ", KEY[i], "");
+        if (!availableItem(i)) return c("ERR gerade nicht verfuegbar: ", KEY[i], "");
         int want = a.length > 1 ? num(a[1]) : UNKNOWN;
-        int[] ev = plan(i, want, KIND[i] == ACTION ? UNKNOWN : value(i));
+        int[] ev = plan(i, want, KIND[i] == ACTION || KIND[i] == ACTION1 ? UNKNOWN : value(i));
         if (ev == null) return c("ERR Wert ungueltig oder Zustand unbekannt: ", args, "");
         if (ev.length == 0) return c("OK unveraendert ", args, "");
         try {
@@ -385,9 +445,16 @@ public final class Component implements Runnable {
     static int[] plan(int i, int want, int cur) {
         char k = KIND[i];
         if (k == ACTION) return want == UNKNOWN ? new int[] { EV[i], 0, 0, 0 } : null;
+        if (k == ACTION1) return want == UNKNOWN ? new int[] { EV[i], 1, ROW[i], 0 } : null;
         if (want == UNKNOWN || want < MIN[i] || want > MAX[i]) return null;
+        if (k == STEP) {
+            if (want == 0) return new int[0];
+            return new int[] { want > 0 ? EV[i] : EV2[i], 0, 0, 0 };
+        }
+        if (EV[i] == EV_TIME_MASTER && want == 1) return null;  /* receiver maps only 0 and 2 */
         switch (k) {
             case TOGGLE:
+            case ITOGGLE:
                 if (cur == UNKNOWN) return null;
                 return cur == want ? new int[0] : new int[] { EV[i], 0, 0, 0 };
             case MFA:

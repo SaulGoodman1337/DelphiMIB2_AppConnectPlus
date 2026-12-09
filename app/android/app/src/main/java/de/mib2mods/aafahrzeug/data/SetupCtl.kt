@@ -28,6 +28,7 @@ object SetupCtl {
     private val latest = ConcurrentHashMap<String, String>()
     private val shown = ConcurrentHashMap<String, Pair<Int, Long>>()
     private val open = AtomicInteger(0)
+    private val seq = AtomicInteger(0)
     private var keep: Job? = null
     private var worker: Job? = null
     private val queue = Channel<Pair<String, ((String) -> Unit)?>>(Channel.UNLIMITED)
@@ -58,8 +59,11 @@ object SetupCtl {
      */
     fun send(key: String, v: Int? = null, onError: ((String) -> Unit)? = null): Boolean {
         if (!canSet()) return false
-        if (v != null) { shown[key] = v to System.currentTimeMillis(); _rev.value++ }
-        if (latest.put(key, SetupModel.cmd(key, v)) == null) queue.trySend(key to onError)
+        // STEP (Radio-Uhr/Datum): "+1"/"-1" ist kein Zielwert -> nicht als Wert anzeigen und nicht zusammenfassen
+        val step = SetupModel.item(key)?.kind == SetupModel.Kind.STEP
+        if (v != null && !step) { shown[key] = v to System.currentTimeMillis(); _rev.value++ }
+        val slot = if (step) "$key#${seq.incrementAndGet()}" else key
+        if (latest.put(slot, SetupModel.cmd(key, v)) == null) queue.trySend(slot to onError)
         if (worker == null) synchronized(this) {
             if (worker == null) worker = scope.launch {
                 for ((k, err) in queue) {
@@ -68,7 +72,7 @@ object SetupCtl {
                     _result.value = r
                     AppLog.log("Fahrzeug: $todo -> $r")
                     if (!r.startsWith("OK")) {
-                        shown.remove(k); _rev.value++
+                        shown.remove(k.substringBefore('#')); _rev.value++
                         if (err != null) withContext(Dispatchers.Main) { err(r) }
                     }
                 }

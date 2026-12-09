@@ -180,6 +180,17 @@ class PureLogicTest {
         val keys = SetupModel.GROUPS.flatMap { g -> g.items.map { it.key } }
         assertEquals(keys.size, keys.toSet().size)
         for (g in SetupModel.GROUPS) for (it in g.items) if (it.kind == SetupModel.Kind.CHOICE) assertEquals(it.options.size - 1, it.max)
+        // Radio-SETUP (1.0.48 Nachtrag): Uhr zweistellig, Zeitzonen 0..34, Zeitquelle ohne Wert 1
+        assertEquals("09", SetupModel.text(SetupModel.item("time.h")!!, 9))
+        assertEquals("2026", SetupModel.text(SetupModel.item("date.y")!!, 2026))
+        assertEquals(35, SetupModel.ZONES.size)
+        assertEquals("UTC+1 (MEZ)", SetupModel.text(SetupModel.item("time.zone")!!, 16))
+        assertEquals("GPS", SetupModel.text(SetupModel.item("time.src")!!, 2))
+        assertEquals("1", SetupModel.text(SetupModel.item("time.src")!!, 1))
+        assertEquals("Meilen", SetupModel.text(SetupModel.item("unit.dist")!!, 1))
+        assertEquals("car time.h -1", SetupModel.cmd("time.h", -1))
+        assertEquals("car reset.factory", SetupModel.cmd("reset.factory"))
+        assertEquals(SetupModel.Kind.ACTION, SetupModel.item("reset.oil")!!.kind)
     }
 
     @Test fun sound() {
