@@ -10,6 +10,7 @@ public final class HostTest {
         n++;
     }
     static Integer I(int v) { return new Integer(v); }
+    static String str(int[] a) { StringBuffer s = new StringBuffer(); for (int i = 0; i < a.length; i++) { if (i > 0) s.append(','); s.append(a[i]); } return s.toString(); }
     public static void main(String[] x) {
         eq("mhz", Component.mhz(98400), "98.4");
         eq("mhz2", Component.mhz(101000), "101");
@@ -126,6 +127,27 @@ public final class HostTest {
         r6.step(t, false, 1, 1, 0);
         r6.step(t + 100, false, 8, -1, 0);
         eq("flip without session, window over", I(r6.step(t + 100 + Component.RECLAIM_WINDOW_MS + 1, true, 8, -1, t + 100 + Component.RECLAIM_WINDOW_MS + 1)), I(-1));
+        /* v4: app page Radio */
+        eq("move 0->2", str(App.moveOrder(5, 0, 2)), "1,2,0,3,4");
+        eq("move 3->1", str(App.moveOrder(5, 3, 1)), "0,3,1,2,4");
+        eq("move same", str(App.moveOrder(3, 1, 1)), "0,1,2");
+        eq("move last->first", str(App.moveOrder(4, 3, 0)), "3,0,1,2");
+        String[] sp = App.split("pname 1 3 Radio  Regenbogen 2", 4);
+        eq("split verb", sp[0], "pname"); eq("split idx", sp[2], "3"); eq("split name", sp[3], "Radio  Regenbogen 2");
+        eq("split short", App.split("tune 98400", 4)[1], "98400");
+        eq("split short rest", App.split("tune 98400", 4)[2], "");
+        eq("mhz text", App.mhzText(98400), "98,4 MHz");
+        eq("am text", App.mhzText(1440), "1440 kHz");
+        eq("get", App.command("get"), "OK");
+        eq("not running", App.command("tune 98400").startsWith("ERR aaradio laeuft nicht"), Boolean.TRUE);
+        Component.running = true;
+        eq("bad freq", App.command("tune 50000").startsWith("ERR keine"), Boolean.TRUE);
+        eq("bad band", App.command("pdel 3 0").startsWith("ERR Band"), Boolean.TRUE);
+        eq("no presets on host", App.command("pset 1 0 98400"), "ERR Speicherliste nicht verfuegbar");
+        eq("unknown", App.command("foo"), "ERR unbekannt: rad foo");
+        String snap = App.snapshot();
+        eq("snapshot ok", snap.startsWith("rad.ok=1\nrad.play=0\n"), Boolean.TRUE);
+        eq("snapshot list count", snap.indexOf("rad.ln=0\n") > 0, Boolean.TRUE);
         System.out.println("aaradio host test: " + n + " checks ok");
     }
 }
