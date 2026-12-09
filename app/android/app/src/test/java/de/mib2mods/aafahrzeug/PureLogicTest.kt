@@ -180,4 +180,10 @@ class PureLogicTest {
         org.junit.Assert.assertTrue(l[1].isBool)
         org.junit.Assert.assertTrue(l[2].isInt)
     }
+
+    @Test fun aaFlagsDefaultList() {
+        val l = de.mib2mods.aafahrzeug.tools.PhenotypeFlags.parse(de.mib2mods.aafahrzeug.tools.PhenotypeFlags.DEFAULT_LIST)
+        org.junit.Assert.assertEquals(listOf("CieloFeature__earth_enabled", "CieloFeature__earth_status"), l.map { it.name })
+        org.junit.Assert.assertEquals("CAR.SYS", l[1].value)
+    }
 }

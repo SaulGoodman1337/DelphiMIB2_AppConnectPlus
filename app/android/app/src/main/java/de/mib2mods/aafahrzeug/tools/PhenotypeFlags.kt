@@ -40,8 +40,16 @@ object PhenotypeFlags {
 
     private val NAME = Regex("[A-Za-z0-9_.:\\-]{3,160}")
 
+    /**
+     * Vorbelegung: Earth-Widget-Flags laut Analyse von Android Auto 18.3.165004
+     * (docs/analysis/aa-wetterkachel-flags.md, Abschnitt 3a). Earth gilt nur mit
+     * earth_enabled=true, earth_status=CAR.SYS und Android 17 (API 37).
+     */
+    const val DEFAULT_LIST = "CieloFeature__earth_enabled=true\nCieloFeature__earth_status=CAR.SYS\n" +
+        "# CieloFeature__earth_dashboard_widget_combo_enabled=true\n# CieloFeature__earth_mini_dashboard_card_enabled=true\n"
+
     var listText: String
-        get() = Prefs.sp.getString(PREF_LIST, "") ?: ""
+        get() = Prefs.sp.getString(PREF_LIST, null) ?: DEFAULT_LIST
         set(v) = Prefs.sp.edit().putString(PREF_LIST, v).apply()
 
     /** Zuletzt angewendete Namen (fuer "Zuruecksetzen"). */
