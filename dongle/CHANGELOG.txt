@@ -8,6 +8,25 @@ Daniels Wort (release-kanal.yml). Einspielen: Laptop/Handy im Dongle-WLAN, http:
 Die Konfiguration (config.toml in /data) bleibt erhalten.
 
 ---------------------------------------------------------------------------
+2026-12-09 23:00  Dongle-2 (Kanal dev): Latenzpaket (Dongle-Seite der AA-Kette), ungetestet
+  - Passthrough: Radio->Handy (Touch) und Handy->Radio (Video) laufen getrennt (try_join), Touch wartet
+    nicht mehr hinter einem langsamen USB-Schreibvorgang (aa-proxy-rs-Patch 0003).
+  - USB-Pipelining: kein flush_async mehr nach jedem Frame, die AIO-Queue (16) bleibt gefuellt
+    (0004, Schluessel usb_gadget_write_pipelined, per S92 einmalig an).
+  - Latenzstatistik (0005/0007, nur Dev): Syslog "latency:" alle 10 s und GET /latency-stats mit
+    Funkstrecke je Nachricht, USB-/TCP-Schreibzeit, USB-Stau, Handy-Ping, TCP-RTT, Retransmits, Spitzen >= 50 ms.
+  - Handy wach halten (0006, phone_keepawake_ms = 25): ICMP-Echo alle 25 ms haelt das Handy-WLAN aus
+    dem Stromsparmodus; misst nebenbei die Funk-Laufzeit (phone_rtt).
+  - TCP-Quickack zum Handy (0007, phone_tcp_quickack), sofortige ACKs statt Delayed ACK.
+  - GET /version meldet die Paketkennung aus /etc/image-version (0008), die App vergleicht damit.
+  - WLAN-Treiber: SDIO-Bus schlaeft nicht mehr zwischen zwei Frames (bcmdhd.dhd_idletime=0 im boot.cmd).
+  - CPU-Tiefschlaf (cpu-sleep, 250 us Aufwachzeit) aus (S94cpuidle, Schalter CPUIDLE_DEEP in
+    /etc/default/cs317-tune).
+  - Dev: S95wlanstats schreibt alle 10 s Signal/Bitrate/Retries des Handys ins Syslog.
+  - Kanaldatei /etc/cs317-kanal (dev|stabil); der Stabil-Bau schaltet damit Statistik und wlanstats ab.
+  - Pruefen: logread | grep -E "latency:|cs317-tune|cs317-cpuidle|wlanstats". Rueckweg ohne Neuflashen:
+    in der App Profil "Kompatibel" oder die Schluessel einzeln zuruecksetzen.
+
 2026-12-09 22:40  Dongle-1 (Kanal dev): erster Release-Bau, Stand buildroot 80636a4
   - Basis: aa-proxy-rs 35a266d + plain_link (App <-> Radio ohne MITM, Patch 0001).
   - CPU 1512 MHz bei 800 mV (Kernel-Patch, Bin L4), Governor performance, S99cpufreq loggt den Stand.
