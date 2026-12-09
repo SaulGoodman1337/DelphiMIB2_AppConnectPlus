@@ -8,3 +8,4 @@ dependencyResolutionManagement {
 rootProject.name = "AppConnectPlus"
 include ':app'
 include ':xposedstubs'
+include ':navattrappe'

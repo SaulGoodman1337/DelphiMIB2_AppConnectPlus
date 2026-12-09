@@ -1,0 +1,43 @@
+plugins { id 'com.android.application' }
+
+// Navi-Attrappe fuer die AA-Vorschlagskarte (Platz der Wetterkachel).
+// Paketname com.locnall.KimGiSa: Android Auto 18.3 laesst genau diesen Paketnamen
+// fest kodiert als Navi-Anbieter zu (Lmve.g) und prueft keine Signatur.
+// Doku: RE-Repo docs/analysis/aa-wetterkachel-flags.md Abschnitt 7/8.
+def ver = file('VERSION').text.trim()
+
+android {
+    namespace 'de.mib2mods.navattrappe'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.locnall.KimGiSa'
+        minSdk 26
+        targetSdk 34
+        // >= 40402 (Mindestversion der AA-Whitelist), eigene Zaehlung ab 50000
+        versionCode 50000 + (ver as int)
+        versionName "attrappe-" + ver
+    }
+    signingConfigs {
+        sideload {
+            storeFile file('../app/sideload.keystore')
+            storePassword 'android'
+            keyAlias 'sideload'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.sideload }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.sideload
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.car.app:app:1.4.0'
+}
