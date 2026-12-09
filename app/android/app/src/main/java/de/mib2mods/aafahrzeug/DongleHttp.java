@@ -1,0 +1,133 @@
+package de.mib2mods.aafahrzeug;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * Minimal HTTP/1.1 client for the aa-proxy-rs web API (GET /version, /config, /latency-stats,
+ * POST /config-entry, /restart, /reboot) over a socket that the DONGLE opened to the phone
+ * (reverse bridge 9999 -> dongle 127.0.0.1:80, see ReverseBridge). OkHttp cannot use such a
+ * socket, so this speaks one request per connection with "Connection: close"; the dongle's
+ * tcp_bridge connects again right after the close. Reads Content-Length, chunked and
+ * close-delimited bodies. Pure Java, host-tested (hosttest/DongleHttpTest.java).
+ */
+public final class DongleHttp {
+    public static final class Response {
+        public final int status;
+        public final String body;
+        Response(int status, String body) { this.status = status; this.body = body; }
+        public boolean ok() { return status >= 200 && status < 300; }
+    }
+
+    private DongleHttp() { }
+
+    /** Builds the request bytes (host header is irrelevant behind the bridge). */
+    static byte[] request(String method, String path, String jsonBody) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(method).append(' ').append(path).append(" HTTP/1.1\r\n");
+        sb.append("Host: 127.0.0.1\r\nConnection: close\r\nAccept: application/json\r\n");
+        byte[] body = jsonBody == null ? new byte[0] : jsonBody.getBytes(StandardCharsets.UTF_8);
+        if (jsonBody != null) sb.append("Content-Type: application/json\r\n");
+        sb.append("Content-Length: ").append(body.length).append("\r\n\r\n");
+        byte[] head = sb.toString().getBytes(StandardCharsets.UTF_8);
+        byte[] out = new byte[head.length + body.length];
+        System.arraycopy(head, 0, out, 0, head.length);
+        System.arraycopy(body, 0, out, head.length, body.length);
+        return out;
+    }
+
+    /** Sends one request on {@code s} and reads the whole response; closes the socket. */
+    public static Response exchange(Socket s, String method, String path, String jsonBody, int timeoutMs) throws IOException {
+        try (Socket sock = s) {
+            sock.setSoTimeout(timeoutMs);
+            OutputStream o = sock.getOutputStream();
+            o.write(request(method, path, jsonBody));
+            o.flush();
+            return parse(sock.getInputStream());
+        }
+    }
+
+    static Response parse(InputStream in) throws IOException {
+        String status = line(in);
+        if (status == null || !status.startsWith("HTTP/")) throw new IOException("keine HTTP-Antwort: " + status);
+        String[] parts = status.split(" ");
+        int code = parts.length > 1 ? Integer.parseInt(parts[1].trim()) : 0;
+        long length = -1;
+        boolean chunked = false;
+        for (String h; (h = line(in)) != null && !h.isEmpty(); ) {
+            int c = h.indexOf(':');
+            if (c <= 0) continue;
+            String k = h.substring(0, c).trim().toLowerCase();
+            String v = h.substring(c + 1).trim();
+            if (k.equals("content-length")) length = Long.parseLong(v);
+            else if (k.equals("transfer-encoding") && v.toLowerCase().contains("chunked")) chunked = true;
+        }
+        ByteArrayOutputStream body = new ByteArrayOutputStream();
+        if (chunked) {
+            for (;;) {
+                String sz = line(in);
+                if (sz == null) break;
+                int semi = sz.indexOf(';');
+                int n = Integer.parseInt((semi >= 0 ? sz.substring(0, semi) : sz).trim(), 16);
+                if (n == 0) { while (true) { String t = line(in); if (t == null || t.isEmpty()) break; } break; }
+                copy(in, body, n);
+                line(in); // CRLF after the chunk
+            }
+        } else if (length >= 0) {
+            copy(in, body, length);
+        } else {
+            byte[] b = new byte[4096];
+            for (int r; (r = in.read(b)) > 0; ) body.write(b, 0, r);
+        }
+        return new Response(code, new String(body.toByteArray(), StandardCharsets.UTF_8));
+    }
+
+    private static void copy(InputStream in, ByteArrayOutputStream out, long n) throws IOException {
+        byte[] b = new byte[4096];
+        while (n > 0) {
+            int r = in.read(b, 0, (int) Math.min(b.length, n));
+            if (r < 0) throw new IOException("Antwort zu kurz");
+            out.write(b, 0, r);
+            n -= r;
+        }
+    }
+
+    private static String line(InputStream in) throws IOException {
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        for (int c; (c = in.read()) >= 0; ) {
+            if (c == '\n') {
+                byte[] a = b.toByteArray();
+                int len = a.length > 0 && a[a.length - 1] == '\r' ? a.length - 1 : a.length;
+                return new String(a, 0, len, StandardCharsets.ISO_8859_1);
+            }
+            b.write(c);
+        }
+        return b.size() == 0 ? null : b.toString("ISO-8859-1");
+    }
+
+    /** JSON string literal for config-entry values. */
+    public static String jsonString(String v) {
+        StringBuilder sb = new StringBuilder("\"");
+        for (char c : v.toCharArray()) {
+            switch (c) {
+                case '"': sb.append("\\\""); break;
+                case '\\': sb.append("\\\\"); break;
+                case '\n': sb.append("\\n"); break;
+                case '\r': sb.append("\\r"); break;
+                case '\t': sb.append("\\t"); break;
+                default:
+                    if (c < 0x20) sb.append(String.format("\\u%04x", (int) c)); else sb.append(c);
+            }
+        }
+        return sb.append('"').toString();
+    }
+
+    /** Body for POST /config-entry; value is raw JSON (true, 25, "text"). */
+    public static String configEntry(String key, String rawJsonValue) {
+        return "{\"key\":" + jsonString(key) + ",\"value\":" + rawJsonValue + "}";
+    }
+}

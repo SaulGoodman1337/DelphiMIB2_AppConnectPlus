@@ -25,7 +25,10 @@ import java.util.ArrayDeque;
  */
 public final class ReverseBridge {
     public static final int PORT = 9998;
+    /** aa-proxy-rs "companion reverse bridge HTTP": dongle connects to phone:9999, pipes to its port 80. */
+    public static final int HTTP_PORT = 9999;
     private static ReverseBridge instance;
+    private static ReverseBridge httpInstance;
 
     private final int port;
     private final ArrayDeque<Socket> queue = new ArrayDeque<>();
@@ -46,6 +49,15 @@ public final class ReverseBridge {
             instance.start();
         }
         return instance;
+    }
+
+    /** Listener for the HTTP bridge (port 9999, dongle settings/status API), once per process. */
+    public static synchronized ReverseBridge http() {
+        if (httpInstance == null) {
+            httpInstance = new ReverseBridge(HTTP_PORT);
+            httpInstance.start();
+        }
+        return httpInstance;
     }
 
     void start() {

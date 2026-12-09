@@ -38,6 +38,7 @@ class App : Application() {
         if (de.mib2mods.aafahrzeug.navkarte.NavCardProvider.enabled) LinkManager.acquire()
         de.mib2mods.aafahrzeug.widget.KompaktWidget.start(this)
         ReverseBridge.get()   // Port 9998 sofort oeffnen: der Dongle verbindet sich von sich aus zum Handy
+        ReverseBridge.http()  // Port 9999: HTTP-API des Dongles (Werkzeuge -> Dongle), ab 1.0.49
         AppLog.log("AppConnect+ ${BuildConfig.VERSION_NAME} gestartet")
     }
 }
