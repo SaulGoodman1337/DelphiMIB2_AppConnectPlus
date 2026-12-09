@@ -9,7 +9,17 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
-(naechstes Paket nach SD-73, noch nicht gebaut)  AA RC63-AA7H: Koppelnavigation + Systemton-Kanal (Wunschliste 12 und 5, Test)
+2026-12-09 22:30  SD-74 (Kanal dev): Sammelbau Wunschliste + Fahrzeug-Einstellungen + mcpfast v3
+  - Alles ungetestet am Radio, bis Daniel testet. Aufgefuehrt: Inhalte der Abschnitte mit "*" weiter unten.
+  - AA RC63-AA7H ist die einzige AA-Variante (Koppelnavigation dr=, Systemton-Kanal sysaudio=).
+  - mcpfast v3: erstes AA-Bild jeder Sitzung ohne 75-ms-Haenger (OEM-ISR quittierte das Fertig-Bit; die
+    Poll-Funktion schaltet vor der DMA-Abfrage per IECR den Kanal-Interrupt ab). mcp.bin wird im Build erzeugt.
+  - MCP-Logger (MCP_LOG) standardmaessig aus (Daniel 09.12.); im GEM weiter einschaltbar.
+  - HMI-Erweiterung: aasetup v2 (Radio-SETUP-Anzeige, Uhrzeit/Datum, Einheiten, Oel-Reset, Fahrzeug-
+    Werkseinstellungen), aakeys v4.3 (Aktion "setup", Regel x:6 = setup in aakeys.cfg), aanotif (Benachrichtigungen
+    und Playlist in der MFA, App 1.0.48), aatouch beep (VW-Klickton bei AA-Beruehrung). App-Teil: 1.0.48.
+  - Eigenes Dongle-Image und aa-proxy-Teile gehoeren nicht in dieses Paket (separat).
+* AA RC63-AA7H: Koppelnavigation + Systemton-Kanal (Wunschliste 12 und 5, Test)
   - Einzige AA-Variante ist jetzt RC63-AA7H (Schalter AA_RC63). RC63 = RC62 + aa.cfg dr= und sysaudio=.
   - dr=1 (Standard im Dev-Paket): Sensortyp 14 (DEAD_RECKONING) wird dem Handy angeboten. Gesendet werden
     Lenkradwinkel (0,1 Grad, aus /ramdisk/sdmods/rvc der HMI-Erweiterung, aacar rvc=1) und das Fahrzeugtempo
@@ -24,7 +34,7 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
     sysaudio=0: wie RC62. GEM: "AA 6.x Auto-Angaben". Log: sysaudio.log (R Anmeldung, O setup/start/stop, S alle 10 s).
   - aa.cfg: link-Kommentar gekuerzt, damit die Datei unter der 16-KiB-Lesegrenze bleibt (16257 B).
 
-(naechstes Paket nach SD-73, noch nicht gebaut)  HMI-Komponente aanotif: Benachrichtigungen + Playlist in der MFA
+* HMI-Komponente aanotif: Benachrichtigungen + Playlist in der MFA
   - Wunschliste 1 und 2. Daten kommen von AppConnect+ ab 1.0.48 (Benachrichtigungszugriff, MediaSession-Warteschlange)
     ueber die bestehende Verbindung (Tunnel oder WLAN direkt) nach /ramdisk/sdmods/aaapp/notif.txt und queue.txt.
   - Popup: neue Benachrichtigung ersetzt popup_s (8) Sekunden lang den Audiotext der MFA (jede Quelle),
