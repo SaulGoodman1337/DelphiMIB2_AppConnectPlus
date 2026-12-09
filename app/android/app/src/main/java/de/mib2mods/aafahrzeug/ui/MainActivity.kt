@@ -28,6 +28,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.SegmentedButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -142,7 +143,7 @@ fun AutoTab(pages: List<Pair<String, @androidx.compose.runtime.Composable () -> 
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
         ) {
             pages.forEachIndexed { n, (label, _) ->
-                androidx.compose.material3.SegmentedButton(
+                SegmentedButton(
                     selected = n == i, onClick = { onSel(n) },
                     shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(n, pages.size),
                     label = { Text(label, maxLines = 1) },
