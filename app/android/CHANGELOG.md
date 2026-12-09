@@ -10,7 +10,7 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 **Neue Navigation: fünf Bereiche statt sechs (ungetestet)**
 - Unten jetzt Start · Auto · Cockpit · Pakete · Tools. „Sound“ und „Fahrzeug“ sind im neuen Bereich **Auto**
   zusammengefasst, oben schaltest du zwischen den Seiten um (Reihenfolge Radio · Sound · Fahrzeug).
-  Nur die sichtbare Seite fragt das Radio ab.
+  Nur die sichtbare Seite fragt das Radio ab. Auto öffnet die zuletzt benutzte Seite.
 - Benachrichtigungen, die früher den Tab Fahrzeug geöffnet hätten, öffnen Auto > Fahrzeug.
 
 **Radio im Handy: neue Seite Auto > „Radio“ (ungetestet, braucht HMI-Erweiterung mit aaradio v4 / aaapp v7)**

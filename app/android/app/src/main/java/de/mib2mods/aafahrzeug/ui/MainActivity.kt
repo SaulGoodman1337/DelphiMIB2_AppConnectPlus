@@ -71,7 +71,9 @@ class MainActivity : ComponentActivity() {
         de.mib2mods.aafahrzeug.vze.VzeAutoService.start(this, "App geöffnet")
         val startExtra = intent.getIntExtra("tab", 0)
         val startTab = if (startExtra == 5) 4 else startExtra
-        val startAuto = if (startExtra == 5) autoPages.indexOfFirst { it.first == "Fahrzeug" }.coerceAtLeast(0) else 0
+        // Auto oeffnet die zuletzt benutzte Seite (Prefs "auto_page"), tab=5 immer Fahrzeug.
+        val startAuto = if (startExtra == 5) autoPages.indexOfFirst { it.first == "Fahrzeug" }.coerceAtLeast(0)
+            else Prefs.sp.getInt("auto_page", 0).coerceIn(0, autoPages.size - 1)
         // Update-Pruefung beim App-Start (nur Kaltstart, nicht bei Drehen o. ae.)
         if (savedInstanceState == null) UpdateCheck.checkApp()
         setContent {
@@ -95,7 +97,7 @@ class MainActivity : ComponentActivity() {
                                 0 -> HomeTab(onOpenPackages = { tab = 1 })
                                 1 -> PackagesTab()
                                 2 -> DashboardTab()
-                                4 -> AutoTab(autoPages, auto) { auto = it }
+                                4 -> AutoTab(autoPages, auto) { auto = it; Prefs.sp.edit().putInt("auto_page", it).apply() }
                                 else -> ToolsTab()
                             }
                         }
