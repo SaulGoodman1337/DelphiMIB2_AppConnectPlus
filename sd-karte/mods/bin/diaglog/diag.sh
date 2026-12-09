@@ -6,6 +6,7 @@
 #   ../sysinfo.log  einmal pro Start: pidin info (CPU/RAM), cpuinfo, asinfo, df, Blockgeraete (eMMC/Partitionen)
 #   bN-start.txt  Start-Schnappschuss: Variante, Protokoll, Schalter, aa.cfg (RAM), Starter,
 #                 pidin ar/info, Mounts, /tmp, sloginfo komplett
+#   bN-mon.log    je Monitor-Zeile auch die MPU-Chiptemperatur (thermrd once, nur lesend)
 #   bN-slog.log   neue sloginfo-Zeilen, alle 5 s (Zeitstempel davor)
 #   bN-mon.log    alle 10 s: AA/CarPlay-PIDs, Thread-Zustaende von AA, FreeMem, AA-Speicher
 #   bN-event.txt  bei jedem Wechsel der AA- oder CarPlay-PID (Start, Absturz, Neustart):
@@ -105,6 +106,7 @@ LA=$(pids_of AndroidAuto); LC=$(pids_of CarPlay)
 echo "$(ts) b$N gestartet, AA [$LA] CarPlay [$LC]" >> $B-mon.log; sync 2>/dev/null
 : > $RUN/diag/slog.buf; : > $RUN/diag/mon.buf
 T=0; FT=0
+TR=$RUN/diag/thermrd; [ -x $TR ] || { cp $XBIN/therm/thermrd $TR 2>/dev/null && chmod 755 $TR; }
 while [ -f $XSW/DIAG ]; do
     sleep $SL; T=$((T + SL)); FT=$((FT + SL))
     # sloginfo-Delta
@@ -125,7 +127,8 @@ while [ -f $XSW/DIAG ]; do
             ST=$(for p in $P; do pidin -p $p 2>/dev/null; done | awk 'NR > 1 && $2 ~ /^[0-9]+$/ { n++; s[$5]++ } END { o = n + 0 " thr"; for (k in s) o = o " " k "=" s[k]; print o }')
             AM=$(for p in $P; do pidin -p $p mem 2>/dev/null; done | awk '$1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/ { d = $7 } END { print d }')
             FR=$(pidin info 2>/dev/null | awk 'match($0, /FreeMem:[^ ]*/) { print substr($0, RSTART + 8, RLENGTH - 8); exit }')
-            echo "$(ts) AA [$P] $ST data=$AM | CarPlay [$C] | FreeMem $FR" >> $RUN/diag/mon.buf
+            TP=""; [ -x $TR ] && TP=$($TR once 2>/dev/null | awk '{ for (i = 1; i <= NF; i++) if ($i ~ /^temp=/) print substr($i, 6) }')
+            echo "$(ts) AA [$P] $ST data=$AM | CarPlay [$C] | FreeMem $FR | Chip ${TP:-?} C" >> $RUN/diag/mon.buf
         fi
     fi
     [ $FT -ge $FL ] && { FT=0; flush; }

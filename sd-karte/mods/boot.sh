@@ -49,8 +49,6 @@
 #   WLAN_DIREKT       WLAN-Direktverbindung zur App: aaappd v3 auf dem WLAN-Stack (mods/bin/wlan/wlan.sh --boot), Log mods/log/wlan.log
 #   WLAN_AUTO         Radio verbindet sich mit dem Local-Only-Hotspot der App (Zugangsdaten ueber den Tunnel,
 #                     HMI-Komponente aawlan, DSIWLAN wie das VW-WLAN-Menue), Log mods/log/wlanap.log
-#   THERM_LOG         Thermik-Logger (mods/bin/therm, nur lesend): Chiptemperatur je Minute, Drossel-Ereignisse -> mods/log/therm.log
-#   HKP_HILFE         mit THERM_LOG: einmal 'HKPCmd help' (Shell-Befehlsliste des HKP, nur lesend) -> mods/log/hkp.log
 #   HIDE_STATUS       OEM-Statusbilder (iv) sofort schliessen, 45 s lang jede Sekunde
 #   MCP_FAST          Decoder-Firmware mcpfast (EDMA-Fertigbit statt 2x Task_sleep(2), ca. -3 ms je Bild geschaetzt)
 #                     fluechtig per ConnectMCP auf IPU2 laden, nur ohne AA-Sitzung (mods/bin/mcp), Log mods/log/mcp.log
@@ -298,13 +296,6 @@ fi
 if [ -f $XSW/WLAN_DIREKT ] && [ -f $XBIN/wlan/wlan.sh ]; then
     ksh $XBIN/wlan/wlan.sh --boot </dev/null >/dev/null 2>&1 &
     log "WLAN_DIREKT: wlan.sh --boot gestartet (aaappd 3, Ports 7313/7315, Log mods/log/wlan.log)"
-fi
-
-# ---------- Thermik-Logger (therm, nur lesend) ----------
-# therm.sh wartet selbst 20 s, liest die MPU-Temperatur (Register, kein DVFS-Client) und Drossel-Ereignisse.
-if [ -f $XSW/THERM_LOG ] && [ -f $XBIN/therm/therm.sh ]; then
-    ksh $XBIN/therm/therm.sh --boot </dev/null >/dev/null 2>&1 &
-    log "THERM_LOG: therm.sh --boot gestartet (Log mods/log/therm.log$([ -f $XSW/HKP_HILFE ] && echo ', HKP-Befehlsliste mods/log/hkp.log'))"
 fi
 
 # ---------- GStreamer-Probe (gstprobe, nur Messung) ----------

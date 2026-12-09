@@ -25,7 +25,6 @@
 #   menu.sh nav force_rg 0|1       Kombi-Zielfuehrung "aktiv" melden ohne Navi-Kartendaten (sonst Kompass)
 #   menu.sh wlanign on|off|status  WLAN ohne Zuendung (mods/bin/wlanign, Schalter WLAN_NO_IGNITION)
 #   menu.sh switch GST_PROBE on|off GStreamer-Probe (mods/bin/gst), Messung beim naechsten Start
-#   menu.sh therm                  Chiptemperatur + Drosselschwellen + Ende therm.log (mods/bin/therm, Schalter THERM_LOG)
 #   menu.sh btwb status|dts         Bluetooth-Telefonie: Breitband ab Werk, Monitor (btaudio v2), dts = Telefon-Trace sichern
 #   menu.sh car show 0|1|2         Fahrzeugwerte in der MFA (mods/config/aacar.cfg): aus|immer|abwechselnd
 #   menu.sh car test 0|1|2         MFA-Testbild: aus|Lineal|Zeichentest
@@ -456,14 +455,6 @@ do_switch() {
     HIDE_STATUS)
         sw_set HIDE_STATUS $W
         say "OEM-Statusbilder ausblenden: $W. Wirkt ab dem naechsten Radiostart." ;;
-    THERM_LOG)
-        [ -f $XBIN/therm/therm.sh ] || { say "FEHLER: mods/bin/therm fehlt auf der Karte"; return 1; }
-        sw_set THERM_LOG $W
-        say "Thermik-Logger (THERM_LOG): $W. Wirkt ab dem naechsten Radiostart (mods/log/therm.log); aus = endet innerhalb 5 s." ;;
-    HKP_HILFE)
-        [ -f $XBIN/therm/therm.sh ] || { say "FEHLER: mods/bin/therm fehlt auf der Karte"; return 1; }
-        sw_set HKP_HILFE $W
-        say "HKP-Befehlsliste beim Start (HKP_HILFE): $W. Einmal 'HKPCmd help', nur lesend (mods/log/hkp.log)." ;;
     AA_NO_RESTART|AA_FORCE_RESTART)
         sw_set $S $W
         if [ "$W" = on ]; then
@@ -1403,9 +1394,6 @@ do_gen() {
         [ -x /extbin/apps/usr/bin/dumper ] && tog DUMPER "Core-Dumps (DUMPER)"
         tog WATCH "AA-Waechter (watch.log, alle 30 s)"
         [ -f $XBIN/diaglog/diag.sh ] && tog DIAG "Diagnose-Logger (mods/log, sloginfo/Prozesse, ab naechstem Start)"
-        [ -f $XBIN/therm/therm.sh ] && tog THERM_LOG "Thermik-Logger (Chiptemperatur, Drosselung, therm.log)"
-        [ -f $XBIN/therm/therm.sh ] && item "   Thermik: Temperatur jetzt anzeigen" "therm"
-        [ -f $XBIN/therm/therm.sh ] && tog HKP_HILFE "HKP-Befehlsliste beim Start (Luefter-Suche, hkp.log)"
         [ -f $XBIN/gst/gst.sh ] && tog GST_PROBE "GStreamer-Probe beim Start (gstprobe info + Latenz, gst.log)"
         [ -f $XBIN/chipid/chipid ] && item "Chip-ID jetzt auslesen (nur lesend, chipid.log)" "readhw chipid"
 
@@ -1686,7 +1674,6 @@ net)      do_net; exit $? ;;
 ssh)      do_ssh "$1"; rc=$? ;;
 nav)      do_nav "$1" "$2"; rc=$? ;;
 wlanign)  do_wlanign "$1"; rc=$? ;;
-therm)    if [ -f $XBIN/therm/therm.sh ]; then ksh $XBIN/therm/therm.sh once 2>&1; rc=0; else say "FEHLER: mods/bin/therm fehlt auf der Karte"; rc=1; fi ;;
 btwb)     do_btwb "$1"; rc=$? ;;
 car)      do_car "$1" "$2"; rc=$? ;;
 keys)     do_keys "$1" "$2" "$3"; rc=$? ;;
