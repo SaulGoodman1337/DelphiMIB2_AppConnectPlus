@@ -56,3 +56,32 @@ Log-Zeile (hmi-ext.log): `aaradio: AA start took the source from the tuner (<ms>
 Grenze: Die kurze Lücke vom Quellwechsel bis zur Rückholung bleibt hörbar. Das sind etwa 250 ms Poll plus der Kontextwechsel. Ganz ohne Lücke ginge es nur im RC-Blob: das kurze GAIN des Handys beim Verbinden nicht an VW weiterreichen, solange der Tuner spielt. Diese Option liegt beim Radio-Thread.
 
 Host-Test: test/aaradio/run.sh, 49 Prüfungen, davon 11 für v3.7.
+
+## v4 (10.12.2026): Seite „Radio“ der Handy-App
+
+Daniel 10.12. 00:04: „Radio Tab auch einbauen. Favoriten bearbeiten, Senderliste, Sender ändern, Slider für Frequenz“,
+00:07: Anzeige, ob ein Wert erfolgreich geschrieben wurde. Quelltext `src/aaradio/App.java`, Weitergabe in aaapp v7.
+
+Weg: App schreibt `rad <befehl>` in `/ramdisk/sdmods/aaapp/cmd.txt` (Tunnel oder WLAN direkt), aaapp ruft
+`aaradio.App.command()` auf, Antwort in `res.txt`. Solange die App in den letzten 30 s gefragt hat, schreibt der
+aaradio-Thread jede Sekunde (bei Änderung, sonst alle 5 s) `/ramdisk/sdmods/aaapp/radio.txt`:
+`rad.ok`, `rad.play` (1 = VW-Quelle ist der Tuner), `rad.ctx`, `rad.khz`, `rad.band`, `rad.name`, `rad.ln` +
+`rad.l.<n>=<kHz> <Name>` (Senderliste UKW, dann MW, max. 80), `rad.pn.<band>` + `rad.p.<band>.<platz>=<kHz> <Name>` oder `-`.
+
+| Befehl | Wirkung | Rücklesen bis 4 s |
+|---|---|---|
+| `get` | radio.txt frisch halten | – |
+| `tune <kHz>` | wie AA-Radio-App: Quelle Tuner, direktes selectStation, ViewGuard (kein Sprung ins VW-Radiomenü) | Tuner aktiv und Sender = kHz |
+| `play` / `pause` | Tuner an (letzter Sender) / Quelle an Android Auto | rad.play |
+| `fav <kHz>` | erster freier Platz des Bands | Platz zeigt kHz |
+| `pset <band> <platz> <kHz>` | beliebiger Sender auf beliebigen Platz (`AmFmPresetApi.storeFm/AmStationOnPreset`) | Platz zeigt kHz |
+| `pdel <band> <platz>` | OEM-Event 1073743004 | Platz leer |
+| `pname <band> <platz> <name>` | `AmFmPreset.setName(name, true)` per Reflection (persistiert) | Name |
+| `pmove <band> <von> <nach>` | verschieben, die dazwischen rücken nach (nur geänderte Plätze werden geschrieben) | ganze Reihenfolge |
+
+Antworten: `OK …` = zurückgelesen und bestätigt, `OK? …` = gesendet, aber noch nicht gesehen, `ERR …` = abgelehnt.
+Die App wertet zusätzlich radio.txt aus (WriteCheck). Band 1 = UKW, 0 = MW; Plätze ab 0.
+Befund zu den OEM-Methoden: RE-Repo `docs/radio-hmi/vw-radio-favoriten.md`.
+Log-Zeilen (hmi-ext.log): `aaradio app: pset|pdel|pmove band=…`, `aaradio app: pname …`, `aaapp cmd rad … -> …`.
+
+Host-Test: test/aaradio/run.sh, 68 Prüfungen (19 für v4); test/aaapp/run.sh kompiliert aaradio mit.
