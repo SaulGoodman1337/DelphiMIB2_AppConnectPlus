@@ -51,8 +51,8 @@
 #   menu.sh cp status              CarPlay-Zustand
 #   menu.sh restart [force]        Android Auto neu starten (force: auch mit Telefon)
 #   menu.sh rvc show [s]|start|down|stop|status|set <k> <v>|test   Rueckfahrkamera dynamische Linien (mods/bin/rvcdyn, Stufe 2 nativ)
-#   menu.sh backup start fs0|voll  Full-Backup auf die Karte (mods/bin/backup, nur lesend): fs0 oder fs0 + eMMC
-#   menu.sh backup status|verify|list|check   Fortschritt, letztes Backup pruefen, Liste, Platz
+#   menu.sh backup start fs0 [neu] Backup fs0 + /ffs auf die Karte (mods/bin/backup, nur lesend); exists: liegt ein Dump?
+#   menu.sh backup status|verify|list|check|exists   Fortschritt, letztes Backup pruefen, Liste, Platz
 #   menu.sh reboot                 Radio jetzt neu starten (mods/bin/reboot/reboot.sh, VIPCmd tdev r 4)
 #   menu.sh gen                    GEM-Seite neu erzeugen (macht boot.sh beim Start)
 #   menu.sh catalog                dieselben Seiten maschinenlesbar (AA-Fahrzeug-App, aaappd):
@@ -1578,8 +1578,9 @@ do_gen() {
         if [ -f $XBIN/backup/backup.sh ]; then
             BS=$(awk 'NR==1 { gsub(/["%]/, ""); print substr($0, 1, 44) }' 2>/dev/null < $M/log/backup.status)
             scr "Backup: ${BS:-noch keins}" "AA Module"
-            item "Backup NUR fs0 starten (Flash + /ffs, ca. 1-2 min)" "backup start fs0"
-            item "Backup fs0 + eMMC starten (komplett, 10-40 min, Karte ab 8 GB)" "backup start voll"
+            item "Backup starten (fs0 + /ffs, ca. 1-2 min, nicht wenn schon ein Dump liegt)" "backup start fs0"
+            item "Liegt schon ein Dump auf der Karte?" "backup exists"
+            item "Neuen Dump trotzdem anlegen" "backup start fs0 neu"
             item "Status / Fortschritt anzeigen" "backup status"
             item "Letztes Backup pruefen (alle Teile von der Karte zuruecklesen)" "backup verify"
             item "Backups auf der Karte auflisten" "backup list"
@@ -1672,9 +1673,9 @@ rvc)      [ -n "$SD" ] && [ -f $XBIN/rvcdyn/rvcdyn.sh ] || { echo "FEHLER: mods/
           ksh $XBIN/rvcdyn/rvcdyn.sh "$1" "$2" "$3"; rc=$? ;;
 backup)   need_card
           [ -f $XBIN/backup/backup.sh ] || { echo "FEHLER: mods/bin/backup fehlt auf der Karte"; exit 1; }
-          case "$1" in start|status|verify|list|check) ;; *) echo "backup start fs0|voll | status | verify | list | check"; exit 2 ;; esac
+          case "$1" in start|status|verify|list|check|exists) ;; *) echo "backup start fs0 [neu] | status | verify | list | check | exists"; exit 2 ;; esac
           [ "$1" = start ] && log "Backup angefordert: $2"
-          ksh $XBIN/backup/backup.sh "$1" "$2"; rc=$? ;;
+          ksh $XBIN/backup/backup.sh "$1" "$2" "$3"; rc=$? ;;
 reboot)   need_card
           [ -f $XBIN/reboot/reboot.sh ] || { echo "FEHLER: mods/bin/reboot/reboot.sh fehlt auf der Karte"; exit 1; }
           log "Neustart aus dem GEM-Menue angefordert"

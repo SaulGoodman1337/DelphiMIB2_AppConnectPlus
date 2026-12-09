@@ -307,6 +307,13 @@ if [ ! -f $M/log/chipid.log ] && [ -f $XBIN/chipid/chipid ]; then
     fi
 fi
 
+# ---------- Backup-Auftraege der AppConnect+ App (backup.sh watch, alle 5 s eine Datei pruefen) ----------
+# Die App legt ram/aaapp/backup.req ab; backup.sh schreibt ram/aaapp/backup.state (Dump vorhanden ja/nein, Dateien).
+if [ -f $XBIN/backup/backup.sh ] && [ -f $XBIN/backup/mibdump ]; then
+    ( ksh $XBIN/backup/backup.sh watch </dev/null >/dev/null 2>&1 & )
+    log "BACKUP: Auftrags-Waechter fuer die App gestartet (ram/aaapp/backup.req -> backup.state)"
+fi
+
 # ---------- Kern-Aufteilung (RC45, aa.cfg cpu=, mods/bin/cpupin) ----------
 # Unabhaengig davon, ob der Starter oder boot.sh AA geladen hat (vorher nur im
 # boot.sh-Zweig ohne Starter, deshalb lief cpupin bei Daniel nie). Liest cpu= aus

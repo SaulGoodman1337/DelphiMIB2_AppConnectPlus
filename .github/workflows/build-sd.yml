@@ -180,6 +180,21 @@ jobs:
           # CHANGELOG auf der Karte: Kopf + letzte 10 Eintraege (das Repo behaelt die volle Datei)
           awk '/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9] / { n++ } n <= 10 { print }' sd-karte/CHANGELOG.txt > "$out/CHANGELOG.txt"
           ( cd "$out/mods/bin/cp" && grep -E "CP1$|RX$|CP60$" SHA256SUMS.txt | sha256sum -c - )
+      - name: Logging nur im Dev-Kanal (Regel Daniel 09.12.)
+        run: |
+          set -eu
+          out=$(cat "$RUNNER_TEMP/karte.path")
+          if [ "$KANAL" = stabil ]; then
+            # Stabil: keine ausfuehrlichen Logger. Schalter weg, reine Log-Schluessel in aa.cfg auf 0.
+            for sw in DIAG WATCH DUMPER GST_PROBE MCP_LOG; do rm -f "$out/mods/config/schalter/$sw"; done
+            for k in profile navtrace phonetrace bt trace jitter tlat; do
+              sed -i "s/^$k=.*/$k=0/" "$out/mods/config/aa.cfg"
+            done
+            echo "Kanal stabil: Logger-Schalter entfernt, aa.cfg-Logschluessel auf 0"
+            grep -E '^(profile|navtrace|phonetrace|bt|trace|jitter|tlat)=' "$out/mods/config/aa.cfg"
+          else
+            echo "Kanal dev: alle Logger an"
+          fi
       - name: ZIP und Prüfsummen
         run: |
           set -eu

@@ -1,8 +1,11 @@
 #!/bin/ksh
 # Full-Backup des Radios auf die SD-Karte (AA-Mods-Menue, Seite "Backup").
 #
-#   ksh <Karte>/mods/bin/backup/backup.sh start fs0    nur Flash fs0 (QSPI-NOR: /dev/fs0 + /dev/fs0pN) + /ffs als tar
-#   ksh <Karte>/mods/bin/backup/backup.sh start voll   fs0 wie oben + komplette eMMC (/dev/mmc0) + /persistence als tar
+#   ksh <Karte>/mods/bin/backup/backup.sh start fs0        nur Flash fs0 (QSPI-NOR: /dev/fs0 + /dev/fs0pN) + /ffs als tar;
+#                                                          liegt schon ein gepruefter Dump, wird nichts getan
+#   ksh <Karte>/mods/bin/backup/backup.sh start fs0 neu    trotzdem einen neuen Dump anlegen
+#   ksh <Karte>/mods/bin/backup/backup.sh exists           liegt ein gepruefter fs0-Dump auf der Karte? (ja/nein + Ordner)
+#   ksh <Karte>/mods/bin/backup/backup.sh watch            Auftragsdatei der AppConnect+ App abarbeiten (aus boot.sh)
 #   ksh <Karte>/mods/bin/backup/backup.sh status       Fortschritt bzw. Ergebnis
 #   ksh <Karte>/mods/bin/backup/backup.sh verify       letztes Backup von der Karte zuruecklesen und pruefen
 #   ksh <Karte>/mods/bin/backup/backup.sh list         Backups auf der Karte
@@ -17,7 +20,10 @@
 # Ergebnis je Abbild: <name>.000, .001 ... (je 1024 MiB, FAT32-tauglich),
 # <name>.sha256 (je Teil), <name>.info (Groesse, SHA-256 des Gesamtabbilds).
 # Dazu SHA256SUMS.txt (alles, fuer "sha256sum -c"), info.txt, ERGEBNIS.txt.
-# Wiederherstellung und Pruefung am PC: LIESMICH-backup.txt.
+# Die eMMC (frueher Modus "voll") wird nicht mehr gesichert, nur fs0 + /ffs.
+# AppConnect+ App: schreibt ram/aaapp/backup.req ("start", "start neu", "verify", "state") und liest
+# ram/aaapp/backup.state (lauf=, dump=, status=, datei= <Pfad auf der Karte> <Byte>); die Dateien
+# backup/<ordner>/fs0*.000.. holt die App ueber das Dateiprotokoll von der Karte.
 
 case "$0" in */*) D=${0%/*} ;; *) D=. ;; esac
 case "$D" in /*) ;; *) D=$(pwd)/$D ;; esac
@@ -26,6 +32,7 @@ SD=${M%/mods}                      # <Karte>
 LOG=$M/log/backup.log
 ST=$M/log/backup.status
 LOCK=$M/log/backup.pid
+AAR=/ramdisk/sdmods/aaapp
 PART_MIB=1024                      # Teilgroesse (FAT32: Datei < 4 GiB)
 RESERVE_MIB=64                     # Luft auf der Karte
 TOOL=$D/mibdump
@@ -65,7 +72,6 @@ running() {
 # Quellen je Modus: "<geraet> <name>"
 sources() {
     for n in $(ls $DEV 2>/dev/null | awk '/^fs0(p[0-9]+)?$/'); do echo "$DEV/$n $n"; done
-    [ "$1" = voll ] && [ -e $DEV/mmc0 ] && echo "$DEV/mmc0 mmc0"
 }
 
 # freier Platz auf der Karte in MiB (df und statvfs; der kleinere gueltige Wert)
@@ -89,9 +95,6 @@ check() {  # check <modus>: Quellen + Platz, setzt NEED_MIB/FREE_MIB/SRCS
     NEED_MIB=$(awk -v p=$PART_MIB '{ if ($2 ~ /^[0-9]+$/) t+=$2; else u=1 } END { print int(t/1048576)+1 }' $M/log/backup.sizes)
     # tar-Kopien: /ffs (wenige MiB), /persistence (Belegung laut df)
     T=16
-    if [ "$1" = voll ]; then
-        T=$(df -k /persistence 2>/dev/null | awk 'NR>1 && NF>=4 { v=$3 } END { if (v ~ /^[0-9]+$/) print int(v/1024)+16; else print 600 }')
-    fi
     NEED_MIB=$((NEED_MIB + T + RESERVE_MIB))
     FREE_MIB=$(free_mib)
     say "Platzbedarf ca. $NEED_MIB MiB, frei auf der Karte: $FREE_MIB MiB"
@@ -142,10 +145,6 @@ run() {  # run <modus>  (laeuft im Hintergrund)
         setst "LAEUFT Dateikopie /ffs"
         # Dateiweise Kopien (nur lesen); Aenderungen waehrend des Lesens sind nur eine Warnung
         (cd / && tar -cf $OUT/ffs.tar ffs) >> $LOG 2>&1 || log "Warnung: tar /ffs rc=$?"
-        if [ $MODE = voll ]; then
-            setst "LAEUFT Dateikopie /persistence"
-            (cd / && tar -cf $OUT/persistence.tar persistence) >> $LOG 2>&1 || log "Warnung: tar /persistence rc=$?"
-        fi
     fi
 
     # Pruefung: alle Teile von der Karte zuruecklesen
@@ -158,11 +157,10 @@ run() {  # run <modus>  (laeuft im Hintergrund)
 
     # Gesamtliste fuer sha256sum -c
     cat $OUT/*.sha256 > $OUT/SHA256SUMS.txt 2>/dev/null
-    for f in ffs.tar persistence.tar; do
+    for f in ffs.tar; do
         [ -f $OUT/$f ] && (cd $OUT && "$TOOL" hash $f) >> $OUT/SHA256SUMS.txt 2>>$LOG
     done
     for f in $OUT/*.info; do echo "--- ${f##*/}"; cat $f; done >> $OUT/info.txt 2>/dev/null
-    cp $D/LIESMICH-backup.txt $OUT/ 2>/dev/null
     rm -f $OUT/.mibbackup
 
     if [ $RC = 0 ]; then
@@ -179,6 +177,31 @@ run() {  # run <modus>  (laeuft im Hintergrund)
     rm -f $LOCK
     return $RC
 }
+
+# letzter gepruefter fs0-Dump (Ordnername) oder leer
+last_dump() {
+    for b in $SD/backup/*-fs0; do
+        [ -d "$b" ] || continue
+        case "$(cat $b/ERGEBNIS.txt 2>/dev/null)" in "FERTIG OK"*) echo ${b##*/} ;; esac
+    done | awk 'END { if (NR) print }'
+}
+
+# Zustand fuer die App: $AAR/backup.state
+writestate() {
+    mkdir -p $AAR 2>/dev/null
+    L=$(last_dump)
+    {   if running; then echo "lauf=ja"; else echo "lauf=nein"; fi
+        if [ -n "$L" ]; then echo "dump=$L"; else echo "dump=keiner"; fi
+        echo "status=$(awk 'NR==1' 2>/dev/null < $ST)"
+        if [ -n "$L" ]; then
+            for f in $SD/backup/$L/*; do
+                [ -f "$f" ] || continue
+                case "${f##*/}" in *.sha256|*.info) ;; fs0*|ffs.tar) echo "datei=backup/$L/${f##*/} $(fsize $f)" ;; esac
+            done
+        fi
+    } > $AAR/backup.state.part 2>/dev/null && mv -f $AAR/backup.state.part $AAR/backup.state 2>/dev/null
+}
+fsize() { ls -l "$1" 2>/dev/null | awk '{print $5; exit}'; }
 
 do_verify() {
     L=$(ls -d $SD/backup/*-* 2>/dev/null | awk 'END{print}')
@@ -202,15 +225,43 @@ case "$cmd" in
 start)
     card_ok || exit 1
     tool_ok || exit 1
-    case "$1" in fs0|voll) ;; *) echo "Aufruf: backup.sh start fs0|voll"; exit 2 ;; esac
+    case "$1" in fs0) ;; *) echo "Aufruf: backup.sh start fs0 [neu]  (die eMMC wird nicht mehr gesichert)"; exit 2 ;; esac
     if running; then echo "Backup laeuft bereits: $(cat $ST 2>/dev/null)"; exit 1; fi
+    L=$(last_dump)
+    if [ -n "$L" ] && [ "$2" != neu ]; then
+        echo "Es liegt schon ein gepruefter Dump auf der Karte: backup/$L. Nichts getan ('start fs0 neu' legt trotzdem einen neuen an)."
+        writestate; exit 0
+    fi
     setst "LAEUFT Start ($1)"
     ( run $1 ) </dev/null >/dev/null 2>&1 &
     echo $! > $LOCK                    # $$ waere im Unterprozess die PID dieses Aufrufs
-    echo "Backup ($1) gestartet. Dauer: fs0 ca. 1-2 min, voll je nach Karte 10-40 min."
+    echo "Backup ($1) gestartet. Dauer ca. 1-2 min."
     echo "Zuendung an lassen, Karte nicht ziehen. Fortschritt: 'Backup-Status anzeigen'."
-    log "gestartet aus GEM/Shell: $1"
+    log "gestartet aus GEM/Shell/App: $1 $2"
+    writestate
     exit 0 ;;
+exists)
+    card_ok || exit 1
+    L=$(last_dump)
+    if [ -n "$L" ]; then echo "ja backup/$L"; else echo "nein"; fi
+    writestate; exit 0 ;;
+watch)
+    card_ok || exit 1
+    mkdir -p $AAR 2>/dev/null
+    echo $$ > $M/log/backup.watch.pid
+    while :; do
+        if [ -f $AAR/backup.req ]; then
+            REQ=$(awk 'NR==1' 2>/dev/null < $AAR/backup.req); rm -f $AAR/backup.req
+            log "Auftrag der App: $REQ"
+            case "$REQ" in
+            "start")     ksh $D/backup.sh start fs0 >/dev/null 2>&1 ;;
+            "start neu") ksh $D/backup.sh start fs0 neu >/dev/null 2>&1 ;;
+            verify)      ksh $D/backup.sh verify >/dev/null 2>&1 ;;
+            esac
+        fi
+        writestate
+        sleep 5
+    done ;;
 run)    card_ok && tool_ok || exit 1; run "$1"; exit $? ;;
 verify)
     card_ok || exit 1; tool_ok || exit 1
@@ -238,9 +289,9 @@ list)
 check)
     card_ok || exit 1; tool_ok || exit 1
     LOG=/dev/null
-    for m in fs0 voll; do echo "== Modus $m"; check $m; done
+    check fs0
     exit 0 ;;
 *)
-    echo "Aufruf: backup.sh start fs0|voll | status | verify | list | check"
+    echo "Aufruf: backup.sh start fs0 [neu] | status | verify | list | check | exists | watch"
     exit 2 ;;
 esac
