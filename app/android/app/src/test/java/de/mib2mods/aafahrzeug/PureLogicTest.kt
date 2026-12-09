@@ -172,4 +172,18 @@ class PureLogicTest {
         assertEquals("+2", SoundModel.signed(2))
         assertEquals("--", SoundModel.signed(null))
     }
+
+    @Test fun aaFlagsParse() {
+        val l = de.mib2mods.aafahrzeug.tools.PhenotypeFlags.parse("# Kommentar\nCarWidgets__enabled\nFoo__bar=false  # x\nx=1\nnum.flag=42\nbad name=1\nCarWidgets__enabled=false\n")
+        org.junit.Assert.assertEquals(listOf("CarWidgets__enabled", "Foo__bar", "num.flag"), l.map { it.name })
+        org.junit.Assert.assertEquals("true", l[0].value)
+        org.junit.Assert.assertTrue(l[1].isBool)
+        org.junit.Assert.assertTrue(l[2].isInt)
+    }
+
+    @Test fun aaFlagsDefaultList() {
+        val l = de.mib2mods.aafahrzeug.tools.PhenotypeFlags.parse(de.mib2mods.aafahrzeug.tools.PhenotypeFlags.DEFAULT_LIST)
+        org.junit.Assert.assertEquals(listOf("CieloFeature__earth_enabled", "CieloFeature__earth_status"), l.map { it.name })
+        org.junit.Assert.assertEquals("CAR.SYS", l[1].value)
+    }
 }
