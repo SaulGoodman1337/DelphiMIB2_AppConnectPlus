@@ -61,7 +61,7 @@ static const char PAGE[] =
 "'test','test_from','test_to','test_val','test_step_s','vdiv_milli','ssid','pass'];"
 "async function st(){s.textContent=JSON.stringify(await (await fetch('/api/status')).json(),null,1)}"
 "async function cf(){const c=await (await fetch('/api/config')).json();f.innerHTML=K.map(k=>"
-"`<label>${k} <input name=${k} value='${c[k]??''}'></label>`).join('')}"
+"`<label>${k} <input name=${k} value='${c[k]==null?'':c[k]}'></label>`).join('')}"
 "async function save(){const p=new URLSearchParams();for(const e of f.elements){if(e.name=='pass'&&!e.value)continue;p.append(e.name,e.value)}"
 "alert(await (await fetch('/api/config',{method:'POST',body:p})).text());cf();st()}"
 "async function cmd(c){alert(await (await fetch('/api/cmd',{method:'POST',body:c})).text());st()}"
