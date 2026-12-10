@@ -8,6 +8,16 @@ Daniels Wort (release-kanal.yml). Einspielen: Laptop/Handy im Dongle-WLAN, http:
 Die Konfiguration (config.toml in /data) bleibt erhalten.
 
 ---------------------------------------------------------------------------
+2026-12-10 21:15  Dongle-5 (Kanal dev) – Daniels Einstellungen als Standard
+  - Image-Standard und Update setzen Daniels aa-proxy-Werte statt der upstream-Defaults:
+    legacy = false, usb_gadget_require_accessory_start = true (mit legacy = true meldet das Radio
+    "Unable to connect"), mitm = false, plain_link = true (App-Tunnel zum Radio), dongle_mode = true,
+    dazu die Latenzwerte (16384-Byte-USB-Transfers, Pipelining, Quick-ACK, BT-Zeitlimits 6/2 s).
+  - Findet der Dongle beim Start die Config wieder auf upstream-Defaults (legacy an und plain_link aus),
+    werden diese Werte bei jedem Start erneut gesetzt. Eigene Aenderungen in Weboberflaeche/App bleiben.
+  - Kopplung haengt nicht mehr bei "Wird gekoppelt..." (Kopplungs-Agent ohne Companion-BT, Patch 0030).
+  (buildroot a9ef36f)
+
 2026-12-10 21:10  Test-Kernel ML-2 (dongle-ml-2, Linux 7.3.8, Kanal dev, Debug-Image)
   - Schreibt sein komplettes Boot-Log auf die eMMC (/data/ml-debug/boot-<n>/, die letzten 6 Starts):
     Kernel-Log ab der ersten Zeile, Syslog, aa-proxy-rs-Log, Init-Zeiten und Zustands-Snapshots
