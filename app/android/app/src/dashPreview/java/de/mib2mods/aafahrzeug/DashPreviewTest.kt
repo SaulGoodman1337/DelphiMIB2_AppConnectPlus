@@ -18,7 +18,7 @@ import java.io.File
 /**
  * Nur mit -PdashPreview (Workflow dash-preview.yml): rendert das AA-Dashboard mit
  * Robolectric (native Grafik = echtes Skia) in PNG-Dateien, damit Layout und
- * Animation ohne Auto/Emulator geprueft werden koennen. Nicht Teil des normalen Baus.
+ * Animation ohne Auto/Emulator geprueft werden koennen. Nicht Teil des normalen Baus (app-apk.yml).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
