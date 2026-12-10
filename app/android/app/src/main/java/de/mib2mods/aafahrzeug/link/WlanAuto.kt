@@ -192,7 +192,8 @@ object WlanAuto {
                         ERROR_TETHERING_DISALLOWED -> "Tethering per Richtlinie verboten (ERROR_TETHERING_DISALLOWED)"
                         else -> "Fehler $reason"
                     }
-                    status = "Hotspot-Start fehlgeschlagen: $why"
+                    status = "Hotspot-Start fehlgeschlagen: $why" +
+                        if (reason == ERROR_INCOMPATIBLE_MODE) ". Läuft der normale Handy-Hotspot? Dann in Tools > Verbindung „Fester Handy-Hotspot“ einschalten und Name/Passwort eintragen." else ""
                     AppLog.log("WLAN auto: Hotspot-Start fehlgeschlagen: $why (Versuch $failCount)")
                     nextStart = System.currentTimeMillis() + minOf(300000L, 15000L * failCount)
                 }

@@ -25,6 +25,10 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 - Ist er an, startet die App keinen Local-Only-Hotspot mehr. Solange WLAN direkt fehlt und der Tunnel läuft, schickt
   sie die Daten des festen Hotspots ans Radio (`wlanap=… p`). Das Radio verbindet sich und behält das Netz in seinen
   bekannten Netzen; ab dann verbindet es sich bei jedem Start selbst mit dem Hotspot, auch ohne Tunnel und ohne MITM.
+- Befund 10.12. (Startseite „Radio nicht gefunden, Scan … 10.189.152.0/24: 0 Treffer“): Am Stock-Pixel läuft der
+  normale Hotspot dauerhaft; daneben lässt Android keinen Local-Only-Hotspot zu (ERROR_INCOMPATIBLE_MODE), also bekam
+  das Radio nie Zugangsdaten und kennt den neuen Hotspot nicht. Die App sagt das jetzt im Status und verweist auf
+  „Fester Handy-Hotspot“.
 - debug.log: „WLAN fest: …“ mit Hotspot-Schnittstellen am Handy, Sendungen und Rückmeldung des Radios.
 - Pixel-Einstellung: „Kompatibilität erweitern“ an (Radio kann nur 2,4 GHz), Sicherheit WPA2 oder WPA2/WPA3,
   „Hotspot automatisch deaktivieren“ aus. Braucht die HMI-Erweiterung mit aawlan v2 (nächstes SD-Paket).
