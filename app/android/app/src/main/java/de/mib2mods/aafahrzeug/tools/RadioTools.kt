@@ -53,14 +53,15 @@ object RadioTools {
     fun flashState(c: Context): String = f(c).flashState()
     fun reboot(c: Context, why: String): Boolean = f(c).reboot(why)
 
-    private fun collect(files: RadioFiles, dir: String, cores: Boolean, out: MutableList<String>, depth: Int) {
+    private fun collect(files: RadioFiles, dir: String, cores: Boolean, priv: Boolean, out: MutableList<String>, depth: Int) {
         for (n in files.list(dir)) {
             val p = "$dir/$n"
             if (!cores && (n == "core" || n.endsWith(".core"))) continue
+            if (!priv && (n == "btdts" || n.startsWith("pers-"))) continue   // SCO-Traces, Persistenz-DBs (BT-Kopplung)
             if (n.contains("..") || n.contains(" ")) continue
             if (!n.contains(".") && depth < 3) {
                 try {
-                    collect(files, p, cores, out, depth + 1); continue
+                    collect(files, p, cores, priv, out, depth + 1); continue
                 } catch (_: IOException) {
                 }
             }
@@ -82,7 +83,7 @@ object RadioTools {
      * Rueckgabe: Anzahl Dateien und Byte (unkomprimiert) oder null, wenn der Weg nicht geht
      * (aelteres SD-Paket ohne Waechter, tar/gzip fehlt, Zeitueberschreitung); Grund in [why].
      */
-    private fun packedExport(c: Context, files: RadioFiles, cores: Boolean, z: ZipOutputStream, why: StringBuilder, progress: (String) -> Unit): TarGz.Result? {
+    private fun packedExport(c: Context, files: RadioFiles, cores: Boolean, priv: Boolean, z: ZipOutputStream, why: StringBuilder, progress: (String) -> Unit): TarGz.Result? {
         val st0 = try {
             packState(files)
         } catch (_: FileNotFoundException) {
@@ -92,8 +93,8 @@ object RadioTools {
             why.append("logpack läuft schon (id ${st0["id"]}), warte darauf nicht: Einzeldateien.\n"); return null
         }
         val id = (System.currentTimeMillis() % 1_000_000_000L).toString()
-        files.write(PACK_REQ, ("pack $id" + (if (cores) " cores" else "") + "\n").toByteArray())
-        AppLog.log("Log-Export: Auftrag an logpack (id $id, cores=$cores)")
+        files.write(PACK_REQ, ("pack $id" + (if (cores) " cores" else "") + (if (priv) " privat" else "") + "\n").toByteArray())
+        AppLog.log("Log-Export: Auftrag an logpack (id $id, cores=$cores, privat=$priv)")
         val t0 = System.currentTimeMillis()
         var st: Map<String, String>
         while (true) {
@@ -152,9 +153,10 @@ object RadioTools {
     /**
      * Logs als ZIP nach Download/AppConnectPlus/ (Daniel 10.12.: speichern statt teilen).
      * Radio-Teil zuerst ueber logpack (ein tar.gz, Radio komprimiert), sonst wie bisher Datei fuer
-     * Datei. Ohne Radio-Verbindung ([radio] = false) nur die Handy-Logs, damit der Export nie gesperrt ist.
+     * Datei. btdts/ (SCO-Traces) und pers-* (Persistenz-DBs mit BT-Kopplungsdaten) nur mit [priv]
+     * (10.12.: zusammen 55 % des Exports, private Daten). Ohne Radio-Verbindung ([radio] = false) nur die Handy-Logs, damit der Export nie gesperrt ist.
      */
-    fun exportLogs(c: Context, cores: Boolean, radio: Boolean = true, progress: (String) -> Unit): Pair<Uri?, String> {
+    fun exportLogs(c: Context, cores: Boolean, priv: Boolean = false, radio: Boolean = true, progress: (String) -> Unit): Pair<Uri?, String> {
         val files = if (radio) f(c) else null
         val name = "mib2-logs-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.GERMANY).format(Date()) + ".zip"
         val (uri, os) = newZip(c, name)
@@ -166,7 +168,7 @@ object RadioTools {
         try {
             ZipOutputStream(os.buffered(65536)).use { z ->
                 val packed = if (files != null) try {
-                    packedExport(c, files, cores, z, notes, progress)
+                    packedExport(c, files, cores, priv, z, notes, progress)
                 } catch (e: IOException) {
                     notes.append("logpack-Weg abgebrochen: ").append(e.message).append(": Einzeldateien.\n"); null
                 } else null
@@ -176,7 +178,7 @@ object RadioTools {
                     way = "einzeln"
                     val names = ArrayList<String>()
                     try {
-                        collect(files, RadioPaths.logDir, cores, names, 0)
+                        collect(files, RadioPaths.logDir, cores, priv, names, 0)
                     } catch (e: IOException) {
                         errors.append("Radio-Logs nicht lesbar: ").append(e.message).append('\n')
                     }

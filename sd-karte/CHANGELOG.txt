@@ -12,10 +12,11 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
 2026-12-10  Log-Export gepackt + Log-Begrenzung (gesammelt, noch nicht gebaut)
   - Neu mods/bin/logpack/logpack.sh (Skript, kein Binary): Waechter aus boot.sh, Auftrag der App
     ram/aaapp/logpack.req -> "tar -cf - log | gzip -6" (GNU tar /ffs/sbin, gzip /ifs2, nice 10) nach
-    mods/export/mib2-logs.tar.gz, Zustand ram/aaapp/logpack.state, Log mods/log/logpack.log. Core-Dumps nur auf Wunsch.
+    mods/export/mib2-logs.tar.gz, Zustand ram/aaapp/logpack.state, Log mods/log/logpack.log. Core-Dumps sowie
+    btdts/ und pers-* (BT-Traces, Persistenz-DBs mit Kopplungsdaten) nur auf Wunsch (Auftrag "cores", "privat").
     App 1.0.52 holt nur dieses eine Archiv; ohne logpack weiter Datei fuer Datei.
-  - boot.sh: jede Logdatei in mods/log ueber 4 MiB wird beim Start zu <name>.old.log (vorige .old faellt weg).
-    Grund: jitter.log wuchs ohne Grenze auf 15 MB. boot.log behaelt seine 256-KiB-Grenze.
+  - boot.sh: jede Logdatei in mods/log ueber 1 MiB wird beim Start zu <name>.old.log (vorige .old faellt weg).
+    Grund: jitter.log wuchs ohne Grenze auf 15 MB, aacar.log sammelte mehrere Tage (2 MB). boot.log behaelt 256 KiB.
 
 2026-12-10  boot.sh: Fehlermeldung "Kuenftige: cannot execute" behoben (gesammelt, noch nicht gebaut)
   - Eine Kommentarzeile im AA-Block hatte kein "#"; ksh versuchte sie als Befehl auszufuehren (boot.log Zeile 249,
