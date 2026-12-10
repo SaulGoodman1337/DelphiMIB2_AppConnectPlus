@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.mib2mods.aafahrzeug.core.Prefs
 import de.mib2mods.aafahrzeug.data.DataHub
 import de.mib2mods.aafahrzeug.data.SetupCtl
 import de.mib2mods.aafahrzeug.data.SetupModel
@@ -60,9 +61,11 @@ import kotlin.math.roundToInt
  * Handy-Tab "Fahrzeug" (Daniel 09.12. 23:46 "Bau mal die VW Settings in die App ein"): dieselben
  * Einstellungen wie die AA-App "Fahrzeug-Einstellungen" (VW CAR-Menue + Radio-SETUP, Uhrzeit/Datum,
  * Einheiten, Resets), gleicher Weg SetupCtl -> aaapp ("car ...") -> HMI-Komponente aasetup.
- * Aufbau wie der Sound-Tab (Daniel 10.12. 00:03): die ganze Seite mit allen Schaltern, Chips und Reglern ist immer
- * sichtbar, auch ohne Verbindung; unbekannte Werte bleiben leer ("--"), Bedienelemente sind dann gesperrt.
- * Meldet das verbundene Radio einen Punkt als nicht vorhanden (kein cs.<key>.a), bleibt er sichtbar, aber gesperrt.
+ * Aufbau wie der Sound-Tab (Daniel 10.12. 00:03): die Seite ist auch ohne Verbindung sichtbar; unbekannte Werte
+ * bleiben leer ("--"), Bedienelemente sind dann gesperrt.
+ * Ab 1.0.52 (Daniel 10.12. 08:54, ersetzt "nicht vorhandene Punkte sichtbar, gesperrt"): Punkte, die das Radio als
+ * im Auto nicht vorhanden meldet (kein cs.<key>.a), sind ausgeblendet; Schalter unten blendet sie wieder ein.
+ * Werte kommen aus dem Cache (DataHub, letzter Stand), LinkManager gleicht sie im Hintergrund ab.
  */
 @Composable
 fun SetupTab() {
@@ -77,23 +80,32 @@ fun SetupTab() {
     }
     val err: (String) -> Unit = { Toast.makeText(ctx, it, Toast.LENGTH_LONG).show() }
     val ok: (Boolean) -> Unit = { if (!it) Toast.makeText(ctx, "Ändern im Radio gesperrt (GEM: AA Fahrzeug-Einstellungen)", Toast.LENGTH_LONG).show() }
-    val ready = st.tunnel && SetupCtl.available()
+    // ab 1.0.52: bedienbar, sobald der Tunnel steht und ein Stand bekannt ist (Cache der letzten Verbindung,
+    // im Hintergrund abgeglichen); "frisch" nur fuer die Statuszeile
+    val known = SetupCtl.known()
+    val ready = st.tunnel && known
+    var showAll by remember { mutableStateOf(Prefs.showUnavailable) }
     var confirm by remember { mutableStateOf<Item?>(null) }
+    val groups = SetupModel.GROUPS.map { it to SetupModel.visible(it.items, known, showAll) { k -> SetupCtl.exists(k) } }
+    val hidden = SetupModel.GROUPS.sumOf { it.items.size } - groups.sumOf { it.second.size }
+    val sia = SetupModel.service(SetupCtl.raw("sia"))
+    val oil = SetupModel.service(SetupCtl.raw("oil"))
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { SetupHero(st.tunnel, ready, st.status, result) }
-        item {
+        item { SetupHero(st.tunnel, ready, SetupCtl.available(), st.status, result, LinkManager.fileProblem(de.mib2mods.aafahrzeug.link.RadioPaths.SETUP)) }
+        if (!known || showAll || sia != null || oil != null) item {
             Section("Service", Icons.Rounded.Settings) {
-                KeyValue("Inspektion", SetupModel.service(SetupCtl.raw("sia")) ?: "--")
-                KeyValue("Ölwechsel", SetupModel.service(SetupCtl.raw("oil")) ?: "--")
+                KeyValue("Inspektion", sia ?: "--")
+                KeyValue("Ölwechsel", oil ?: "--")
             }
         }
-        items(SetupModel.GROUPS, key = { it.id }) { g ->
-            Section(g.title, subtitle = g.items.filter { it.kind != Kind.ACTION && it.kind != Kind.STEP }.take(2)
+        items(groups.filter { it.second.isNotEmpty() }, key = { it.first.id }) { (g, list) ->
+            Section(g.title, subtitle = list.filter { it.kind != Kind.ACTION && it.kind != Kind.STEP }.take(2)
                 .joinToString("  ·  ") { "${it.label.substringBefore(" (")} ${SetupModel.text(it, SetupCtl.value(it.key))}" }.ifEmpty { null }) {
-                for (it in g.items) SetupRow(it, ready, ok, err) { confirm = it }
+                for (it in list) SetupRow(it, ready, ok, err) { confirm = it }
             }
         }
+        item { ShowUnavailableRow(showAll, hidden, known) { showAll = it; Prefs.showUnavailable = it } }
     }
 
     confirm?.let { item ->
@@ -107,8 +119,37 @@ fun SetupTab() {
     }
 }
 
+/** Schalter "Im Auto nicht vorhandene Optionen zeigen" (gilt fuer Sound und Fahrzeug, Prefs.showUnavailable). */
 @Composable
-private fun SetupHero(tunnel: Boolean, ready: Boolean, status: String, result: String) {
+fun ShowUnavailableRow(on: Boolean, hidden: Int, known: Boolean, onChange: (Boolean) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Im Auto nicht vorhandene Optionen zeigen", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Switch(on, onChange)
+        }
+        Text(when {
+            !known -> "Noch kein Stand vom Radio: alles wird gezeigt, bis das Radio meldet, was verbaut ist."
+            on -> "Nicht vorhandene Optionen sind sichtbar und gesperrt."
+            hidden > 0 -> "$hidden Optionen ausgeblendet, weil das Radio sie als nicht vorhanden meldet."
+            else -> "Das Radio meldet alle Optionen als vorhanden."
+        }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Alter des Werte-Stands fuer die Statuszeile ("gerade eben", "vor 5 min"). */
+fun ageText(ts: Long): String {
+    if (ts <= 0) return "unbekannt"
+    val s = (System.currentTimeMillis() - ts) / 1000
+    return when {
+        s < 60 -> "gerade eben"
+        s < 3600 -> "vor ${s / 60} min"
+        s < 86400 -> "vor ${s / 3600} h"
+        else -> "vor ${s / 86400} Tagen"
+    }
+}
+
+@Composable
+private fun SetupHero(tunnel: Boolean, ready: Boolean, fresh: Boolean, status: String, result: String, problem: String?) {
     Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Cyan.copy(alpha = 0.20f), Violet.copy(alpha = 0.16f)))).padding(20.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -117,10 +158,13 @@ private fun SetupHero(tunnel: Boolean, ready: Boolean, status: String, result: S
                     Spacer(Modifier.width(10.dp))
                     Text("Fahrzeug", fontSize = 26.sp, fontWeight = FontWeight.Bold)
                 }
+                val age = ageText(DataHub.ts("cs.ok"))
                 Text(when {
+                    !tunnel && SetupCtl.known() -> "Kein Radio verbunden, Stand von $age. Ändern geht über die Verbindung zum Radio (Android Auto + Tunnel oder WLAN direkt). $status"
                     !tunnel -> "Kein Radio verbunden. Die Einstellungen gehen über die Verbindung zum Radio (Android Auto + Tunnel oder WLAN direkt). $status"
-                    !ready -> "Warte auf Werte vom Radio … (HMI-Erweiterung mit aasetup nötig)"
+                    !ready -> "Warte auf Werte vom Radio … " + (problem ?: "(HMI-Erweiterung mit aasetup nötig)")
                     !SetupCtl.canSet() -> "Nur anzeigen: Ändern ist im Radio gesperrt (GEM: AA Fahrzeug-Einstellungen)."
+                    !fresh -> "Stand von $age, wird im Hintergrund abgeglichen." + (problem?.let { " $it" } ?: "")
                     else -> "VW-Fahrzeugmenü und Radio-Einstellungen. Es erscheint nur, was das Auto meldet."
                 }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (result.startsWith("ERR")) Text(result, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)

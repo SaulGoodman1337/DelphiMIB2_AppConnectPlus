@@ -102,6 +102,7 @@ object RadioCtl {
                     val r = LinkManager.command(todo)
                     _result.value = r
                     check.sent(k, r)
+                    LinkManager.syncAfterWrite(de.mib2mods.aafahrzeug.link.RadioPaths.RADIO)
                     AppLog.log("Radio: $todo -> $r")
                     if (!r.startsWith("OK")) {
                         if (k == "tune") shown.remove("tune")

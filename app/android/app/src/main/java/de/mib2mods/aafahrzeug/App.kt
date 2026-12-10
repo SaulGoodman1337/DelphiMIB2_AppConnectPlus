@@ -25,6 +25,8 @@ class App : Application() {
             prev?.uncaughtException(t, e)
         }
         Net.app = this
+        // Letzter Stand von Sound/Fahrzeug/Radio (ab 1.0.52), damit die Seiten sofort Werte zeigen
+        de.mib2mods.aafahrzeug.data.DataHub.loadCache(java.io.File(filesDir, "radio_cache.txt"))
         LimitService.appCtx = this
         PhoneSensors.init(this)
         ObdSource.init(this)

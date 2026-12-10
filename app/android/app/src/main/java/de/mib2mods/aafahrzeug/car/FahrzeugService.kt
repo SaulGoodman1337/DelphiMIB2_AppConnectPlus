@@ -75,8 +75,11 @@ class FahrzeugService : CarAppService() {
             // (er stoppt es selbst bei Fahrtende); nur ohne ihn endet es mit der AA-Sitzung.
             override fun onDestroy(owner: LifecycleOwner) {
                 if (CarOpen.lifecycle === s.lifecycle) { CarOpen.carContext = null; CarOpen.lifecycle = null }
+                // Ab 1.0.52 haengt das Tempolimit an der Android-Auto-Verbindung (LimitAuto), nicht an der App-Sitzung
                 if (de.mib2mods.aafahrzeug.vze.VzeAutoService.running) {
                     de.mib2mods.aafahrzeug.core.AppLog.log("Android Auto: App-Sitzung beendet, Tempolimit laeuft weiter (VZE automatisch aktiv)")
+                } else if (de.mib2mods.aafahrzeug.link.LinkManager.aaConnected) {
+                    de.mib2mods.aafahrzeug.core.AppLog.log("Android Auto: App-Sitzung beendet, Tempolimit laeuft weiter (Android Auto verbunden)")
                 } else LimitService.stop(s.carContext)
             }
         })

@@ -167,11 +167,31 @@ private fun LimitCard(@Suppress("UNUSED_PARAMETER") tick: Int) {
     var on by remember { mutableStateOf(Prefs.limitOn) }
     Section("Tempolimit fürs Kombi", Icons.Rounded.Speed, subtitle = LimitService.describe()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Handy-GPS + OpenStreetMap, alle 5 s über den Tunnel ins Radio (aacar {limapp}).", style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text("Handy-GPS + HERE/OpenStreetMap, alle 5 s ins Radio (aacar {limapp}). Startet automatisch, sobald Android Auto verbunden ist, und endet mit der Verbindung.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
-            Switch(on, { on = it; Prefs.limitOn = it; if (it) LimitService.start(ctx) else LimitService.stop(ctx) })
+            Switch(on, {
+                on = it; Prefs.limitOn = it
+                if (it) { if (LinkManager.aaConnected) LimitService.start(ctx) } else LimitService.stop(ctx)
+            })
         }
-        FilledTonalButton(onClick = { LimitService.start(ctx) }, enabled = on) { Text("Jetzt starten") }
+        // Ab 1.0.52 kein "Jetzt starten" mehr (LimitAuto). Nur wenn Android den Start verweigert, die zwei Einstellungen dafuer.
+        val pm = ctx.getSystemService(android.os.PowerManager::class.java)
+        val battOk = pm?.isIgnoringBatteryOptimizations(ctx.packageName) == true
+        val bgLoc = android.os.Build.VERSION.SDK_INT < 29 || ctx.checkSelfPermission(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (on && (!battOk || !bgLoc)) {
+            Hint("Damit Android den Dienst ohne geöffnete App starten darf: Akku-Optimierung aus und Standort „Immer erlauben“.", Warn)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!battOk) androidx.compose.material3.OutlinedButton(onClick = {
+                    @android.annotation.SuppressLint("BatteryLife")
+                    val i = android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + ctx.packageName))
+                    try { ctx.startActivity(i) } catch (_: Exception) { }
+                }) { Text("Akku-Optimierung aus") }
+                if (!bgLoc) androidx.compose.material3.OutlinedButton(onClick = {
+                    val i = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName))
+                    try { ctx.startActivity(i) } catch (_: Exception) { }
+                }) { Text("Standort: immer") }
+            }
+        }
     }
 }

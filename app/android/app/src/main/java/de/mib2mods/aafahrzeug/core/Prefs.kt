@@ -21,6 +21,14 @@ object Prefs {
         get() = sp.getString("last_dongle", "") ?: ""
         set(v) = sp.edit().putString("last_dongle", v).apply()
 
+    /**
+     * Auto > Sound/Fahrzeug: Optionen zeigen, die das Radio als im Auto nicht vorhanden meldet
+     * (ab 1.0.52, Daniel 10.12.: "Im Auto nicht verfuegbare Option ausblenden, optional einblenden"). Standard aus.
+     */
+    var showUnavailable: Boolean
+        get() = sp.getBoolean("show_unavailable", false)
+        set(v) = sp.edit().putBoolean("show_unavailable", v).apply()
+
     @JvmStatic
     var limitOn: Boolean
         get() = sp.getBoolean("limit_on", true)

@@ -53,7 +53,12 @@ object SoundCtl {
     }
 
     fun range(s: SoundModel.Slider) = SoundModel.range(s, DataHub.get("snd.${s.key}.r")?.text)
-    fun available() = DataHub.get("snd.ok") != null
+    /** Werte kommen gerade frisch vom Radio (sound.txt in den letzten 10 s gelesen). */
+    fun available() = DataHub.fresh("snd.ok") != null
+    /** Es gibt einen Stand (frisch oder aus dem Cache der letzten Verbindung, ab 1.0.52). */
+    fun known() = DataHub.get("snd.ok") != null
+    /** Das Radio meldet diesen Wert (im Auto vorhanden); ohne bekannten Stand immer true. */
+    fun present(key: String) = !known() || DataHub.get("snd.$key") != null
     fun canSet() = DataHub.get("snd.set")?.text != "0"
 
     /**
@@ -75,6 +80,7 @@ object SoundCtl {
                     val r = lock.withLock { LinkManager.command(todo) }
                     _result.value = r
                     check.sent(sk, r)
+                    LinkManager.syncAfterWrite(de.mib2mods.aafahrzeug.link.RadioPaths.SOUND)
                     if (!r.startsWith("OK")) {
                         shown.remove(sk); _rev.value++
                         AppLog.log("Sound: $todo -> $r")

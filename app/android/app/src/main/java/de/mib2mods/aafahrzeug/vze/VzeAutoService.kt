@@ -211,6 +211,8 @@ class VzeAutoReceiver : BroadcastReceiver() {
                     Prefs.sp.edit().putString("vze_auto_trigger", addr)
                         .putLong("vze_auto_trigger_at", System.currentTimeMillis()).apply()
                     Prefs.sp.edit().putBoolean(VzeAutoService.KEY_CAR_BT, true).apply()
+                    // ab 1.0.52: Radio per Bluetooth da -> Verbindung zum Radio sofort pruefen (Android Auto folgt gleich)
+                    de.mib2mods.aafahrzeug.link.LinkManager.wake("Bluetooth zum Radio")
                     if (!VzeAutoService.running) VzeAutoService.start(c, "Bluetooth $addr verbunden, $clsTxt", force = true)
                 }
             }

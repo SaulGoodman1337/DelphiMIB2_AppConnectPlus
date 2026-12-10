@@ -69,7 +69,7 @@ abstract class SetupBase(c: CarContext) : LiveScreen(c, 1000) {
 
     fun hint(): Row? = when {
         !LinkManager.state.value.tunnel -> Row.Builder().setTitle("Keine Verbindung zum Radio").addText(LinkManager.state.value.status).build()
-        !SetupCtl.available() -> Row.Builder().setTitle("Warte auf Werte vom Radio")
+        !SetupCtl.known() -> Row.Builder().setTitle("Warte auf Werte vom Radio")
             .addText(if (SetupCtl.lastResult.startsWith("ERR")) SetupCtl.lastResult else "HMI-Erweiterung mit aasetup nötig (SD-Paket)").build()
         else -> null
     }
@@ -131,7 +131,7 @@ class SetupScreen(c: CarContext) : SetupBase(c) {
     override fun onGetTemplate(): Template {
         val rows = ArrayList<Row>()
         for (g in SetupModel.GROUPS) {
-            val have = g.items.filter { SetupCtl.exists(it.key) }
+            val have = SetupModel.visible(g.items, SetupCtl.known(), de.mib2mods.aafahrzeug.core.Prefs.showUnavailable) { SetupCtl.exists(it) }
             if (have.isEmpty()) continue
             val summary = have.filter { it.kind != Kind.ACTION }.take(2).joinToString("  ·  ") { "${short(it.label)} ${SetupModel.text(it, SetupCtl.value(it.key))}" }
             rows += Row.Builder().setTitle(g.title).addText(summary.ifEmpty { "${have.size} Punkte" }).setBrowsable(true)
