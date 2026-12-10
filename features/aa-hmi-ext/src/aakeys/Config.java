@@ -10,7 +10,9 @@ package aakeys;
  *                    runs on a short press (on release). 0 = rules run on press.
  *   launch=0|1       1 (default): CAR/SETUP/SOUND key and the app has no AA session -> tap the AA
  *                    launcher button and the app icon (positions learned, see Launch.java)
- *   launch_wait=ms   launcher button -> icon (default 900); launch_screen_wait=ms extra when AA
+ *   launch_home=0|1  1 (default): open the launcher with KEYCODE_HOME (Gearhead: HOME -> app launcher),
+ *                    0: tap the learned launcher button
+ *   launch_wait=ms   launcher -> icon (default 900); launch_screen_wait=ms extra when AA
  *                    was not on the screen (default 1200)
  *   launch_btn=x,y / launch_setup=x,y / launch_acp=x,y  fixed positions (instead of learned)
  *   key_method=n     DSI listener method index of updateKey2 (only if the
@@ -39,7 +41,7 @@ final class Config {
     boolean longVw = true;
     int keyMethod = -1;
     int voiceDelay = 400;
-    boolean launch = true;
+    boolean launch = true, launchHome = true;
     int launchWait = 900, launchScreenWait = 1200;
     int lBtnX = -1, lBtnY = -1, lSetupX = -1, lSetupY = -1, lAcpX = -1, lAcpY = -1;
     int n;
@@ -93,6 +95,7 @@ final class Config {
                 else if (name.equals("key_method")) c.keyMethod = Integer.parseInt(val);
                 else if (name.equals("voice_delay")) c.voiceDelay = Math.max(0, Math.min(3000, Integer.parseInt(val)));
                 else if (name.equals("launch")) c.launch = !val.equals("0");
+                else if (name.equals("launch_home")) c.launchHome = !val.equals("0");
                 else if (name.equals("launch_wait")) c.launchWait = Math.max(200, Math.min(5000, Integer.parseInt(val)));
                 else if (name.equals("launch_screen_wait")) c.launchScreenWait = Math.max(0, Math.min(5000, Integer.parseInt(val)));
                 else if (name.equals("launch_btn")) { int[] v = xy(val); if (v != null) { c.lBtnX = v[0]; c.lBtnY = v[1]; } }

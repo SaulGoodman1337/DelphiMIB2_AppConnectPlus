@@ -154,14 +154,13 @@ public final class HostTest {
         check(Launch.command("x", t0).startsWith("ERR") && Launch.command("", t0).startsWith("ERR"), "bad sess");
         Launch.reset();
         check(Launch.sess == -1, "reset -> unknown");
-        Launch.btnX = -1;
-        check(!Launch.request(Config.parse(""), "setup", true), "button unknown -> no taps");
         check(!Launch.request(Config.parse("launch=0\n"), "setup", true), "launch=0 -> no taps");
         Launch.btnX = 44;
         check(!Launch.request(Config.parse(""), "setup", true), "call active -> no taps");
         Component.AA.calls = 0;
         Launch.btnX = -1;
-        check(!Launch.request(Config.parse(""), "setup", true), "button unknown -> no taps (no call)");
+        check(!Launch.request(Config.parse("launch_home=0\n"), "setup", true), "launch_home=0 + button unknown -> no taps");
+        check(Config.parse("").launchHome && !Config.parse("launch_home=0\n").launchHome, "launch_home default 1");
         Launch.btnX = 44;
         boolean st = Launch.request(Config.parse("launch_setup=700,50\n"), "setupradio", false);
         check(st && Launch.iconX[0] == 700, "taps started, cfg position wins " + st + " " + Launch.posText() + " sess=" + Launch.sess + " calls=" + Component.AA.calls);

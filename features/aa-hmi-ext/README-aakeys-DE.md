@@ -103,8 +103,9 @@ Car-App-Sitzung. Android Auto legt die Sitzung nur an, wenn der Fahrer die App i
 Lösung: Das Radio ist die Head-Unit und schickt jeden Touch über
 `DSIAndroidAuto2.postTouchEvent(1, TouchEvent[], Aktion, Index)` ans Handy (so macht es der
 OEM-`GestureHandler`, Bildschirmpixel 800x480). Meldet die App „keine Sitzung“ (`sess 0`, über
-aaapp v9) oder ist ihr Stand unbekannt, tippt aakeys nach dem Bildwechsel auf den Launcher-Knopf,
-wartet `launch_wait` ms und tippt auf das App-Symbol (jeweils Down, 80 ms, Up, im ASL-Thread).
+aaapp v9) oder ist ihr Stand unbekannt, schickt aakeys nach dem Bildwechsel KEYCODE_HOME (Gearhead 18.3,
+`HardwareKeyReceiver`: HOME öffnet den AA-App-Launcher), wartet `launch_wait` ms und tippt auf das
+App-Symbol (Down, 80 ms, Up, im ASL-Thread). `launch_home=0`: statt HOME den gelernten Launcher-Knopf tippen.
 AA startet die Sitzung, die App meldet `sess 1` und öffnet die angeforderte Seite (open.txt).
 
 Positionen: werden gelernt. Startet der Fahrer die App von Hand aus dem Launcher, meldet die App

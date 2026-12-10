@@ -21,8 +21,11 @@ import org.dsi.ifc.androidauto2.TouchEvent;
  * The radio is the head unit: it delivers every touch to the phone through
  * DSIAndroidAuto2.postTouchEvent(1, TouchEvent[], action, index) (OEM GestureHandler, screen pixels
  * 800x480). So when a CAR/SETUP/SOUND key wants an app page and the app reports "no session", aakeys
- * does what the driver does: tap the AA launcher button, wait, tap the app icon. AA starts the
- * session, the app routes to the requested page (open.txt is written as before).
+ * does what the driver does: open the AA launcher, wait, tap the app icon. AA starts the session, the
+ * app routes to the requested page (open.txt is written as before). The launcher is opened with
+ * KEYCODE_HOME (Gearhead 18.3 HardwareKeyReceiver: HOME/APP_SWITCH -> GhAppLauncherService, see
+ * reverse-engineering docs/android-auto/aa-app-autostart-tasten.md); launch_home=0 taps the learned
+ * launcher button instead.
  *
  * Positions: learned automatically. The app reports every session start with how it was started
  * ("sess 1 launcher setup" = from the AA launcher, app "Fahrzeug-Einstellungen"). The last two
@@ -153,12 +156,12 @@ final class Launch implements DSIProxyInterceptor {
         int app = page.startsWith("setup") ? APP_SETUP : APP_ACP;
         int x = iconX[app], y = iconY[app];
         if (x < 0) { x = iconX[1 - app]; y = iconY[1 - app]; }
-        if (x < 0 || btnX < 0) {
+        if (x < 0 || (!c.launchHome && btnX < 0)) {
             Component.note(Component.cat("launch: Position unbekannt (", posText(), ") - App einmal im AA-Launcher oeffnen, dann lernt aakeys sie"));
             return false;
         }
         lastRun = now;
-        SEQ.start(aaFront ? c.launchWait : c.launchWait + c.launchScreenWait, c.launchWait, x, y);
+        SEQ.start(aaFront ? c.launchWait : c.launchWait + c.launchScreenWait, c.launchWait, x, y, c.launchHome);
         Component.note(Component.cat("launch: ", page, Component.cat(" sess=", String.valueOf(sess), Component.cat(" front=", aaFront ? "1 " : "0 ", posText()))));
         return true;
     }
@@ -271,11 +274,11 @@ final class Launch implements DSIProxyInterceptor {
 
     static final class Seq implements Runnable {
         private int wait1, wait2, x, y;
-        private boolean due;
+        private boolean due, home;
         private Thread thread;
 
-        synchronized void start(int w1, int w2, int ix, int iy) {
-            wait1 = w1; wait2 = w2; x = ix; y = iy;
+        synchronized void start(int w1, int w2, int ix, int iy, boolean h) {
+            wait1 = w1; wait2 = w2; x = ix; y = iy; home = h;
             due = true;
             injectUntil = System.currentTimeMillis() + w1 + w2 + 1500;
             if (thread == null) {
@@ -290,14 +293,16 @@ final class Launch implements DSIProxyInterceptor {
             for (;;) {
                 try {
                     int w1, w2, ix, iy;
+                    boolean h;
                     synchronized (this) {
                         while (!due) wait();
                         due = false;
-                        w1 = wait1; w2 = wait2; ix = x; iy = y;
+                        w1 = wait1; w2 = wait2; ix = x; iy = y; h = home;
                     }
                     Thread.sleep(w1);
                     if (sess == 1) { Component.note("launch: Sitzung kam schon, kein Antippen"); continue; }
-                    tap(btnX, btnY);
+                    if (h) homeKey();
+                    else tap(btnX, btnY);
                     Thread.sleep(w2);
                     if (sess == 1) { Component.note("launch: Sitzung nach Launcher-Tipp schon da"); continue; }
                     tap(ix, iy);
@@ -319,6 +324,36 @@ final class Launch implements DSIProxyInterceptor {
         Thread.sleep(80);
         asl(new Post(t, x, y, 1));
         Component.note(Component.cat("launch: tippe ", String.valueOf(x), Component.cat(",", String.valueOf(y), "")));
+    }
+
+    /**
+     * KEYCODE_HOME to the phone: Gearhead 18.3 HardwareKeyReceiver (yum.java) opens GhAppLauncherService,
+     * the AA app launcher, on HOME (3) and APP_SWITCH (187). No position needed for the launcher.
+     */
+    static void homeKey() throws InterruptedException {
+        AndroidAutoTarget t = Component.aaTarget();
+        if (t == null || !Component.connected()) return;
+        asl(new Key(t, 3, 0));
+        Thread.sleep(80);
+        asl(new Key(t, 3, 1));
+        Component.note("launch: HOME -> AA-Launcher");
+    }
+
+    static final class Key implements Runnable {
+        final AndroidAutoTarget t;
+        final int code, state;
+
+        Key(AndroidAutoTarget t, int code, int state) {
+            this.t = t; this.code = code; this.state = state;
+        }
+
+        public void run() {
+            try {
+                t.getDSIAndroidAuto2().postButtonEvent(code, state);
+            } catch (Throwable e) {
+                Component.fail("launch key", e);
+            }
+        }
     }
 
     static void asl(Runnable r) {
