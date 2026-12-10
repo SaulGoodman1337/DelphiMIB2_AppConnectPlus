@@ -38,6 +38,9 @@ Die Konfiguration (config.toml in /data) bleibt erhalten.
     Zaehler, letzter Rueckfall) liegt als http://10.0.0.1:8080/ab.json bei swupdate, also auch dann
     erreichbar, wenn aa-proxy-rs haengt; die App zeigt ihn (1.0.52). Schutz gilt ab dem Update AUF
     Dongle-4 (die sw-description des neuen Pakets setzt bootlimit/ab_try).
+    Im Probestart schaltet schon das Startskript (boot.scr) den Hardware-Watchdog ein und der Kernel
+    fuettert ihn nicht selbst (watchdog.handle_boot_enabled=0): auch ein Haenger vor dem ersten
+    init-Skript endet so in einem Neustart, den U-Boot zaehlt.
   - Schneller Boot (10.12.): hostapd-start v3 prueft alle 100 ms statt jede Sekunde, bricht einen
     Versuch sofort ab, wenn hostapd beendet ist (vorher immer 8 s Wartezeit pro abgelehnter Breite), und
     merkt sich die zuletzt funktionierende Kanalbreite (Datei in /data nur bei Aenderung); Bluetooth-/
