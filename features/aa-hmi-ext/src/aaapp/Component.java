@@ -55,7 +55,7 @@ public final class Component implements Runnable {
     private int fails;
 
     public void run() {
-        Log.i("aaapp v7 running (snd -> aasound, car -> aasetup, rad -> aaradio)");
+        Log.i("aaapp v8 running (snd -> aasound, car -> aasetup, rad -> aaradio)");
         for (int i = 0; i < typeIdx.length; i++) typeIdx[i] = -1;
         long lastCfg = -100000, lastValues = 0;
         /*
@@ -197,6 +197,8 @@ public final class Component implements Runnable {
     private void values(long now) {
         StringBuffer s = new StringBuffer();
         line(s, "ts", String.valueOf((now - t0) / 1000));
+        /* v8: radio clock, so the app can tell a fresh open.txt request from an old one at connect */
+        line(s, "ms", String.valueOf(now));
         line(s, "aacar", aacar.Component.value("oil") == null ? "0" : "1");
         for (int i = 0; i < EXPORT.length; i++) {
             String v = aacar.Component.value(EXPORT[i]);
@@ -299,6 +301,20 @@ public final class Component implements Runnable {
     private void command() {
         File cmd = new File(DIR, "cmd.txt");
         if (!cmd.exists()) return;
+        /*
+         * v8 (logs 10.12. 09:06, hmi-ext.log "aaapp cmd  -> ERR unbekannter Befehl" with an empty command, 4x):
+         * the tunnel end creates cmd.txt empty (OPENW) and writes the line afterwards; renaming it in between
+         * moved the empty file to cmd.work and the WRITE landed there too late. Only take a complete line
+         * (ends with \n); an empty or partial file older than 5 s is dropped.
+         */
+        String peek = aamedia.Component.read(cmd.getPath());
+        if (peek == null || peek.length() == 0 || peek.charAt(peek.length() - 1) != '\n') {
+            if (System.currentTimeMillis() - cmd.lastModified() > 5000) {
+                Log.i(c("aaapp cmd unvollstaendig verworfen: ", peek == null ? "" : peek.trim(), ""));
+                cmd.delete();
+            }
+            return;
+        }
         File work = new File(DIR, "cmd.work");
         work.delete();
         if (!cmd.renameTo(work)) return;

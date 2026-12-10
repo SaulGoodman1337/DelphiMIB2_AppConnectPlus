@@ -34,6 +34,19 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 - Befehle ans Radio haben ein eigenes Schloss; ein laufender Befehl (bis 6 s) blockiert die Erkennung nicht mehr.
 - debug.log: „Verbindung: … aktiv (nach x s Unterbrechung)“, „Verbindung: weg (…)“, „Tunnel: alte Verbindung tot …“.
 
+**Auswertung Logs 10.12. 09:06 umgesetzt (ungetestet)**
+- Taste (SOUND/CAR/SETUP) kurz nach dem AA-Start ging verloren: Die erste Anfrage nach dem Verbinden wurde immer
+  verworfen. Jetzt wird sie ausgeführt, wenn sie laut Radio-Uhr höchstens 15 s alt ist (braucht HMI aaapp v8 mit
+  `ms=` in values.txt, nächstes SD-Paket; mit altem Jar wie bisher).
+- Kleine oder fehlende Dateien kosten nur noch eine Leseanfrage statt sechs (vorher 3902× open.txt und 3462×
+  aa_battery „nicht vorhanden“, je 6 Anfragen, in einer Fahrt). Das Lesefenster öffnet sich erst, wenn die erste
+  Antwort volle 4000 Byte brachte.
+- Handy-Akku in der MFA: Stock-AA schickt keinen Akkustand, die MFA zeigte dauerhaft „Handy --“. Die App schreibt ihn
+  jetzt selbst ins Radio (`ram=aa_battery|<prozent> 0 <kritisch>`, bei Änderung, sonst alle 5 min) und fragt
+  aa_battery nicht mehr ab.
+- Tools > Verbindung: „Radio: RC43-AA6M“ heißt jetzt „Link-Protokoll“ (das feste Protokoll aus INFO, nicht die
+  laufende Variante; die steht unter „Karte“).
+
 **Werte-Cache und Abgleich im Hintergrund (ungetestet)**
 - Sound, Fahrzeug und Radio zeigen sofort den letzten bekannten Stand, auch nach App-Neustart und ohne Verbindung
   (files/radio_cache.txt). Statuszeile „Stand von vor x min, wird im Hintergrund abgeglichen“.

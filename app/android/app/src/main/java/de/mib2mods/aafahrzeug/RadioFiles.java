@@ -221,7 +221,7 @@ public final class RadioFiles {
     }
 
     /**
-     * Whole file streamed into out, in order. Several READs are in flight at once; every piece
+     * Whole file streamed into out, in order. After a full first piece several READs are in flight at once; every piece
      * that continues the already written part is written at once and dropped from memory, so
      * large files (fs0 backup, 1 GiB parts) need only READ_WINDOW x 4000 bytes of RAM.
      * Returns the number of bytes written.
@@ -233,8 +233,11 @@ public final class RadioFiles {
         Map<Integer, Long> sentAt = new HashMap<>();
         long next = 0, end = Long.MAX_VALUE, flushed = 0;
         int resend = 0;
+        // 1.0.52 (Logs 10.12.: 3902x open.txt st=-2, je 6 READs): erst ein READ; das Fenster erst oeffnen,
+        // wenn die erste Antwort volle READ_CHUNK Bytes brachte. Kleine/fehlende Dateien kosten so 1 Anfrage.
+        int window = 1;
         while (true) {
-            while (inflight.size() < READ_WINDOW && next < end) {
+            while (inflight.size() < window && next < end) {
                 int s = nextSeq();
                 push(req(OP_READ, s, u32(next), u16(READ_CHUNK), bp));
                 inflight.put(s, next);
@@ -264,6 +267,7 @@ public final class RadioFiles {
                     if (off > 0 && a.status == -3) { end = Math.min(end, off); continue; }   // seek past the end
                     throw err("Lesen", p, a.status);
                 }
+                if (off == 0 && a.status == 0 && a.data.length >= READ_CHUNK) window = READ_WINDOW;
                 if (off < end && off >= flushed) got.put(off, a.data);
                 if (a.status == 1 || a.data.length < READ_CHUNK) end = Math.min(end, off + a.data.length);
             }

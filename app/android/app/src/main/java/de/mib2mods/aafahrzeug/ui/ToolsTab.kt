@@ -441,7 +441,8 @@ private fun LinkSection() {
         KeyValue("WLAN automatisch", de.mib2mods.aafahrzeug.link.WlanAuto.status)
         KeyValue("Dongle", st.dongle)
         KeyValue("Hook", st.hook.ifEmpty { "-" })
-        KeyValue("Radio", st.radio.ifEmpty { "-" })
+        // INFO liefert das feste Link-Protokoll ("RC43-AA6M card=..."), nicht die laufende Variante (die steht unter Karte)
+        KeyValue("Link-Protokoll", st.radio.ifEmpty { "-" })
         KeyValue("Karte", st.card.ifEmpty { "-" })
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(manual, { manual = it }, Modifier.weight(1f), label = { Text("Feste Dongle-Adresse (leer = automatisch suchen)") }, singleLine = true)

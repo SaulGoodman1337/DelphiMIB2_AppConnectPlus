@@ -9,6 +9,13 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-10  HMI aaapp v8: Befehlsdatei-Rennen behoben, Radio-Uhr fuer Tasten-Anfragen (gesammelt, noch nicht gebaut)
+  - aaapp nimmt cmd.txt erst, wenn die Zeile vollstaendig ist (endet mit Zeilenumbruch); leere/halbe Datei nach 5 s
+    verworfen. Grund: hmi-ext.log 10.12. "aaapp cmd  -> ERR unbekannter Befehl" mit leerem Befehl (Tunnel legt
+    cmd.txt leer an und schreibt danach, aaapp hatte schon umbenannt).
+  - values.txt hat neu "ms=<Radio-Uhr in ms>": App 1.0.52 fuehrt eine SOUND/CAR/SETUP-Tasten-Anfrage, die beim
+    Verbinden schon da ist, aus, wenn sie hoechstens 15 s alt ist (vorher verworfen, Taste kurz nach AA-Start ging verloren).
+
 2026-12-10  aatouch: ABT-Anpassung standardmaessig aus (gesammelt, noch nicht gebaut)
   - aatouch.cfg abt=0: SysServices reicht die ABT-Schluessel 101-108 weder beim Lesen noch beim Schreiben an den
     Touchcontroller durch (Disassemblat, RE-Doku touch-latenz-aa.md H1). Messung G/P/S laeuft unveraendert weiter.

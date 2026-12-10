@@ -67,6 +67,13 @@ class ConnSyncTest {
         assertTrue(tr.up())                                                 // aa=1 gilt immer
     }
 
+    @Test fun openFresh() {
+        assertTrue(de.mib2mods.aafahrzeug.data.SoundModel.openFresh(100_000, 108_000))   // Taste 8 s vor dem Lesen
+        assertFalse(de.mib2mods.aafahrzeug.data.SoundModel.openFresh(100_000, 200_000))  // alte Anfrage
+        assertTrue(de.mib2mods.aafahrzeug.data.SoundModel.openFresh(100_000, 97_000))    // kleine Uhr-Abweichung
+        assertEquals("1700000000000", de.mib2mods.aafahrzeug.data.RadioValues.parse("ram/aaapp/values.txt", "ts=5\nms=1700000000000\n")["ms"])
+    }
+
     @Test fun retryPolicy() {
         fun b(vararg x: Int) = "b:" + Base64.getEncoder().encodeToString(ByteArray(x.size) { x[it].toByte() })
         assertTrue(RetryPolicy.idempotent("?"))

@@ -33,7 +33,7 @@ object RadioValues {
                 val e = l.indexOf('=')
                 if (e <= 0) continue
                 val k = l.substring(0, e).trim()
-                if (k.startsWith("v.") || k == "ts" || k == "aacar" || k.startsWith("rdk.") ||
+                if (k.startsWith("v.") || k == "ts" || k == "ms" || k == "aacar" || k.startsWith("rdk.") ||
                     (path.endsWith("sound.txt") && k.startsWith("snd.")) ||
                     (path.endsWith("setup.txt") && k.startsWith("cs.")) ||
                     (path.endsWith("radio.txt") && k.startsWith("rad."))) m[k] = l.substring(e + 1).trim()
