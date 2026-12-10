@@ -1,0 +1,46 @@
+name: Dashboard-Vorschau (PNG)
+# Rendert das AA-Dashboard ("AC+ Dashboard", DashRenderer) mit Robolectric (native
+# Grafik) in PNG-Dateien und legt sie auf den Branch ci/dash-preview, damit Layout
+# und Seitenwechsel ohne Auto und ohne Emulator geprueft werden koennen.
+# Baut keine APK und legt kein Release an.
+on:
+  push:
+    branches: ['app/dashboard-**']
+    paths: ['app/android/app/src/main/java/de/mib2mods/aafahrzeug/dash/**', 'app/android/app/src/dashPreview/**', '.github/workflows/dash-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dash-preview-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Rendern
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p out
+          gradle -p app/android --no-daemon --console=plain -PdashPreview :app:testDebugUnitTest --tests 'de.mib2mods.aafahrzeug.DashPreviewTest' 2>&1 | tee out/preview.log
+      - name: Nach ci/dash-preview schreiben
+        run: |
+          cp -r app/android/app/build/dash-preview/. out/ 2>/dev/null || true
+          if [ -d app/android/app/build/test-results ]; then cp -r app/android/app/build/test-results out/; fi
+          echo "${GITHUB_SHA} ${GITHUB_REF_NAME}" > out/status.txt
+          cd out
+          git init -q
+          git config user.name SaulGoodman1337
+          git config user.email 4953452+SaulGoodman1337@users.noreply.github.com
+          git checkout -q -b ci/dash-preview
+          git add -A
+          git commit -q -m "Dashboard-Vorschau ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci/dash-preview

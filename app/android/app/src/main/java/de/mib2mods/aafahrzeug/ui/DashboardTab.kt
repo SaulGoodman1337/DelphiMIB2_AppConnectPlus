@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.RestartAlt
@@ -80,6 +81,8 @@ import de.mib2mods.aafahrzeug.obd.ObdSource
 fun DashboardTab() {
     val pages by DashConfig.pages.collectAsState()
     val compact by DashConfig.compact.collectAsState()
+    val debugOn by DashConfig.debugPage.collectAsState()
+    val headerOn by DashConfig.headerValues.collectAsState()
     var sel by remember { mutableIntStateOf(0) }
     var rename by remember { mutableStateOf<Int?>(null) }
     val density = LocalDensity.current.density
@@ -91,7 +94,9 @@ fun DashboardTab() {
         onDispose { LinkManager.release(); ObdSource.release(); PhoneSensors.release() }
     }
     LaunchedEffect(Unit) { while (true) withFrameMillis { frame = it } }
-    if (sel >= pages.size) sel = maxOf(0, pages.size - 1)
+    val total = pages.size + if (debugOn) 1 else 0
+    if (sel >= total) sel = maxOf(0, total - 1)
+    // sel == pages.size: Diagnose-Seite (nur Vorschau, nicht editierbar)
     val page = pages.getOrNull(sel)
 
     fun update(f: (MutableList<DashPage>) -> Unit) {
@@ -102,22 +107,28 @@ fun DashboardTab() {
         item {
             Column(Modifier.padding(start = 4.dp, top = 8.dp)) {
                 Text("Dashboard", style = MaterialTheme.typography.headlineMedium)
-                Hint("Zweite App in Android Auto: „AC+ Dashboard“. Wischen, Tippen oder die Pfeile im Auto blättern die Seiten. Im geteilten Bildschirm (Kachel) zeigt es automatisch die Kompaktansicht.")
+                Hint("Zweite App in Android Auto: „AC+ Dashboard“. Wischen, Tippen oder die Pfeile im Auto blättern die Seiten (sie gleiten weich). Im geteilten Bildschirm (Kachel) zeigt es automatisch die Kompaktansicht.")
             }
         }
         item {
             Box(Modifier.fillMaxWidth().aspectRatio(800f / 480f).clip(RoundedCornerShape(20.dp))
-                .clickable { if (pages.isNotEmpty()) { sel = (sel + 1) % pages.size; renderer.restart() } }) {
+                .clickable { if (total > 0) sel = (sel + 1) % total }) {
                 Canvas(Modifier.fillMaxSize()) {
                     if (frame < 0) return@Canvas   // liest frame: neu zeichnen je Bild
-                    if (page != null) drawIntoCanvas { c -> renderer.draw(c.nativeCanvas, 0f, 0f, size.width, size.height, page, sel, pages.size) }
+                    drawIntoCanvas { c ->
+                        renderer.drawDeck(c.nativeCanvas, 0f, 0f, size.width, size.height, pages, debugOn, sel, if (headerOn) compact else null)
+                    }
                 }
             }
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(pages) { i, p ->
-                    FilterChip(selected = i == sel, onClick = { sel = i; renderer.restart() }, label = { Text(p.name) })
+                    FilterChip(selected = i == sel, onClick = { sel = i }, label = { Text(p.name) })
+                }
+                if (debugOn) item {
+                    FilterChip(selected = sel == pages.size, onClick = { sel = pages.size }, label = { Text("Diagnose") },
+                        leadingIcon = { Icon(Icons.Rounded.BugReport, null) })
                 }
                 item {
                     FilterChip(selected = false, onClick = {
@@ -125,6 +136,17 @@ fun DashboardTab() {
                     }, label = { Text("Neue Seite") }, leadingIcon = { Icon(Icons.Rounded.Add, null) })
                 }
             }
+        }
+        item {
+            Column(Modifier.padding(start = 4.dp)) {
+                SwitchRow("Diagnose-Seite im Auto", "Letzte Seite mit Link-, Tunnel-, Dongle- und SD-Zustand, Dongle-Latenz, Alter der Radiowerte, OBD und App-Version als Text mit Icons. Fragt die Dongle-Latenz nur ab, solange die Seite sichtbar ist.",
+                    debugOn) { DashConfig.setDebugPage(it) }
+                SwitchRow("Zusatzwerte in der Kopfzeile", "Werte der Kompaktauswahl, die die Seite nicht schon zeigt, als kleine Chips neben dem Seitennamen.",
+                    headerOn) { DashConfig.setHeaderValues(it) }
+            }
+        }
+        if (page == null && debugOn && sel == pages.size) {
+            item { Hint("Die Diagnose-Seite ist fest aufgebaut und nicht editierbar. Ausschalten mit dem Schalter oben.") }
         }
         if (page != null) {
             item {
@@ -206,6 +228,18 @@ fun DashboardTab() {
             confirmButton = { TextButton(onClick = { update { it[idx] = it[idx].copy(name = name.ifBlank { "Seite" }) }; rename = null }) { Text("OK") } },
             dismissButton = { TextButton(onClick = { rename = null }) { Text("Abbrechen") } },
         )
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, hint: String, on: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Hint(hint)
+        }
+        Spacer(Modifier.width(8.dp))
+        Switch(on, onChange)
     }
 }
 

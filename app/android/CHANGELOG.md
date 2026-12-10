@@ -59,6 +59,26 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
   direkt in Download/AppConnectPlus/ ab. Teilen ist nur noch optional („Gespeicherte ZIP teilen“).
 - Fehlt logpack auf der Karte (älteres SD-Paket) oder meldet es einen Fehler, holt die App die Dateien wie bisher
   einzeln; der Grund steht in export-fehler.txt in der ZIP.
+**AA-Dashboard „AC+ Dashboard“ modern überarbeitet**
+- Neuer Seitenaufbau: Kopfzeile mit Seitenname und rechts kleinen Zusatzwert-Chips (Icon + Wert aus der
+  Kompaktauswahl, nur Werte, die die Seite nicht schon zeigt). Fußzeile mit Linkzustand (Tunnel/WLAN direkt,
+  Alter der Radiowerte in Sekunden) und Seiten-Pillen.
+- Instrumente als Karten mit Material-Icon und Name im Kopf und einer Infozeile unten: Tiefst- und
+  Höchstwert seit Seitenaufruf und Trendpfeil der letzten 10 s. Der Warnbereich ist auf der Skala rot
+  markiert. Das Raster wählt die Spaltenzahl passend zur Fläche und zum Anzeigestil (Ring/Zeiger quadratisch,
+  Balken/Digital breit), dadurch mehr Information auf der kleinen AA-Fläche.
+- Weiche Übergänge: Beim Blättern gleiten alte und neue Seite in 320 ms seitlich (abbremsend), die aktive Pille
+  wächst mit, die neue Seite füllt ihre Anzeigen von unten. Zahlen zählen gedämpft mit, Warnfarbe und das
+  Abdunkeln veralteter Werte blenden weich über. Während einer Animation zeichnet das Dashboard mit 60 statt
+  30 Bildern/s. Die Startanimation (Vollausschlag) läuft nur noch beim Öffnen, nicht bei jedem Blättern.
+- Kompaktansicht (geteilter Bildschirm) und Startbildschirm-Widget im selben Stil: Icon, mitzählende Zahl,
+  Trendpfeil.
+- Neue optionale **Diagnose-Seite** (letzte Seite) als Text mit Icons und Ampelfarben: Android Auto, Link zum
+  Radio, Weg, WLAN direkt, Hook, Dongle und Brücke, Alter der Radiowerte, SD-Paket und RC-Variante, Radio,
+  Dongle-Latenz (Handy-Ping, Funk-Nachricht, USB-Schreiben, TCP-RTT, USB-Stau/Retransmits aus
+  `/latency-stats`, nur abgefragt solange die Seite sichtbar ist, alle 5 s), OBD, GPS, App-Version, Surface
+  und Bildrate. Cockpit: Schalter „Diagnose-Seite im Auto“ (Standard an) und „Zusatzwerte in der Kopfzeile“.
+  Die Diagnose-Seite erscheint auch in der Vorschau als eigener Chip.
 
 **Fahrzeug-Einstellungen in AA moderner, mit Symbolen (ungetestet)**
 - Startseite ist jetzt ein Kachelraster mit farbigen Symbolen: Licht, Spiegel & Wischer, Öffnen & Schließen,

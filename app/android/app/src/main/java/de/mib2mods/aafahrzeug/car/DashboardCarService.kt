@@ -24,6 +24,7 @@ import androidx.lifecycle.LifecycleOwner
 import de.mib2mods.aafahrzeug.R
 import de.mib2mods.aafahrzeug.core.AppLog
 import de.mib2mods.aafahrzeug.dash.DashConfig
+import de.mib2mods.aafahrzeug.dash.DashDebug
 import de.mib2mods.aafahrzeug.dash.DashRenderer
 import de.mib2mods.aafahrzeug.data.PhoneSensors
 import de.mib2mods.aafahrzeug.link.LinkManager
@@ -36,10 +37,14 @@ import de.mib2mods.aafahrzeug.obd.ObdSource
  * keine Zielfuehrung (navigationStarted wird nie gerufen), Google Maps fuehrt
  * also weiter, man wechselt nur die Anzeige.
  *
- * Zeichnen: eigener Render-Thread, 30 Bilder/s, Hardware-Canvas der Surface.
+ * Zeichnen: eigener Render-Thread, 30 Bilder/s (60 waehrend Animationen), Hardware-Canvas der Surface.
  * Bedienung: Wischen nach links/rechts (onScroll/onFling, ab 1.0.2), Pfeile in
  * der Aktionsleiste oder Tippen auf die Flaeche = naechste Seite. Die Seiten
  * stellt man in der Handy-App ein (Tab Dashboard).
+ *
+ * Ab 1.0.52 (modern): Seiten gleiten beim Blaettern, Werte zaehlen weich mit,
+ * Kopfzeile mit Zusatzwerten, Fusszeile mit Linkzustand und Seiten-Pillen,
+ * optionale Diagnose-Seite als letzte Seite (DashConfig.debugPage, DashDebug).
  *
  * Kompaktansicht (ab 1.0.2): Ist die sichtbare Flaeche klein (geteilter
  * Bildschirm, Karte als Kachel: Hoehe unter 400 dp oder Breite unter 520 dp),
@@ -103,6 +108,7 @@ class DashCarScreen(c: CarContext) : Screen(c), SurfaceCallback, DefaultLifecycl
         if (area.isEmpty) area = Rect(0, 0, width, height)
         dens = c.dpi / 160f
         renderer = DashRenderer(dens)
+        DashDebug.surface = "${c.width}x${c.height} @${c.dpi}dpi"
         AppLog.log("Dashboard: Surface ${c.width}x${c.height} dpi ${c.dpi}")
     }
 
@@ -139,12 +145,12 @@ class DashCarScreen(c: CarContext) : Screen(c), SurfaceCallback, DefaultLifecycl
             flip(if (velocityX < 0) 1 else -1)
     }
 
+    /** Seite weiter/zurueck; der Renderer laesst alte und neue Seite gleiten (kein restart mehr, ab 1.0.52). */
     private fun flip(d: Int) {
         lastFlip = System.currentTimeMillis()
-        val n = DashConfig.pages.value.size
+        val n = DashConfig.pageCount()
         if (n == 0) return
         page = ((page + d) % n + n) % n
-        renderer.restart()
     }
 
     private val frame = object : Runnable {
@@ -166,9 +172,12 @@ class DashCarScreen(c: CarContext) : Screen(c), SurfaceCallback, DefaultLifecycl
                         }
                         if (compact) {
                             renderer.drawCompact(canvas, a.left.toFloat(), a.top.toFloat(), a.width().toFloat(), a.height().toFloat(), DashConfig.compact.value)
-                        } else if (pages.isNotEmpty()) {
-                            if (page >= pages.size) page = 0
-                            renderer.draw(canvas, a.left.toFloat(), a.top.toFloat(), a.width().toFloat(), a.height().toFloat(), pages[page], page, pages.size)
+                        } else {
+                            val debug = DashConfig.debugPage.value
+                            val total = pages.size + if (debug) 1 else 0
+                            if (page >= total) page = 0
+                            renderer.drawDeck(canvas, a.left.toFloat(), a.top.toFloat(), a.width().toFloat(), a.height().toFloat(), pages, debug, page,
+                                if (DashConfig.headerValues.value) DashConfig.compact.value else null)
                         }
                     } finally {
                         s.unlockCanvasAndPost(canvas)
@@ -177,7 +186,8 @@ class DashCarScreen(c: CarContext) : Screen(c), SurfaceCallback, DefaultLifecycl
                     AppLog.log("Dashboard: Zeichnen fehlgeschlagen: ${e.message}")
                 }
             }
-            h.postDelayed(this, 33)
+            // 60 Bilder/s nur waehrend Seitenwechsel/Startanimation, sonst 30 (ab 1.0.52)
+            h.postDelayed(this, if (renderer.animating()) 16 else 33)
         }
     }
 
