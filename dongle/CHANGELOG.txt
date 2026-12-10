@@ -8,6 +8,22 @@ Daniels Wort (release-kanal.yml). Einspielen: Laptop/Handy im Dongle-WLAN, http:
 Die Konfiguration (config.toml in /data) bleibt erhalten.
 
 ---------------------------------------------------------------------------
+2026-12-10 12:00  Dongle-4 (Kanal dev, gesammelt, nicht gebaut) und Test-Kernel ML-1
+  - Diagnose nach einem Fehlstart ohne Kabel: S02pstore holt beim Start die im RAM erhaltenen Logs des
+    vorherigen Laufs (Kernel-Konsole/dmesg eines abgestuerzten Kernels, Diagnose von ab-boot) nach
+    /var/log/aa-proxy-pstore.log; das ist im Log-Download der App enthalten. Nichts wird auf die eMMC
+    geschrieben. ab-boot kennt jetzt eine optionale Zusatzpruefung und einen Fehler-Hook (mit 10-s-Grenze,
+    damit der Watchdog nie vor dem Neustart zuschlaegt); im normalen Image sind beide nicht vorhanden.
+  - Test-Kernel (eigenes Paket, Release dongle-ml-<n>-<datum>, Workflow build-dongle-mainline.yml): derselbe
+    Stand mit Mainline-Linux 7.3.8 statt Rockchip-Kernel 4.19 (Board aaw1-cs317-mainline). WLAN ueber
+    brcmfmac mit Cypress-Firmware und CLM (Laendercode US, 80 MHz moeglich), Bluetooth ueber hci_bcm mit
+    derselben BD-Adresse (Kopplungen bleiben), CPU 408-1512 MHz bei 725/800 mV, SDIO bis 200 MHz, LZ4-Kernel.
+    Der Probestart zaehlt nur, wenn WLAN-Hotspot, USB zum Radio, Bluetooth und aa-proxy-rs laufen; Haenger
+    vor dem Userspace faengt der schon in boot.scr gestartete Watchdog. Nach 3 Fehlversuchen startet der
+    Dongle wieder den alten Stand. LEDs: gruen + blau blinkend = Test-Kernel laeuft, rot = Probestart
+    abgebrochen. Die App zeigt ihn unter Pakete > "Test-Kernel (Mainline 7.3.8)", nie als Update.
+
+---------------------------------------------------------------------------
 2026-12-10 09:20  Dongle-4 (Kanal dev, gesammelt, nicht gebaut)
   - Dongle-Modus als Standard (Daniel 10.12.): der Dongle meldet sich als Android-Auto-Dongle
     "AndroidAuto-Dongle-<Seriennummer>", kuendigt den AA-Wireless-Dienst zusaetzlich per BLE an, braucht
