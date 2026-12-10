@@ -69,6 +69,12 @@ cp "$HERE/stub/libintl.h" "$PREFIX/include/"
 $CC $CFLAGS -c "$HERE/stub/libintl.c" -o "$WORK/libintl.o"
 $AR rcs "$PREFIX/lib/libintl.a" "$WORK/libintl.o"
 
+step "__sync_*_4 fuer ARMv7 (ldrex/strex)"
+# Ohne diese Funktionen findet GLib keine lock-freien Atomics und nimmt fuer jedes g_atomic_* eine globale Mutex.
+$CC -marm -c "$HERE/stub/qnx_sync.S" -o "$WORK/qnx_sync.o"
+$AR rcs "$PREFIX/lib/libqnxsync.a" "$WORK/qnx_sync.o"
+ntoarmv7-nm "$PREFIX/lib/libqnxsync.a" | grep ' T ' | wc -l
+
 step "libiconv $V_ICONV"
 cd "$SRC/libiconv-$V_ICONV"; apply_patches libiconv
 ./configure --host=$HOST --prefix="$PREFIX" --enable-static --disable-shared --disable-nls || fail_log
@@ -91,11 +97,12 @@ ac_cv_func_posix_getgrgid_r=yes
 glib_cv_have_qsort_r=no
 ac_cv_func_qsort_r=no
 C
-LIBS="-lintl -liconv -lsocket" ./configure --host=$HOST --prefix="$PREFIX" --cache-file=qnx.cache \
+LIBS="-lqnxsync -lintl -liconv -lsocket" ./configure --host=$HOST --prefix="$PREFIX" --cache-file=qnx.cache \
 	--enable-static --disable-shared --with-pcre=internal --with-libiconv=gnu \
 	--disable-libmount --disable-selinux --disable-fam --disable-xattr --disable-dtrace --disable-systemtap \
 	--disable-gtk-doc --disable-man --disable-installed-tests --disable-always-build-tests \
 	--disable-compile-warnings || fail_log
+grep -q 'define G_ATOMIC_LOCK_FREE' glib/glibconfig.h && echo "GLib: lock-freie Atomics aktiv" || { echo "GLib: G_ATOMIC_LOCK_FREE fehlt"; exit 1; }
 mk "$WORK/glib-make.err"
 # automake-py-compile nutzt das in Python 3.12 entfernte Modul imp; Bytecode der Host-Skripte wird nicht gebraucht.
 printf '#!/bin/sh\nexit 0\n' > py-compile
@@ -107,7 +114,7 @@ GSTCOMMON="--host=$HOST --prefix=$PREFIX --enable-static --disable-shared --disa
 
 step "GStreamer $V_GST"
 cd "$SRC/gstreamer-$V_GST"; apply_patches gstreamer
-LIBS="-lintl -liconv -lsocket" ./configure $GSTCOMMON --disable-check --disable-tools \
+LIBS="-lqnxsync -lintl -liconv -lsocket" ./configure $GSTCOMMON --disable-check --disable-tools \
 	--without-unwind --without-dw --with-ptp-helper-permissions=none || fail_log
 for d in gst libs/gst/base plugins/elements pkgconfig; do
 	mk "$WORK/gst-make.err" -C $d
@@ -116,7 +123,7 @@ done
 
 step "gst-plugins-base $V_GST"
 cd "$SRC/gst-plugins-base-$V_GST"; apply_patches gst-plugins-base
-LIBS="-lintl -liconv -lsocket" ./configure $GSTCOMMON --disable-external --disable-orc --disable-gl --disable-x --disable-xvideo \
+LIBS="-lqnxsync -lintl -liconv -lsocket" ./configure $GSTCOMMON --disable-external --disable-orc --disable-gl --disable-x --disable-xvideo \
 	--disable-xshm --disable-alsa --disable-cdparanoia --disable-libvisual --disable-ogg --disable-opus --disable-pango \
 	--disable-theora --disable-vorbis --disable-iso-codes \
 	--with-plugins=app,typefind,videotestsrc,videoconvert,audioconvert,audiotestsrc || fail_log
@@ -127,7 +134,7 @@ step "gst-plugins-bad $V_GST (nur videoparsers)"
 cd "$SRC/gst-plugins-bad-$V_GST"; apply_patches gst-plugins-bad
 # Bug in 1.16 autotools: mit --disable-external werden die Conditionals USE_WPE/USE_CAIRO nie definiert -> vorbelegen (aus).
 USE_WPE_TRUE='#' USE_WPE_FALSE='' USE_CAIRO_TRUE='#' USE_CAIRO_FALSE='' \
-LIBS="-lintl -liconv -lsocket" ./configure $GSTCOMMON --disable-external --disable-orc --disable-gl --disable-wayland \
+LIBS="-lqnxsync -lintl -liconv -lsocket" ./configure $GSTCOMMON --disable-external --disable-orc --disable-gl --disable-wayland \
 	--disable-x11 --disable-vulkan --with-plugins=videoparsers || fail_log
 for d in gst-libs/gst/codecparsers gst/videoparsers pkgconfig; do
 	mk "$WORK/bad-make.err" -C $d
@@ -141,7 +148,7 @@ $CC -marm -o "$OUT/gstprobe" "$WORK/gstprobe.o" \
 	$PL/libgstcoreelements.a $PL/libgstapp.a $PL/libgsttypefindfunctions.a $PL/libgstvideotestsrc.a \
 	$PL/libgstvideoconvert.a $PL/libgstaudioconvert.a $PL/libgstaudiotestsrc.a $PL/libgstvideoparsersbad.a \
 	-L"$PREFIX/lib" -lgstcodecparsers-1.0 -lgstpbutils-1.0 -lgstvideo-1.0 -lgstaudio-1.0 -lgsttag-1.0 \
-	$(pkg-config --libs gstreamer-app-1.0 gstreamer-base-1.0 gio-2.0 gmodule-2.0) -lz -lffi -liconv -lintl -lsocket -lm
+	$(pkg-config --libs gstreamer-app-1.0 gstreamer-base-1.0 gio-2.0 gmodule-2.0) -lz -lffi -liconv -lintl -lqnxsync -lsocket -lm
 ntoarmv7-readelf -h "$OUT/gstprobe" | grep -E 'Machine|Flags'
 ntoarmv7-readelf -d "$OUT/gstprobe" | grep NEEDED || true
 cp "$OUT/gstprobe" "$OUT/gstprobe.debug"; $STRIP "$OUT/gstprobe"

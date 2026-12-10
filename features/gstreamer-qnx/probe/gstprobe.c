@@ -5,6 +5,8 @@
  *   gstprobe lat [n] [bytes]      Framework-Latenz messen: appsrc ! queue ! appsink, n Puffer (Standard 600)
  *                                 der Groesse bytes (Standard 32768, ~ ein AA-H.264-Frame), Ausgabe min/avg/max in us
  *   gstprobe launch "<pipeline>"  Pipeline wie gst-launch-1.0 starten, laeuft bis EOS oder Fehler
+ *   gstprobe atomic [n]           Selbsttest der ldrex/strex-Atomics (2 Threads je n Inkremente + CAS-Zaehler),
+ *                                 prueft das Endergebnis und misst ns pro Operation
  *
  * Alles statisch gelinkt: keine Plugin-Registry, kein dlopen, nichts im Dateisystem des Radios noetig.
  */
@@ -141,6 +143,57 @@ static int cmd_launch(const char *desc)
 	return rc;
 }
 
+
+static volatile gint at_counter;
+static volatile gint at_cas;
+static gint at_n;
+
+static gpointer at_worker(gpointer d)
+{
+	gint i;
+	(void)d;
+	for (i = 0; i < at_n; i++) {
+		gint old;
+		g_atomic_int_inc(&at_counter);
+		do {
+			old = g_atomic_int_get(&at_cas);
+		} while (!g_atomic_int_compare_and_exchange(&at_cas, old, old + 1));
+	}
+	return NULL;
+}
+
+static int cmd_atomic(int n)
+{
+	GThread *a, *b;
+	gint64 t0, t1;
+	gint i;
+	volatile gint solo = 0;
+	at_n = n;
+	at_counter = 0;
+	at_cas = 0;
+	t0 = g_get_monotonic_time();
+	for (i = 0; i < n; i++)
+		g_atomic_int_inc(&solo);
+	t1 = g_get_monotonic_time();
+	printf("atomic solo: %d inc in %lld us = %.1f ns/op (lock-free=%s)\n", n, (long long)(t1 - t0),
+	       n ? (double)(t1 - t0) * 1000.0 / n : 0.0,
+#ifdef G_ATOMIC_LOCK_FREE
+	       "ja"
+#else
+	       "nein"
+#endif
+	);
+	t0 = g_get_monotonic_time();
+	a = g_thread_new("at1", at_worker, NULL);
+	b = g_thread_new("at2", at_worker, NULL);
+	g_thread_join(a);
+	g_thread_join(b);
+	t1 = g_get_monotonic_time();
+	printf("atomic 2 Threads: counter=%d cas=%d soll=%d, %lld us -> %s\n", at_counter, at_cas, 2 * n,
+	       (long long)(t1 - t0), (at_counter == 2 * n && at_cas == 2 * n && solo == n) ? "OK" : "FEHLER");
+	return (at_counter == 2 * n && at_cas == 2 * n && solo == n) ? 0 : 1;
+}
+
 int main(int argc, char **argv)
 {
 	gst_init(&argc, &argv);
@@ -149,8 +202,10 @@ int main(int argc, char **argv)
 		return cmd_info();
 	if (argc >= 2 && !strcmp(argv[1], "lat"))
 		return cmd_lat(argc > 2 ? atoi(argv[2]) : 600, argc > 3 ? atoi(argv[3]) : 32768);
+	if (argc >= 2 && !strcmp(argv[1], "atomic"))
+		return cmd_atomic(argc > 2 ? atoi(argv[2]) : 1000000);
 	if (argc >= 3 && !strcmp(argv[1], "launch"))
 		return cmd_launch(argv[2]);
-	printf("usage: gstprobe info | lat [n] [bytes] | launch \"<pipeline>\"\n");
+	printf("usage: gstprobe info | lat [n] [bytes] | atomic [n] | launch \"<pipeline>\"\n");
 	return 2;
 }
