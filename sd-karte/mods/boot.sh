@@ -21,7 +21,7 @@
 #   AA_NO_RESTART / AA_FORCE_RESTART  laufendes AA beim Start nicht / immer neu starten
 #   HMI_OFF_<Komponente>.Component    eine HMI-Komponente abschalten (liest die HMI, ab Neustart)
 #   AARADIO_NO_RECLAIM aaradio holt den Tuner nach AA-Start nicht zurueck (liest die HMI sofort)
-#   Logger (nur Dev, der Stabil-Bau entfernt sie): DIAG, WATCH, DUMPER, GST_PROBE, MCP_LOG
+#   Logger (nur Dev, der Stabil-Bau entfernt sie): DIAG, WATCH, DUMPER, MCP_LOG
 #   Einmal-Schalter (werden nach dem Lauf zu .done/.failed umbenannt):
 #   INSTALL_STARTER, INSTALL_HMI_EXT / UNINSTALL_HMI_EXT, INSTALL_CP_STARTER / UNINSTALL_CP_STARTER,
 #   INSTALL_MENU / UNINSTALL_MENU
@@ -270,13 +270,6 @@ fi
 if [ -f $XSW/WLAN_DIREKT ] && [ -f $XBIN/wlan/wlan.sh ]; then
     ksh $XBIN/wlan/wlan.sh --boot </dev/null >/dev/null 2>&1 &
     log "WLAN_DIREKT: wlan.sh --boot gestartet (aaappd 3, Ports 7313/7315, Log mods/log/wlan.log)"
-fi
-
-# ---------- GStreamer-Probe (gstprobe, nur Messung) ----------
-# gst.sh wartet selbst 240 s, misst mit nice +10 und Zeitgrenze, Log mods/log/gst.log.
-if [ -f $XSW/GST_PROBE ] && [ -f $XBIN/gst/gst.sh ]; then
-    ksh $XBIN/gst/gst.sh --boot </dev/null >/dev/null 2>&1 &
-    log "GST_PROBE: gst.sh --boot gestartet (Messung nach 240 s, Log mods/log/gst.log)"
 fi
 
 # ---------- Chip-ID einmal lesen (automatisch, nur wenn mods/log/chipid.log noch fehlt) ----------

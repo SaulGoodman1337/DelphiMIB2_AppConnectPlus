@@ -9,6 +9,14 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-10  GStreamer-Probe entfernt (Daniel 10.12., gesammelt, noch nicht gebaut)
+  - Die Probe hat ihr Ergebnis geliefert (Logs 10.12. 09:06, gst.log): GStreamer 1.16.3 laeuft auf dem
+    Radio, queue-Latenz 0,14-0,16 ms, aber es gibt kein Element fuer den Hardware-Decoder (MCP/IVA-HD).
+    GStreamer ist damit kein Latenzhebel. Entfernt: mods/bin/gst (gstprobe + gst.sh), Schalter GST_PROBE,
+    boot.sh-Block, GEM-Eintrag "GStreamer-Probe", Eintrag in der App-Seite SD-Einstellungen. Das Paket
+    wird ~5 MB kleiner, der Start ohne Messung nach 240 s. Quelle features/gstreamer-qnx bleibt im Repo.
+    Ein alter Ordner mods/bin/gst auf der Karte wird nicht mehr gestartet (boot.sh ruft ihn nicht auf).
+
 2026-12-10  HMI aaapp v8: Befehlsdatei-Rennen behoben, Radio-Uhr fuer Tasten-Anfragen (gesammelt, noch nicht gebaut)
   - aaapp nimmt cmd.txt erst, wenn die Zeile vollstaendig ist (endet mit Zeilenumbruch); leere/halbe Datei nach 5 s
     verworfen. Grund: hmi-ext.log 10.12. "aaapp cmd  -> ERR unbekannter Befehl" mit leerem Befehl (Tunnel legt
