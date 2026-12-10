@@ -16,7 +16,7 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
   ist bereit). Ältere Dongles und der WASM-Hook ohne `rd=` verhalten sich wie bisher. Hosttest RadioFilesTest.
 
 **Dongle-Einstellungen ohne „mitm“ und „legacy“**
-- Ab Dongle-6 hat das Dongle-Image keinen MITM- und keinen Legacy-USB-Code mehr (aa-proxy-rs Patch 0031, Daniel 10.12.).
+- Ab Dongle-5 hat das Dongle-Image keinen MITM- und keinen Legacy-USB-Code mehr (aa-proxy-rs Patch 0031, Daniel 10.12.).
   Die App bietet die beiden Schalter nicht mehr an; `plain_link` bleibt.
 
 ## 1.0.52 (2026-12-10, gebaut als app-v1.0.52)

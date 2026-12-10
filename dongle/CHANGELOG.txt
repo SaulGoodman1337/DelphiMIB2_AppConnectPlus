@@ -8,7 +8,7 @@ Daniels Wort (release-kanal.yml). Einspielen: Laptop/Handy im Dongle-WLAN, http:
 Die Konfiguration (config.toml in /data) bleibt erhalten.
 
 ---------------------------------------------------------------------------
-2026-12-10 21:45  Dongle-6 (gesammelt, nicht gebaut) – ohne MITM und ohne Legacy-USB
+2026-12-10 22:55  Dongle-5 (Kanal dev) – zusaetzlich ohne MITM und ohne Legacy-USB
   - aa-proxy-rs ohne TLS-MITM-Code (kein rustls, kein OpenSSL, kein wasmtime) und ohne MTP-Vorstufe
     ("legacy"), Patch 0031 mit den Cargo-Features mitm/legacy-usb (Daniel 10.12.: "komplett rausbauen").
     Passthrough und plain_link (App-Tunnel) unveraendert.
