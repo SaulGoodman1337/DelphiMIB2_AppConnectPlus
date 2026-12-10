@@ -9,6 +9,10 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-10  aatouch: ABT-Anpassung standardmaessig aus (gesammelt, noch nicht gebaut)
+  - aatouch.cfg abt=0: SysServices reicht die ABT-Schluessel 101-108 weder beim Lesen noch beim Schreiben an den
+    Touchcontroller durch (Disassemblat, RE-Doku touch-latenz-aa.md H1). Messung G/P/S laeuft unveraendert weiter.
+
 2026-12-10  Log-Export gepackt + Log-Begrenzung (gesammelt, noch nicht gebaut)
   - Neu mods/bin/logpack/logpack.sh (Skript, kein Binary): Waechter aus boot.sh, Auftrag der App
     ram/aaapp/logpack.req -> "tar -cf - log | gzip -6" (GNU tar /ffs/sbin, gzip /ifs2, nice 10) nach

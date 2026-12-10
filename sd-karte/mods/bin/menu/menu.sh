@@ -721,7 +721,7 @@ do_touch() {
     [ $r = 0 ] || return 1
     case "$1=$2" in
     abt=0) say "ABT-Anpassung aus: Touchcontroller behaelt immer die VW-Werte (Messung laeuft weiter)." ;;
-    abt=1) say "ABT-Anpassung an: Drag-Schritt/Mehrfachklick nur solange Android Auto vorne ist, danach VW-Werte zurueck." ;;
+    abt=1) say "ABT-Anpassung an: ohne Wirkung, SysServices reicht die Werte nicht an den Touchcontroller durch (10.12.)." ;;
     log=0) say "Einzelzeilen G/P aus, Zusammenfassung S bleibt." ;;
     log=1) say "Einzelzeilen G/P an: mods/log/aatouch.log." ;;
     beep=0) say "Klickton bei AA-Beruehrung aus." ;;
@@ -1503,7 +1503,7 @@ do_gen() {
         fi
 
         if [ -f $M/$TOUCHCFG_REL ]; then
-            TL=$(touch_get log); TL=${TL:-1}; TA=$(touch_get abt); TA=${TA:-1}
+            TL=$(touch_get log); TL=${TL:-1}; TA=$(touch_get abt); TA=${TA:-0}
             TD=$(touch_get drag_pct); TD=${TD:-50}; TM=$(touch_get mclick_pct); TM=${TM:-50}; TB=$(touch_get beep); TB=${TB:-1}
             scr "AA Touch (Latenz + ABT)" "AA Module"
             if [ "$TB" = 1 ]; then item "Klickton bei AA-Beruehrung: AN   (waehlen = aus)" "touch beep 0"
