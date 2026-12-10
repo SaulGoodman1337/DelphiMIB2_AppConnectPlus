@@ -38,7 +38,17 @@ object DongleApi {
      * retried with the next socket the dongle opens (it reconnects 1 s after a close). All calls
      * here are idempotent (GET, setting one key to a value).
      */
-    private fun call(method: String, path: String, body: String? = null, waitMs: Long = 4000): DongleHttp.Response {
+    private val lock = Any()
+
+    /**
+     * Serialised: the dongle opens only ONE bridge connection at a time and reconnects 1 s after it
+     * closes, so "Lesen" and the live poll must not race for it (that gave "Dongle nicht erreichbar"
+     * after the 4 s wait while the other request held the connection).
+     */
+    private fun call(method: String, path: String, body: String? = null, waitMs: Long = 6000): DongleHttp.Response =
+        synchronized(lock) { callLocked(method, path, body, waitMs) }
+
+    private fun callLocked(method: String, path: String, body: String?, waitMs: Long): DongleHttp.Response {
         var last: java.io.IOException? = null
         repeat(3) {
             val s = ReverseBridge.http().take(waitMs)

@@ -2,6 +2,9 @@ package de.mib2mods.aafahrzeug.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Router
@@ -10,6 +13,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,6 +46,7 @@ fun DongleSection(aa: Boolean) {
     var lat by remember { mutableStateOf<JSONObject?>(null) }
     val cfg = remember { mutableStateMapOf<String, Any?>() }
     var live by remember { mutableStateOf(false) }
+    var liveInfo by remember { mutableStateOf("") }
     var edit by remember { mutableStateOf<String?>(null) }
     var confirm by remember { mutableStateOf<Pair<String, Map<String, String>>?>(null) }
 
@@ -60,8 +65,12 @@ fun DongleSection(aa: Boolean) {
     }
 
     LaunchedEffect(live) {
+        if (!live) liveInfo = ""
         while (live) {
-            lat = withContext(Dispatchers.IO) { runCatching { DongleApi.latency() }.getOrNull() }
+            val r = withContext(Dispatchers.IO) { runCatching { DongleApi.latency() } }
+            val now = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.GERMANY).format(java.util.Date())
+            r.onSuccess { lat = it; liveInfo = "läuft, alle 10 s, zuletzt $now" }
+            r.onFailure { liveInfo = "läuft, letzte Abfrage $now fehlgeschlagen: ${it.message}" }
             delay(10_000)
         }
     }
@@ -71,8 +80,13 @@ fun DongleSection(aa: Boolean) {
         KeyValue("Version", version)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(onClick = { load() }) { Text("Lesen") }
-            OutlinedButton(onClick = { live = !live }) { Text(if (live) "Live aus" else "Latenz live") }
         }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(if (live) "Latenz live: AN" else "Latenz live: aus", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            Spacer(Modifier.width(8.dp))
+            Switch(live, { live = it })
+        }
+        if (live && liveInfo.isNotEmpty()) Hint(liveInfo)
         val last = lat?.optJSONObject("last")
         if (lat != null && lat?.optBoolean("enabled") == false) Hint("latency_stats ist aus (nur im Dev-Image an).")
         if (last != null) {
@@ -92,7 +106,7 @@ fun DongleSection(aa: Boolean) {
         }
         Hint("Latenzprofil: gilt nach Dongle-Neustart. „Maximal“ = 80 MHz, 16-KiB-USB, Pipelining, Handy wach halten, Quickack. „Kompatibel“ = alles zurück auf Upstream-Verhalten.")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = { confirm = "Maximal" to DongleApi.PROFILE_MAX }) { Text("Maximal") }
+            OutlinedButton(onClick = { confirm = "Maximal" to DongleApi.PROFILE_MAX }) { Text("Maximal") }
             OutlinedButton(onClick = { confirm = "Kompatibel" to DongleApi.PROFILE_COMPAT }) { Text("Kompatibel") }
             TextButton(onClick = { job("Neustart") { if (DongleApi.reboot()) "Dongle startet neu" else "Neustart fehlgeschlagen" } }) { Text("Neustart") }
         }

@@ -12,6 +12,11 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
   Ursache: eine Verbindung, die im Hintergrund in der Warteschlange lag, kann beim Benutzen schon tot sein
   (Dongle hat sie geschlossen oder Android hat die Sockets der eingefrorenen App beendet). Beim zweiten
   Antippen ging es bisher schon, jetzt beim ersten.
+- Anfragen an den Dongle laufen nacheinander statt gleichzeitig: Der Dongle öffnet immer nur eine
+  Brückenverbindung, „Lesen“ und die Live-Abfrage haben sich darum gestritten („Dongle nicht erreichbar“).
+- „Latenz live“ ist jetzt ein Schalter mit Zustand („Latenz live: AN/aus“) und zeigt, wann zuletzt abgefragt
+  wurde oder warum die letzte Abfrage fehlschlug. „Maximal“ und „Kompatibel“ sehen gleich aus, damit kein
+  Profil als aktiv erscheint (die Knöpfe setzen nur Werte, sie zeigen keinen Zustand).
 
 
 **Fester Handy-Hotspot für das Radio (dauerhafter Hotspot am Stock-Pixel)**
