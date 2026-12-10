@@ -8,6 +8,17 @@ Daniels Wort (release-kanal.yml). Einspielen: Laptop/Handy im Dongle-WLAN, http:
 Die Konfiguration (config.toml in /data) bleibt erhalten.
 
 ---------------------------------------------------------------------------
+2026-12-10 20:50  Dongle-5 (Kanal dev)
+  - Kopplung repariert: Ein Handy, das neu koppelt (noetig nach dem Namenswechsel auf
+    "AndroidAuto-Dongle-..."), blieb bei "Wird gekoppelt..." haengen. Ursache: aa-proxy-rs registrierte
+    den Kopplungs-Agenten nur im Companion-BT-Modul, das in Dongle-4 ausgebaut ist; ohne Agent kann
+    bluetoothd die Kopplungsanfrage des Handys nicht bestaetigen. Neu: eigener Kopplungs-Agent fuer Handys
+    (Patch 0030, annehmen + vertrauen), unabhaengig von Companion-BT. Der Name war korrekt: Android Auto
+    erkennt einen Dongle daran, dass der Name "AndroidAuto-" enthaelt.
+  - Enthaelt ausserdem alles aus Dongle-4 sowie den gemeinsamen Stand des Test-Kernel-Threads fuer das
+    4.19-Image (S02pstore, ab-boot mit optionaler Zusatzpruefung).
+  - Nach dem Einspielen: am Pixel "AndroidAuto-Dongle-..." koppeln (alten Eintrag vorher entfernen).
+
 2026-12-10 12:00  Dongle-4 (Kanal dev, gesammelt, nicht gebaut) und Test-Kernel ML-1
   - Diagnose nach einem Fehlstart ohne Kabel: S02pstore holt beim Start die im RAM erhaltenen Logs des
     vorherigen Laufs (Kernel-Konsole/dmesg eines abgestuerzten Kernels, Diagnose von ab-boot) nach
