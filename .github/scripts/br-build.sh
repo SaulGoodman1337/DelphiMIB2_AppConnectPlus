@@ -97,6 +97,6 @@ rm -rf buildroot/output/$BOARD/images; mkdir -p buildroot/output/$BOARD
 cp -a "$O/images" buildroot/output/$BOARD/ 2>/dev/null || true
 cp -f "$O/build.log" buildroot/output/$BOARD/ 2>/dev/null || true
 for k in $(ls -d "$O"/build/linux-[0-9]* 2>/dev/null); do mkdir -p "buildroot/output/$BOARD/build/$(basename "$k")"; cp -f "$k/.config" "buildroot/output/$BOARD/build/$(basename "$k")/" 2>/dev/null || true; done
-[ -x "$O/host/bin/ccache" ] && CCACHE_DIR="$C/ccache" "$O/host/bin/ccache" -s | sed -n '1,12p' || true
+[ -x "$O/host/bin/ccache" ] && LD_LIBRARY_PATH="$O/host/lib" CCACHE_DIR="$C/ccache" "$O/host/bin/ccache" -s | sed -n '1,12p' || true
 echo "Cache danach: $(du -sh "$C/dl" | cut -f1) dl, $(du -sh "$C/ccache" | cut -f1) ccache, $(du -sh "$O" | cut -f1) output"
 exit $rc

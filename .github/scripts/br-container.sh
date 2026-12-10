@@ -28,5 +28,10 @@ if [ -n "${DIRCLEAN:-}" ]; then
 fi
 rm -f images/update_image.swu
 set -o pipefail
+# Ein zweiter Versuch mit -j1 faengt Install-Races einzelner Pakete ab (gesehen 10.12.: dbus
+# install-data-hook "mkdir target/var/run: File exists"); make setzt beim fehlgeschlagenen Paket fort.
 make -j "$BR_JOBS" 2>&1 | tee build.log | { grep --line-buffered '>>>' || true; } || {
-  echo "=== Buildroot-Bau fehlgeschlagen, letzte 200 Zeilen ==="; tail -200 build.log; exit 1; }
+  echo "=== Erster Versuch fehlgeschlagen, letzte 40 Zeilen; zweiter Versuch mit -j1 ==="; tail -40 build.log
+  make -j1 2>&1 | tee build2.log | { grep --line-buffered '>>>' || true; } || {
+    echo "=== Buildroot-Bau fehlgeschlagen, letzte 200 Zeilen ==="; tail -200 build2.log; exit 1; }
+  cat build2.log >> build.log; }
