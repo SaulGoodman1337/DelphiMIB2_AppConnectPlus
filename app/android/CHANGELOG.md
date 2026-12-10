@@ -50,6 +50,7 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 - „Jetzt starten“ entfällt. Fehlt Akku-Optimierung aus oder Standort „Immer erlauben“ (sonst verbietet Android den
   Start im Hintergrund), zeigt die Karte zwei Knöpfe dafür.
 - „Weg keiner“ trotz offenem Tunnel bei stillem AA ist mit dem Verbindungs-Fix ebenfalls behoben.
+
 **Log-Export: Radio packt selbst, ZIP wird gespeichert statt geteilt (ungetestet)**
 - Tools > Logs & Protokoll > „Exportieren und speichern“: Das Radio packt mods/log selbst (tar + gzip, SD-Paket mit
   mods/bin/logpack), die App holt nur noch EIN komprimiertes Archiv über den Tunnel statt jede Datei einzeln
