@@ -197,6 +197,11 @@ object RadioTools {
                     z.putNextEntry(ZipEntry("handy/${pf.name}"))
                     z.write(pf.readBytes()); z.closeEntry()
                 }
+                // Dongle-Bootberichte (in AA-Sitzungen abgeholt, liegen auf dem Handy)
+                for (df in de.mib2mods.aafahrzeug.link.DongleBootDiag.files(c)) {
+                    z.putNextEntry(ZipEntry("dongle/${df.name}"))
+                    z.write(df.readBytes()); z.closeEntry()
+                }
                 if (errors.isNotEmpty() || notes.isNotEmpty()) {
                     z.putNextEntry(ZipEntry("export-fehler.txt"))
                     z.write((notes.toString() + errors).toByteArray()); z.closeEntry()

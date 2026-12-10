@@ -66,6 +66,16 @@ object DongleApi {
 
     fun version(): String = call("GET", "/version").body
 
+    /**
+     * Boot report of the dongle's current boot (dev images: /usr/sbin/bootdiag writes it to RAM,
+     * aa-proxy-rs patch 0020 serves it). null while it is not written yet, on a stable image or an
+     * older dongle without the endpoint.
+     */
+    fun bootdiag(): String? {
+        val r = call("GET", "/bootdiag", waitMs = 4000)
+        return if (r.ok() && r.body.contains("CS317 Boot-Diagnose")) r.body else null
+    }
+
     fun config(): JSONObject = JSONObject(call("GET", "/config").body)
 
     /** Zuletzt gelesener Stand einer Abfrage: [json] = letzte gute Antwort, [ts] = deren Zeit, [tried] = letzter Versuch. */
