@@ -59,6 +59,7 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
   direkt in Download/AppConnectPlus/ ab. Teilen ist nur noch optional („Gespeicherte ZIP teilen“).
 - Fehlt logpack auf der Karte (älteres SD-Paket) oder meldet es einen Fehler, holt die App die Dateien wie bisher
   einzeln; der Grund steht in export-fehler.txt in der ZIP.
+
 **AA-Dashboard „AC+ Dashboard“ modern überarbeitet**
 - Neuer Seitenaufbau: Kopfzeile mit Seitenname und rechts kleinen Zusatzwert-Chips (Icon + Wert aus der
   Kompaktauswahl, nur Werte, die die Seite nicht schon zeigt). Fußzeile mit Linkzustand (Tunnel/WLAN direkt,
