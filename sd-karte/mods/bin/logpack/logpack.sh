@@ -2,7 +2,7 @@
 # Logs des Radios fuer die AppConnect+ App in EIN komprimiertes Archiv packen.
 #
 #   ksh <Karte>/mods/bin/logpack/logpack.sh watch          Auftraege der App abarbeiten (aus boot.sh)
-#   ksh <Karte>/mods/bin/logpack/logpack.sh pack [cores]   einmal packen (Test von Hand)
+#   ksh <Karte>/mods/bin/logpack/logpack.sh pack [cores] [privat]   einmal packen (Test von Hand)
 #
 # Warum: Die App hat mods/log bisher Datei fuer Datei unkomprimiert ueber den Tunnel
 # geholt (137 Dateien, jitter.log allein 15 MB). Text-Logs schrumpfen mit Deflate auf
@@ -11,7 +11,9 @@
 # Binary: tar | gzip, die App packt das tar.gz auf dem Handy in die Export-ZIP um.
 #
 # App-Schnittstelle (Dateiprotokoll, ram/ = /ramdisk/sdmods/):
-#   Auftrag ram/aaapp/logpack.req   "pack <id>" oder "pack <id> cores" (Core-Dumps mit)
+#   Auftrag ram/aaapp/logpack.req   "pack <id> [cores] [privat]": cores = Core-Dumps mit,
+#                                   privat = btdts/ (SCO-Traces) und pers-* (Persistenz-DBs mit
+#                                   BT-Kopplungsdaten) mit; beides standardmaessig AUS (Groesse, Datenschutz)
 #                                   "clean" (Archiv auf der Karte loeschen)
 #   Zustand ram/aaapp/logpack.state lauf=ja|nein, id=, status=bereit|packe|ok|fehler,
 #                                   datei=mods/export/mib2-logs.tar.gz <Byte>, roh=<Byte>,
@@ -58,8 +60,8 @@ state() {
         mv -f $AAR/logpack.state.part $AAR/logpack.state 2>/dev/null
 }
 
-pack() {  # pack <id> <cores 0|1>
-    id=$1; cores=$2
+pack() {  # pack <id> <cores 0|1> <privat 0|1>
+    id=$1; cores=$2; priv=$3
     TAR=$(pick tar "$LOGPACK_TAR"); GZ=$(pick gzip "$LOGPACK_GZIP")
     if [ -z "$TAR" ] || [ -z "$GZ" ]; then
         state "lauf=nein" "id=$id" "status=fehler" "fehler=tar oder gzip fehlt (tar=${TAR:-?} gzip=${GZ:-?})"
@@ -73,12 +75,14 @@ pack() {  # pack <id> <cores 0|1>
     t0=$SECONDS
     # Core-Dumps (core, *.core) nur auf Wunsch: sie sind gross und schlecht komprimierbar.
     # gzip -6: Standardstufe, auf dem A15 schnell genug; die Karte ist der Engpass, nicht die CPU.
-    if [ "$cores" = 1 ]; then
-        ( cd $M && $NI $TAR -cf - log 2>$AAR/logpack.err; echo $? > $AAR/logpack.rc ) | $NI $GZ -6 -c > $OUT.part
-    else
-        ( cd $M && $NI $TAR -cf - --exclude=core --exclude='*.core' log 2>$AAR/logpack.err; echo $? > $AAR/logpack.rc ) | $NI $GZ -6 -c > $OUT.part
-    fi
+    # btdts/ und pers-*: 10.12. zusammen 55 % des Exports (8,7 + 3,2 MB), private BT-Daten -> nur auf Wunsch.
+    set -f
+    EX=""
+    [ "$cores" = 1 ] || EX="--exclude=core --exclude=*.core"
+    [ "$priv" = 1 ] || EX="$EX --exclude=btdts --exclude=pers-*"
+    ( cd $M && $NI $TAR -cf - $EX log 2>$AAR/logpack.err; echo $? > $AAR/logpack.rc ) | $NI $GZ -6 -c > $OUT.part
     gzrc=$?
+    set +f
     trc=$(awk 'NR==1' < $AAR/logpack.rc 2>/dev/null)
     sek=$((SECONDS - t0))
     # GNU tar: rc 1 = "Datei hat sich beim Lesen geaendert" (laufende Logs), Archiv ist trotzdem gueltig
@@ -96,7 +100,7 @@ pack() {  # pack <id> <cores 0|1>
     # Unkomprimierte Groesse aus dem gzip-Trailer (gzip -l, Zeile 2, Spalte 2)
     roh=$($GZ -l $OUT 2>/dev/null | awk 'NR==2 { print $2 }')
     state "lauf=nein" "id=$id" "status=ok" "datei=$REL $z" "roh=${roh:-0}" "sek=$sek" "tarrc=$trc"
-    log "ok id=$id cores=$cores $z Byte (roh ${roh:-?}) in $sek s, tar rc=$trc"
+    log "ok id=$id cores=$cores privat=$priv $z Byte (roh ${roh:-?}) in $sek s, tar rc=$trc"
     return 0
 }
 
@@ -115,7 +119,9 @@ watch)
             log "Auftrag der App: $REQ"
             set -- $REQ
             case "$1" in
-            pack)  c=0; [ "$3" = cores ] && c=1; pack "${2:-0}" $c ;;
+            pack)  c=0; p=0
+                   for a in $3 $4; do [ "$a" = cores ] && c=1; [ "$a" = privat ] && p=1; done
+                   pack "${2:-0}" $c $p ;;
             clean) rm -f $OUT $OUT.part; state "lauf=nein" "status=bereit" ;;
             esac
         fi
@@ -123,10 +129,11 @@ watch)
     done ;;
 pack)
     card_ok || exit 1
-    c=0; [ "$1" = cores ] && c=1
-    pack hand $c && echo "ok: $REL ($(fsize $OUT) Byte)" || { echo "FEHLER, siehe mods/log/logpack.log"; exit 1; }
+    c=0; p=0
+    for a in $1 $2; do [ "$a" = cores ] && c=1; [ "$a" = privat ] && p=1; done
+    pack hand $c $p && echo "ok: $REL ($(fsize $OUT) Byte)" || { echo "FEHLER, siehe mods/log/logpack.log"; exit 1; }
     exit 0 ;;
 *)
-    echo "Aufruf: logpack.sh watch | pack [cores]"
+    echo "Aufruf: logpack.sh watch | pack [cores] [privat]"
     exit 2 ;;
 esac

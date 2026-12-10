@@ -297,15 +297,19 @@ private fun LogSection(online: Boolean) {
     val scope = rememberCoroutineScope()
     val job = remember { RadioJob(scope) }
     var cores by remember { mutableStateOf(false) }
+    var priv by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf<android.net.Uri?>(null) }
     Section("Logs", Icons.Rounded.Description, subtitle = "mods/log vom Radio + Handy-Logs als ZIP in Download/AppConnectPlus", collapsible = true, startOpen = false) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(cores, { cores = it }); Text("Core-Dumps mitnehmen (groß)", style = MaterialTheme.typography.bodyMedium)
         }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(priv, { priv = it }); Text("BT-Traces und Persistenz-DBs mitnehmen (groß, enthält BT-Kopplungsdaten)", style = MaterialTheme.typography.bodyMedium)
+        }
         Button(onClick = {
             saved = null
             job.run("Export") {
-                val (uri, text) = RadioTools.exportLogs(ctx, cores, radio = online) { p -> job.msg = p }
+                val (uri, text) = RadioTools.exportLogs(ctx, cores, priv = priv, radio = online) { p -> job.msg = p }
                 if (Build.VERSION.SDK_INT >= 29) saved = uri
                 text
             }

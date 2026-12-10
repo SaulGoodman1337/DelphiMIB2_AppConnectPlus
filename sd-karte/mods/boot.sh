@@ -124,14 +124,15 @@ screen() {
 if [ "$(fsize $M/log/boot.log)" -gt 262144 ] 2>/dev/null; then
     mv -f $M/log/boot.log $M/log/boot.old.log
 fi
-# Alle anderen Logs: ueber 4 MiB beim Start nach <name>.old.log (die vorige .old faellt weg).
-# Grund: jitter.log (RC47+, 2-3 KB/s je AA-Minute) wuchs ohne Grenze auf 15 MB und mehr.
+# Alle anderen Logs: ueber 1 MiB beim Start nach <name>.old.log (die vorige .old faellt weg).
+# Grund: jitter.log (RC47+, 2-3 KB/s je AA-Minute) wuchs ohne Grenze auf 15 MB, aacar.log sammelte
+# mehrere Tage (2 MB). 1 MiB: kleine Tageslogs bleiben am Stueck, Messlogs rotieren je Sitzung.
 # So liegen hoechstens die laufende und die vorige Sitzung auf der Karte. Nur mv, kein Kopieren.
 for f in $M/log/*.log; do
     case "$f" in *.old.log|*/boot.log) continue ;; esac
-    if [ "$(fsize $f)" -gt 4194304 ] 2>/dev/null; then
+    if [ "$(fsize $f)" -gt 1048576 ] 2>/dev/null; then
         mv -f $f ${f%.log}.old.log
-        log "LOG: ${f##*/} ueber 4 MiB, nach ${f##*/}.old verschoben" 2>/dev/null
+        log "LOG: ${f##*/} ueber 1 MiB, nach ${f##*/}.old verschoben" 2>/dev/null
     fi
 done
 
