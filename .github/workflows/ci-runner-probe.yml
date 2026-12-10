@@ -1,5 +1,5 @@
 name: ci-runner-probe
-# Bestandsaufnahme der self-hosted Runner (Labels, OS, Kerne, RAM, Platte, Werkzeuge). Lauf 2.
+# Bestandsaufnahme der self-hosted Runner (Labels, OS, Kerne, RAM, Platte, Werkzeuge). Lauf 3.
 on:
   push:
     branches: ['ci/runner-probe']
@@ -38,3 +38,5 @@ jobs:
           lsblk 2>/dev/null | head -20
           env | grep -iE "^(ACTIONS_RUNNER|RUNNER_|CI_|CCACHE|CARGO|BR2)" | sed "s/=.*TOKEN.*/=***/" 
           ls -la /usr/local/lib/gh-jit 2>/dev/null
+          swapon --show 2>/dev/null; cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.swap.max /sys/fs/cgroup/cpu.max 2>/dev/null
+          findmnt /cache; df -h /cache; touch /cache/.probe-$RUNNER_NAME && echo "cache schreibbar"; ls -la /cache | head; du -sh /cache/* 2>/dev/null | head
