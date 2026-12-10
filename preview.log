@@ -1,0 +1,71 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :xposedstubs:compileJava
+> Task :xposedstubs:processResources NO-SOURCE
+> Task :xposedstubs:classes
+> Task :xposedstubs:jar
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResValues
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:mergeDebugResources
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:javaPreCompileDebug
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/DelphiMIB2_AppConnectPlus/DelphiMIB2_AppConnectPlus/app/android/app/src/main/java/de/mib2mods/aafahrzeug/car/SetupIcons.kt:69:68 'val Icons.Rounded.CompareArrows: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.CompareArrows.
+w: file:///home/runner/work/DelphiMIB2_AppConnectPlus/DelphiMIB2_AppConnectPlus/app/android/app/src/main/java/de/mib2mods/aafahrzeug/car/SetupIcons.kt:78:49 'val Icons.Rounded.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeUp.
+w: file:///home/runner/work/DelphiMIB2_AppConnectPlus/DelphiMIB2_AppConnectPlus/app/android/app/src/main/java/de/mib2mods/aafahrzeug/dash/DashIcons.kt:94:31 'val Icons.Rounded.ShowChart: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ShowChart.
+w: file:///home/runner/work/DelphiMIB2_AppConnectPlus/DelphiMIB2_AppConnectPlus/app/android/app/src/main/java/de/mib2mods/aafahrzeug/notif/NotifyListener.kt:45:22 'fun getParcelableArray(p0: String?): (Array<Parcelable!>?..Array<out Parcelable!>?)' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/DelphiMIB2_AppConnectPlus/DelphiMIB2_AppConnectPlus/app/android/app/src/main/java/de/mib2mods/aafahrzeug/ui/RadioTab.kt:132:79 'val Icons.Rounded.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.List.
+w: file:///home/runner/work/DelphiMIB2_AppConnectPlus/DelphiMIB2_AppConnectPlus/app/android/app/src/main/java/de/mib2mods/aafahrzeug/ui/SoundTab.kt:145:49 'val Icons.Rounded.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeUp.
+
+> Task :app:compileDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:compileDebugUnitTestKotlin FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796895870601.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugUnitTestKotlin'.
+> Error while evaluating property 'friendPathsSet$kotlin_gradle_plugin_common' of task ':app:compileDebugUnitTestKotlin'.
+   > Could not resolve all files for configuration ':app:debugUnitTestCompileClasspath'.
+      > Could not resolve org.robolectric:robolectric:4.13.
+        Required by:
+            project :app
+         > Could not resolve org.robolectric:robolectric:4.13.
+            > Could not get resource 'https://repo.maven.apache.org/maven2/org/robolectric/robolectric/4.13/robolectric-4.13.pom'.
+               > Could not GET 'https://repo.maven.apache.org/maven2/org/robolectric/robolectric/4.13/robolectric-4.13.pom'. Received status code 429 from server: Too Many Requests
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 3s
+28 actionable tasks: 28 executed
