@@ -215,7 +215,7 @@ class DashRenderer(private val density: Float = 1f) {
             val rows = (n + cc - 1) / cc
             if (rows * cc - n >= cc) continue
             val aspect = (w / cc) / (h / rows).toDouble()
-            val score = abs(ln(aspect / target)) + (rows * cc - n) * 0.15
+            val score = abs(ln(aspect / target)) + (rows * cc - n) * 0.25
             if (score < best) { best = score; cols = cc }
         }
         val rows = (n + cols - 1) / cols
@@ -232,6 +232,9 @@ class DashRenderer(private val density: Float = 1f) {
     // ---------------------------------------------------------------- Rahmen
 
     private fun background(c: Canvas, x: Float, y: Float, w: Float, h: Float) {
+        // Paint-Alpha zuruecksetzen: mit Shader wirkt die Alpha der letzten Farbe weiter
+        // (sonst scheint das vorige Bild durch bzw. Karten werden ungleich hell).
+        p.color = Color.BLACK
         p.shader = LinearGradient(x, y, x, y + h, bgTop, bgBottom, Shader.TileMode.CLAMP)
         p.style = Paint.Style.FILL
         c.drawRect(x, y, x + w, y + h, p)
@@ -315,6 +318,7 @@ class DashRenderer(private val density: Float = 1f) {
         rect.set(x, y, x + w, y + h)
         val r = min(min(w, h) * 0.09f, 22f * density * 1.5f)
         p.style = Paint.Style.FILL
+        p.color = Color.BLACK
         p.shader = LinearGradient(x, y, x, y + h, Color.argb(30, 255, 255, 255), Color.argb(8, 255, 255, 255), Shader.TileMode.CLAMP)
         c.drawRoundRect(rect, r, r, p)
         if (warnMix > 0.01f) {
@@ -330,13 +334,15 @@ class DashRenderer(private val density: Float = 1f) {
 
     /** Kartenkopf der Hoehe [hh]: Icon + Name; liefert den Platz, den der Kopf belegt. */
     private fun cardHead(c: Canvas, key: String, def: SignalDef, x: Float, y: Float, w: Float, hh: Float, warnMix: Float): Float {
-        val icon = hh * 0.62f
+        // Schmale Kachel: Icon weglassen, damit vom Namen mehr lesbar bleibt
+        val icon = if (w >= hh * 6) hh * 0.62f else 0f
         val ix = x + hh * 0.5f
-        DashIcons.draw(c, DashIcons.forSignal(key), ix, y + (hh - icon) / 2 + hh * 0.2f, icon, blend(accentA, warnC, warnMix), ip)
+        if (icon > 0) DashIcons.draw(c, DashIcons.forSignal(key), ix, y + (hh - icon) / 2 + hh * 0.2f, icon, blend(accentA, warnC, warnMix), ip)
         lp.textAlign = Paint.Align.LEFT
         lp.textSize = hh * 0.46f
         lp.color = textDim
-        c.drawText(ellipsize(lp, def.label, w - icon - hh * 1.4f), ix + icon + hh * 0.3f, y + hh * 0.55f + lp.textSize * 0.55f, lp)
+        val lx = if (icon > 0) ix + icon + hh * 0.3f else ix
+        c.drawText(ellipsize(lp, def.label, x + w - hh * 0.4f - lx), lx, y + hh * 0.55f + lp.textSize * 0.55f, lp)
         return hh * 1.15f
     }
 
@@ -465,6 +471,7 @@ class DashRenderer(private val density: Float = 1f) {
         p.color = when (tr) { 1 -> amberC; -1 -> accentA; else -> textFaint }
         p.alpha = (p.alpha * a.live.coerceIn(0.3f, 1f)).toInt()
         c.drawPath(path, p)
+        p.alpha = 255
     }
 
     private fun accentShader(cx: Float, cy: Float, startDeg: Float, sweepDeg: Float, warnMix: Float): Shader {
@@ -536,8 +543,10 @@ class DashRenderer(private val density: Float = 1f) {
     }
 
     private fun needle(c: Canvas, x: Float, y: Float, w: Float, h: Float, frac: Float, text: String, def: SignalDef, lo: Double, hi: Double, a: Anim, warnFrac: Float?) {
-        val r = min(w * 0.42f, h * 0.50f)
-        val cx = x + w / 2
+        // Breite Karte: Skala links, grosse Zahl rechts daneben (mehr Information, groessere Zahl)
+        val wide = w > h * 1.8f
+        val r = if (wide) min(w * 0.26f, h * 0.50f) else min(w * 0.42f, h * 0.50f)
+        val cx = if (wide) x + w * 0.06f + r else x + w / 2
         val cy = y + h * 0.55f
         val start = 150f; val sweep = 240f
         for (k in 0..40) {
@@ -581,7 +590,12 @@ class DashRenderer(private val density: Float = 1f) {
         p.shader = RadialGradient(cx, cy, r * 0.10f, Color.rgb(64, 70, 86), Color.rgb(20, 22, 28), Shader.TileMode.CLAMP)
         c.drawCircle(cx, cy, r * 0.08f, p)
         p.shader = null
-        bigValue(c, cx, cy + r * 0.52f, r * 0.34f, r * 1.0f, text, def.unit + if (hi - lo >= 1000) " ×1000" else "", a, a.warnMix)
+        if (wide) {
+            val vx = cx + r + (x + w - (cx + r)) / 2
+            bigValue(c, vx, y + h * 0.58f, h * 0.42f, x + w - (cx + r) - w * 0.04f, text, def.unit, a, a.warnMix)
+        } else {
+            bigValue(c, cx, cy + r * 0.52f, r * 0.34f, r * 1.0f, text, def.unit + if (hi - lo >= 1000) " ×1000" else "", a, a.warnMix)
+        }
     }
 
     private fun bar(c: Canvas, x: Float, y: Float, w: Float, h: Float, frac: Float, text: String, def: SignalDef, a: Anim, warnFrac: Float?) {
@@ -763,11 +777,15 @@ class DashRenderer(private val density: Float = 1f) {
         val text = valueText(s, target, def, a.num)
         tp.textAlign = Paint.Align.LEFT
         tp.textSize = (ih - head) * 0.52f
-        val unitSize = ih * 0.15f
-        lp.textSize = unitSize
-        val unitW = if (def.unit.isEmpty()) 0f else lp.measureText(" " + def.unit)
-        val arrowW = ih * 0.14f
-        while (tp.textSize > 8f && tp.measureText(text) + unitW + arrowW > iw * 0.86f) tp.textSize *= 0.92f
+        val arrowW = ih * 0.12f
+        var unitSize = ih * 0.15f
+        fun unitW(): Float { lp.textSize = unitSize; return if (def.unit.isEmpty()) 0f else lp.measureText(" " + def.unit) }
+        // Zahl und Einheit gemeinsam verkleinern (Einheit hoechstens 40 % der Zahl), damit die Zahl gross bleibt
+        while (tp.textSize > 8f && tp.measureText(text) + unitW() + arrowW > iw * 0.86f) {
+            tp.textSize *= 0.92f
+            unitSize = min(unitSize, tp.textSize * 0.40f)
+        }
+        val unitW = unitW()
         tp.color = blend(blend(textDim, textMain, a.live), warnC, a.warnMix * 0.85f)
         val by = iy + head + (ih - head) * 0.62f
         c.drawText(text, lx, by, tp)

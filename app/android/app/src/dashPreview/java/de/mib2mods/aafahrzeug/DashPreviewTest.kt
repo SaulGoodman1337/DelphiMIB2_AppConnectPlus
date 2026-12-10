@@ -30,7 +30,7 @@ class DashPreviewTest {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         var now = start
-        repeat(frames) { draw(c, now); now += step }
+        repeat(frames) { c.drawColor(android.graphics.Color.BLACK); draw(c, now); now += step }
         File(out, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         return now
     }
