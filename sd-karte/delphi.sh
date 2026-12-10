@@ -58,6 +58,10 @@ swap_in() {
         mkdir -p "$SD/mods"
         mv "$2/mods/log" "$SD/mods/log" || flog "FEHLER mods/log zurueck"
     fi
+    # Zur Laufzeit gelernte Positionen der HMI-Erweiterung (aakeys Autostart der Car-App) bleiben erhalten
+    if [ -f "$2/mods/config/aakeys-launch.txt" ] && [ -d "$SD/mods/config" ] && [ ! -f "$SD/mods/config/aakeys-launch.txt" ]; then
+        cp "$2/mods/config/aakeys-launch.txt" "$SD/mods/config/aakeys-launch.txt" 2>/dev/null || flog "FEHLER aakeys-launch.txt zurueck"
+    fi
 }
 if [ -d "$FL" ]; then
     NEW=""
