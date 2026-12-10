@@ -68,9 +68,12 @@ fun HomeTab(onOpenPackages: () -> Unit) {
     }
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(2000); tick++ } }
+    val ctx = LocalContext.current
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Hero(st.aa, st.tunnel, st.searching, st.status, st.dongle, st.card, st.way, st.direct) }
+        // ab 1.0.52: Voraussetzungen fuer das automatische Tempolimit gleich oben, nur wenn etwas fehlt
+        if (tick >= 0 && Prefs.limitOn && LimitPrereq.missing(ctx).isNotEmpty()) item { LimitPrereqBanner() }
         if (fp.running || fp.done || fp.error != null) item {
             Card(onClick = onOpenPackages, shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -175,23 +178,6 @@ private fun LimitCard(@Suppress("UNUSED_PARAMETER") tick: Int) {
                 if (it) { if (LinkManager.aaConnected) LimitService.start(ctx) } else LimitService.stop(ctx)
             })
         }
-        // Ab 1.0.52 kein "Jetzt starten" mehr (LimitAuto). Nur wenn Android den Start verweigert, die zwei Einstellungen dafuer.
-        val pm = ctx.getSystemService(android.os.PowerManager::class.java)
-        val battOk = pm?.isIgnoringBatteryOptimizations(ctx.packageName) == true
-        val bgLoc = android.os.Build.VERSION.SDK_INT < 29 || ctx.checkSelfPermission(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        if (on && (!battOk || !bgLoc)) {
-            Hint("Damit Android den Dienst ohne geöffnete App starten darf: Akku-Optimierung aus und Standort „Immer erlauben“.", Warn)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!battOk) androidx.compose.material3.OutlinedButton(onClick = {
-                    @android.annotation.SuppressLint("BatteryLife")
-                    val i = android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + ctx.packageName))
-                    try { ctx.startActivity(i) } catch (_: Exception) { }
-                }) { Text("Akku-Optimierung aus") }
-                if (!bgLoc) androidx.compose.material3.OutlinedButton(onClick = {
-                    val i = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName))
-                    try { ctx.startActivity(i) } catch (_: Exception) { }
-                }) { Text("Standort: immer") }
-            }
-        }
+        // Ab 1.0.52 kein "Jetzt starten" mehr (LimitAuto); fehlende Voraussetzungen zeigt LimitPrereqBanner oben.
     }
 }
