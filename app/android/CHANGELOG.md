@@ -47,8 +47,13 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 - Befund: Der Dienst startete nur mit der geöffneten AA-App „AppConnect+“ oder mit „VZE automatisch“; sonst blieb er
   trotz Schalter an aus („-- (aus)“). Jetzt startet er, sobald Android Auto verbunden ist, auch nach App-Neustart,
   wird alle 5 s geprüft und endet mit der Android-Auto-Verbindung (nicht mehr mit der AA-App-Sitzung).
-- „Jetzt starten“ entfällt. Fehlt Akku-Optimierung aus oder Standort „Immer erlauben“ (sonst verbietet Android den
-  Start im Hintergrund), zeigt die Karte zwei Knöpfe dafür.
+- „Jetzt starten“ entfällt.
+- Prüfung der Voraussetzungen (Daniel 10.12. 09:22): Fehlt etwas, steht auf der Startseite direkt unter dem
+  Verbindungsstatus „Tempolimit kann nicht automatisch starten“ mit je einem Knopf, der genau an die richtige Stelle
+  führt: Standort erlauben (Android-Dialog), „Immer erlauben“ (Standort-Seite der App), Akku-Optimierung aus
+  (Android-Dialog „Akku-Optimierung ignorieren?“), Benachrichtigungen an (Dialog, sonst Benachrichtigungs-Seite der
+  App). Geprüft wird bei jeder Rückkehr in die App; ist alles erfüllt oder der Tempolimit-Schalter aus, verschwindet
+  der Hinweis.
 - „Weg keiner“ trotz offenem Tunnel bei stillem AA ist mit dem Verbindungs-Fix ebenfalls behoben.
 
 **Log-Export: Radio packt selbst, ZIP wird gespeichert statt geteilt (ungetestet)**
