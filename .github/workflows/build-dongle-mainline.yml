@@ -39,7 +39,8 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Eigene Runner (Daniel, JIT-LXC mit /cache). Rueckfall auf GitHub: Repo-Variable CI_RUNNER_DONGLE = "ubuntu-latest"
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_DONGLE || '["self-hosted"]') }}
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
@@ -106,6 +107,7 @@ jobs:
           printf '%s dev %s\n' "$TAG" "$(git rev-parse --short HEAD)" > "$o/image-version"
           cat "$o/image-version"
       - name: Platz schaffen
+        if: runner.environment == 'github-hosted'
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
           df -h /
@@ -116,7 +118,9 @@ jobs:
         working-directory: dongle/buildroot
         run: |
           set -e
-          CONTAINER_ENGINE=docker ./docker-dev.sh aaw1-cs317-mainline --rmwork
+          start=$(date +%s)
+          ../../.github/scripts/br-build.sh aaw1-cs317-mainline
+          echo "Buildroot-Bau: $(( ($(date +%s)-start)/60 )) min auf $RUNNER_NAME" | tee -a "$GITHUB_STEP_SUMMARY"
           out=buildroot/output/aaw1-cs317-mainline
           swu=$out/images/update_image.swu
           test -f "$swu" || { echo "kein update_image.swu"; exit 1; }
