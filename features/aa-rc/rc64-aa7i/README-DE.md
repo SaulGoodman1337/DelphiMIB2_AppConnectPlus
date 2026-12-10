@@ -5,9 +5,22 @@ danach bauen“). Befund und Messplan: RE-Repo `docs/android-auto/latenz-gesamtk
 Status: **gebaut, Emulator geprüft (emu_rc64 23 neu; Regression mit Lib v62 grün: emu_radio 597, emu_rc41 165,
 emu_gps 69, emu_rc43 86, emu_rc50 62, emu_rc42 50, emu_rc54 49, emu_rc59 37, emu_rc63 35, emu_rc61 28, emu_rc57 18,
 emu_rc60 17, emu_rc49 16, emu_rc56 16, emu_rc26 12, emu_rc27 10, emu_rc51 8), nicht am Radio.**
-AndroidAuto.RC64-AA7I sha256 `5794c44ea725bb74c4900320673695bb2e809734db5da70e9c3dd1148cdf4bfa` (571668 B),
+AndroidAuto.RC64-AA7I sha256 `8e2d0c7c61c8f868667884fe0a75e06dccd328b6d562ecce48e1db9accb0730e` (571820 B, Stand SD-77; vorher `5794c44e…` in SD-76),
 aa.bin: sha256 siehe BLOB_SHA in build_rc64.py (88340 B, Grenze 0x18000).
 Keine neue Aufrufstelle, keine neue Bibliotheksadresse, keine Änderung an OEM-Bytes gegenüber RC63 außer dem Blob.
+
+## Nachtrag SD-77 (10.12.2026): Nachweis-Logging für Koppelnavigation und Systemton
+
+Anlass: Fahrt 10.12. 09:06 (SD-76). carsens.log: `D n=0 skip=… sub=0 steer_e1=-` in jeder Sitzung, gps.log ohne
+`P type=14` → das Handy hat Sensortyp 14 nie abonniert, also nie Koppelnavigation verlangt. sysaudio.log: `R id=13 ok=1`
+und `O setup session=1` pro Sitzung → das Handy hat den Systemton-Kanal angenommen und eingerichtet, aber nie gestartet
+(kein `O start`, keine Daten). Damit es künftig eindeutig ist:
+
+- `car_dr` liest den Lenkwinkel jetzt bei jedem Takt, auch ohne Abo; die D-Zeile zeigt echte `steer_e1`/`wheel_e3`
+  und neu `nospd=` (übersprungen, weil kein OEM-Tempobericht jünger als 2 s). `skip - nospd` = nicht abonniert.
+- sysaudio: die `S`-Zeile kommt alle 10 s auch ohne Systemton-Daten (aus dem Medien-/Ansage-Pfad), `frames=0` ist
+  also sichtbar; höchstens eine Zeile pro 10 s (Compare-and-Swap auf den Zeitstempel).
+- Kein neuer aa.cfg-Schlüssel, keine neue RC-Nummer. emu_rc63 38 Checks (3 neu), Regression grün.
 
 ## Was gemessen wird
 

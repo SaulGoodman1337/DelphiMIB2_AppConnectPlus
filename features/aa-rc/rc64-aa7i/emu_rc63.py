@@ -231,6 +231,26 @@ def sysaudio(aa, lib, S):
     e.call(S['rx_media_data'], [0x4242, 7, 0, 0], [0, BUF, 8])
     check(bytes(e.uc.mem_read(BUF, 8)) == b'\0' * 8, 'sysaudio: ring empty afterwards')
 
+    n0 = e.log.count(b' S frames=')
+    e.clock += 11_000_000_000
+    e.uc.mem_write(BUF, b'\0' * 8)
+    e.call(S['rx_media_data'], [0x4242, 7, 0, 0], [0, BUF, 8])
+    check(e.log.count(b' S frames=') == n0 + 1, 'sd77: S summary also from the media path (frames=0 visible without system data)')
+    e.call(S['rx_media_data'], [0x4242, 7, 0, 0], [0, BUF, 8])
+    check(e.log.count(b' S frames=') == n0 + 1, 'sd77: at most one S line per 10 s')
+    # SD-77 D line: steering read and shown also while the phone has not subscribed type 14
+    e, rep = setup(aa, lib, 'navtrace=0\ngps=1\ngps_rate=5\ncar=1\ndr=1\n')
+    G = [c for c in e.calls if c[0] == 'thread' and c[1] == S['gps_main']][0][2]
+    SS = B.DATA + 0xc00
+    e.uc.mem_write(SS + 0x28, b'\xff' * (8 * 21))
+    e.files[RVC] = b'steer_deg10=123\n'
+    e.call(e.word(G_SPD), [SS, 8000, 0, 1], [0, 5])
+    e.clock += 6_000_000_000
+    e.call(e.word(G_SPD), [SS, 8000, 0, 1], [0, 5])
+    e.call(S['gps_tick'], [G, 200])
+    d = [l for l in e.log.decode(errors='replace').splitlines() if ' D n=' in l]
+    check(not rep and d and 'nospd=0 sub=0 steer_e1=123 wheel_e3=8000' in d[-1], f'sd77: D line shows steering/speed while not subscribed {d[-1:]}')
+
 
 if __name__ == '__main__':
     main()

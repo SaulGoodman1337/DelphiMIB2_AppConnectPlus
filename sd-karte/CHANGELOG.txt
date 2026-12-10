@@ -9,6 +9,13 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-10  Nachweis-Logging Koppelnavigation/Systemton in RC64 (gesammelt, noch nicht gebaut)
+  - carsens.log D-Zeile: Lenkwinkel und Tempo werden auch ohne Abo des Handys angezeigt, neu nospd= (kein Tempo).
+    sub=0 = Handy hat Koppelnavigation (Sensortyp 14) nicht abonniert; gps.log zeigt ein Abo als "P type=14".
+  - sysaudio.log: S-Zeile alle 10 s auch ohne Systemton-Daten (frames=0 sichtbar). O setup = Handy hat den
+    Kanal eingerichtet, O start = Handy spielt Systemton.
+  - RC64-AA7I neu gebaut (gleiche Nummer), SHA256 8e2d0c7c...
+
 2026-12-10  GStreamer-Probe entfernt (Daniel 10.12., gesammelt, noch nicht gebaut)
   - Die Probe hat ihr Ergebnis geliefert (Logs 10.12. 09:06, gst.log): GStreamer 1.16.3 laeuft auf dem
     Radio, queue-Latenz 0,14-0,16 ms, aber es gibt kein Element fuer den Hardware-Decoder (MCP/IVA-HD).

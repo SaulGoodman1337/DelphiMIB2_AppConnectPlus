@@ -63,6 +63,7 @@ typedef struct {
     int (*dr)(void *, int, int, const int *, int);
     int dr_mode;                   /* 1 = steering sign as VW, 2 = mirrored */
     u32 dr_n, dr_skip, dr_ms;      /* reports, skipped (no speed / not subscribed), last D line */
+    u32 dr_nospd;                  /* SD-77: of the skipped: speed report missing/older than 2 s */
     int dr_steer, dr_ok;           /* last steering value from /ramdisk/sdmods/rvc (0.1 deg), file seen */
     char dline[112];
     char dfile[64];
@@ -80,7 +81,7 @@ static const char f_carerr[] = "%u.%03u E %s\n";
 static const char car_e_file[] = "no file /ramdisk/sdmods/aa_car (HMI extension feed=1?)";
 static const char car_e_self[] = "no sensor source (gps=1 needed, phone connected?)";
 static const char car_rvc[] = "/ramdisk/sdmods/rvc";
-static const char f_cardr[] = "%u.%03u D n=%u skip=%u sub=%d steer_e1=%s wheel_e3=%d mode=%d\n";
+static const char f_cardr[] = "%u.%03u D n=%u skip=%u nospd=%u sub=%d steer_e1=%s wheel_e3=%d mode=%d\n";
 static const char car_k[] = "pbrake\0range_km\0temp_c10\0light\0";
 static const char f_carnum[] = "%d";
 
@@ -178,7 +179,7 @@ static void car_dr(gps_state *g)
     if (!s || !s->dr || !self || now - g->sself_ms > 2000u) return;
     sub = g->sub_known ? gps_sub_on(g, 14) : -1;
     v = g->vspd;
-    if (now - g->spd_ms > 2000u || v < 0 || v > 90000 || sub == 0) { ++s->dr_skip; goto log; }
+    /* SD-77: steering is read on every tick, also when nothing is sent, so the D line shows real values */
     fd = OEM_OPEN(car_rvc, 0);
     if (fd >= 0) {
         n = OEM_READ(fd, s->dfile, sizeof s->dfile - 1);
@@ -194,6 +195,8 @@ static void car_dr(gps_state *g)
             }
         }
     }
+    if (now - g->spd_ms > 2000u || v < 0 || v > 90000) { ++s->dr_skip; ++s->dr_nospd; goto log; }
+    if (sub == 0) { ++s->dr_skip; goto log; }   /* phone did not subscribe type 14: the library would drop it */
     has = s->dr_ok;
     steer = s->dr_mode == 2 ? -s->dr_steer : s->dr_steer;
     for (i = 0; i < 4; ++i) w[i] = v;
@@ -205,7 +208,7 @@ log:
     if (s->dr_ok) oem_snprintf(st, sizeof st, f_carnum, s->dr_mode == 2 ? -s->dr_steer : s->dr_steer);
     else { st[0] = '-'; st[1] = 0; }
     car_time(s, &sec, &ms);
-    n = oem_snprintf(s->dline, sizeof s->dline, f_cardr, sec, ms, s->dr_n, s->dr_skip, sub, st, v, s->dr_mode);
+    n = oem_snprintf(s->dline, sizeof s->dline, f_cardr, sec, ms, s->dr_n, s->dr_skip, s->dr_nospd, sub, st, v, s->dr_mode);
     if (n > 0 && s->fd >= 0) oem_write(s->fd, s->dline, n < (int)sizeof s->dline ? (u32)n : sizeof s->dline - 1);
 }
 

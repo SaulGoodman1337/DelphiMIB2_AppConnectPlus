@@ -87,6 +87,16 @@ static void sa_log(sa_state *s, const char *fmt, u32 a, u32 b, u32 c, u32 d, u32
 
 static int sa_live(u32 t, u32 now) { return t && now - t < SA_LIVE_US; }
 
+/* SD-77: summary every 10 s from whichever path runs (system data or AA media/guidance), so frames=0 is
+ * visible when the phone opened the channel but never plays anything */
+static void sa_sum(sa_state *s, u32 now)
+{
+    u32 l = s->last_s;
+    if (now - l <= 10000000u) return;
+    if (!__atomic_compare_exchange_n(&s->last_s, &l, now, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) return;   /* one thread per period */
+    sa_log(s, f_sasum, s->frames, s->bytes, s->drop, s->mixm, s->mixg, s->starts, 0);
+}
+
 static short sa_sat(int v) { return (short)(v > 32767 ? 32767 : v < -32768 ? -32768 : v); }
 
 /* ---- callbacks (lib receive thread of the system audio channel) ---- */
@@ -112,10 +122,7 @@ __attribute__((used)) int sa_data(sa_cb *cb, int session, u32 ts_lo, u32 ts_hi, 
         s->drop += n;
     }
     SA_ACK(cb->sink, session, 1);
-    if (now - s->last_s > 10000000u) {
-        s->last_s = now;
-        sa_log(s, f_sasum, s->frames, s->bytes, s->drop, s->mixm, s->mixg, s->starts, 0);
-    }
+    sa_sum(s, now);
     return 0;
 }
 
@@ -128,6 +135,7 @@ __attribute__((used)) void sa_mix_media(unsigned char *d, u32 len)
     if (!s) return;
     now = now_us();
     s->media_us = now | 1u;
+    sa_sum(s, now);
     wr = __atomic_load_n(&s->wr, __ATOMIC_ACQUIRE);
     rd = s->rd;
     if (rd != wr && now - s->wr_us > SA_STALE_US) { s->rd = wr; return; }   /* never play an old sound late */
@@ -158,6 +166,7 @@ __attribute__((used)) void sa_mix_guid(unsigned char *d, u32 len)
     if (!s) return;
     now = now_us();
     s->guid_us = now | 1u;
+    sa_sum(s, now);
     if (sa_live(s->media_us, now) || !d) return;   /* media running: it carries the system sound */
     wr = __atomic_load_n(&s->wr, __ATOMIC_ACQUIRE);
     rd = s->rd;
