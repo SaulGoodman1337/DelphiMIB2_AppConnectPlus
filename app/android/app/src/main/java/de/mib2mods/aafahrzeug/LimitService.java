@@ -320,8 +320,8 @@ public final class LimitService extends Service implements LocationListener {
         @Override
         public void run() {
             Location l = last;
-            if (l != null && System.currentTimeMillis() - l.getTime() > 10_000) {
-                current = null; // GPS too old
+            if (l != null && GpsStale.stale(System.currentTimeMillis() - l.getTime(), l.hasSpeed(), l.getSpeed())) {
+                current = null; // GPS too old (10 s while driving, 75 s standing: Fused gives only every 30 s then)
                 status = "GPS veraltet";
             }
             final String v = current;
