@@ -1,0 +1,155 @@
+# Dongle-Image AAWireless CS317 mit Mainline-Kernel 7.3.8 (Testvariante aaw1-cs317-mainline) aus dem
+# Submodul dongle/buildroot bauen. Produktion bleibt build-dongle.yml (BSP 4.19).
+# Daniel 10.12.2026: "parallel baust du den 7.3.8 kernel". Nur per Hand (workflow_dispatch).
+# Eingaben:
+#   release  nein (Standard) = Pruefbau, .swu nur als Actions-Artefakt; ja = Vorabversion (Kanal dev)
+#            mit Tag dongle-ml-<n>-<yyyymmdd> (nur auf Daniels Wort). Das Tag passt absichtlich NICHT zum
+#            dongle-<n>-Muster der App, damit sie die Testvariante nie automatisch als Update anbietet.
+#   rt       nein = PREEMPT (Standard), ja = PREEMPT_RT (board/aaw1-cs317-mainline/kernel-rt.fragment)
+#   buildroot_ref  optional: Branch/Commit im buildroot-Repo statt des Submodul-Stands (z. B. kernel-mainline)
+#   nummer   optional, nur bei release=ja (leer = naechste freie dongle-ml-Nummer)
+# Es gibt keinen Stabil-Kanal fuer diese Variante. Einspielen wie jede Dongle-.swu (http://10.0.0.1:8080
+# oder App); zurueck auf 4.19 mit einer normalen dongle-<n>-.swu. Doku: dongle/buildroot/external/board/
+# aaw1-cs317-mainline/README.md und RE-Repo docs/android-auto/dongle-kernel-mainline.md.
+name: build-dongle-mainline
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'nein = Pruefbau (nur Artefakt), ja = Release dongle-ml-<n> (Kanal dev, nur auf Daniels Wort)'
+        required: true
+        type: choice
+        options: ['nein', 'ja']
+        default: 'nein'
+      rt:
+        description: 'PREEMPT_RT-Kernel (ja) statt PREEMPT (nein)'
+        required: true
+        type: choice
+        options: ['nein', 'ja']
+        default: 'nein'
+      buildroot_ref:
+        description: 'Optional: buildroot-Branch/Commit statt Submodul-Stand'
+        required: false
+        default: ''
+      nummer:
+        description: 'Optional (nur release=ja): dongle-ml-Nummer, leer = naechste freie'
+        required: false
+        default: ''
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 0
+          submodules: false
+      - name: Submodul dongle/buildroot holen
+        env:
+          BR_REF: ${{ github.event.inputs.buildroot_ref }}
+        run: |
+          set -eu
+          git submodule update --init --recursive dongle/buildroot
+          if [ -n "$BR_REF" ]; then
+            git -C dongle/buildroot fetch -q origin "$BR_REF"
+            git -C dongle/buildroot checkout -q FETCH_HEAD
+          fi
+          git -C dongle/buildroot log --oneline -1
+          test -f dongle/buildroot/external/configs/aaw1-cs317-mainline_defconfig || { echo "buildroot-Stand hat keine aaw1-cs317-mainline_defconfig"; exit 1; }
+      - name: Kennung festlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ github.event.inputs.release }}
+          RT: ${{ github.event.inputs.rt }}
+          NUMMER: ${{ github.event.inputs.nummer }}
+        run: |
+          set -eu
+          d=$(TZ=Europe/Berlin date +%Y%m%d)
+          suf=""; [ "$RT" = ja ] && suf="-rt"
+          if [ "$RELEASE" = ja ]; then
+            nums=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' | sed -nE 's/^dongle-ml-([0-9]+)-[0-9]{8}(-rt)?$/\1/p' | sort -n | uniq)
+            n=$NUMMER
+            if [ -z "$n" ]; then last=$(echo "$nums" | tail -1); n=$(( ${last:-0} + 1 )); fi
+            case "$n" in ""|*[!0-9]*) echo "nummer muss eine Zahl sein: $n"; exit 1 ;; esac
+            if echo "$nums" | grep -qx "$n"; then echo "dongle-ml-$n gibt es schon"; exit 1; fi
+            TAG="dongle-ml-$n-$d$suf"
+            PAKET="Dongle-ML-$n$suf"
+          else
+            n="pruefbau-$GITHUB_RUN_NUMBER"
+            TAG="dongle-ml-pruefbau-$GITHUB_RUN_NUMBER$suf"
+            PAKET="Dongle-ML-Pruefbau-$GITHUB_RUN_NUMBER$suf"
+          fi
+          {
+            echo "NUM=$n$suf"
+            echo "TAG=$TAG"
+            echo "PAKET=$PAKET"
+            echo "DATUM_DE=$(TZ=Europe/Berlin date +%d.%m.%Y)"
+          } >> "$GITHUB_ENV"
+          echo "$PAKET, Tag $TAG, RT=$RT"
+      - name: PREEMPT_RT anhaengen
+        if: github.event.inputs.rt == 'ja'
+        run: |
+          set -eu
+          f=dongle/buildroot/external/configs/aaw1-cs317-mainline_defconfig
+          sed -i 's#^BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="\(.*\)"$#BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="\1 $(BR2_EXTERNAL_AA_PROXY_OS_PATH)/board/aaw1-cs317-mainline/kernel-rt.fragment"#' "$f"
+          grep -n 'CONFIG_FRAGMENT_FILES' "$f"
+          grep -q 'kernel-rt.fragment' "$f"
+      - name: Paketkennung ins Image
+        run: |
+          set -eu
+          # erste Zeile = "image" in GET /version (aa-proxy-rs 0008); App, bootdiag und hostapd-start-Cache nutzen sie
+          o=dongle/buildroot/external/board/aaw1-cs317-mainline/rootfs_overlay/etc
+          mkdir -p "$o"
+          printf '%s dev %s\n' "$TAG" "$(git rev-parse --short HEAD)" > "$o/image-version"
+          cat "$o/image-version"
+      - name: Platz schaffen
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+      - name: Buildroot-Container bauen
+        working-directory: dongle/buildroot
+        run: CONTAINER_ENGINE=docker ./docker-dev.sh build
+      - name: Image aaw1-cs317-mainline bauen
+        working-directory: dongle/buildroot
+        run: |
+          set -e
+          CONTAINER_ENGINE=docker ./docker-dev.sh aaw1-cs317-mainline --rmwork
+          out=buildroot/output/aaw1-cs317-mainline
+          swu=$out/images/update_image.swu
+          test -f "$swu" || { echo "kein update_image.swu"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/art"
+          cp -f "$swu" "$RUNNER_TEMP/art/aaw1-cs317-dongle-ml-$NUM.swu"
+          # Kernel-Config und DTB zum Nachpruefen (das Image hat keine /proc/config.gz)
+          cp -f $out/build/linux-7.3.8/.config "$RUNNER_TEMP/art/kernel-7.3.8.config" 2>/dev/null || true
+          cp -f $out/images/rv1109-cs317.dtb "$RUNNER_TEMP/art/" 2>/dev/null || true
+          ls -l $out/images/ "$RUNNER_TEMP/art/"
+          sha256sum "$RUNNER_TEMP/art/"*.swu | tee "$RUNNER_TEMP/art/SHA256SUMS"
+      - name: Artefakte sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dongle-ml-${{ env.NUM }}
+          path: |
+            ${{ runner.temp }}/art/
+            dongle/buildroot/buildroot/output/aaw1-cs317-mainline/build.log
+          if-no-files-found: warn
+      - name: Release anlegen
+        if: github.event.inputs.release == 'ja'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          swu="$RUNNER_TEMP/art/aaw1-cs317-dongle-ml-$NUM.swu"
+          BR=$(git -C dongle/buildroot rev-parse HEAD)
+          {
+            printf 'Kanal: dev\nPaket: %s\nSWU-SHA-256: %s\n\n' "$PAKET" "$(sha256sum "$swu" | cut -c1-64)"
+            printf '%s vom %s: AAWireless CS317 mit Mainline-Linux 7.3.8 statt BSP 4.19 (Testvariante).\n' "$PAKET" "$DATUM_DE"
+            printf 'Gebaut von GitHub Actions aus %s (buildroot %s).\n' "$(git rev-parse --short HEAD)" "${BR::7}"
+            printf 'Einspielen: im Dongle-WLAN http://10.0.0.1:8080 oder ueber die App. Zurueck auf 4.19: normale dongle-<n>-.swu einspielen.\n'
+            printf 'Faellt der Start durch, bootet U-Boot nach 3 Fehlstarts den alten Slot; Diagnose danach in /var/log/aa-proxy-pstore.log (Log-Download).\n'
+          } > "$RUNNER_TEMP/BODY.md"
+          cat "$RUNNER_TEMP/BODY.md"
+          gh release create "$TAG" --prerelease --target "$(git rev-parse HEAD)" --title "$PAKET ($DATUM_DE, dev, Mainline-Kernel)" --notes-file "$RUNNER_TEMP/BODY.md" "$swu"
