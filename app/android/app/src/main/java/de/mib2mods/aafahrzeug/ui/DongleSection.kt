@@ -104,7 +104,7 @@ fun DongleSection(aa: Boolean) {
                 Hint("Spitzen: $t", Color(0xFFE57373))
             }
         }
-        Hint("Latenzprofil: gilt nach Dongle-Neustart. „Maximal“ = 80 MHz, 16-KiB-USB, Pipelining, Handy wach halten, Quickack. „Kompatibel“ = alles zurück auf Upstream-Verhalten.")
+        Hint("Latenzprofil: gilt nach Dongle-Neustart. „Maximal“ = 80 MHz, 16-KiB-USB, Pipelining, Quickack (Handy wach halten aus: das Handy döst unter AA nicht, gemessen 10.12.). „Kompatibel“ = alles zurück auf Upstream-Verhalten.")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { confirm = "Maximal" to DongleApi.PROFILE_MAX }) { Text("Maximal") }
             OutlinedButton(onClick = { confirm = "Kompatibel" to DongleApi.PROFILE_COMPAT }) { Text("Kompatibel") }

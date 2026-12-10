@@ -22,7 +22,7 @@ object DongleApi {
     /** Latency profile "Maximal" and "Kompatibel" (all keys apply after a dongle reboot). */
     val PROFILE_MAX = linkedMapOf(
         "wifi_channel_width" to "0", "usb_gadget_write_transfer_bytes" to "16384",
-        "usb_gadget_write_pipelined" to "true", "phone_keepawake_ms" to "25", "phone_tcp_quickack" to "true",
+        "usb_gadget_write_pipelined" to "true", "phone_keepawake_ms" to "0", "phone_tcp_quickack" to "true",
     )
     val PROFILE_COMPAT = linkedMapOf(
         "wifi_channel_width" to "20", "usb_gadget_write_transfer_bytes" to "0",
