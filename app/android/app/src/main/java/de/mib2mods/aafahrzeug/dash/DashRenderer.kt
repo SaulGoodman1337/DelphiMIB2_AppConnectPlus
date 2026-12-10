@@ -328,9 +328,8 @@ class DashRenderer(private val density: Float = 1f) {
         c.drawRoundRect(rect, r, r, p)
     }
 
-    /** Kartenkopf: Icon + Name; liefert die Hoehe des Kopfes. */
-    private fun cardHead(c: Canvas, key: String, def: SignalDef, x: Float, y: Float, w: Float, h: Float, warnMix: Float): Float {
-        val hh = min(h * 0.17f, w * 0.14f)
+    /** Kartenkopf der Hoehe [hh]: Icon + Name; liefert den Platz, den der Kopf belegt. */
+    private fun cardHead(c: Canvas, key: String, def: SignalDef, x: Float, y: Float, w: Float, hh: Float, warnMix: Float): Float {
         val icon = hh * 0.62f
         val ix = x + hh * 0.5f
         DashIcons.draw(c, DashIcons.forSignal(key), ix, y + (hh - icon) / 2 + hh * 0.2f, icon, blend(accentA, warnC, warnMix), ip)
@@ -425,8 +424,9 @@ class DashRenderer(private val density: Float = 1f) {
         val pad = min(w, h) * 0.045f
         val ix = x + pad; val iy = y + pad; val iw = w - 2 * pad; val ih = h - 2 * pad
         card(c, ix, iy, iw, ih, a.warnMix)
-        val head = cardHead(c, g.key, def, ix, iy, iw, ih, a.warnMix)
-        val infoH = ih * 0.13f
+        val hh = min(ih * 0.17f, iw * 0.16f)
+        val head = cardHead(c, g.key, def, ix, iy, iw, hh, a.warnMix)
+        val infoH = min(ih * 0.12f, hh * 0.9f)
         val bx = ix; val by = iy + head; val bw = iw; val bh = ih - head - infoH
         val warnFrac = def.warn?.let { ((it - lo) / (hi - lo)).toFloat().coerceIn(0f, 1f) }
         when (g.style) {
@@ -440,7 +440,7 @@ class DashRenderer(private val density: Float = 1f) {
 
     /** Infozeile unten in der Karte: Tiefst- und Hoechstwert seit Seitenaufruf, Trendpfeil. */
     private fun infoLine(c: Canvas, x: Float, y: Float, w: Float, h: Float, a: Anim, def: SignalDef, lo: Double, hi: Double) {
-        lp.textSize = h * 0.62f
+        lp.textSize = h * 0.55f
         lp.color = textFaint
         val cy = y + h * 0.42f + lp.textSize * 0.36f
         if (!a.low.isNaN() && !a.peak.isNaN()) {
@@ -758,7 +758,7 @@ class DashRenderer(private val density: Float = 1f) {
         val pad = min(w, h) * 0.05f
         val ix = x + pad; val iy = y + pad; val iw = w - 2 * pad; val ih = h - 2 * pad
         card(c, ix, iy, iw, ih, a.warnMix)
-        val head = cardHead(c, k, def, ix, iy, iw, ih * 1.25f, a.warnMix)
+        val head = cardHead(c, k, def, ix, iy, iw, min(ih * 0.22f, iw * 0.3f), a.warnMix)
         val lx = ix + iw * 0.08f
         val text = valueText(s, target, def, a.num)
         tp.textAlign = Paint.Align.LEFT

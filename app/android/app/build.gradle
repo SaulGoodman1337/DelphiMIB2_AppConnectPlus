@@ -81,3 +81,15 @@ dependencies {
     compileOnly project(':xposedstubs')
     testImplementation 'junit:junit:4.13.2'
 }
+
+// Nur fuer den Workflow dash-preview.yml (gradle ... -PdashPreview): Robolectric mit nativer
+// Grafik rendert das AA-Dashboard in PNG-Dateien (app/build/dash-preview). Der normale Bau
+// (app-apk.yml) sieht weder die Quelle noch die Abhaengigkeit.
+if (project.hasProperty('dashPreview')) {
+    android.sourceSets.test.java.srcDirs += 'src/dashPreview/java'
+    android.testOptions.unitTests.includeAndroidResources = true
+    dependencies {
+        testImplementation 'org.robolectric:robolectric:4.13'
+        testImplementation 'androidx.test:core:1.6.1'
+    }
+}

@@ -261,6 +261,29 @@ beim Seitenwechsel einmal Vollausschlag und zurück, Spitzenmarke sinkt langsam.
 ab Grenzwert (z. B. Öl ≥ 120 °C). Bis zu 6 Instrumente je Seite, beliebig viele Seiten;
 eingestellt in der Handy-App (Tab Dashboard, Live-Vorschau im Format 800×480).
 
+**Modernes Layout ab 1.0.52** (`DashRenderer.drawDeck`, `DashIcons`, `DashDebug`):
+- Seitenaufbau: Kopfzeile (12 % der Höhe) mit Seitenname und rechtsbündigen Zusatzwert-Chips
+  (Kompaktauswahl minus Werte der Seite, so viele wie Platz haben; Schalter
+  `dash_header_vals`), Instrumentenraster, Fußzeile (7,5 %) mit Linkzustand
+  (`LinkManager.state`: Tunnel/WLAN, Alter `lastValues`) und Seiten-Pillen.
+- Karte je Instrument: Kopf mit Material-Icon (dieselben `Icons.Rounded.*` wie in der
+  Handy-App; `ImageVector` → `PathParser` → `android.graphics.Path`, je Teilpfad mit
+  Füllregel, zwischengespeichert) und Name, Anzeige, Infozeile mit Tiefst-/Höchstwert seit
+  Seitenaufruf und Trend (Differenz zum Wert vor 10 s, Schwelle 1 % der Skala).
+  Warnbereich als roter Bogen außen am Ring bzw. rote Striche/Segmente.
+- Raster: Spaltenzahl mit kleinster Abweichung |ln(Kartenformat/Ideal)| (Ideal Ring/Zeiger
+  0,95, Balken/Digital 1,7, gemittelt), leere Plätze kosten 0,15.
+- Animation: Seitenwechsel = Gleiten beider Seiten um die volle Breite, 320 ms,
+  kubisch abbremsend, Richtung aus Blätterrichtung; die neue Seite setzt ihre Anzeigen auf
+  die Skalenuntergrenze und füllt gedämpft (0,22 s). Zahl zählt getrennt gedämpft
+  (0,30 s), Warnfarbe und „veraltet“ blenden mit 0,35 s. Startanimation nur nach
+  `restart()` (Öffnen). Renderthread: 16 ms je Bild während `animating()`, sonst 33 ms.
+- Diagnose-Seite (`DashConfig.debugPage`, Pref `dash_debug`, Standard an): 2 oder 3 Spalten
+  (ab Format 1,55:1) Zeilen mit Icon in Ampelfarbe, Name und Wert. Quellen nur vorhandene
+  Zustände; einzige eigene Abfrage `DongleApi.latency()` alle 5 s in eigener Coroutine,
+  nur solange die Seite gezeichnet wird (`DashDebug.seen`, Abbruch 4 s nach dem letzten Bild)
+  und AA verbunden ist.
+
 Risiken: (a) Die Car App Library erlaubt Navigations-Apps offiziell nur mit Navigation;
 bei privaten Apps mit „Desktop Head Unit“-Kennung prüft AA das nicht (bei uns sind
 private Apps sichtbar, `aa-private-apps-dhu.md`), am Gerät noch nicht geprüft.
