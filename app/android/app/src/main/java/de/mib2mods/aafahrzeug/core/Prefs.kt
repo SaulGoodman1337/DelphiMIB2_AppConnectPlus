@@ -112,6 +112,21 @@ object Prefs {
      * WLAN automatisch aushandeln (ab 1.0.42): App startet einen Local-Only-Hotspot und schickt
      * SSID/Passwort durch den Tunnel ans Radio (WlanAuto). Standard an.
      */
+    /**
+     * Fester Handy-Hotspot statt App-Hotspot (ab 1.0.52): Radio bekommt einmal SSID/Passwort des
+     * dauerhaften Pixel-Hotspots und verbindet sich danach selbst. Android gibt die Zugangsdaten
+     * des Tethering-Hotspots normalen Apps nicht heraus, darum einmal von Hand eintragen.
+     */
+    var hotspotFixed: Boolean
+        get() = sp.getBoolean("hotspot_fixed", false)
+        set(v) = sp.edit().putBoolean("hotspot_fixed", v).apply()
+    var hotspotSsid: String
+        get() = sp.getString("hotspot_ssid", "") ?: ""
+        set(v) = sp.edit().putString("hotspot_ssid", v.trim()).apply()
+    var hotspotPsk: String
+        get() = sp.getString("hotspot_psk", "") ?: ""
+        set(v) = sp.edit().putString("hotspot_psk", v).apply()
+
     var wlanAuto: Boolean
         get() = sp.getBoolean("wlan_auto", true)
         set(v) = sp.edit().putBoolean("wlan_auto", v).apply()

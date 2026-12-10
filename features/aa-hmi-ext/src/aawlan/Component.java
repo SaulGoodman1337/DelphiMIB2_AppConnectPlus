@@ -20,7 +20,12 @@ import org.dsi.ifc.networking.DSIWLAN;
  * SSID/Passwort, kein Root) und schickt die Zugangsdaten als Textnachricht durch den
  * bestehenden Tunnel (WASM-Hook mib2link mit MITM oder aa-proxy-Patch plain_link):
  *
- *   wlanap=<id> <enc> <ssid hex> <passwort hex>
+ *   wlanap=<id> <enc> <ssid hex> <passwort hex> [p]
+ *
+ * Ab 10.12.2026 (Stock-Pixel mit dauerhaftem Hotspot): optionales fuenftes Feld "p" =
+ * fester Handy-Hotspot. Das Netz wird verbunden und bleibt in der Liste bekannter Netze
+ * (PhoneServer verbindet es danach bei jedem Start selbst, auch ohne Tunnel); es wird nie
+ * als altes App-Hotspot-Netz geloescht und nicht in wlanap.last gemerkt.
  *
  * link.c im AndroidAuto-RC (seit RC43, unveraendert) schreibt jeden unbekannten
  * Schluessel nach /ramdisk/sdmods/aalink/<key>.txt, hier also aalink/wlanap.txt.
@@ -74,6 +79,7 @@ public final class Component implements Runnable {
 
     /* laufender Auftrag */
     private String jobId, jobSsid, jobPsk;
+    private boolean jobFixed;
     private int jobEnc, tries, respSeen = -1;
     private long jobStart, nextTry;
     private boolean connected;
@@ -201,6 +207,7 @@ public final class Component implements Runnable {
         jobId = p[0];
         jobSsid = ssid;
         jobPsk = psk;
+        jobFixed = p.length > 4 && "p".equals(p[4]);
         jobEnc = psk.length() == 0 ? 1 : enc;
         tries = 0;
         int ri = idx("responseConnectNetwork");
@@ -208,6 +215,7 @@ public final class Component implements Runnable {
         connected = false;
         jobStart = now;
         nextTry = now;
+        note(c("Auftrag ", jobId, jobFixed ? " = fester Handy-Hotspot" : " = App-Hotspot"));
         note(c("Auftrag ", jobId, c(": SSID '", ssid, c("' enc=", String.valueOf(jobEnc), c(" Passwort ", String.valueOf(psk.length()), " Zeichen")))));
         status(jobId, "empfangen", -1, ssid);
     }
@@ -221,7 +229,11 @@ public final class Component implements Runnable {
             note(c("VERBUNDEN mit '", jobSsid, c("' nach ", String.valueOf((now - jobStart) / 1000), " s")));
             status(jobId, "verbunden", 0, jobSsid);
             kick();
-            remember(jobSsid);
+            if (jobFixed) {
+                String old = recall();
+                if (old != null && old.length() > 0 && !old.equals(jobSsid)) remember("");   /* altes App-Netz ist geloescht */
+                note(c("fester Hotspot '", jobSsid, "' bleibt in den bekannten Netzen (Radio verbindet kuenftig selbst)"));
+            } else remember(jobSsid);
             jobId = null;
             return;
         }
@@ -337,11 +349,11 @@ public final class Component implements Runnable {
         }
     }
 
-    /** "<id> <enc> <hex> <hex>" -> 4 Teile, sonst null. */
+    /** "<id> <enc> <hex> <hex> [p]" -> 4 oder 5 Teile, sonst null. */
     static String[] split(String t) {
-        String[] p = new String[4];
+        String[] p = new String[5];
         int pos = 0;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             while (pos < t.length() && t.charAt(pos) == ' ') pos++;
             int e = t.indexOf(' ', pos);
             if (e < 0) e = t.length();
@@ -349,6 +361,11 @@ public final class Component implements Runnable {
             pos = e;
         }
         if (p[0].length() == 0 || p[2].length() == 0) return null;
+        if (p[4].length() == 0) {
+            String[] q = new String[4];
+            System.arraycopy(p, 0, q, 0, 4);
+            return q;
+        }
         return p;
     }
 

@@ -22,6 +22,11 @@ public final class HostTest {
         check(Component.split("") == null && Component.split("id") == null, "too short");
         // UTF-8-SSID
         check("Grüße".equals(Component.unhex("4772c3bc c39f65".replace(" ", ""))), "utf8");
+        // fester Handy-Hotspot (10.12.): fuenftes Feld "p"
+        p = Component.split("f1x2 7 50697865 6162636465666768 p");
+        check(p != null && p.length == 5 && "p".equals(p[4]) && "Pixe".equals(Component.unhex(p[2])), "fixed");
+        p = Component.split("a 7 41 6162636465666768");
+        check(p != null && p.length == 4, "4 fields");
         check(Component.result(4).startsWith("falsches") && Component.result(99).equals("unbekannt"), "result");
         System.out.println("aawlan host test: " + ok + " checks ok");
     }

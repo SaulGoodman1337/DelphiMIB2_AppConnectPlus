@@ -451,6 +451,22 @@ private fun LinkSection() {
             Text("WLAN automatisch aushandeln (App-Hotspot, Zugangsdaten über den Tunnel ans Radio)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Switch(auto, { auto = it; Prefs.wlanAuto = it; LinkManager.retryDirect() })
         }
+        var fixed by remember { mutableStateOf(Prefs.hotspotFixed) }
+        var hs by remember { mutableStateOf(Prefs.hotspotSsid) }
+        var hp by remember { mutableStateOf(Prefs.hotspotPsk) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Fester Handy-Hotspot statt App-Hotspot (dauerhafter Hotspot am Pixel)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Switch(fixed, { fixed = it; Prefs.hotspotFixed = it; LinkManager.retryDirect() })
+        }
+        if (fixed) {
+            OutlinedTextField(hs, { hs = it }, Modifier.fillMaxWidth(), label = { Text("Hotspot-Name (SSID)") }, singleLine = true)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(hp, { hp = it }, Modifier.weight(1f), label = { Text("Hotspot-Passwort") }, singleLine = true,
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+                TextButton(onClick = { Prefs.hotspotSsid = hs; Prefs.hotspotPsk = hp; LinkManager.retryDirect() }) { Text("OK") }
+            }
+            MoreInfo("Name und Passwort stehen am Pixel unter Einstellungen > Netzwerk & Internet > Hotspot & Tethering > WLAN-Hotspot. Dort: „Kompatibilität erweitern“ an (Radio kann nur 2,4 GHz), Sicherheit WPA2 oder WPA2/WPA3 (nicht nur WPA3), „Hotspot automatisch deaktivieren“ aus. Die App schickt die Daten einmal über den Tunnel, das Radio merkt sich das Netz und verbindet sich danach bei jedem Start selbst, auch ohne Tunnel.")
+        }
         MoreInfo("Ab 1.0.42: Bei AA-Verbindung startet die App einen eigenen Hotspot (zufälliger Name und Passwort) und schickt die Zugangsdaten einmal über den Tunnel (MITM-Hook oder plain_link). Das Radio verbindet sich damit (Karte: Schalter WLAN_AUTO, Log mods/log/wlanap.log), danach läuft alles über WLAN direkt.\n\nDie App findet das Radio ohne Tunnel: Beacon des Radios (UDP 7314), zuletzt bekannte Adresse, sonst Suche nach Port 7315 im Hotspot-Netz (höchstens 1× pro Minute). Mit MITM kommt zusätzlich die Adresse aus wlan.txt über den Tunnel. Karte: Schalter WLAN_DIREKT (aaappd 3). Fällt das WLAN aus, nimmt die App den Tunnel, falls vorhanden, und versucht es alle 5 s erneut.\n\nRadio-WLAN kann nur 2,4 GHz. Empfohlen: Radio mit dem Handy-Hotspot verbinden (fester Name/Passwort, „Kompatibilität erweitern“ an, automatisches Abschalten aus). Apps dürfen den Hotspot nicht selbst einschalten, der Knopf öffnet die Einstellung.")
         val ctx = androidx.compose.ui.platform.LocalContext.current
         OutlinedButton(onClick = { openHotspotSettings(ctx) }) { Text("Hotspot-Einstellungen öffnen") }
