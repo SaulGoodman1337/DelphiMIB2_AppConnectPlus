@@ -164,6 +164,15 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 - Pixel-Einstellung: „Kompatibilität erweitern“ an (Radio kann nur 2,4 GHz), Sicherheit WPA2 oder WPA2/WPA3,
   „Hotspot automatisch deaktivieren“ aus. Braucht die HMI-Erweiterung mit aawlan v2 (nächstes SD-Paket).
 
+**Flash-Benachrichtigung verschwindet nach dem Ende**
+- Bis 1.0.51 blieb nach einem SD-Paket-Upload die Meldung „Hochladen 99 % … Abbrechen“ stundenlang stehen
+  (Daniel 10.12., SD-76). Ursache: Die letzte Aktualisierung mit dem Endstand kam unmittelbar nach der letzten
+  Fortschrittsmeldung und fiel unter Androids Ratenlimit für Benachrichtigungen, die Fortschrittsmeldung blieb
+  nach dem Lösen vom Vordergrund-Dienst unverändert liegen.
+- Jetzt wird die Fortschrittsmeldung am Ende sicher entfernt (Vordergrund mit REMOVE beenden + cancel). Der
+  Endstand erscheint als eigene kurze Meldung, die nach 60 s von selbst verschwindet (Fehler und Abbruch nach
+  15 min, Antippen schließt sie). Gilt für SD-Flash, Dongle-Update und Backup-Download.
+
 ## 1.0.51 (2026-12-10)
 
 **SD-Einstellungen komplett neu: Tools > „SD-Einstellungen“ (ungetestet)**

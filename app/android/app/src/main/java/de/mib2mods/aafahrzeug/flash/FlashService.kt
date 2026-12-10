@@ -46,6 +46,10 @@ class FlashService : Service() {
     companion object {
         const val CHANNEL = "flash"
         const val ID = 42
+        /** Abschlussmeldung: eigene ID, verschwindet von selbst (1.0.52, Daniel 10.12.). */
+        const val ID_DONE = 43
+        private const val DONE_OK_MS = 60_000L
+        private const val DONE_ERR_MS = 15 * 60_000L
         const val ACTION_CANCEL = "cancel"
         private const val EX_URL = "url"
         private const val EX_URI = "uri"
@@ -103,6 +107,7 @@ class FlashService : Service() {
         channel(this)
         val name = i.getStringExtra(EX_NAME) ?: "Paket"
         FlashState.cancel = false
+        getSystemService(NotificationManager::class.java).cancel(ID_DONE)
         FlashState.set(FlashProgress(running = true, title = name, phase = "Start", startedAt = System.currentTimeMillis()))
         ServiceCompat.startForeground(this, ID, note(FlashState.progress.value),
             if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0)
@@ -171,11 +176,7 @@ class FlashService : Service() {
             FlashState.update { it.copy(running = false, phase = "Fehler", error = e.message ?: e.toString()) }
         } finally {
             zip.delete()
-            try { wake?.release() } catch (_: Exception) { }
-            val end = FlashState.progress.value
-            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
-            getSystemService(NotificationManager::class.java).notify(ID, note(end))
-            stopSelf()
+            finish()
         }
     }
 
@@ -247,11 +248,7 @@ class FlashService : Service() {
             AppLog.log("Backup-Download Fehler: ${e.message}")
             FlashState.update { it.copy(running = false, phase = "Fehler", error = e.message ?: e.toString()) }
         } finally {
-            try { wake?.release() } catch (_: Exception) { }
-            val end = FlashState.progress.value
-            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
-            getSystemService(NotificationManager::class.java).notify(ID, note(end))
-            stopSelf()
+            finish()
         }
     }
 
@@ -308,12 +305,36 @@ class FlashService : Service() {
             FlashState.update { it.copy(running = false, phase = "Fehler", error = e.message ?: e.toString()) }
         } finally {
             swu.delete()
-            try { wake?.release() } catch (_: Exception) { }
-            val end = FlashState.progress.value
-            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
-            getSystemService(NotificationManager::class.java).notify(ID, note(end))
-            stopSelf()
+            finish()
         }
+    }
+
+    /**
+     * Ende eines Laufs (Erfolg, Fehler, Abbruch). Bis 1.0.51 blieb die Fortschrittsmeldung nach
+     * stopForeground(DETACH) stehen: Die letzte notify() mit dem Endstand kam direkt nach der
+     * Fortschritts-Aktualisierung und wurde vom Android-Ratenlimit fuer Benachrichtigungen verworfen,
+     * also blieb "Hochladen 99 % / Abbrechen" stundenlang (Screenshot Daniel 10.12., SD-76).
+     * Jetzt: Fortschrittsmeldung mit STOP_FOREGROUND_REMOVE + cancel() sicher entfernen und den
+     * Endstand als eigene Meldung (ID_DONE) zeigen, die nach 60 s (Fehler: 15 min) von selbst
+     * verschwindet und beim Antippen geschlossen wird. In der App zeigt die Karte den Endstand weiter.
+     */
+    private fun finish() {
+        try { wake?.release() } catch (_: Exception) { }
+        val end = FlashState.progress.value
+        val nm = getSystemService(NotificationManager::class.java)
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        nm.cancel(ID)
+        nm.notify(ID_DONE, NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.ic_flash)
+            .setContentTitle(if (end.error != null) "${end.title}: ${end.phase}" else "${end.title}: fertig")
+            .setContentText(end.error ?: end.detail)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(end.error ?: end.detail))
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(true)
+            .setTimeoutAfter(if (end.error != null) DONE_ERR_MS else DONE_OK_MS)
+            .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).putExtra("tab", 1), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            .build())
+        stopSelf()
     }
 
     private fun download(url: String, dst: File) {
