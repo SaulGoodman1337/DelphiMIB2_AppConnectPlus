@@ -33,6 +33,9 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
     ram/aaapp/logpack.req -> "tar -cf - log | gzip -6" (GNU tar /ffs/sbin, gzip /ifs2, nice 10) nach
     mods/export/mib2-logs.tar.gz, Zustand ram/aaapp/logpack.state, Log mods/log/logpack.log. Core-Dumps sowie
     btdts/ und pers-* (BT-Traces, Persistenz-DBs mit Kopplungsdaten) nur auf Wunsch (Auftrag "cores", "privat").
+    Prioritaet fest auf 2 ("on -p 2", sonst nice -n 19): AA-Threads laufen auf 10-22, HMI auf 6-8, tar/gzip
+    bekommen nur uebrige Rechenzeit. Archiv in die RAM-Disk (/ramdisk/sdmods/aaapp/), wenn geschaetzt genug
+    Platz bleibt (8 MB Reserve, harte Grenze per ulimit -f), sonst auf die Karte; Core-Dumps immer Karte.
     App 1.0.52 holt nur dieses eine Archiv; ohne logpack weiter Datei fuer Datei.
   - boot.sh: jede Logdatei in mods/log ueber 1 MiB wird beim Start zu <name>.old.log (vorige .old faellt weg).
     Grund: jitter.log wuchs ohne Grenze auf 15 MB, aacar.log sammelte mehrere Tage (2 MB). boot.log behaelt 256 KiB.

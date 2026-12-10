@@ -81,6 +81,8 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
   (vorher 137 Dateien, jitter.log allein 15 MB). Text-Logs schrumpfen dabei auf etwa ein Zehntel.
 - Die App packt das Archiv auf dem Handy in eine normale ZIP um (Ordner log/ wie bisher, dazu handy/) und legt sie
   direkt in Download/AppConnectPlus/ ab. Teilen ist nur noch optional („Gespeicherte ZIP teilen“).
+- Das Radio packt mit fester niedriger Priorität (2, unter AA-Video/-Ton auf 10–22 und HMI auf 6–8), damit
+  AA, Ton und Bild nicht gestört werden, und schreibt das Archiv bevorzugt in die RAM-Disk statt auf die Karte.
 - BT-Traces (btdts/, SCO-Mitschnitte alter Telefonate) und Persistenz-DBs (pers-*, enthalten BT-Kopplungsdaten)
   kommen nur noch mit eigenem Häkchen mit (Standard aus). Sie waren am 10.12. 12 von 22 MB des Exports.
 - Fehlt logpack auf der Karte (älteres SD-Paket) oder meldet es einen Fehler, holt die App die Dateien wie bisher

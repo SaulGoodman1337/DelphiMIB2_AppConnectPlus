@@ -75,7 +75,7 @@ object RadioTools {
 
     const val PACK_STATE = "ram/aaapp/logpack.state"
     const val PACK_REQ = "ram/aaapp/logpack.req"
-    private const val PACK_TIMEOUT_MS = 300_000L
+    private const val PACK_TIMEOUT_MS = 600_000L   // Radio packt auf Prio 2: bei voller AA-Last darf es dauern
 
     /**
      * Radio packt mods/log selbst (logpack.sh: GNU tar | gzip -> mods/export/mib2-logs.tar.gz),
