@@ -124,6 +124,16 @@ screen() {
 if [ "$(fsize $M/log/boot.log)" -gt 262144 ] 2>/dev/null; then
     mv -f $M/log/boot.log $M/log/boot.old.log
 fi
+# Alle anderen Logs: ueber 4 MiB beim Start nach <name>.old.log (die vorige .old faellt weg).
+# Grund: jitter.log (RC47+, 2-3 KB/s je AA-Minute) wuchs ohne Grenze auf 15 MB und mehr.
+# So liegen hoechstens die laufende und die vorige Sitzung auf der Karte. Nur mv, kein Kopieren.
+for f in $M/log/*.log; do
+    case "$f" in *.old.log|*/boot.log) continue ;; esac
+    if [ "$(fsize $f)" -gt 4194304 ] 2>/dev/null; then
+        mv -f $f ${f%.log}.old.log
+        log "LOG: ${f##*/} ueber 4 MiB, nach ${f##*/}.old verschoben" 2>/dev/null
+    fi
+done
 
 # Paketstand (SD-<n>, aus VERSION.txt, von build-sd.yml geschrieben) ist etwas anderes als die
 # AA-Binaervariante (RC<n>-AA..). Beides wird getrennt und beschriftet protokolliert.
@@ -284,6 +294,14 @@ fi
 if [ -f $XBIN/backup/backup.sh ] && [ -f $XBIN/backup/mibdump ]; then
     ( ksh $XBIN/backup/backup.sh watch </dev/null >/dev/null 2>&1 & )
     log "BACKUP: Auftrags-Waechter fuer die App gestartet (ram/aaapp/backup.req -> backup.state)"
+fi
+
+# ---------- Log-Export der AppConnect+ App (logpack.sh watch, alle 2 s eine Datei pruefen) ----------
+# Die App legt ram/aaapp/logpack.req ab; logpack.sh packt mods/log mit tar | gzip nach
+# mods/export/mib2-logs.tar.gz und meldet ram/aaapp/logpack.state. Ohne Waechter holt die App einzeln.
+if [ -f $XBIN/logpack/logpack.sh ]; then
+    ( ksh $XBIN/logpack/logpack.sh watch </dev/null >/dev/null 2>&1 & )
+    log "LOGPACK: Auftrags-Waechter fuer den Log-Export gestartet (ram/aaapp/logpack.req -> logpack.state)"
 fi
 
 # ---------- Kern-Aufteilung (RC45, aa.cfg cpu=, mods/bin/cpupin) ----------

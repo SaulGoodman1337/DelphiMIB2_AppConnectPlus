@@ -9,6 +9,14 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-10  Log-Export gepackt + Log-Begrenzung (gesammelt, noch nicht gebaut)
+  - Neu mods/bin/logpack/logpack.sh (Skript, kein Binary): Waechter aus boot.sh, Auftrag der App
+    ram/aaapp/logpack.req -> "tar -cf - log | gzip -6" (GNU tar /ffs/sbin, gzip /ifs2, nice 10) nach
+    mods/export/mib2-logs.tar.gz, Zustand ram/aaapp/logpack.state, Log mods/log/logpack.log. Core-Dumps nur auf Wunsch.
+    App 1.0.52 holt nur dieses eine Archiv; ohne logpack weiter Datei fuer Datei.
+  - boot.sh: jede Logdatei in mods/log ueber 4 MiB wird beim Start zu <name>.old.log (vorige .old faellt weg).
+    Grund: jitter.log wuchs ohne Grenze auf 15 MB. boot.log behaelt seine 256-KiB-Grenze.
+
 2026-12-10  aawlan v2: fester Handy-Hotspot (gesammelt, noch nicht gebaut)
   - Auftrag wlanap=<id> <enc> <ssid hex> <pw hex> p (App 1.0.52, Schalter "Fester Handy-Hotspot"): das Radio
     verbindet mit dem dauerhaften Pixel-Hotspot und behaelt das Netz in den bekannten Netzen (PhoneServer verbindet

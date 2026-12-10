@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import de.mib2mods.aafahrzeug.RadioFiles
+import de.mib2mods.aafahrzeug.TarGz
 import de.mib2mods.aafahrzeug.core.AppLog
 import de.mib2mods.aafahrzeug.link.DongleLink
 import de.mib2mods.aafahrzeug.link.RadioPaths
@@ -67,53 +68,145 @@ object RadioTools {
         }
     }
 
+    /** Zustand von logpack.sh (ram/aaapp/logpack.state, Zeilen key=value). */
+    private fun packState(files: RadioFiles): Map<String, String> =
+        files.readText(PACK_STATE).lines().mapNotNull { l -> l.indexOf('=').takeIf { it > 0 }?.let { l.substring(0, it) to l.substring(it + 1).trim() } }.toMap()
+
+    const val PACK_STATE = "ram/aaapp/logpack.state"
+    const val PACK_REQ = "ram/aaapp/logpack.req"
+    private const val PACK_TIMEOUT_MS = 300_000L
+
     /**
-     * Logs als ZIP in Downloads. Ohne Radio-Verbindung ([radio] = false) nur die
-     * Handy-Logs (debug.log, handy-gps.log), damit der Export nie gesperrt ist.
+     * Radio packt mods/log selbst (logpack.sh: GNU tar | gzip -> mods/export/mib2-logs.tar.gz),
+     * die App holt nur das eine komprimierte Archiv und packt es in [z] unter log/... um.
+     * Rueckgabe: Anzahl Dateien und Byte (unkomprimiert) oder null, wenn der Weg nicht geht
+     * (aelteres SD-Paket ohne Waechter, tar/gzip fehlt, Zeitueberschreitung); Grund in [why].
+     */
+    private fun packedExport(c: Context, files: RadioFiles, cores: Boolean, z: ZipOutputStream, why: StringBuilder, progress: (String) -> Unit): TarGz.Result? {
+        val st0 = try {
+            packState(files)
+        } catch (_: FileNotFoundException) {
+            why.append("Radio packt nicht selbst (ram/aaapp/logpack.state fehlt, SD-Paket ohne logpack.sh): Einzeldateien.\n"); return null
+        }
+        if (st0["lauf"] == "ja") {
+            why.append("logpack läuft schon (id ${st0["id"]}), warte darauf nicht: Einzeldateien.\n"); return null
+        }
+        val id = (System.currentTimeMillis() % 1_000_000_000L).toString()
+        files.write(PACK_REQ, ("pack $id" + (if (cores) " cores" else "") + "\n").toByteArray())
+        AppLog.log("Log-Export: Auftrag an logpack (id $id, cores=$cores)")
+        val t0 = System.currentTimeMillis()
+        var st: Map<String, String>
+        while (true) {
+            Thread.sleep(1000)
+            val s = (System.currentTimeMillis() - t0) / 1000
+            st = try { packState(files) } catch (e: IOException) { emptyMap() }
+            if (st["id"] == id && st["lauf"] == "nein") break
+            progress("Radio packt die Logs (tar + gzip) … $s s")
+            if (System.currentTimeMillis() - t0 > PACK_TIMEOUT_MS) {
+                why.append("logpack: keine Antwort nach ${s} s (Zustand: ${st["status"] ?: "?"}): Einzeldateien.\n"); return null
+            }
+        }
+        if (st["status"] != "ok") {
+            why.append("logpack meldet Fehler: ${st["fehler"] ?: st["status"]}: Einzeldateien.\n"); return null
+        }
+        val datei = st["datei"]?.split(' ') ?: emptyList()
+        val path = datei.getOrNull(0) ?: run { why.append("logpack: kein Archivpfad im Zustand: Einzeldateien.\n"); return null }
+        val total = datei.getOrNull(1)?.toLongOrNull() ?: 0L
+        val roh = st["roh"]?.toLongOrNull() ?: 0L
+        AppLog.log("Log-Export: Radio hat gepackt: $total Byte (roh $roh) in ${st["sek"]} s")
+        val tmp = File(c.cacheDir, "radio-logs.tar.gz")
+        try {
+            tmp.outputStream().buffered().use { o ->
+                files.readTo(path, o) { done, _ ->
+                    progress("Archiv vom Radio laden: ${done / 1024} von ${total / 1024} KB (unkomprimiert ${roh / 1024} KB)")
+                }
+            }
+            val r = tmp.inputStream().buffered().use { i ->
+                TarGz.toZip(i, z, "") { n, name, _ -> progress("Umpacken in ZIP: Datei $n ($name)") }
+            }
+            try { files.write(PACK_REQ, "clean\n".toByteArray()) } catch (_: IOException) {}
+            AppLog.log("Log-Export: ${r.files} Dateien aus tar.gz (${tmp.length()} Byte geladen, ${r.bytes} Byte entpackt)")
+            return r
+        } finally {
+            tmp.delete()
+        }
+    }
+
+    /** Neue ZIP unter Download/AppConnectPlus/ (ab Android 10 MediaStore, IS_PENDING bis fertig). */
+    private fun newZip(c: Context, name: String): Pair<Uri, java.io.OutputStream> =
+        if (Build.VERSION.SDK_INT >= 29) {
+            val v = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(MediaStore.MediaColumns.MIME_TYPE, "application/zip")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/AppConnectPlus")
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val u = c.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: throw IOException("Downloads nicht beschreibbar")
+            u to (c.contentResolver.openOutputStream(u) ?: throw IOException("Downloads nicht beschreibbar"))
+        } else {
+            val d = File(c.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS), "AppConnectPlus").apply { mkdirs() }
+            val f = File(d, name)
+            Uri.fromFile(f) to f.outputStream()
+        }
+
+    /**
+     * Logs als ZIP nach Download/AppConnectPlus/ (Daniel 10.12.: speichern statt teilen).
+     * Radio-Teil zuerst ueber logpack (ein tar.gz, Radio komprimiert), sonst wie bisher Datei fuer
+     * Datei. Ohne Radio-Verbindung ([radio] = false) nur die Handy-Logs, damit der Export nie gesperrt ist.
      */
     fun exportLogs(c: Context, cores: Boolean, radio: Boolean = true, progress: (String) -> Unit): Pair<Uri?, String> {
         val files = if (radio) f(c) else null
-        val names = ArrayList<String>()
-        val radioErr = StringBuilder()
-        if (files != null) try {
-            collect(files, RadioPaths.logDir, cores, names, 0)
-        } catch (e: IOException) {
-            radioErr.append("Radio-Logs nicht lesbar: ").append(e.message).append('\n')
-        }
         val name = "mib2-logs-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.GERMANY).format(Date()) + ".zip"
-        val uri: Uri?
-        val os = if (Build.VERSION.SDK_INT >= 29) {
-            val v = ContentValues()
-            v.put(MediaStore.Downloads.DISPLAY_NAME, name)
-            v.put(MediaStore.Downloads.MIME_TYPE, "application/zip")
-            uri = c.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: throw IOException("Downloads nicht beschreibbar")
-            c.contentResolver.openOutputStream(uri)!!
-        } else {
-            uri = null
-            File(c.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS), name).outputStream()
-        }
+        val (uri, os) = newZip(c, name)
+        var count = 0
         var total = 0L
-        val errors = StringBuilder(radioErr)
-        ZipOutputStream(os).use { z ->
-            for ((k, n) in names.withIndex()) {
-                val d = try {
-                    files!!.read(n) { done, _ -> progress("Datei ${k + 1} von ${names.size}: $n (${(total + done) / 1024} KB)") }
+        var way = "ohne Radio"
+        val errors = StringBuilder()
+        val notes = StringBuilder()
+        try {
+            ZipOutputStream(os.buffered(65536)).use { z ->
+                val packed = if (files != null) try {
+                    packedExport(c, files, cores, z, notes, progress)
                 } catch (e: IOException) {
-                    errors.append(n).append(": ").append(e.message).append('\n'); continue
+                    notes.append("logpack-Weg abgebrochen: ").append(e.message).append(": Einzeldateien.\n"); null
+                } else null
+                if (packed != null) {
+                    count = packed.files; total = packed.bytes; way = "vom Radio gepackt"
+                } else if (files != null) {
+                    way = "einzeln"
+                    val names = ArrayList<String>()
+                    try {
+                        collect(files, RadioPaths.logDir, cores, names, 0)
+                    } catch (e: IOException) {
+                        errors.append("Radio-Logs nicht lesbar: ").append(e.message).append('\n')
+                    }
+                    for ((k, n) in names.withIndex()) {
+                        val d = try {
+                            files.read(n) { done, _ -> progress("Datei ${k + 1} von ${names.size}: $n (${(total + done) / 1024} KB)") }
+                        } catch (e: IOException) {
+                            errors.append(n).append(": ").append(e.message).append('\n'); continue
+                        }
+                        z.putNextEntry(ZipEntry(n.removePrefix("mods/")))
+                        z.write(d); z.closeEntry()
+                        total += d.size; count++
+                    }
                 }
-                z.putNextEntry(ZipEntry(n.removePrefix("mods/")))
-                z.write(d); z.closeEntry()
-                total += d.size
+                for (pf in AppLog.files(c)) {
+                    z.putNextEntry(ZipEntry("handy/${pf.name}"))
+                    z.write(pf.readBytes()); z.closeEntry()
+                }
+                if (errors.isNotEmpty() || notes.isNotEmpty()) {
+                    z.putNextEntry(ZipEntry("export-fehler.txt"))
+                    z.write((notes.toString() + errors).toByteArray()); z.closeEntry()
+                }
             }
-            for (pf in AppLog.files(c)) {
-                z.putNextEntry(ZipEntry("handy/${pf.name}"))
-                z.write(pf.readBytes()); z.closeEntry()
-            }
-            if (errors.isNotEmpty()) {
-                z.putNextEntry(ZipEntry("export-fehler.txt"))
-                z.write(errors.toString().toByteArray()); z.closeEntry()
-            }
+            if (Build.VERSION.SDK_INT >= 29) c.contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+        } catch (e: Exception) {
+            if (Build.VERSION.SDK_INT >= 29) try { c.contentResolver.delete(uri, null, null) } catch (_: Exception) {}
+            throw e
         }
-        return uri to "${names.size} Logs (${total / 1024} KB) gespeichert: Downloads/$name" + if (errors.isNotEmpty()) "\nNicht lesbar:\n$errors" else ""
+        if (notes.isNotEmpty()) AppLog.log("Log-Export: " + notes.toString().trim())
+        return uri to "$count Radio-Logs ($way, ${total / 1024} KB entpackt) gespeichert: Download/AppConnectPlus/$name" +
+            (if (notes.isNotEmpty()) "\n" + notes.toString().trim() else "") + if (errors.isNotEmpty()) "\nNicht lesbar:\n$errors" else ""
     }
 }

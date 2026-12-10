@@ -1,6 +1,7 @@
 package de.mib2mods.aafahrzeug.ui
 
 import android.content.Intent
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -296,20 +297,24 @@ private fun LogSection(online: Boolean) {
     val scope = rememberCoroutineScope()
     val job = remember { RadioJob(scope) }
     var cores by remember { mutableStateOf(false) }
-    Section("Logs", Icons.Rounded.Description, subtitle = "mods/log vom Radio + Handy-Logs als ZIP", collapsible = true, startOpen = false) {
+    var saved by remember { mutableStateOf<android.net.Uri?>(null) }
+    Section("Logs", Icons.Rounded.Description, subtitle = "mods/log vom Radio + Handy-Logs als ZIP in Download/AppConnectPlus", collapsible = true, startOpen = false) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(cores, { cores = it }); Text("Core-Dumps mitnehmen (groß)", style = MaterialTheme.typography.bodyMedium)
         }
         Button(onClick = {
+            saved = null
             job.run("Export") {
                 val (uri, text) = RadioTools.exportLogs(ctx, cores, radio = online) { p -> job.msg = p }
-                if (uri != null) withContext(Dispatchers.Main) {
-                    ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri)
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Logs teilen").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                }
+                if (Build.VERSION.SDK_INT >= 29) saved = uri
                 text
             }
-        }, enabled = !job.busy) { Icon(Icons.Rounded.Share, null); Spacer(Modifier.width(8.dp)); Text(if (online) "Exportieren und teilen" else "Nur Handy-Logs exportieren (Radio nicht verbunden)") }
+        }, enabled = !job.busy) { Icon(Icons.Rounded.Save, null); Spacer(Modifier.width(8.dp)); Text(if (online) "Exportieren und speichern" else "Nur Handy-Logs speichern (Radio nicht verbunden)") }
+        val u = saved
+        if (u != null && !job.busy) OutlinedButton(onClick = {
+            ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, u)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Logs teilen").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }) { Icon(Icons.Rounded.Share, null); Spacer(Modifier.width(8.dp)); Text("Gespeicherte ZIP teilen (optional)") }
         if (job.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         job.msg?.let { Hint(it) }
     }

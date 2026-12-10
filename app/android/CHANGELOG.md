@@ -7,6 +7,15 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 
 ## 1.0.52 (2026-12-10, gesammelt, noch nicht gebaut)
 
+**Log-Export: Radio packt selbst, ZIP wird gespeichert statt geteilt (ungetestet)**
+- Tools > Logs & Protokoll > „Exportieren und speichern“: Das Radio packt mods/log selbst (tar + gzip, SD-Paket mit
+  mods/bin/logpack), die App holt nur noch EIN komprimiertes Archiv über den Tunnel statt jede Datei einzeln
+  (vorher 137 Dateien, jitter.log allein 15 MB). Text-Logs schrumpfen dabei auf etwa ein Zehntel.
+- Die App packt das Archiv auf dem Handy in eine normale ZIP um (Ordner log/ wie bisher, dazu handy/) und legt sie
+  direkt in Download/AppConnectPlus/ ab. Teilen ist nur noch optional („Gespeicherte ZIP teilen“).
+- Fehlt logpack auf der Karte (älteres SD-Paket) oder meldet es einen Fehler, holt die App die Dateien wie bisher
+  einzeln; der Grund steht in export-fehler.txt in der ZIP.
+
 **Fahrzeug-Einstellungen in AA moderner, mit Symbolen (ungetestet)**
 - Startseite ist jetzt ein Kachelraster mit farbigen Symbolen: Licht, Spiegel & Wischer, Öffnen & Schließen,
   Einparken & Assistenz, Kombi-Anzeige, Radio, Service & Reifen (je Kachel ein aktueller Wert). Passen nicht alle
