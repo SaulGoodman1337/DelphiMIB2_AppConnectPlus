@@ -16,6 +16,10 @@ Die Konfiguration (config.toml in /data) bleibt erhalten.
   - "Handy wach halten" standardmaessig aus (S92 Tune v3, einmalig phone_keepawake_ms = 0): Laufzeit
     Radio<->Handy am 10.12. median 6 ms, bei ruhigem Bild 8 ms, ohne Ping. Das Handy-WLAN doest unter AA
     nicht; der Ping kostete nur Sendezeit und Handy-Strom. Weiter schaltbar (Web-UI/App).
+  - GET /sysinfo (Patch 0011): CPU-Takt aktuell/max, Governor, Spannungen der Regler, CPU-Last gesamt und
+    von aa-proxy-rs, Temperaturen, RAM, Laufzeit, CPU-Idle-Zustaende, dhd_idletime und die WLAN-Verbindung
+    laut iw (Band, Kanal, tatsaechliche Kanalbreite, je Station Signal, Bitraten, Retries). Liest nur bei
+    Abfrage, laeuft nicht im Hintergrund. Die App zeigt das im Dev-Kanal automatisch.
 
 2026-12-10 09:00  Dongle-3 (Kanal dev, gesammelt): Fix fuer Dongle-2
   - "Handy wach halten" (phone_keepawake_ms) und TCP-Quickack (phone_tcp_quickack) wirkten in Dongle-2
