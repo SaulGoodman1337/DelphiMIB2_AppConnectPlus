@@ -8,6 +8,10 @@ import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.GpsFixed
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Equalizer
+import androidx.compose.material.icons.rounded.Thermostat
+import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.NetworkCheck
 import androidx.compose.material.icons.rounded.PhoneIphone
@@ -35,7 +39,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import org.json.JSONObject
 import java.util.Locale
 
 /** Eine Zeile der Diagnose-Seite. level: 0 neutral, 1 gut, 2 Warnung, 3 Fehler. */
@@ -44,21 +47,16 @@ data class DebugRow(val icon: ImageVector, val label: String, val value: String,
 /**
  * Daten der Diagnose-Seite im AA-Dashboard (ab 1.0.52, in der Handy-App unter
  * Cockpit schaltbar). Liest nur vorhandene Zustaende (LinkManager.state,
- * ObdSource.status, DataHub) und fragt selbst nur eines ab: die Dongle-Latenz
- * (GET /latency-stats ueber die Rueckwaertsbruecke 9999), und das nur, solange
- * die Diagnose-Seite wirklich gezeichnet wird ([seen]) und Android Auto
- * verbunden ist, alle 5 s. Die Abfrage laeuft in einer eigenen Coroutine, der
- * Renderthread wartet nie auf das Netz. DongleApi serialisiert selbst, die
- * Dongle-Seite in den Tools und diese Abfrage kommen sich also nicht in die Quere.
+ * ObdSource.status, DataHub) und den gemeinsamen Dongle-Stand
+ * (DongleApi.lastLatency/lastSysinfo, den auch die Dongle-Seite fuellt). Nur wenn
+ * diesen Stand seit 12 s niemand aufgefrischt hat, die Diagnose-Seite gezeichnet
+ * wird ([seen]) und Android Auto verbunden ist, liest sie selbst nach (eigene
+ * Coroutine, der Renderthread wartet nie auf das Netz).
  */
 object DashDebug {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var job: Job? = null
     @Volatile private var lastSeen = 0L
-    @Volatile private var lat: JSONObject? = null
-    @Volatile private var latTs = 0L
-    @Volatile private var latErr = ""
-
     /** Von DashCarScreen gesetzt: Groesse und dpi der Surface. */
     @Volatile var surface = "-"
 
@@ -72,14 +70,10 @@ object DashDebug {
         synchronized(this) {
             if (job?.isActive == true) return
             job = scope.launch {
+                // Kein eigener Poller: gemeinsamer Stand in DongleApi; gelesen wird nur, wenn ihn seit 12 s
+                // niemand aufgefrischt hat (laeuft die Dongle-Seite live, alle 10 s, fragt das hier nie).
                 while (isActive && System.currentTimeMillis() - lastSeen < 4000) {
-                    if (LinkManager.state.value.aa) {
-                        val r = runCatching { DongleApi.latency() }
-                        r.onSuccess { lat = it; latTs = System.currentTimeMillis(); latErr = "" }
-                        r.onFailure { latErr = it.message ?: it.javaClass.simpleName }
-                    } else {
-                        latErr = "nur mit Android Auto"
-                    }
+                    if (LinkManager.state.value.aa) DongleApi.refreshIfStale(12_000)
                     delay(5000)
                 }
             }
@@ -112,7 +106,10 @@ object DashDebug {
         out += DebugRow(Icons.Rounded.SdCard, "SD-Paket · RC", st.card.ifBlank { "unbekannt" }, if (st.card.isBlank()) 2 else 0)
         out += DebugRow(Icons.Rounded.Radio, "Radio", st.radio.ifBlank { "-" })
 
-        val l = lat
+        val lc = DongleApi.lastLatency.value
+        val l = lc.json
+        val latTs = lc.ts
+        val latErr = if (!st.aa) "nur mit Android Auto" else lc.err
         val last = l?.optJSONObject("last")
         fun n(k: String) = last?.optJSONObject(k)?.optLong("n") ?: 0L
         fun p90(k: String) = last?.optJSONObject(k)?.optDouble("p90_ms") ?: 0.0
@@ -130,6 +127,15 @@ object DashDebug {
                 out += DebugRow(Icons.Rounded.Speed, "TCP-RTT p90", if (n("tcp_rtt") == 0L) "-" else ms(p90("tcp_rtt")))
                 val retr = last.optLong("tcp_retrans")
                 out += DebugRow(Icons.Rounded.Timeline, "USB-Stau · Retrans", "${last.optLong("usb_backlog_max")} · $retr · ${ago(latTs, now)}", if (retr > 0) 2 else 0)
+            }
+        }
+        // Systemwerte des Dongles (GET /sysinfo, ab Dongle-4), Auswahl aus DongleApi.sysLines
+        DongleApi.lastSysinfo.value.json?.let { sj ->
+            val icons = mapOf("CPU-Takt" to Icons.Rounded.Memory, "CPU-Last" to Icons.Rounded.Equalizer, "Temperatur" to Icons.Rounded.Thermostat,
+                "WLAN" to Icons.Rounded.Wifi, "Handy-Funk" to Icons.Rounded.SignalCellularAlt)
+            for ((k, v) in runCatching { DongleApi.sysLines(sj) }.getOrDefault(emptyList())) {
+                val ic = icons[k] ?: continue
+                out += DebugRow(ic, "Dongle: $k", v)
             }
         }
         val obd = ObdSource.status.value

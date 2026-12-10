@@ -3,6 +3,8 @@ package de.mib2mods.aafahrzeug.link
 import de.mib2mods.aafahrzeug.DongleHttp
 import de.mib2mods.aafahrzeug.ReverseBridge
 import de.mib2mods.aafahrzeug.core.AppLog
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONObject
 
 /**
@@ -66,10 +68,43 @@ object DongleApi {
 
     fun config(): JSONObject = JSONObject(call("GET", "/config").body)
 
-    fun latency(): JSONObject = JSONObject(call("GET", "/latency-stats").body)
+    /** Zuletzt gelesener Stand einer Abfrage: [json] = letzte gute Antwort, [ts] = deren Zeit, [tried] = letzter Versuch. */
+    data class Cached(val json: JSONObject? = null, val ts: Long = 0, val tried: Long = 0, val err: String = "")
+
+    private val _lastLatency = MutableStateFlow(Cached())
+    private val _lastSysinfo = MutableStateFlow(Cached())
+
+    /**
+     * Gemeinsamer Stand fuer alle Leser (Dongle-Seite, Diagnose-Seite im AA-Dashboard): jeder Aufruf von
+     * [latency]/[sysinfo] aktualisiert ihn, egal wer fragt. So braucht kein zweiter Poller zu laufen.
+     */
+    val lastLatency: StateFlow<Cached> = _lastLatency
+    val lastSysinfo: StateFlow<Cached> = _lastSysinfo
+
+    private fun cached(flow: MutableStateFlow<Cached>, path: String): JSONObject {
+        val t = System.currentTimeMillis()
+        return try {
+            JSONObject(call("GET", path).body).also { flow.value = Cached(it, System.currentTimeMillis(), t) }
+        } catch (e: Exception) {
+            flow.value = flow.value.copy(tried = t, err = e.message ?: e.javaClass.simpleName)
+            throw e
+        }
+    }
+
+    fun latency(): JSONObject = cached(_lastLatency, "/latency-stats")
 
     /** GET /sysinfo (ab Dongle-4, aa-proxy-rs-Patch 0011): Takt, Spannungen, Last, Temperatur, RAM, WLAN. */
-    fun sysinfo(): JSONObject = JSONObject(call("GET", "/sysinfo").body)
+    fun sysinfo(): JSONObject = cached(_lastSysinfo, "/sysinfo")
+
+    /**
+     * Liest Latenz und Systemwerte nur, wenn der letzte Versuch (von irgendwem) aelter als [maxAgeMs] ist.
+     * Laeuft die Dongle-Seite live (alle 10 s), fragt ein Aufrufer mit 12 s also nie zusaetzlich.
+     */
+    fun refreshIfStale(maxAgeMs: Long) {
+        val now = System.currentTimeMillis()
+        if (now - _lastLatency.value.tried > maxAgeMs) runCatching { latency() }
+        if (now - _lastSysinfo.value.tried > maxAgeMs) runCatching { sysinfo() }
+    }
 
     /** Dev-Modus der Dongle-Seite: Kanalwort aus GET /version "image" (dongle-<n>-<datum> <kanal> <sha>),
      *  sonst der in der App gewählte Dongle-Kanal. */
