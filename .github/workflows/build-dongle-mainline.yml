@@ -48,6 +48,12 @@ jobs:
           lfs: false
           fetch-depth: 0
           submodules: false
+      - name: Werkzeuge auf eigenem Runner
+        if: runner.environment != 'github-hosted'
+        run: |
+          # JIT-LXC (Debian 13) hat kein gh; fuer Nummernvergabe und Release noetig
+          command -v gh >/dev/null || { sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gh; }
+          gh --version | head -1; nproc; free -h | sed -n 2p; df -h / /cache | tail -2
       - name: Submodul dongle/buildroot holen
         env:
           BR_REF: ${{ github.event.inputs.buildroot_ref }}
