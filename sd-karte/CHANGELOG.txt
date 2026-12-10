@@ -17,6 +17,10 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   - boot.sh: jede Logdatei in mods/log ueber 4 MiB wird beim Start zu <name>.old.log (vorige .old faellt weg).
     Grund: jitter.log wuchs ohne Grenze auf 15 MB. boot.log behaelt seine 256-KiB-Grenze.
 
+2026-12-10  boot.sh: Fehlermeldung "Kuenftige: cannot execute" behoben (gesammelt, noch nicht gebaut)
+  - Eine Kommentarzeile im AA-Block hatte kein "#"; ksh versuchte sie als Befehl auszufuehren (boot.log Zeile 249,
+    jeder Start seit SD-73). Ohne Auswirkung auf die Funktion, nur die Meldung.
+
 2026-12-10  aawlan v2: fester Handy-Hotspot (gesammelt, noch nicht gebaut)
   - Auftrag wlanap=<id> <enc> <ssid hex> <pw hex> p (App 1.0.52, Schalter "Fester Handy-Hotspot"): das Radio
     verbindet mit dem dauerhaften Pixel-Hotspot und behaelt das Netz in den bekannten Netzen (PhoneServer verbindet

@@ -7,6 +7,12 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 
 ## 1.0.52 (2026-12-10, gesammelt, noch nicht gebaut)
 
+**Tempolimit-Schild flackert nicht mehr im Stand (Befund Logs 10.12. 09:06)**
+- Im Stand (Tiefgarage, Hof) liefert Android nur noch alle 30 s einen Standort. Die feste 10-s-Grenze setzte das
+  Schild zwischen zwei Standorten auf „--“ („GPS veraltet“), der nächste Standort wieder auf 50: Kombi-Schild und
+  MFA wechselten alle 30 s zwischen 50 und „kein Schild“. Jetzt gilt fahrend (ab 5,4 km/h) weiter 10 s, im Stand oder
+  ohne Geschwindigkeit 75 s (`GpsStale`, Host-Test 9/9).
+
 **Verbindung zum Radio stabil, ohne Refresh-Knopf (ungetestet)**
 - Ursache für „Dongle bereit, Android Auto läuft nicht über den Dongle“ bei laufendem AA (10.12.): Der Dongle meldet
   `aa=1` nur, wenn das Handy in den letzten 3 s einen verschlüsselten Frame geschickt hat (plain_link `LIVE_MS`).

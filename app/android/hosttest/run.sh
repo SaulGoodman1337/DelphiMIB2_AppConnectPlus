@@ -6,7 +6,7 @@ t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 javac -d "$t" "$src/OsmLimit.java" "$here/OsmLimitTest.java" "$src/OsmTiles.java" "$here/OsmTilesTest.java" "$src/ReverseBridge.java" "$here/ReverseBridgeTest.java" "$src/WsLink.java" "$here/WsLinkTest.java" "$src/RadioFiles.java" "$here/RadioFilesTest.java" \
   "$src/DirectTransport.java" "$here/DirectTransportTest.java" "$src/RadioFinder.java" "$here/RadioFinderTest.java" "$src/HereTiles.java" "$here/HereTilesTest.java" "$src/HereGate.java" "$here/HereGateTest.java" "$src/HereCellCache.java" "$here/HereCellCacheTest.java" "$src/CarGate.java" "$here/CarGateTest.java" \
   "$src/update/UpdateLogic.java" "$here/UpdateLogicTest.java" "$src/BackupState.java" "$here/BackupStateTest.java" \
-  "$src/DongleHttp.java" "$here/DongleHttpTest.java" "$src/TarGz.java" "$here/TarGzTest.java"
+  "$src/DongleHttp.java" "$here/DongleHttpTest.java" "$src/TarGz.java" "$here/TarGzTest.java" "$src/GpsStale.java" "$here/GpsStaleTest.java"
 java -cp "$t" de.mib2mods.aafahrzeug.OsmLimitTest
 java -cp "$t" de.mib2mods.aafahrzeug.OsmTilesTest
 java -cp "$t" de.mib2mods.aafahrzeug.HereTilesTest
@@ -27,6 +27,7 @@ echo lang > "$t/lp/log/rc64/ein-sehr-langer-ordnername-damit-der-pfad-ueber-einh
 (cd "$t/lp" && tar -cf - log | gzip -6 -c > "$t/lp.tar.gz")
 cp "$t/lp.tar.gz" "$t/kaputt.tar.gz"; printf 'XXXX' | dd of="$t/kaputt.tar.gz" bs=1 seek=2000 conv=notrunc 2>/dev/null
 java -cp "$t" de.mib2mods.aafahrzeug.TarGzTest "$t/lp.tar.gz" "$t/lp" "$t/kaputt.tar.gz"
+java -cp "$t" de.mib2mods.aafahrzeug.GpsStaleTest
 # WLAN-Direktverbindung gegen das echte aaappd v3 (fuer den Host gebaut)
 gcc -O2 -w -o "$t/aaappd" "$here/../../radio/aaappd/aaappd.c"
 mkdir "$t/d"

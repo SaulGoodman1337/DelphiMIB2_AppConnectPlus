@@ -190,7 +190,7 @@ mkdir -p $RUN/aaapp $RUN/aalink 2>/dev/null
 if [ -f $XSW/ENABLE_AA ]; then
     VAR=""
     # Hoechste Nummer gewinnt: Schalter mods/config/schalter/AA_RCn waehlt mods/bin/aa/AndroidAuto.RCn-*
-    Kuenftige Varianten brauchen kein Starter-Update.
+    # Kuenftige Varianten brauchen kein Starter-Update.
     best=0
     for sw in $XSW/AA_RC*; do
         [ -f "$sw" ] || continue
