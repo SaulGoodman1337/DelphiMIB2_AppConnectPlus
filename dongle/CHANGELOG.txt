@@ -19,6 +19,9 @@ Die Konfiguration (config.toml in /data) bleibt erhalten.
     nach Bluetooth/Netz, dnsmasq als S41 (vorher S80); aa-proxy-rs haelt die WLAN-Zugangsdaten fuers Handy
     zurueck, bis der AP laeuft (Patch 0022, /run/ap-ready). S92 heisst jetzt S44, CPU-Tiefschlaf-Sperre
     S12 (vorher S94). Die alten Namen S93/S80 sind Stubs (stop/restart funktionieren weiter).
+  - Bluetooth-Connect zum bekannten Handy schneller (S44 Tune v4, einmalig): ein Versuch bricht nach 6 s ab
+    statt nach 20 s, Pause zwischen den Runden hoechstens 2 s statt 15 s. Ein Handy, das erst nach dem
+    Dongle bereit ist, wird so in wenigen Sekunden statt bis zu 75 s gefunden.
   - Keine unnoetigen eMMC-Schreibzugriffe mehr pro Boot: S92 schreibt config.toml nur noch bei
     geaenderten Werten, aa-proxy-rs schreibt dnsmasq.conf/interfaces nur bei geaendertem Inhalt (Patch 0021).
   - WLAN-Treiber-Threads (dhd_dpc, dhd_rxf, Watchdog) mit Echtzeitprioritaet SCHED_FIFO 50 (S11wlanprio,
