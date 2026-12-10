@@ -9,6 +9,12 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-10  aawlan v2: fester Handy-Hotspot (gesammelt, noch nicht gebaut)
+  - Auftrag wlanap=<id> <enc> <ssid hex> <pw hex> p (App 1.0.52, Schalter "Fester Handy-Hotspot"): das Radio
+    verbindet mit dem dauerhaften Pixel-Hotspot und behaelt das Netz in den bekannten Netzen (PhoneServer verbindet
+    es danach bei jedem Start selbst). Wird nie als altes App-Hotspot-Netz geloescht; ein vorher gemerktes
+    App-Hotspot-Netz wird beim ersten Mal entfernt. Log mods/log/wlanap.log ("= fester Handy-Hotspot").
+
 2026-12-10 00:30  SD-76 (Kanal dev): SD-Karte aufgeraeumt + HMI aaradio v4/aaapp v7, passend zu App 1.0.51
   - HMI-Erweiterung aaradio v4 + aaapp v7: rad-Befehle der Handy-Seite "Radio" (tune, play, pause, fav, pset, pdel,
     pname, pmove) mit Ruecklesen, Wertedatei /ramdisk/sdmods/aaapp/radio.txt; aaapp leitet "rad ..." weiter. Kein

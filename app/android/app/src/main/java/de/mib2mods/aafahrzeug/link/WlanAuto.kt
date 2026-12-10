@@ -29,6 +29,13 @@ import java.net.NetworkInterface
  *  3. Danach findet RadioFinder das Radio im Hotspot-Netz (Beacon 7314 / Netzscan 7315),
  *     LinkManager schaltet auf "WLAN direkt" um.
  *
+ * Fester Handy-Hotspot (ab 1.0.52, Daniel 10.12.: Stock-Pixel kann den Hotspot dauerhaft an
+ * lassen): Prefs.hotspotFixed + SSID/Passwort, einmal in Tools > Verbindung eingetragen (Android
+ * gibt normalen Apps die Tethering-Zugangsdaten nicht heraus). Dann kein Local-Only-Hotspot; die
+ * App schickt "wlanap=f<crc> 7 <ssid hex> <pw hex> p" durch den Tunnel, das Radio verbindet und
+ * behaelt das Netz in seinen bekannten Netzen. Ab dann verbindet sich das Radio bei jedem Start
+ * selbst mit dem Hotspot, auch ohne Tunnel/MITM; die App sendet nur, solange WLAN direkt fehlt.
+ *
  * Protokolliert (debug.log): Start/Fehler des Hotspots, SSID, Sicherheitstyp, Band laut
  * SoftApConfiguration (toString, Passwort ausgeblendet), Schnittstelle + Adresse des Hotspots,
  * jede Sendung und den Status des Radios (ram/aaapp/wlanap.txt).
@@ -59,6 +66,7 @@ object WlanAuto {
             return
         }
         val now = System.currentTimeMillis()
+        if (Prefs.hotspotFixed && Prefs.hotspotSsid.isNotEmpty()) { fixed(d, now); return }
         if (reservation == null) {
             if (d.isDirect()) { status = "nicht noetig (WLAN direkt steht schon)"; return }
             if (!starting && now >= nextStart) start(app)
@@ -84,12 +92,52 @@ object WlanAuto {
         }
     }
 
+    private var lastTether = ""
+    private var fixedSession = ""
+
+    /** Fester Handy-Hotspot: Zugangsdaten ans Radio, solange WLAN direkt fehlt. */
+    private fun fixed(d: DongleLink, now: Long) {
+        if (active || starting) stop("fester Handy-Hotspot gewaehlt")
+        val fs = Prefs.hotspotSsid
+        val fp = Prefs.hotspotPsk
+        val t = apInterfaces()
+        if (t != lastTether) { lastTether = t; AppLog.log("WLAN fest: Hotspot-Schnittstellen am Handy: $t") }
+        if (d.isDirect()) {
+            radioState(d)
+            status = "WLAN direkt ueber festen Hotspot '$fs' aktiv"
+            return
+        }
+        if (!d.tunnel()) {
+            status = "fester Hotspot '$fs': Radio verbindet sich selbst, wenn es das Netz schon kennt (Hotspot an? ${t}); erstes Mal braucht den Tunnel"
+            return
+        }
+        radioState(d)
+        if (now - lastSend >= 20000 && sends < 30) {
+            // je AA-Sitzung eine neue id: gab das Radio in einer Sitzung auf (Hotspot war aus), versucht es die naechste wieder
+            if (sends == 0) fixedSession = java.lang.Long.toString(now / 1000 % 46656, 36)
+            val fid = fixedId(fs, fp) + fixedSession
+            val msg = build(fid, if (fp.isEmpty()) 1 else 7, fs, fp, true)
+            if (msg == null) { status = "SSID/Passwort zu lang fuer den Tunnel (max. 200 Zeichen)"; return }
+            val ok = d.send(msg)
+            lastSend = now; sends++
+            AppLog.log("WLAN fest: Zugangsdaten '$fs' (Passwort ${fp.length} Zeichen) an Radio gesendet (Auftrag $fid, Versuch $sends, ${if (ok) "angenommen" else "nicht angenommen: " + d.status()})")
+            status = "fester Hotspot '$fs': Zugangsdaten gesendet ($sends×), warte auf Radio"
+        }
+    }
+
+    /** Feste id je SSID/Passwort: das Radio verbindet einmal pro Start, Wiederholungen ignoriert es. */
+    @JvmStatic
+    internal fun fixedId(s: String, p: String): String {
+        val c = java.util.zip.CRC32(); c.update("$s\n$p".toByteArray(Charsets.UTF_8))
+        return "f" + java.lang.Long.toString(c.value, 36)
+    }
+
     /** Auftragstext, oder null wenn zu lang. */
     internal fun message(): String? = build(id, enc, ssid, psk)
 
     @JvmStatic
-    internal fun build(id: String, enc: Int, ssid: String, psk: String): String? {
-        val m = "wlanap=$id $enc ${hex(ssid)} ${if (psk.isEmpty()) "-" else hex(psk)}"
+    internal fun build(id: String, enc: Int, ssid: String, psk: String, fixed: Boolean = false): String? {
+        val m = "wlanap=$id $enc ${hex(ssid)} ${if (psk.isEmpty()) "-" else hex(psk)}${if (fixed) " p" else ""}"
         return if (m.length <= 200) m else null
     }
 
@@ -215,7 +263,7 @@ object WlanAuto {
     /** Schnittstellen, die nach Hotspot aussehen (ap*, swlan*, wlan1..), mit IPv4. */
     private fun apInterfaces(): String = try {
         NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
-            .filter { it.isUp && (it.name.startsWith("ap") || it.name.startsWith("swlan") || it.name.startsWith("wlan")) }
+            .filter { it.isUp && (it.name.startsWith("ap") || it.name.startsWith("swlan") || it.name.startsWith("wlan") || it.name.startsWith("rndis")) }
             .joinToString("; ") { ni -> ni.name + " " + ni.interfaceAddresses.mapNotNull { a -> (a.address as? Inet4Address)?.hostAddress?.let { "$it/${a.networkPrefixLength}" } }.joinToString(",") }
             .ifEmpty { "keine Hotspot-Schnittstelle sichtbar" }
     } catch (e: Exception) { "Schnittstellen nicht lesbar" }
@@ -226,6 +274,7 @@ object WlanAuto {
         reservation = null
         starting = false
         nextStart = 0; failCount = 0
+        sends = 0; lastSend = 0
         if (r != null) {
             try { r.close() } catch (_: Exception) { }
             AppLog.log("WLAN auto: Hotspot '$ssid' beendet ($reason)")

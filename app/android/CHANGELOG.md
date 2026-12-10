@@ -5,6 +5,18 @@ Quelle für die Release-Texte: `app-apk.yml` setzt beim Bau auf main alle Abschn
 Changelog an (Update-Dialog und Pakete > App-Update > „Changelog aller Versionen“).
 Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf Deutsch.
 
+## 1.0.52 (2026-12-10, gesammelt, noch nicht gebaut)
+
+**Fester Handy-Hotspot für das Radio (dauerhafter Hotspot am Stock-Pixel)**
+- Tools > Verbindung: neuer Schalter „Fester Handy-Hotspot statt App-Hotspot“ mit Feldern für Hotspot-Name und
+  Passwort (einmal eintragen; Android gibt die Hotspot-Zugangsdaten normalen Apps nicht heraus).
+- Ist er an, startet die App keinen Local-Only-Hotspot mehr. Solange WLAN direkt fehlt und der Tunnel läuft, schickt
+  sie die Daten des festen Hotspots ans Radio (`wlanap=… p`). Das Radio verbindet sich und behält das Netz in seinen
+  bekannten Netzen; ab dann verbindet es sich bei jedem Start selbst mit dem Hotspot, auch ohne Tunnel und ohne MITM.
+- debug.log: „WLAN fest: …“ mit Hotspot-Schnittstellen am Handy, Sendungen und Rückmeldung des Radios.
+- Pixel-Einstellung: „Kompatibilität erweitern“ an (Radio kann nur 2,4 GHz), Sicherheit WPA2 oder WPA2/WPA3,
+  „Hotspot automatisch deaktivieren“ aus. Braucht die HMI-Erweiterung mit aawlan v2 (nächstes SD-Paket).
+
 ## 1.0.51 (2026-12-10)
 
 **SD-Einstellungen komplett neu: Tools > „SD-Einstellungen“ (ungetestet)**
