@@ -50,6 +50,7 @@ class FahrzeugService : CarAppService() {
     override fun onCreateSession(): Session {
         val s = object : Session() {
             override fun onCreateScreen(intent: Intent): Screen {
+                CarOpen.started("acp", carContext, intent)
                 // Start mit Seitenwunsch (SOUND-Taste ohne laufende Sitzung, CarOpen): Startseite unten, Seite oben
                 val page = CarOpen.screenFor(carContext, intent) ?: return HomeScreen(carContext)
                 carContext.getCarService(androidx.car.app.ScreenManager::class.java).push(HomeScreen(carContext))
@@ -59,6 +60,7 @@ class FahrzeugService : CarAppService() {
             override fun onNewIntent(intent: Intent) =
                 CarOpen.route(carContext, carContext.getCarService(androidx.car.app.ScreenManager::class.java), intent)
         }
+        CarOpen.track("acp", s)
         // Tempolimit (GPS + OSM) laeuft, solange AA die App-Sitzung hat.
         s.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onCreate(owner: LifecycleOwner) {

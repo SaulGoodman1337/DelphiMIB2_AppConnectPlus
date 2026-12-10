@@ -8,6 +8,11 @@ package aakeys;
  *   long=0|1         1 (default): a long press (DSI KST_LONGPRESSED) of a mapped key
  *                    goes to VW with its original function; the rule then only
  *                    runs on a short press (on release). 0 = rules run on press.
+ *   launch=0|1       1 (default): CAR/SETUP/SOUND key and the app has no AA session -> tap the AA
+ *                    launcher button and the app icon (positions learned, see Launch.java)
+ *   launch_wait=ms   launcher button -> icon (default 900); launch_screen_wait=ms extra when AA
+ *                    was not on the screen (default 1200)
+ *   launch_btn=x,y / launch_setup=x,y / launch_acp=x,y  fixed positions (instead of learned)
  *   key_method=n     DSI listener method index of updateKey2 (only if the
  *                    name lookup fails on the device, see log)
  *   <kbd>:<key> = <action>[+<action>...] [nocall]
@@ -34,6 +39,9 @@ final class Config {
     boolean longVw = true;
     int keyMethod = -1;
     int voiceDelay = 400;
+    boolean launch = true;
+    int launchWait = 900, launchScreenWait = 1200;
+    int lBtnX = -1, lBtnY = -1, lSetupX = -1, lSetupY = -1, lAcpX = -1, lAcpY = -1;
     int n;
     final int[] kbd = new int[MAXR];
     final int[] key = new int[MAXR];
@@ -84,12 +92,31 @@ final class Config {
                 else if (name.equals("long")) c.longVw = !val.equals("0");
                 else if (name.equals("key_method")) c.keyMethod = Integer.parseInt(val);
                 else if (name.equals("voice_delay")) c.voiceDelay = Math.max(0, Math.min(3000, Integer.parseInt(val)));
+                else if (name.equals("launch")) c.launch = !val.equals("0");
+                else if (name.equals("launch_wait")) c.launchWait = Math.max(200, Math.min(5000, Integer.parseInt(val)));
+                else if (name.equals("launch_screen_wait")) c.launchScreenWait = Math.max(0, Math.min(5000, Integer.parseInt(val)));
+                else if (name.equals("launch_btn")) { int[] v = xy(val); if (v != null) { c.lBtnX = v[0]; c.lBtnY = v[1]; } }
+                else if (name.equals("launch_setup")) { int[] v = xy(val); if (v != null) { c.lSetupX = v[0]; c.lSetupY = v[1]; } }
+                else if (name.equals("launch_acp")) { int[] v = xy(val); if (v != null) { c.lAcpX = v[0]; c.lAcpY = v[1]; } }
                 else if (name.indexOf(':') > 0 && c.n < MAXR) c.rule(name, val);
             } catch (Throwable x) {
                 /* bad line: ignored */
             }
         }
         return c;
+    }
+
+    /** "x,y" in screen pixels (0..2047) or null. */
+    static int[] xy(String v) {
+        try {
+            int c = v.indexOf(',');
+            if (c <= 0) return null;
+            int x = Integer.parseInt(v.substring(0, c).trim()), y = Integer.parseInt(v.substring(c + 1).trim());
+            if (x < 0 || y < 0 || x > 2047 || y > 2047) return null;
+            return new int[] { x, y };
+        } catch (Throwable e) {
+            return null;
+        }
     }
 
     private void rule(String name, String val) {

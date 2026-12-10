@@ -284,6 +284,7 @@ object LinkManager {
                         if (System.currentTimeMillis() - lastSyncAt >= SYNC_MS) syncAll("Intervall")
                         aaappNames = aaappList()
                         checkOpen(aaappNames)
+                        de.mib2mods.aafahrzeug.car.CarOpen.tick()
                     } else aaappNames = null
                     // Wunsch 1 + 2: Benachrichtigungen und Playlist in die MFA (aanotif), Titelwahl zurueck
                     if (tun && !mfaTunnel) de.mib2mods.aafahrzeug.notif.MfaBridge.reset()

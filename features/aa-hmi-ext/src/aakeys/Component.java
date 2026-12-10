@@ -44,7 +44,7 @@ public final class Component implements Runnable {
     private static boolean warnedConnected;
 
     public void run() {
-        Log.i("aakeys v4.4 running (radio, long press, MEDIA home, sound, setup, radiosetup)");
+        Log.i("aakeys v4.5 running (radio, long press, MEDIA home, sound, setup, radiosetup, launch)");
         Config c = load();
         KEYS.cfg = c;
         install();
@@ -61,6 +61,7 @@ public final class Component implements Runnable {
                     }
                     lastCfg = now;
                 }
+                if (Launch.sess != -1 && !connected()) Launch.reset();
                 flush();
             } catch (Throwable e) {
                 fail("loop", e);
@@ -100,6 +101,21 @@ public final class Component implements Runnable {
         } catch (Throwable e) {
             fail("aa tap", e);
         }
+        try {
+            proxy.addServiceInterceptor(Class.forName("org.dsi.ifc.androidauto2.DSIAndroidAuto2"), Launch.TAP);
+            note("touch tap on (launch learning)");
+        } catch (Throwable e) {
+            fail("touch tap", e);
+        }
+    }
+
+    /** aaapp command "sess ..." from the phone app (v4.5): car-app session state, see Launch. */
+    public static String sess(String args) {
+        return Launch.command(args, System.currentTimeMillis());
+    }
+
+    static AndroidAutoTarget aaTarget() {
+        return aa();
     }
 
     /** Finds the DSI method indexes of updateKey2/updateEncoder2 by name. */
@@ -258,14 +274,20 @@ public final class Component implements Runnable {
                     aaScreen();
                     radio();
                 } else if (a == Config.A_SOUND) {
+                    boolean front = Launch.front(aa());
                     aaScreen();
                     openApp("sound");
+                    Launch.request(c, "sound", front);
                 } else if (a == Config.A_SETUP) {
+                    boolean front = Launch.front(aa());
                     aaScreen();
                     openApp("setup");
+                    Launch.request(c, "setup", front);
                 } else if (a == Config.A_RSETUP) {
+                    boolean front = Launch.front(aa());
                     aaScreen();
                     openApp("setupradio");
+                    Launch.request(c, "setupradio", front);
                 } else if (a == Config.A_VOICE) {
                     aaScreen();
                     WORKER.later(c.voiceDelay);

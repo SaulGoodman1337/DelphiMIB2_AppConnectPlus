@@ -40,9 +40,10 @@ import de.mib2mods.aafahrzeug.link.LinkManager
 class SetupCarService : CarAppService() {
     override fun createHostValidator(): HostValidator = HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
 
-    override fun onCreateSession(): Session = object : Session() {
+    override fun onCreateSession(): Session = CarOpen.track("setup", object : Session() {
         /** SETUP-Taste (aakeys "radiosetup" -> open.txt "setupradio"): Startseite unten, Radio-Einstellungen oben. */
         override fun onCreateScreen(intent: Intent): Screen {
+            CarOpen.started("setup", carContext, intent)
             if (intent.getStringExtra(CarOpen.EXTRA) != "setupradio") return SetupScreen(carContext)
             carContext.getCarService(androidx.car.app.ScreenManager::class.java).push(SetupScreen(carContext))
             return SetupRadioScreen(carContext)
@@ -56,7 +57,7 @@ class SetupCarService : CarAppService() {
                 sm.popToRoot(); sm.push(SetupRadioScreen(carContext))
             } else sm.popToRoot()
         }
-    }
+    })
 }
 
 /** Basis der Einstellungsseiten: Werte mitlesen, solange sichtbar; Fehler als CarToast. */

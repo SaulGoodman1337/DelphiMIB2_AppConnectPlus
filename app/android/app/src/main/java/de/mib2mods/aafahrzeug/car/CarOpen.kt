@@ -10,11 +10,14 @@ import android.os.Handler
 import android.os.Looper
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
+import androidx.car.app.Session
 import androidx.car.app.ScreenManager
 import androidx.car.app.notification.CarAppExtender
 import androidx.car.app.notification.CarPendingIntent
 import androidx.core.app.NotificationCompat
+import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import de.mib2mods.aafahrzeug.R
 import de.mib2mods.aafahrzeug.core.AppLog
 
@@ -28,6 +31,13 @@ import de.mib2mods.aafahrzeug.core.AppLog
  * CarAppService ist; das Intent kommt in Session.onNewIntent an (-> [route]), AA holt die App nach vorne.
  * Weg 2: Keine Sitzung: Benachrichtigung mit CarAppExtender (Heads-up in AA, "Sound öffnen"); ein Tipp
  * startet die App ueber CarPendingIntent.getCarApp direkt auf der Seite (Session.onCreateScreen).
+ *
+ * Ab 1.0.52 (Daniel 10.12.: "einmal pro Fahrt die App oeffnen ... inakzeptabel"): Jede Sitzung der drei
+ * AA-Dienste zaehlt (vorher nur FahrzeugService). Die App meldet dem Radio ihren Sitzungsstand
+ * ("sess 1 launcher setup", "sess 0" ueber aaapp v9). Ohne Sitzung tippt aakeys v4.5 im Radio selbst auf
+ * Launcher-Knopf und App-Symbol (DSIAndroidAuto2.postTouchEvent, Positionen gelernt aus dem letzten
+ * Handstart). Deshalb wartet [open] ohne Sitzung bis zu [WAIT_MS] auf eine neue Sitzung und leitet die
+ * Seite dann per startCarApp weiter; erst danach kommt die Benachrichtigung.
  */
 object CarOpen {
     const val EXTRA = "acp_page"
@@ -38,6 +48,66 @@ object CarOpen {
     /** Laufende Sitzung von FahrzeugService (gesetzt/geloescht in onCreateSession). */
     @Volatile var carContext: CarContext? = null
     @Volatile var lifecycle: Lifecycle? = null
+
+    /** Sitzungen aller eigenen AA-Dienste ("acp", "setup", "dash"). */
+    private class Live(val name: String, val cc: CarContext, val lc: Lifecycle)
+    private val live = java.util.concurrent.CopyOnWriteArrayList<Live>()
+    private const val WAIT_MS = 7000L
+    @Volatile private var pending: String? = null
+    @Volatile private var pendingAt = 0L
+    /** Meldung ans Radio, die noch raus muss (null = nichts offen). */
+    @Volatile private var report: String? = null
+
+    /** In onCreateSession jedes Dienstes: Sitzung mitzaehlen. */
+    fun <S : Session> track(name: String, s: S): S {
+        s.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onCreate(owner: LifecycleOwner) {
+                live.add(Live(name, s.carContext, s.lifecycle))
+            }
+
+            override fun onDestroy(owner: LifecycleOwner) {
+                live.removeAll { it.lc === s.lifecycle }
+                if (live.isEmpty()) { report = "0"; AppLog.log("AA: keine App-Sitzung mehr") }
+            }
+        })
+        return s
+    }
+
+    /**
+     * In onCreateScreen: Sitzung ist da. Start ohne Seitenwunsch = aus dem AA-Launcher (von Hand oder vom
+     * Radio angetippt; das Radio lernt nur aus Handstarts). Wartet eine Tasten-Seite, wird sie jetzt geoeffnet.
+     */
+    fun started(name: String, cc: CarContext, intent: Intent?) {
+        val how = if (intent?.getStringExtra(EXTRA) != null) "intent" else "launcher"
+        report = "1 $how $name"
+        AppLog.log("AA: App-Sitzung '$name' gestartet ($how)")
+        val p = pending
+        if (p != null && System.currentTimeMillis() - pendingAt < WAIT_MS && how == "launcher") {
+            pending = null
+            Handler(Looper.getMainLooper()).postDelayed({
+                try {
+                    cc.startCarApp(intent(cc, p))
+                    AppLog.log("AA: Seite '$p' nach Autostart geöffnet")
+                } catch (e: Exception) {
+                    AppLog.log("AA: Seite '$p' nach Autostart fehlgeschlagen (${e.javaClass.simpleName} ${e.message})")
+                }
+            }, 400)
+        }
+    }
+
+    /** LinkManager-Schleife (Tunnel steht, eigener Thread): offene Meldung ans Radio schicken. */
+    fun tick() {
+        val r = report ?: return
+        val res = de.mib2mods.aafahrzeug.link.LinkManager.command("sess $r")
+        if (res.startsWith("OK") || res.startsWith("ERR aakeys") || res.startsWith("ERR unbekannt")) {
+            // erledigt (altes HMI-Jar kennt "sess" nicht: nicht endlos wiederholen)
+            if (report == r) report = null
+            AppLog.log("AA: Sitzungsstand an Radio: sess $r -> $res")
+        } else if (report == r && r.contains(" launcher ")) {
+            // Wiederholung ohne "launcher": sonst lernt das Radio spaeter aus fremden Tipps
+            report = r.replace(" launcher ", " intent ")
+        }
+    }
 
     fun init(c: Context) {
         app = c.applicationContext
@@ -50,19 +120,31 @@ object CarOpen {
         Intent().setComponent(ComponentName(c, if (page == "setup" || page == "setupradio") SetupCarService::class.java else FahrzeugService::class.java)).putExtra(EXTRA, page)
 
     fun open(page: String) {
-        Handler(Looper.getMainLooper()).post {
-            val cc = carContext
-            val lc = lifecycle
-            if (cc != null && lc != null && lc.currentState.isAtLeast(Lifecycle.State.CREATED)) {
+        val h = Handler(Looper.getMainLooper())
+        h.post {
+            val l = live.firstOrNull { it.lc.currentState.isAtLeast(Lifecycle.State.CREATED) }
+            if (l != null) {
                 try {
-                    cc.startCarApp(intent(cc, page))
-                    AppLog.log("AA: Seite '$page' per startCarApp geöffnet")
+                    l.cc.startCarApp(intent(l.cc, page))
+                    AppLog.log("AA: Seite '$page' per startCarApp geöffnet (Sitzung ${l.name})")
                     return@post
                 } catch (e: Exception) {
                     AppLog.log("AA: startCarApp fehlgeschlagen (${e.javaClass.simpleName} ${e.message}), Benachrichtigung")
                 }
+                notifyOpen(page)
+                return@post
             }
-            notifyOpen(page)
+            // Keine Sitzung: das Radio (aakeys v4.5) tippt die App im Launcher an; started() leitet weiter.
+            pending = page
+            val at = System.currentTimeMillis()
+            pendingAt = at
+            AppLog.log("AA: keine App-Sitzung, warte bis ${WAIT_MS / 1000} s auf Autostart durch das Radio")
+            h.postDelayed({
+                if (pending == page && pendingAt == at) {
+                    pending = null
+                    notifyOpen(page)
+                }
+            }, WAIT_MS)
         }
     }
 

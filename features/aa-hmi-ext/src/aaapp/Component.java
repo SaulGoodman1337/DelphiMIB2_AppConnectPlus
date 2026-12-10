@@ -25,7 +25,7 @@ import org.dsi.ifc.carcomfort.DSICarComfort;
  *               250 ms, renamed to cmd.work, executed
  *   res.txt     written here: "<id> OK|ERR <text>", returned to the app
  *
- * Commands: ping, snd <...> (sound menu, forwarded to aasound.Component, v5), car <...> (vehicle settings, aasetup.Component, v6), rad <...> (radio page, aaradio.App, v7), rdk_set (tyre pressure monitor "SET", the same DSI
+ * Commands: ping, snd <...> (sound menu, forwarded to aasound.Component, v5), car <...> (vehicle settings, aasetup.Component, v6), rad <...> (radio page, aaradio.App, v7), sess <0|1> [launcher|intent] [setup|acp] (car-app session state for the key autostart, aakeys.Launch, v9), rdk_set (tyre pressure monitor "SET", the same DSI
  * call DSICarComfort.setRDKPressureChanged() the OEM car menu sends; only when
  * rdk=1 in mods/config/aaapp.cfg), bt_info. Everything else is answered with ERR.
  *
@@ -55,7 +55,7 @@ public final class Component implements Runnable {
     private int fails;
 
     public void run() {
-        Log.i("aaapp v8 running (snd -> aasound, car -> aasetup, rad -> aaradio)");
+        Log.i("aaapp v9 running (snd -> aasound, car -> aasetup, rad -> aaradio, sess -> aakeys)");
         for (int i = 0; i < typeIdx.length; i++) typeIdx[i] = -1;
         long lastCfg = -100000, lastValues = 0;
         /*
@@ -331,6 +331,7 @@ public final class Component implements Runnable {
         else if (what.startsWith("snd ")) res = sound(what.substring(4).trim());
         else if (what.startsWith("car ")) res = setup(what.substring(4).trim());
         else if (what.startsWith("rad ")) res = radio(what.substring(4).trim());
+        else if (what.startsWith("sess ")) res = session(what.substring(5).trim());
         else res = "ERR unbekannter Befehl";
         Log.i(c("aaapp cmd ", what, c(" -> ", res, "")));
         write("res.txt", c(id, " ", c(res, "\n", "")));
@@ -351,6 +352,15 @@ public final class Component implements Runnable {
             return aasetup.Component.command(args);
         } catch (Throwable e) {
             return "ERR aasetup fehlt im HMI-Jar";
+        }
+    }
+
+    /** v9: car-app session state of the app for the key autostart (aakeys v4.5 Launch). */
+    private static String session(String args) {
+        try {
+            return aakeys.Component.sess(args);
+        } catch (Throwable e) {
+            return "ERR aakeys v4.5 fehlt im HMI-Jar";
         }
     }
 

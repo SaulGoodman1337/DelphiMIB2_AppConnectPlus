@@ -92,6 +92,30 @@ Wunsch Daniel: „Button remapping für den Sound-Button auf dem Radio: bei AA-V
   „keine App-Sitzung, Benachrichtigung“ (AppConnect+ war in dieser AA-Verbindung noch nicht geöffnet, dann
   kommt nur eine Benachrichtigung in AA).
 
+## Autostart der AA-App (v4.5)
+Problem (Daniel 10.12.): Die CAR-/SETUP-/SOUND-Taste öffnete die AA-Seite nur, wenn die App in dieser
+AA-Verbindung schon einmal von Hand gestartet war. Grund: Die Handy-App kann ihren Bildschirm nur mit
+`CarContext.startCarApp` nach vorne holen, und einen `CarContext` gibt es nur in einer laufenden
+Car-App-Sitzung. Android Auto legt die Sitzung nur an, wenn der Fahrer die App im Launcher antippt
+(oder eine Benachrichtigung). Für Fremd-Apps gibt es keinen AA-Tastencode; PHONE geht, weil
+`KEYCODE_CALL` Googles eigene Telefon-App öffnet.
+
+Lösung: Das Radio ist die Head-Unit und schickt jeden Touch über
+`DSIAndroidAuto2.postTouchEvent(1, TouchEvent[], Aktion, Index)` ans Handy (so macht es der
+OEM-`GestureHandler`, Bildschirmpixel 800x480). Meldet die App „keine Sitzung“ (`sess 0`, über
+aaapp v9) oder ist ihr Stand unbekannt, tippt aakeys nach dem Bildwechsel auf den Launcher-Knopf,
+wartet `launch_wait` ms und tippt auf das App-Symbol (jeweils Down, 80 ms, Up, im ASL-Thread).
+AA startet die Sitzung, die App meldet `sess 1` und öffnet die angeforderte Seite (open.txt).
+
+Positionen: werden gelernt. Startet der Fahrer die App von Hand aus dem Launcher, meldet die App
+`sess 1 launcher setup|acp`; die zwei letzten eigenen Touch-Downs davor (höchstens 12 s alt) sind
+Launcher-Knopf und Symbol. Gespeichert in `mods/config/aakeys-launch.txt`. Feste Werte in der cfg
+gehen vor. Kein Antippen bei Anruf, ohne gelernte Position, mit laufender Sitzung oder öfter als
+einmal in 4 s. Log: `launch: …`-Zeilen in aakeys.log.
+
+Grenze: Ändert sich die Reihenfolge im AA-Launcher, tippt aakeys einmal daneben (Log „keine
+Sitzung 4 s nach dem Tipp“); einmal von Hand öffnen lernt die neue Stelle.
+
 ## Offen
 - Echte Tasten-IDs des Golf-7-Lenkrads (Telefon 53 oder 55?) – Logger.
 - Aktionen laufen im Thread der Tastenverarbeitung, nicht im Thread des AA-Targets. Das Log zeigt den Threadnamen.

@@ -7,6 +7,19 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 
 ## 1.0.52 (2026-12-10, gesammelt, noch nicht gebaut)
 
+**CAR-, SETUP- und SOUND-Taste öffnen die AA-Seite ohne vorheriges Öffnen der App (braucht HMI-Jar mit aakeys v4.5 + aaapp v9, ungetestet)**
+- Bisher kam ohne vorherigen Handstart der App in dieser AA-Verbindung nur eine Benachrichtigung: Die App kann ihren
+  Bildschirm nur aus einer laufenden Car-App-Sitzung nach vorne holen (`CarContext.startCarApp`), und AA legt diese
+  Sitzung nur an, wenn die App im Launcher angetippt wird. Für Fremd-Apps gibt es keinen AA-Tastencode (PHONE geht,
+  weil `KEYCODE_CALL` Googles eigene Telefon-App öffnet).
+- Jetzt meldet die App dem Radio ihren Sitzungsstand (`sess 1 launcher setup` / `sess 0`). Ohne Sitzung tippt das
+  Radio selbst auf den Launcher-Knopf und das App-Symbol, so wie der Fahrer (Touch über `DSIAndroidAuto2.postTouchEvent`).
+  Die App wartet bis 7 s auf diese Sitzung und öffnet dann die angeforderte Seite; erst danach kommt die Benachrichtigung.
+- Die Stellen von Launcher-Knopf und Symbol lernt das Radio, wenn die App **einmal überhaupt** von Hand im AA-Launcher
+  geöffnet wird (nicht pro Fahrt); sie bleiben auf der SD-Karte (`mods/config/aakeys-launch.txt`).
+- Jede Sitzung der drei AA-Dienste zählt jetzt (vorher nur AppConnect+, ein Start von „Fahrzeug-Einstellungen“
+  oder „Cockpit“ half den Tasten nicht).
+
 **Dongle-Bootbericht automatisch abholen (ab Dongle-4, Dev-Image, ungetestet)**
 - Das Dongle-Dev-Image schreibt pro Boot einen Bericht nur in seinen RAM: Phasenzeiten ab Kernelstart (jedes
   init-Skript, WLAN-AP, Bluetooth, Handy-RFCOMM/WLAN/TCP, USB/AOA zum Radio, Start der Weiterleitung) plus dmesg,

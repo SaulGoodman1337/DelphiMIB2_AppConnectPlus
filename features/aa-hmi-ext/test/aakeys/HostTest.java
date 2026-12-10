@@ -120,6 +120,53 @@ public final class HostTest {
         check(se >= 0 && sh.act[se][0] == Config.A_RSETUP, "shipped cfg: SETUP 13:7 = radiosetup");
         // bad args never throw
         check(Component.KEYS.before("t", 0, 7, new Object[] { "a", null, null, null, null }), "garbage passes");
+        // ---- v4.5 launch (autostart of the AA app via launcher taps) ----
+        Config lc = Config.parse("launch_btn=40, 440\nlaunch_setup=bad\nlaunch_wait=50\nlaunch=1\n");
+        check(lc.launch && lc.lBtnX == 40 && lc.lBtnY == 440 && lc.lSetupX == -1 && lc.launchWait == 200, "launch cfg parse/clamp");
+        check(!Config.parse("launch=0\n").launch && Config.parse("").launch, "launch default on, 0 off");
+        Launch.loaded = true;                         /* no card in the host test */
+        long t0 = 1000000L;
+        check(Launch.command("1 launcher setup", t0).startsWith("OK sess 1") && Launch.iconX[0] == -1, "no learning without touches");
+        Launch.down(t0 + 1000, 44, 436);              /* launcher button */
+        Launch.down(t0 + 2500, 120, 90);              /* icon Fahrzeug-Einstellungen */
+        Launch.injectUntil = 0;
+        String lr = Launch.command("1 launcher setup", t0 + 4000);
+        check(Launch.btnX == 44 && Launch.btnY == 436 && Launch.iconX[0] == 120 && Launch.iconY[0] == 90, "learned btn+icon: " + lr);
+        check(Launch.sess == 1, "sess 1");
+        check(!Launch.request(Config.parse(""), "setup", true), "session running -> no taps");
+        Launch.down(t0 + 5000, 300, 200);
+        Launch.command("1 intent acp", t0 + 6000);
+        check(Launch.iconX[1] == -1, "intent start does not learn");
+        Launch.command("1 launcher dash", t0 + 6500);
+        check(Launch.iconX[0] == 120 && Launch.iconX[1] == -1, "dashboard start does not learn");
+        Launch.down(t0 + 30000, 500, 300);
+        Launch.command("1 launcher acp", t0 + 50000);
+        check(Launch.iconX[1] == -1, "touch too old -> not learned");
+        Launch.down(t0 + 60000, 210, 95);
+        Launch.down(t0 + 60500, 212, 97);             /* same spot twice: button stays */
+        Launch.command("1 launcher acp", t0 + 61000);
+        check(Launch.iconX[1] == 212 && Launch.btnX == 44, "icon acp learned, near-double tap keeps button");
+        String f = Launch.fileText();
+        Launch.btnX = -1; Launch.iconX[0] = -1; Launch.iconX[1] = -1;
+        Launch.parse(f);
+        check(Launch.btnX == 44 && Launch.iconX[0] == 120 && Launch.iconY[1] == 97, "file round trip");
+        check(Launch.command("0", t0 + 70000).equals("OK sess 0") && Launch.sess == 0, "sess 0");
+        check(Launch.command("x", t0).startsWith("ERR") && Launch.command("", t0).startsWith("ERR"), "bad sess");
+        Launch.reset();
+        check(Launch.sess == -1, "reset -> unknown");
+        Launch.btnX = -1;
+        check(!Launch.request(Config.parse(""), "setup", true), "button unknown -> no taps");
+        check(!Launch.request(Config.parse("launch=0\n"), "setup", true), "launch=0 -> no taps");
+        Launch.btnX = 44;
+        check(!Launch.request(Config.parse(""), "setup", true), "call active -> no taps");
+        Component.AA.calls = 0;
+        Launch.btnX = -1;
+        check(!Launch.request(Config.parse(""), "setup", true), "button unknown -> no taps (no call)");
+        Launch.btnX = 44;
+        boolean st = Launch.request(Config.parse("launch_setup=700,50\n"), "setupradio", false);
+        check(st && Launch.iconX[0] == 700, "taps started, cfg position wins " + st + " " + Launch.posText() + " sess=" + Launch.sess + " calls=" + Component.AA.calls);
+        check(!Launch.request(Config.parse(""), "setup", false), "second request within 4 s ignored");
+
         System.out.println("aakeys host test: " + (checks - fails) + "/" + checks + " ok");
         if (fails > 0) System.exit(1);
     }

@@ -54,9 +54,12 @@ import de.mib2mods.aafahrzeug.obd.ObdSource
 class DashboardCarService : CarAppService() {
     override fun createHostValidator(): HostValidator = HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
 
-    override fun onCreateSession(): Session = object : Session() {
-        override fun onCreateScreen(intent: Intent): Screen = DashCarScreen(carContext)
-    }
+    override fun onCreateSession(): Session = CarOpen.track("dash", object : Session() {
+        override fun onCreateScreen(intent: Intent): Screen {
+            CarOpen.started("dash", carContext, intent)
+            return DashCarScreen(carContext)
+        }
+    })
 }
 
 class DashCarScreen(c: CarContext) : Screen(c), SurfaceCallback, DefaultLifecycleObserver {
