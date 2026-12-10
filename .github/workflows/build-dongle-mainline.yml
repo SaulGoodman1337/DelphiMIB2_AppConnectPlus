@@ -125,6 +125,7 @@ jobs:
         run: |
           set -e
           start=$(date +%s)
+          export BR_OUT_TAG="rt-${{ github.event.inputs.rt }}"
           ../../.github/scripts/br-build.sh aaw1-cs317-mainline
           echo "Buildroot-Bau: $(( ($(date +%s)-start)/60 )) min auf $RUNNER_NAME" | tee -a "$GITHUB_STEP_SUMMARY"
           out=buildroot/output/aaw1-cs317-mainline

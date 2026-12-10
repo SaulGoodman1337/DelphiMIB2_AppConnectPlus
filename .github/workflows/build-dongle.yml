@@ -129,6 +129,8 @@ jobs:
         run: |
           set -e
           start=$(date +%s)
+          # eigener Runner: output/ je Kanal dauerhaft; Stabil-Bau immer sauber von vorn
+          export BR_OUT_TAG="$KANAL"; [ "$KANAL" = stabil ] && export BR_INKREMENT=nein
           ../../.github/scripts/br-build.sh aaw1-cs317
           echo "Buildroot-Bau: $(( ($(date +%s)-start)/60 )) min auf $RUNNER_NAME" | tee -a "$GITHUB_STEP_SUMMARY"
           swu=buildroot/output/aaw1-cs317/images/update_image.swu
