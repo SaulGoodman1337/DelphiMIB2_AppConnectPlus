@@ -184,7 +184,64 @@ public final class DongleHttp {
             o.write(multipartTail());
             o.flush();
             sock.setSoTimeout(answerMs);
-            return parse(sock.getInputStream());
+            Response r = parse(sock.getInputStream());
+            return new Response(r.status, uploadText(r.body));
         }
     }
+
+    /**
+     * swupdate 2025.05 answers POST /upload with a broken reply (mongoose_interface.c passes its
+     * header lines as the BODY format: status line, a literal "%s", Content-Length, empty line, then
+     * "Content-Type: text/plain", "Connection: close" and "Ok, file - n bytes."). Proven against the
+     * real swupdate 10.12.2026. Keeps only the lines that are not header lines.
+     */
+    static String uploadText(String body) {
+        StringBuilder sb = new StringBuilder();
+        for (String l : body.split("\r?\n")) {
+            String t = l.trim();
+            if (t.isEmpty() || t.matches("(?i)(content-type|connection|content-length):.*")) continue;
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(t);
+        }
+        return sb.length() > 0 ? sb.toString() : body.trim();
+    }
+
+    // --- A/B status of the dongle (Dongle-4, /usr/sbin/ab-boot -> /run/ab.json) ----------------
+    // Served by swupdate on :8080 as /ab.json (bridge 9997 or 10.0.0.1:8080), so it also works when
+    // aa-proxy-rs on the new slot is broken. Flat JSON object, all values are strings.
+
+    /** Value of a flat string field in the ab.json object, "" if missing. */
+    static String abField(String json, String key) {
+        java.util.regex.Matcher m = java.util.regex.Pattern
+            .compile("\"" + java.util.regex.Pattern.quote(key) + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+            .matcher(json);
+        return m.find() ? m.group(1).replace("\\\"", "\"").replace("\\\\", "\\") : "";
+    }
+
+    /** German one-paragraph summary of ab.json for the Pakete tab. */
+    public static String abSummary(String json) {
+        String slot = abField(json, "slot"), other = abField(json, "other");
+        String state = abField(json, "state"), detail = abField(json, "detail"), last = abField(json, "last");
+        StringBuilder sb = new StringBuilder();
+        sb.append("Aktive Partition: ").append(slot.isEmpty() ? "?" : slot)
+          .append(" (").append(orUnknown(abField(json, "version"))).append(")\n");
+        sb.append("Andere Partition: ").append(other.isEmpty() ? "?" : other)
+          .append(" (").append(orUnknown(abField(json, "other_version"))).append(")\n");
+        switch (state) {
+            case "trial": sb.append("Probestart läuft: ").append(detail); break;
+            case "ok": sb.append("Neuer Stand bestätigt, Rückfall nicht mehr nötig."); break;
+            case "failed": sb.append("Probestart fehlgeschlagen (").append(detail).append("), der Dongle startet neu und fällt nach ")
+                .append(orUnknown(abField(json, "bootlimit"))).append(" Fehlstarts auf die alte Partition zurück."); break;
+            case "fallback": sb.append("Rückfall: ").append(detail).append('.'); break;
+            case "error": sb.append("Fehler: ").append(detail); break;
+            default: sb.append("Normaler Start, kein Update ausstehend.");
+        }
+        if ("1".equals(abField(json, "upgrade_available")))
+            sb.append("\nStartversuch ").append(orUnknown(abField(json, "bootcount"))).append(" von ")
+              .append(orUnknown(abField(json, "bootlimit"))).append(" (U-Boot).");
+        if (!last.isEmpty() && !"ok".equals(state) && !"fallback".equals(state)) sb.append("\nZuletzt: ").append(last);
+        return sb.toString();
+    }
+
+    private static String orUnknown(String v) { return v.isEmpty() ? "unbekannt" : v; }
 }

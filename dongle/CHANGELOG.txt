@@ -28,6 +28,16 @@ Die Konfiguration (config.toml in /data) bleibt erhalten.
     Einstellungen mit Filter, AA neu verbinden, Neustart, Log) und eigene schlanke Update-Seite unter
     http://10.0.0.1:8080/ (Upload mit Fortschritt). swupdate, POST /upload (App-Flash) und der A/B-Rueckfall
     sind unveraendert.
+  - A/B-Rueckfall abgesichert (10.12., Daniels Frage): Nach einem Update bestaetigt der Dongle den neuen
+    Stand erst, wenn aa-proxy-rs laeuft (gleiche PID bei zwei Pruefungen, Antwort auf GET /version);
+    vorher bestaetigte S99bootcount-reset jeden Start, der nur bis S99 kam. Waehrend dieses Probestarts
+    laeuft der Hardware-Watchdog; ohne Bestaetigung nach 90 s startet der Dongle neu. Ein Kernel-Absturz
+    fuehrt jetzt nach 5 s zum Neustart (panic=5, vorher hing er ewig und U-Boot zaehlte nicht weiter).
+    Nach 3 unbestaetigten Starts (vorher 5) startet U-Boot wieder die alte Partition. Ein Rueckfall wird
+    in /data/ab-history.log festgehalten. A/B-Stand (aktive/andere Partition mit Version, Probestart,
+    Zaehler, letzter Rueckfall) liegt als http://10.0.0.1:8080/ab.json bei swupdate, also auch dann
+    erreichbar, wenn aa-proxy-rs haengt; die App zeigt ihn (1.0.52). Schutz gilt ab dem Update AUF
+    Dongle-4 (die sw-description des neuen Pakets setzt bootlimit/ab_try).
   - Schneller Boot (10.12.): hostapd-start v3 prueft alle 100 ms statt jede Sekunde, bricht einen
     Versuch sofort ab, wenn hostapd beendet ist (vorher immer 8 s Wartezeit pro abgelehnter Breite), und
     merkt sich die zuletzt funktionierende Kanalbreite (Datei in /data nur bei Aenderung); Bluetooth-/
