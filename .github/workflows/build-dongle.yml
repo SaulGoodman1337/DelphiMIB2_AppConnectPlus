@@ -90,6 +90,10 @@ jobs:
             # Board-Kanaldatei: S92aa-proxy-tune schaltet damit latency_stats aus, S95wlanstats startet nicht
             k=dongle/buildroot/external/board/aaw1-cs317/rootfs_overlay/etc/cs317-kanal
             if [ -f "$k" ]; then echo stabil > "$k"; echo "Kanal stabil: $k = stabil (kein Latenz-/WLAN-Logging)"; fi
+            # Boot-Diagnose (bootdiag, nur RAM) ist ein Dev-Werkzeug: im Stabil-Bau ganz entfernt
+            o=dongle/buildroot/external/board/aaw1-cs317/rootfs_overlay
+            rm -f "$o/etc/init.d/S05bootdiag" "$o/usr/sbin/bootdiag" "$o/etc/init.d/S95wlanstats"
+            echo "Kanal stabil: bootdiag und wlanstats entfernt"
           else
             echo "Kanal dev: Testwerkzeuge bleiben"
           fi

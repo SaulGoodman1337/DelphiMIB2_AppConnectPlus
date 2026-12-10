@@ -9,6 +9,25 @@ Die Konfiguration (config.toml in /data) bleibt erhalten.
 
 ---------------------------------------------------------------------------
 2026-12-10 09:20  Dongle-4 (Kanal dev, gesammelt, nicht gebaut)
+  - Schneller Boot (10.12.): hostapd-start v3 prueft alle 100 ms statt jede Sekunde, bricht einen
+    Versuch sofort ab, wenn hostapd beendet ist (vorher immer 8 s Wartezeit pro abgelehnter Breite), und
+    merkt sich die zuletzt funktionierende Kanalbreite (Datei in /data nur bei Aenderung); Bluetooth-/
+    WLAN-Warteschleifen in S10brcm_patchram 100 ms statt 1 s; Kernel mit quiet (die 1,5-MBaud-Konsole
+    bremst nicht mehr, dmesg bleibt vollstaendig); Kernel ohne Kamera/ISP, DRM/Display, MPP/RGA, Ton,
+    Touchscreen, Ethernet und SFC-Flash (gibt es am Dongle nicht).
+  - Boot parallel: der WLAN-AP kommt im Hintergrund hoch, aa-proxy-rs startet als S45 (vorher S93) direkt
+    nach Bluetooth/Netz, dnsmasq als S41 (vorher S80); aa-proxy-rs haelt die WLAN-Zugangsdaten fuers Handy
+    zurueck, bis der AP laeuft (Patch 0022, /run/ap-ready). S92 heisst jetzt S44, CPU-Tiefschlaf-Sperre
+    S12 (vorher S94). Die alten Namen S93/S80 sind Stubs (stop/restart funktionieren weiter).
+  - Keine unnoetigen eMMC-Schreibzugriffe mehr pro Boot: S92 schreibt config.toml nur noch bei
+    geaenderten Werten, aa-proxy-rs schreibt dnsmasq.conf/interfaces nur bei geaendertem Inhalt (Patch 0021).
+  - WLAN-Treiber-Threads (dhd_dpc, dhd_rxf, Watchdog) mit Echtzeitprioritaet SCHED_FIFO 50 (S11wlanprio,
+    Schalter WLAN_RTPRIO in /etc/default/cs317-tune): empfangene Frames verlassen den SDIO-Bus sofort,
+    auch wenn beide Kerne ausgelastet sind.
+  - Boot-Diagnose nur im Dev-Image, nur im RAM: Zeitstempel jedes init-Skripts (rcS), Bericht
+    /tmp/aa-proxy-bootdiag.log 10 s nach Beginn der ersten AA-Sitzung (Phasentabelle, dmesg, Syslog,
+    aa-proxy-Log, fw_printenv), abrufbar ueber GET /bootdiag (Patch 0020) und GET /download; die App
+    holt ihn pro AA-Sitzung ab. Im Stabil-Bau entfernt.
   - plain_link-Statuszeile: neues Feld rd=1, solange eine AA-Sitzung laeuft und bereit ist (erster
     verschluesselter Handy-Frame gesehen), unabhaengig vom 3-s-Fenster von aa=; die App braucht dafuer keine
     aktive INFO-Pruefung mehr. pr (Radio hat plain_link bestaetigt) wird bei Sitzungsende auf 0 gesetzt
