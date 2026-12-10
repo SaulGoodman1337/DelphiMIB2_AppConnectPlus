@@ -7,6 +7,18 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 
 ## 1.0.52 (2026-12-10, gesammelt, noch nicht gebaut)
 
+**Dongle-Seite: „Lesen“ bricht nicht mehr mit „Software caused connection abort“ ab**
+- Eine Anfrage an den Dongle nimmt bei einem Verbindungsfehler bis zu dreimal die nächste Brückenverbindung.
+  Ursache: eine Verbindung, die im Hintergrund in der Warteschlange lag, kann beim Benutzen schon tot sein
+  (Dongle hat sie geschlossen oder Android hat die Sockets der eingefrorenen App beendet). Beim zweiten
+  Antippen ging es bisher schon, jetzt beim ersten.
+- Anfragen an den Dongle laufen nacheinander statt gleichzeitig: Der Dongle öffnet immer nur eine
+  Brückenverbindung, „Lesen“ und die Live-Abfrage haben sich darum gestritten („Dongle nicht erreichbar“).
+- „Latenz live“ ist jetzt ein Schalter mit Zustand („Latenz live: AN/aus“) und zeigt, wann zuletzt abgefragt
+  wurde oder warum die letzte Abfrage fehlschlug. „Maximal“ und „Kompatibel“ sehen gleich aus, damit kein
+  Profil als aktiv erscheint (die Knöpfe setzen nur Werte, sie zeigen keinen Zustand).
+
+
 **Fester Handy-Hotspot für das Radio (dauerhafter Hotspot am Stock-Pixel)**
 - Tools > Verbindung: neuer Schalter „Fester Handy-Hotspot statt App-Hotspot“ mit Feldern für Hotspot-Name und
   Passwort (einmal eintragen; Android gibt die Hotspot-Zugangsdaten normalen Apps nicht heraus).
