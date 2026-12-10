@@ -14,6 +14,8 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
   Radio offen bleibt. Die App hat das als „kein Tunnel“ gewertet. Jetzt gilt der Tunnel als offen, solange das Radio
   in derselben Sitzung antwortet (Zähler `brx`/`hu` steigen); ist es länger als 8 s still, fragt die App aktiv nach
   (INFO, 2,5 s, höchstens alle 10 s). Status dann „Tunnel aktiv (Android Auto gerade still, Radio antwortet)“.
+  Ab Dongle-4 (aa-proxy-rs Patch 0010) meldet der Dongle zusätzlich `rd=1`, solange die Sitzung läuft und bereit
+  ist; dann entscheidet dieses Feld allein (keine aktive Prüfung), ältere Dongle-Images nutzen die Zähler-Logik.
 - Statusfrage alle 2 s ohne Tunnel (vorher 5 s), alle 5 s mit Tunnel. Die WLAN-Direktsuche (Netzscan bis 10 s) läuft
   in einer eigenen Schleife und hält die Statusfrage nicht mehr auf.
 - Tote Verbindung (eingefrorene App, Android hat ihre Sockets beendet): Statusfrage und Lesen werden sofort einmal

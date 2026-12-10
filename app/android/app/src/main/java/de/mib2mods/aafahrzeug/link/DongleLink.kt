@@ -417,6 +417,7 @@ class DongleLink private constructor(private val app: Context) {
             r.contains(" direct") -> "WLAN direkt aktiv (${direct?.host ?: "?"})"
             h?.aa == true -> "Tunnel aktiv"
             up -> "Tunnel aktiv (Android Auto gerade still, Radio antwortet)"
+            r.startsWith("ok") && h?.ready == false -> "Dongle bereit, aber keine laufende AA-Sitzung am Dongle (rd=0)"
             r.startsWith("ok") && h?.ack == false -> "Dongle bereit, Radio hat den Klartextkanal noch nicht bestaetigt (AA-Sitzung neu oder RC ohne link=1?)"
             r.startsWith("ok") -> "Dongle bereit, Radio antwortet nicht (Android Auto laeuft nicht ueber den Dongle?)"
             else -> "Dongle meldet: $r"

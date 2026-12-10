@@ -52,6 +52,21 @@ class ConnSyncTest {
         assertFalse(HookStatus.Tracker { t }.apply { note(HookStatus.parse(st(0, 0, pr = 0))!!) }.needCheck())  // pr=0: nicht pruefen
     }
 
+    @Test fun dongleReadyField() {
+        var t = 9_000_000L
+        val tr = HookStatus.Tracker { t }
+        assertNull(HookStatus.parse(st(0, 1))!!.ready)                      // altes Image ohne rd
+        tr.note(HookStatus.parse(st(0, 1) + " rd=1")!!)
+        assertTrue(tr.up())                                                 // bereit, Handy still
+        assertFalse(tr.needCheck())                                         // rd da: keine aktive Pruefung
+        t += 60_000; tr.note(HookStatus.parse(st(0, 1) + " rd=1")!!)
+        assertTrue(tr.up())                                                 // auch nach 60 s ohne Radio-Antwort
+        tr.note(HookStatus.parse(st(0, 5, pr = 0) + " rd=0")!!)
+        assertFalse(tr.up())                                                // Sitzung zu, obwohl brx stieg
+        tr.note(HookStatus.parse(st(1, 5) + " rd=0")!!)
+        assertTrue(tr.up())                                                 // aa=1 gilt immer
+    }
+
     @Test fun retryPolicy() {
         fun b(vararg x: Int) = "b:" + Base64.getEncoder().encodeToString(ByteArray(x.size) { x[it].toByte() })
         assertTrue(RetryPolicy.idempotent("?"))

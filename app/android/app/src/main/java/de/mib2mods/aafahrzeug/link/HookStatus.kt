@@ -15,6 +15,8 @@ package de.mib2mods.aafahrzeug.link
  * Ab 1.0.52 gilt der Tunnel als offen, wenn aa=1 ODER das Radio in derselben Sitzung (ss gleich) in den
  * letzten [QUIET_MS] geantwortet hat (brx oder hu gestiegen) bzw. eine aktive Pruefung (RadioFiles INFO)
  * gelang. pl=1 pr=0 = Radio hat den Klartextkanal in dieser Sitzung noch nicht bestaetigt -> keine Pruefung.
+ * Ab Dongle-4 (aa-proxy-rs Patch 0010) steht am Ende "rd=1", solange eine Sitzung laeuft und bereit ist; ist das
+ * Feld da, entscheidet es allein (keine aktive Pruefung), sonst gilt die brx/hu-Logik.
  * Reines Kotlin (JVM-Test PureLogicTest.hookStatus).
  */
 data class HookStatus(
@@ -24,6 +26,8 @@ data class HookStatus(
     /** Radio hat plain=1 in dieser Sitzung bestaetigt (nur plain_link, sonst true). */
     val ack: Boolean,
     val direct: Boolean,
+    /** Dongle-4 (Patch 0010): rd=1 = Sitzung laeuft und ist bereit (unabhaengig vom 3-s-Fenster von aa); null = Feld fehlt. */
+    val ready: Boolean? = null,
 ) {
     companion object {
         const val QUIET_MS = 20_000L
@@ -40,6 +44,7 @@ data class HookStatus(
                 ok = r.startsWith("ok"), aa = f["aa"] == "1",
                 brx = f["brx"]?.toLongOrNull() ?: -1, hu = f["hu"]?.toLongOrNull() ?: -1, ss = f["ss"]?.toLongOrNull() ?: -1,
                 plain = plain, ack = !plain || f["pr"] == "1", direct = r.contains(" direct"),
+                ready = f["rd"]?.let { it == "1" },
             )
         }
     }
@@ -77,6 +82,8 @@ data class HookStatus(
 
         fun up(): Boolean {
             val h = last ?: return false
+            // Dongle meldet rd: das ist die Wahrheit (bereit = Seitenkanal offen); sonst brx/hu-Logik
+            h.ready?.let { return h.ok && (h.aa || h.direct || it) }
             return h.ok && (h.aa || h.direct || quietOk())
         }
 
@@ -84,7 +91,7 @@ data class HookStatus(
         fun needCheck(): Boolean {
             val h = last ?: return false
             val t = now()
-            if (!h.ok || h.aa || h.direct || !h.ack || t - radioAt <= 8_000 || t - checkAt < 10_000) return false
+            if (h.ready != null || !h.ok || h.aa || h.direct || !h.ack || t - radioAt <= 8_000 || t - checkAt < 10_000) return false
             checkAt = t
             return true
         }
