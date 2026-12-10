@@ -48,6 +48,9 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 - Kleine oder fehlende Dateien kosten nur noch eine Leseanfrage statt sechs (vorher 3902× open.txt und 3462×
   aa_battery „nicht vorhanden“, je 6 Anfragen, in einer Fahrt). Das Lesefenster öffnet sich erst, wenn die erste
   Antwort volle 4000 Byte brachte.
+- Tasten- und Titelwahl-Abfrage: statt jede Sekunde je eine Leseanfrage auf open.txt und play.txt (meist „nicht
+  vorhanden“) fragt die App einmal pro Sekunde den Ordnerinhalt von ram/aaapp ab (LIST, im Radio-Log stumm) und liest
+  nur Dateien, die wirklich daliegen. Pro Fahrstunde rund 7200 statt bisher über 40 000 Anfragen für diese Abfrage.
 - Handy-Akku in der MFA: Stock-AA schickt keinen Akkustand, die MFA zeigte dauerhaft „Handy --“. Die App schreibt ihn
   jetzt selbst ins Radio (`ram=aa_battery|<prozent> 0 <kritisch>`, bei Änderung, sonst alle 5 min) und fragt
   aa_battery nicht mehr ab.

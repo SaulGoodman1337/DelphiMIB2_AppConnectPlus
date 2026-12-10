@@ -60,7 +60,7 @@ object MfaBridge {
         playSeen = false
     }
 
-    fun tick(c: Context, f: RadioFiles) {
+    fun tick(c: Context, f: RadioFiles, names: Set<String>? = null) {
         if (!accessGranted(c)) { status = "Benachrichtigungszugriff fehlt"; return }
         val parts = ArrayList<String>()
         if (Prefs.notifOn) {
@@ -80,7 +80,7 @@ object MfaBridge {
         if (Prefs.queueOn) {
             val ctl = controller(c)
             parts.add(queue(f, ctl))
-            play(f, ctl)
+            play(f, ctl, names)
         }
         status = parts.joinToString(", ").ifEmpty { "aus" }
     }
@@ -113,7 +113,9 @@ object MfaBridge {
     }
 
     /** Titelwahl im Kombi (play.txt). Eine beim Verbindungsaufbau schon liegende Datei wird nur geloescht. */
-    private fun play(f: RadioFiles, ctl: MediaController?) {
+    private fun play(f: RadioFiles, ctl: MediaController?, names: Set<String>?) {
+        // names = Inhalt von ram/aaapp (LinkManager, 1 LIST/s): fehlt play.txt, gar nicht erst lesen
+        if (names != null && PLAY.substringAfterLast('/') !in names) { playSeen = true; return }
         val txt = try { f.readText(PLAY) } catch (_: FileNotFoundException) { playSeen = true; return } catch (e: Exception) { return }
         val removed = try { f.remove(PLAY) } catch (e: Exception) { false }
         val first = !playSeen

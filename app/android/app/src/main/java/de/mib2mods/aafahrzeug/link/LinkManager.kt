@@ -282,12 +282,13 @@ object LinkManager {
                     if (tun) {
                         if (users.get() > 0 && tick % 2 == 0) pollValues()
                         if (System.currentTimeMillis() - lastSyncAt >= SYNC_MS) syncAll("Intervall")
-                        checkOpen()
-                    }
+                        aaappNames = aaappList()
+                        checkOpen(aaappNames)
+                    } else aaappNames = null
                     // Wunsch 1 + 2: Benachrichtigungen und Playlist in die MFA (aanotif), Titelwahl zurueck
                     if (tun && !mfaTunnel) de.mib2mods.aafahrzeug.notif.MfaBridge.reset()
                     mfaTunnel = tun
-                    if (tun) try { de.mib2mods.aafahrzeug.notif.MfaBridge.tick(app, DongleLink.get(app).files()) } catch (e: Exception) { AppLog.log("MFA: ${e.javaClass.simpleName} ${e.message}") }
+                    if (tun) try { de.mib2mods.aafahrzeug.notif.MfaBridge.tick(app, DongleLink.get(app).files(), aaappNames) } catch (e: Exception) { AppLog.log("MFA: ${e.javaClass.simpleName} ${e.message}") }
                     if (tick % 5 == 0) LimitAuto.ensure(app, tun)
                     if (tun && tick % 10 == 0) try { PhoneBattery.tick(app, DongleLink.get(app)) } catch (e: Exception) { AppLog.log("Handy-Akku: ${e.javaClass.simpleName} ${e.message}") }
                 }
@@ -344,6 +345,22 @@ object LinkManager {
     /** Tunnelzustand beim letzten Durchlauf (MfaBridge.reset bei neuem Tunnel). */
     private var mfaTunnel = false
 
+    /**
+     * Inhalt von ram/aaapp/ aus dem aktuellen Durchlauf (null = unbekannt, dann wird wie vor 1.0.52 direkt gelesen).
+     * Ab 1.0.52 (Logs 10.12.: 3902 READs auf ein fehlendes open.txt pro Fahrt, dazu play.txt): ein LIST pro Sekunde
+     * statt je ein READ auf open.txt und play.txt; gelesen wird nur, was wirklich daliegt. LIST protokolliert
+     * link.c nicht (quiet), aalink.log verliert damit auch die ENOENT-Zeilen.
+     */
+    @Volatile private var aaappNames: Set<String>? = null
+
+    private fun aaappList(): Set<String>? = try {
+        DongleLink.get(app).files().list(RadioPaths.AAAPP_DIR).toHashSet()
+    } catch (_: FileNotFoundException) {
+        emptySet()
+    } catch (_: Exception) {
+        null
+    }
+
     /** false bis zum ersten Lesen von open.txt nach Tunnelaufbau (siehe [checkOpen]). */
     @Volatile private var openSeen = false
     private var openLast = ""
@@ -357,7 +374,8 @@ object LinkManager {
      * schuetzt der Vergleich mit dem letzten Inhalt). Eine Anfrage, die beim Tunnelaufbau schon
      * dalag, stammt evtl. aus einer frueheren AA-Verbindung und wird nur geloescht, nicht ausgefuehrt.
      */
-    private fun checkOpen() {
+    private fun checkOpen(names: Set<String>?) {
+        if (names != null && RadioPaths.OPEN.substringAfterLast('/') !in names) { openSeen = true; return }
         val f = DongleLink.get(app).files()
         val txt = try { f.readText(RadioPaths.OPEN) } catch (_: FileNotFoundException) { openSeen = true; return } catch (e: Exception) { return }
         val first = !openSeen

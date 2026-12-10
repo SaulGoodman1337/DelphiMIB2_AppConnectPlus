@@ -44,6 +44,8 @@ object RadioPaths {
      * jede Sekunde, solange der Tunnel steht, und loescht sie nach dem Oeffnen.
      */
     const val OPEN = "ram/aaapp/open.txt"
+    /** Ordner der App-Dateien (ein LIST pro Sekunde statt READs auf fehlende Dateien). */
+    const val AAAPP_DIR = "ram/aaapp"
     /** Befehle an die HMI-Komponente aaapp (z. B. rdk_set), Antwort in res.txt. */
     const val CMD = "ram/aaapp/cmd.txt"
     const val RES = "ram/aaapp/res.txt"
