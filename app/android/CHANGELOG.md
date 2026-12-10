@@ -132,6 +132,13 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 - „Latenz live“ ist jetzt ein Schalter mit Zustand („Latenz live: AN/aus“) und zeigt, wann zuletzt abgefragt
   wurde oder warum die letzte Abfrage fehlschlug. „Maximal“ und „Kompatibel“ sehen gleich aus, damit kein
   Profil als aktiv erscheint (die Knöpfe setzen nur Werte, sie zeigen keinen Zustand).
+- **Dongle-Systemwerte** (ab Dongle-4, `GET /sysinfo`): CPU-Takt aktuell/max und Governor, CPU-Last gesamt und
+  von aa-proxy, CPU-Tiefschlaf an/aus, Spannung (vdd_arm), Temperatur, RAM, Laufzeit, tatsächliche
+  WLAN-Kanalbreite mit Band/Kanal/Sendeleistung, Funkwerte des Handys (Signal, TX/RX-Bitrate, Retries,
+  Fehler) und ob der SDIO-Schlaf aus ist.
+- **Dev-Kanal: alles automatisch.** Ist auf dem Dongle ein Dev-Image (Kanal aus GET /version) oder in der App
+  der Dongle-Kanal dev gewählt, liest die Dongle-Seite beim Start von Android Auto alles selbst, ist
+  aufgeklappt und hält Latenz und Systemwerte alle 10 s aktuell, ohne „Lesen“. Stabil bleibt manuell.
 - Profil „Maximal“ setzt „Handy wach halten“ jetzt auf 0: Die Laufzeit Radio↔Handy lag am 10.12. bei 6 ms
   (ruhiges Bild 8 ms) ohne Ping, das Handy-WLAN döst unter Android Auto also nicht.
 

@@ -68,6 +68,59 @@ object DongleApi {
 
     fun latency(): JSONObject = JSONObject(call("GET", "/latency-stats").body)
 
+    /** GET /sysinfo (ab Dongle-4, aa-proxy-rs-Patch 0011): Takt, Spannungen, Last, Temperatur, RAM, WLAN. */
+    fun sysinfo(): JSONObject = JSONObject(call("GET", "/sysinfo").body)
+
+    /** Dev-Modus der Dongle-Seite: Kanalwort aus GET /version "image" (dongle-<n>-<datum> <kanal> <sha>),
+     *  sonst der in der App gewählte Dongle-Kanal. */
+    fun isDev(versionJson: String?): Boolean {
+        val img = runCatching { JSONObject(versionJson ?: "").optString("image") }.getOrDefault("")
+        val k = img.split(' ').getOrNull(1)
+        return if (!k.isNullOrEmpty()) k == "dev" else de.mib2mods.aafahrzeug.core.Prefs.dongleChannel == "dev"
+    }
+
+    /** Kurze Textzeilen aus /sysinfo für die Anzeige (Name to Wert). */
+    fun sysLines(s: JSONObject): List<Pair<String, String>> {
+        val out = ArrayList<Pair<String, String>>()
+        s.optJSONObject("cpu")?.let { c ->
+            val cur = c.optLong("cur_mhz", -1); val max = c.optLong("max_mhz", -1); val hw = c.optLong("hw_max_mhz", -1)
+            if (cur >= 0) out += "CPU-Takt" to "$cur / $max MHz" + (if (hw > 0 && hw != max) " (HW max $hw)" else "") + " · ${c.optString("governor")}"
+            if (c.has("load_pct")) out += "CPU-Last" to "%.0f %% gesamt · aa-proxy %.1f %%".format(c.optDouble("load_pct"), c.optDouble("aa_proxy_pct", 0.0)) +
+                (c.optString("loadavg").takeIf { it.isNotEmpty() }?.let { " · load $it" } ?: "")
+            c.optJSONArray("idle_states")?.let { a ->
+                val deep = (0 until a.length()).map { a.getJSONObject(it) }.filter { it.optString("name") != "WFI" }
+                if (deep.isNotEmpty()) out += "CPU-Tiefschlaf" to deep.joinToString { "${it.optString("name")} " + if (it.optBoolean("disabled")) "aus" else "an" }
+            }
+        }
+        s.optJSONArray("regulators")?.let { a ->
+            val r = (0 until a.length()).map { a.getJSONObject(it) }
+            val arm = r.filter { it.optString("name").contains("arm", true) || it.optString("name").contains("cpu", true) }
+            val show = if (arm.isNotEmpty()) arm else r.take(3)
+            if (show.isNotEmpty()) out += "Spannung" to show.joinToString { "${it.optString("name")} %.0f mV".format(it.optDouble("mv")) }
+        }
+        s.optJSONArray("thermal")?.let { a ->
+            if (a.length() > 0) out += "Temperatur" to (0 until a.length()).joinToString { a.getJSONObject(it).let { t -> "%.1f °C".format(t.optDouble("c")) + " (${t.optString("type")})" } }
+        }
+        s.optJSONObject("memory")?.let { m ->
+            if (m.has("total_kb")) out += "RAM" to "%d / %d MB frei · aa-proxy %d MB".format(m.optLong("available_kb") / 1024, m.optLong("total_kb") / 1024, m.optLong("aa_proxy_rss_kb") / 1024)
+        }
+        if (s.has("uptime_s")) s.optLong("uptime_s").let { u -> out += "Laufzeit" to "%d:%02d:%02d h".format(u / 3600, u / 60 % 60, u % 60) }
+        s.optJSONObject("wifi")?.let { w ->
+            if (w.has("channel")) out += "WLAN" to "${w.optString("band")} Kanal ${w.optInt("channel")} · Breite ${w.optString("width", "?")}" +
+                (w.optString("txpower").takeIf { it.isNotEmpty() }?.let { " · $it" } ?: "")
+            w.optJSONArray("stations")?.let { a ->
+                for (i in 0 until a.length()) {
+                    val st = a.getJSONObject(i)
+                    out += "Handy-Funk" to "%d dBm · TX %s · RX %s · Retries %d, Fehler %d".format(
+                        st.optInt("signal_dbm"), st.optString("tx_bitrate", "?"), st.optString("rx_bitrate", "?"),
+                        st.optLong("tx_retries"), st.optLong("tx_failed"))
+                }
+            }
+        }
+        if (s.has("dhd_idletime")) out += "SDIO-Schlaf (dhd_idletime)" to s.optString("dhd_idletime") + if (s.optString("dhd_idletime") == "0") " (aus)" else ""
+        return out
+    }
+
     /** Sets one key; [raw] is a JSON literal (true, 25, "text"). */
     fun set(key: String, raw: String): Boolean {
         val r = call("POST", "/config-entry", DongleHttp.configEntry(key, raw))

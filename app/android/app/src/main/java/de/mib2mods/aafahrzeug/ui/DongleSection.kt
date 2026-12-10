@@ -44,6 +44,8 @@ fun DongleSection(aa: Boolean) {
     var msg by remember { mutableStateOf<String?>(null) }
     var version by remember { mutableStateOf("-") }
     var lat by remember { mutableStateOf<JSONObject?>(null) }
+    var sys by remember { mutableStateOf<JSONObject?>(null) }
+    var dev by remember { mutableStateOf(de.mib2mods.aafahrzeug.core.Prefs.dongleChannel == "dev") }
     val cfg = remember { mutableStateMapOf<String, Any?>() }
     var live by remember { mutableStateOf(false) }
     var liveInfo by remember { mutableStateOf("") }
@@ -61,13 +63,28 @@ fun DongleSection(aa: Boolean) {
         cfg.clear()
         for (k in DongleApi.EDITABLE) if (c.has(k)) cfg[k] = c.get(k)
         lat = runCatching { DongleApi.latency() }.getOrNull()
+        sys = runCatching { DongleApi.sysinfo() }.getOrNull() ?: sys
         "gelesen"
+    }
+
+    // Dev: alles automatisch lesen, sobald Android Auto läuft, und Live einschalten (Daniel 10.12.).
+    // Stabil: wie bisher nur auf „Lesen“.
+    LaunchedEffect(aa) {
+        if (!aa) return@LaunchedEffect
+        val v = withContext(Dispatchers.IO) { runCatching { DongleApi.version() }.getOrNull() } ?: return@LaunchedEffect
+        version = v
+        dev = DongleApi.isDev(v)
+        if (dev) {
+            load()
+            live = true
+        }
     }
 
     LaunchedEffect(live) {
         if (!live) liveInfo = ""
         while (live) {
             val r = withContext(Dispatchers.IO) { runCatching { DongleApi.latency() } }
+            withContext(Dispatchers.IO) { runCatching { DongleApi.sysinfo() }.getOrNull() }?.let { sys = it }
             val now = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.GERMANY).format(java.util.Date())
             r.onSuccess { lat = it; liveInfo = "läuft, alle 10 s, zuletzt $now" }
             r.onFailure { liveInfo = "läuft, letzte Abfrage $now fehlgeschlagen: ${it.message}" }
@@ -75,7 +92,7 @@ fun DongleSection(aa: Boolean) {
         }
     }
 
-    Section("Dongle (aa-proxy)", Icons.Rounded.Router, subtitle = if (aa) DongleApi.bridgeStatus() else "nur während Android Auto", collapsible = true, startOpen = false) {
+    Section("Dongle (aa-proxy)", Icons.Rounded.Router, subtitle = if (aa) DongleApi.bridgeStatus() else "nur während Android Auto", collapsible = true, startOpen = dev) {
         KeyValue("Brücke 9999", DongleApi.bridgeStatus())
         KeyValue("Version", version)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -87,6 +104,7 @@ fun DongleSection(aa: Boolean) {
             Switch(live, { live = it })
         }
         if (live && liveInfo.isNotEmpty()) Hint(liveInfo)
+        sys?.let { s -> for ((k, v) in DongleApi.sysLines(s)) KeyValue(k, v) }
         val last = lat?.optJSONObject("last")
         if (lat != null && lat?.optBoolean("enabled") == false) Hint("latency_stats ist aus (nur im Dev-Image an).")
         if (last != null) {
