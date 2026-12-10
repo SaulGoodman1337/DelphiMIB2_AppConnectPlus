@@ -144,6 +144,9 @@ object SetupModel {
     fun visible(items: List<Item>, known: Boolean, showAll: Boolean, exists: (String) -> Boolean): List<Item> =
         if (!known || showAll) items else items.filter { exists(it.key) }
 
+    /** Gruppen des Radio-SETUP-Menues (Ziel der SETUP-Taste). */
+    val RADIO_GROUPS = setOf("disp", "time", "unit")
+
     fun item(key: String): Item? = GROUPS.firstNotNullOfOrNull { g -> g.items.firstOrNull { it.key == key } }
 
     /** Befehlstext fuer aaapp. */

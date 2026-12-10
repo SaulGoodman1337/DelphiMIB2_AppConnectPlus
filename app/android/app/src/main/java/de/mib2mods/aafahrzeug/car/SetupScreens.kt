@@ -8,6 +8,8 @@ import androidx.car.app.Screen
 import androidx.car.app.Session
 import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.model.Action
+import androidx.car.app.model.GridItem
+import androidx.car.app.model.GridTemplate
 import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.MessageTemplate
@@ -39,11 +41,20 @@ class SetupCarService : CarAppService() {
     override fun createHostValidator(): HostValidator = HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
 
     override fun onCreateSession(): Session = object : Session() {
-        override fun onCreateScreen(intent: Intent): Screen = SetupScreen(carContext)
+        /** SETUP-Taste (aakeys "radiosetup" -> open.txt "setupradio"): Startseite unten, Radio-Einstellungen oben. */
+        override fun onCreateScreen(intent: Intent): Screen {
+            if (intent.getStringExtra(CarOpen.EXTRA) != "setupradio") return SetupScreen(carContext)
+            carContext.getCarService(androidx.car.app.ScreenManager::class.java).push(SetupScreen(carContext))
+            return SetupRadioScreen(carContext)
+        }
 
-        /** CAR-Taste am Radio (aakeys "setup" -> open.txt -> CarOpen): App laeuft schon -> Startseite zeigen. */
+        /** CAR-/SETUP-Taste, App laeuft schon: Startseite bzw. Radio-Einstellungen zeigen. */
         override fun onNewIntent(intent: Intent) {
-            carContext.getCarService(androidx.car.app.ScreenManager::class.java).popToRoot()
+            val sm = carContext.getCarService(androidx.car.app.ScreenManager::class.java)
+            if (intent.getStringExtra(CarOpen.EXTRA) == "setupradio") {
+                if (sm.top is SetupRadioScreen) return
+                sm.popToRoot(); sm.push(SetupRadioScreen(carContext))
+            } else sm.popToRoot()
         }
     }
 }
@@ -100,7 +111,7 @@ abstract class SetupBase(c: CarContext) : LiveScreen(c, 1000) {
     fun row(item: Item): Row {
         val on = SetupCtl.enabled(item.key)
         val v = SetupCtl.value(item.key)
-        val b = Row.Builder().setTitle(item.label)
+        val b = Row.Builder().setTitle(item.label).setImage(SetupIcons.plain(item.key))
         // Rueckmeldung nach dem Schreiben (wird gesetzt / übernommen / Fehler) hat Vorrang vor "nicht verfügbar"
         val st = SetupCtl.status(item.key)
         if (st != null) b.addText(st.text) else if (!on) b.addText("gerade nicht verfügbar")
@@ -126,33 +137,101 @@ abstract class SetupBase(c: CarContext) : LiveScreen(c, 1000) {
     }
 }
 
-/** Startseite: Gruppen wie im VW-Menue, leere Gruppen (im Auto nicht vorhanden) werden ausgeblendet. */
-class SetupScreen(c: CarContext) : SetupBase(c) {
-    override fun onGetTemplate(): Template {
-        val rows = ArrayList<Row>()
-        for (g in SetupModel.GROUPS) {
-            val have = SetupModel.visible(g.items, SetupCtl.known(), de.mib2mods.aafahrzeug.core.Prefs.showUnavailable) { SetupCtl.exists(it) }
-            if (have.isEmpty()) continue
-            val summary = have.filter { it.kind != Kind.ACTION }.take(2).joinToString("  ·  ") { "${short(it.label)} ${SetupModel.text(it, SetupCtl.value(it.key))}" }
-            rows += Row.Builder().setTitle(g.title).addText(summary.ifEmpty { "${have.size} Punkte" }).setBrowsable(true)
-                .setOnClickListener { screenManager.push(SetupGroupScreen(carContext, g.title, have)) }.build()
+/**
+ * Startseite als Kachelraster mit farbigen Symbolen (Daniel 10.12.: "modern mit Icons"). Kacheln fassen VW-Gruppen
+ * zusammen; Kacheln ohne vorhandene Punkte (Radio meldet nichts davon) entfallen. Passt das Raster nicht auf eine
+ * Seite (ConstraintManager GRID, im Fahren oft 6), fuehrt die letzte Kachel "Weitere" zur Folgeseite.
+ */
+class SetupScreen(c: CarContext, private val from: Int = 0) : SetupBase(c) {
+    data class Tile(val id: String, val title: String, val groups: List<String>)
+
+    companion object {
+        val TILES = listOf(
+            Tile("light", "Licht", listOf("light")),
+            Tile("sight", "Spiegel & Wischer", listOf("sight")),
+            Tile("oc", "Öffnen & Schließen", listOf("oc")),
+            Tile("pdc", "Einparken & Assistenz", listOf("pdc", "as")),
+            Tile("mfa", "Kombi-Anzeige", listOf("mfa")),
+            Tile("radio", "Radio", SetupModel.RADIO_GROUPS.toList()),
+            Tile("service", "Service & Reifen", listOf("reset")),
+        )
+
+        fun items(t: Tile): List<Item> {
+            val all = SetupModel.GROUPS.filter { it.id in t.groups }.flatMap { it.items }
+            // ab 1.0.52: Stand aus dem Cache; nicht vorhandene Punkte nur mit Schalter "Im Auto nicht vorhandene Optionen zeigen"
+            return SetupModel.visible(all, SetupCtl.known(), de.mib2mods.aafahrzeug.core.Prefs.showUnavailable) { SetupCtl.exists(it) }
         }
-        val sia = SetupModel.service(SetupCtl.raw("sia"))
-        val oil = SetupModel.service(SetupCtl.raw("oil"))
-        if (sia != null || oil != null) rows += Row.Builder().setTitle("Service").addText("Inspektion ${sia ?: "--"}")
-            .addText("Ölwechsel ${oil ?: "--"}").build()
-        rows += Row.Builder().setTitle("Reifen").addText("Reifendruck speichern (SET)").setImage(icon(R.drawable.ic_tyre)).setBrowsable(true)
-            .setOnClickListener { screenManager.push(TyresScreen(carContext)) }.build()
-        return list("Fahrzeug-Einstellungen", rows) { shown -> SetupRowsScreen(carContext, "Fahrzeug-Einstellungen", rows.drop(shown)) }
     }
 
-    private fun short(s: String) = s.substringBefore(" (").let { if (it.length > 18) it.take(17) + "…" else it }
+    private fun summary(t: Tile, have: List<Item>): String = when (t.id) {
+        "service" -> SetupModel.service(SetupCtl.raw("oil"))?.let { "Öl $it" } ?: "Intervalle, Resets, Reifen"
+        "radio" -> "Anzeige, Uhrzeit, Einheiten"
+        else -> have.firstOrNull { it.kind != Kind.ACTION && it.kind != Kind.STEP }?.let {
+            "${it.label.substringBefore(" (").take(16)} ${SetupModel.text(it, SetupCtl.value(it.key))}"
+        } ?: "${have.size} Punkte"
+    }
+
+    private fun open(t: Tile, have: List<Item>): Screen = when (t.id) {
+        "radio" -> SetupRadioScreen(carContext)
+        "service" -> SetupServiceScreen(carContext)
+        else -> SetupGroupScreen(carContext, t.title, have, t.id)
+    }
+
+    override fun onGetTemplate(): Template {
+        val tiles = TILES.map { it to items(it) }.filter { (t, have) -> have.isNotEmpty() || t.id == "service" }.drop(from)
+        val max = limit(ConstraintManager.CONTENT_LIMIT_TYPE_GRID, 6)
+        val l = ItemList.Builder()
+        val cut = tiles.size > max && max >= 2
+        val shown = if (cut) tiles.take(max - 1) else tiles.take(max)
+        for ((t, have) in shown) {
+            l.addItem(GridItem.Builder().setTitle(t.title).setText(summary(t, have)).setImage(SetupIcons.tile(t.id), GridItem.IMAGE_TYPE_LARGE)
+                .setOnClickListener { screenManager.push(open(t, have)) }.build())
+        }
+        if (cut) l.addItem(GridItem.Builder().setTitle("Weitere").setText("${tiles.size - shown.size} Bereiche")
+            .setImage(SetupIcons.tile("more"), GridItem.IMAGE_TYPE_LARGE)
+            .setOnClickListener { screenManager.push(SetupScreen(carContext, from + shown.size)) }.build())
+        val title = when {
+            !LinkManager.state.value.tunnel -> "Fahrzeug-Einstellungen · offline"
+            !SetupCtl.known() -> "Fahrzeug-Einstellungen · warte auf Radio"
+            else -> "Fahrzeug-Einstellungen"
+        }
+        return GridTemplate.Builder().setTitle(title).setHeaderAction(if (screenManager.stackSize <= 1) Action.APP_ICON else Action.BACK).setSingleList(l.build()).build()
+    }
+}
+
+/** Service: Intervalle aus dem Kombi, Ölwechsel-Reset, Werkseinstellungen, Reifen (SET). */
+class SetupServiceScreen(c: CarContext) : SetupBase(c) {
+    override fun onGetTemplate(): Template {
+        val rows = ArrayList<Row>()
+        rows += Row.Builder().setTitle("Inspektion").addText(SetupModel.service(SetupCtl.raw("sia")) ?: "--").setImage(SetupIcons.tile("service")).build()
+        rows += Row.Builder().setTitle("Ölwechsel").addText(SetupModel.service(SetupCtl.raw("oil")) ?: "--").setImage(SetupIcons.plain("reset.oil")).build()
+        rows += SetupScreen.items(SetupScreen.TILES.last()).map { row(it) }
+        rows += Row.Builder().setTitle("Reifen").addText("Reifendruck speichern (SET)").setImage(SetupIcons.tile("tyre")).setBrowsable(true)
+            .setOnClickListener { screenManager.push(TyresScreen(carContext)) }.build()
+        return list("Service & Reifen", rows) { shown -> SetupRowsScreen(carContext, "Service & Reifen", rows.drop(shown)) }
+    }
+}
+
+/**
+ * Radio-Einstellungen (wie das VW-Menue der SETUP-Taste, soweit nachgebaut): Anzeige, Uhrzeit und Datum, Einheiten.
+ * Ziel der SETUP-Taste am Radio (Daniel 10.12. 08:54: "Setup-Menue in AA neben der App").
+ */
+class SetupRadioScreen(c: CarContext) : SetupBase(c) {
+    override fun onGetTemplate(): Template {
+        val rows = SetupModel.GROUPS.filter { it.id in SetupModel.RADIO_GROUPS }.map { g ->
+            val have = SetupModel.visible(g.items, SetupCtl.known(), de.mib2mods.aafahrzeug.core.Prefs.showUnavailable) { SetupCtl.exists(it) }.ifEmpty { g.items }
+            Row.Builder().setTitle(g.title).addText(have.filter { it.kind != Kind.ACTION && it.kind != Kind.STEP }.take(2)
+                .joinToString("  ·  ") { "${it.label.substringBefore(" (")} ${SetupModel.text(it, SetupCtl.value(it.key))}" }.ifEmpty { "${have.size} Punkte" })
+                .setImage(SetupIcons.tile(g.id)).setBrowsable(true).setOnClickListener { screenManager.push(SetupGroupScreen(carContext, g.title, have, g.id)) }.build()
+        }
+        return list("Radio-Einstellungen", rows)
+    }
 }
 
 /** Eine Gruppe (z. B. Licht). */
-class SetupGroupScreen(c: CarContext, private val title: String, private val items: List<Item>) : SetupBase(c) {
+class SetupGroupScreen(c: CarContext, private val title: String, private val items: List<Item>, private val id: String = "") : SetupBase(c) {
     override fun onGetTemplate(): Template = list(title, items.map { row(it) }) { shown ->
-        SetupGroupScreen(carContext, title, items.drop(shown))
+        SetupGroupScreen(carContext, title, items.drop(shown), id)
     }
 }
 
