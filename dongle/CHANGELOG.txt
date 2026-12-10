@@ -8,6 +8,18 @@ Daniels Wort (release-kanal.yml). Einspielen: Laptop/Handy im Dongle-WLAN, http:
 Die Konfiguration (config.toml in /data) bleibt erhalten.
 
 ---------------------------------------------------------------------------
+2026-12-10 21:10  Test-Kernel ML-2 (dongle-ml-2, Linux 7.3.8, Kanal dev, Debug-Image)
+  - Schreibt sein komplettes Boot-Log auf die eMMC (/data/ml-debug/boot-<n>/, die letzten 6 Starts):
+    Kernel-Log ab der ersten Zeile, Syslog, aa-proxy-rs-Log, Init-Zeiten und Zustands-Snapshots
+    (WLAN/SDIO, Bluetooth/UART, USB, Takte, Regler) nach 10 s bis 10 min; sync jede Sekunde, damit ein
+    Neustart durch Watchdog oder ab-boot nichts verliert. Nur dieses Testkernel-Image schreibt auf die eMMC.
+  - Nach dem A/B-Rueckfall auf das 4.19-Image stehen die letzten 4 ML-Starts im normalen Log-Download
+    (App "Logs herunterladen" oder Browser http://10.0.0.1/download) als aa-proxy-ml-boot<n>.log,
+    dazu aa-proxy-ab-history.log.
+  - Probestart wird nur noch bestaetigt, wenn aa-proxy-rs den Bluetooth-Adapter wirklich geoeffnet hat;
+    Blinkcodes auf Blau zeigen in den ersten 150 s, was fehlt (WLAN 1 s, USB schnell, BT kurzer Blitz).
+  - Mehr Kernel-Ausgaben: initcall_debug, loglevel=8, brcmfmac-Debug (INFO), BT-Setup (btbcm/hci_bcm).
+
 2026-12-10 20:50  Dongle-5 (Kanal dev)
   - Kopplung repariert: Ein Handy, das neu koppelt (noetig nach dem Namenswechsel auf
     "AndroidAuto-Dongle-..."), blieb bei "Wird gekoppelt..." haengen. Ursache: aa-proxy-rs registrierte
