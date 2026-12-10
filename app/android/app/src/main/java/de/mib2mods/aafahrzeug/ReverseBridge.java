@@ -35,6 +35,12 @@ public final class ReverseBridge {
 
     /** Called (on the accept thread) for every new connection from the dongle; set by LinkManager (1.0.52). */
     public static volatile Runnable onAccept;
+    /**
+     * Called (on the accept thread) when the dongle opens the HTTP bridge (9999) again after more
+     * than 60 s without a connection, i.e. once per Android Auto session (and after long idle).
+     * Set by App (Dongle-Bootbericht abholen, ab 1.0.53).
+     */
+    public static volatile Runnable onHttpSession;
 
     private final int port;
     private final ArrayDeque<Socket> queue = new ArrayDeque<>();
@@ -101,7 +107,9 @@ public final class ReverseBridge {
                     Socket s = ss.accept();
                     s.setTcpNoDelay(true);
                     s.setKeepAlive(true);
+                    long prev = lastAccept;
                     lastAccept = System.currentTimeMillis();
+                    boolean newSession = port == HTTP_PORT && lastAccept - prev > 60_000;
                     accepted++;
                     status = "Dongle " + s.getInetAddress().getHostAddress() + " verbunden (Port " + port + ", " + accepted + " Verbindungen)";
                     synchronized (queue) {
@@ -113,6 +121,8 @@ public final class ReverseBridge {
                     }
                     Runnable cb = onAccept;
                     if (cb != null) try { cb.run(); } catch (RuntimeException ignored) { }
+                    Runnable hs = onHttpSession;
+                    if (newSession && hs != null) try { hs.run(); } catch (RuntimeException ignored) { }
                 }
             } catch (IOException e) {
                 if (stop) return;

@@ -7,6 +7,13 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 
 ## 1.0.52 (2026-12-10, gesammelt, noch nicht gebaut)
 
+**Dongle-Bootbericht automatisch abholen (ab Dongle-4, Dev-Image, ungetestet)**
+- Das Dongle-Dev-Image schreibt pro Boot einen Bericht nur in seinen RAM: Phasenzeiten ab Kernelstart (jedes
+  init-Skript, WLAN-AP, Bluetooth, Handy-RFCOMM/WLAN/TCP, USB/AOA zum Radio, Start der Weiterleitung) plus dmesg,
+  Syslog und aa-proxy-Log. Die App holt ihn in jeder AA-Sitzung über die Brücke 9999 (`GET /bootdiag`), einmal pro
+  Dongle-Boot, und behält die letzten 10 auf dem Handy. Der Log-Export legt sie als `dongle/` ins ZIP. Damit lässt
+  sich jede Boot- und Verbindungszeit auswerten, ohne SSH und ohne Schreibzugriffe auf die eMMC des Dongles.
+
 **Tempolimit-Schild flackert nicht mehr im Stand (Befund Logs 10.12. 09:06)**
 - Im Stand (Tiefgarage, Hof) liefert Android nur noch alle 30 s einen Standort. Die feste 10-s-Grenze setzte das
   Schild zwischen zwei Standorten auf „--“ („GPS veraltet“), der nächste Standort wieder auf 50: Kombi-Schild und
