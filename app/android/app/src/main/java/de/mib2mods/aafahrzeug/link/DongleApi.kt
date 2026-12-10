@@ -31,10 +31,25 @@ object DongleApi {
 
     fun bridgeStatus(): String = ReverseBridge.http().status()
 
+    /**
+     * One request over a fresh bridge socket. A socket that waited in the queue can be dead by the
+     * time it is used (dongle closed its idle web connection, or Android destroyed the sockets of the
+     * frozen app in the background -> "Software caused connection abort"), so an I/O error is
+     * retried with the next socket the dongle opens (it reconnects 1 s after a close). All calls
+     * here are idempotent (GET, setting one key to a value).
+     */
     private fun call(method: String, path: String, body: String? = null, waitMs: Long = 4000): DongleHttp.Response {
-        val s = ReverseBridge.http().take(waitMs)
-            ?: throw IllegalStateException("Dongle nicht erreichbar (läuft Android Auto? ${bridgeStatus()})")
-        return DongleHttp.exchange(s, method, path, body, 5000)
+        var last: java.io.IOException? = null
+        repeat(3) {
+            val s = ReverseBridge.http().take(waitMs)
+                ?: throw IllegalStateException("Dongle nicht erreichbar (läuft Android Auto? ${bridgeStatus()})")
+            try {
+                return DongleHttp.exchange(s, method, path, body, 5000)
+            } catch (e: java.io.IOException) {
+                last = e
+            }
+        }
+        throw last ?: java.io.IOException("Dongle: keine Antwort")
     }
 
     fun version(): String = call("GET", "/version").body
