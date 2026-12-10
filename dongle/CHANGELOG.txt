@@ -8,6 +8,12 @@ Daniels Wort (release-kanal.yml). Einspielen: Laptop/Handy im Dongle-WLAN, http:
 Die Konfiguration (config.toml in /data) bleibt erhalten.
 
 ---------------------------------------------------------------------------
+2026-12-10 09:00  Dongle-3 (Kanal dev, gesammelt): Fix fuer Dongle-2
+  - "Handy wach halten" (phone_keepawake_ms) und TCP-Quickack (phone_tcp_quickack) wirkten in Dongle-2
+    NICHT: aa-proxy-rs las die beiden Werte aus der Config, gab sie beim Start aber nicht an die Module
+    weiter (Patch 0009). Folge in Dongle-2: kein ICMP-Ping, Handy-Ping in der App "-", Quickack aus.
+    Pipelining, Latenzstatistik, dhd_idletime, CPU-Tiefschlaf aus und die Paketkennung wirkten.
+
 2026-12-09 23:00  Dongle-2 (Kanal dev): Latenzpaket (Dongle-Seite der AA-Kette), ungetestet
   - Passthrough: Radio->Handy (Touch) und Handy->Radio (Video) laufen getrennt (try_join), Touch wartet
     nicht mehr hinter einem langsamen USB-Schreibvorgang (aa-proxy-rs-Patch 0003).
