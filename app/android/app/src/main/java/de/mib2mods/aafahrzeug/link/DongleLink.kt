@@ -348,22 +348,47 @@ class DongleLink private constructor(private val app: Context) {
                 }
             } else fallback(dt.closeReason())
         }
-        try {
-            val r = conn().request(TOPIC, payload, 4000)
-            lastOk = System.currentTimeMillis()
-            if (r.startsWith("ok")) lastAa = r.contains(" aa=1")
-            return r
-        } catch (e: SocketTimeoutException) {
-            drop()
-            throw IOException("Hook mib2link antwortet nicht (nicht installiert?)")
+        // Ab 1.0.52: Eine schon offene Verbindung kann beim Benutzen tot sein (App war eingefroren und
+        // Android hat ihre Sockets beendet, oder der Dongle hat sie nach einer Pause geschlossen). Dann
+        // einmal sofort mit einer frischen Verbindung wiederholen statt bis zur naechsten Statusfrage zu warten.
+        // Nur fuer Anfragen, die doppelt nichts kaputt machen (Statusfrage, Lesen, Info, Liste).
+        val reused = ws != null
+        val r = try {
+            tunnelOnce(payload)
         } catch (e: IOException) {
-            drop(); status = e.message ?: "Fehler"
-            throw e
-        } catch (e: RuntimeException) {
-            drop()
-            throw IOException(e.toString())
+            if (!reused || !RetryPolicy.idempotent(payload) || !LinkManager.aaConnected) { status = e.message ?: "Fehler"; throw e }
+            reconnects++
+            AppLog.log("Tunnel: alte Verbindung tot (${e.message}), neuer Versuch mit frischer Verbindung")
+            try { tunnelOnce(payload) } catch (e2: IOException) { status = e2.message ?: "Fehler"; throw e2 }
         }
+        lastOk = System.currentTimeMillis()
+        HookStatus.parse(r)?.let { track.note(it); lastAa = track.up() }
+        return r
     }
+
+    /** Antworten des Radios ueber den Tunnel (aa=0 bei stiller AA-Sitzung, siehe HookStatus). */
+    private val track = HookStatus.Tracker()
+
+    /** Neuverbindungen nach toter Verbindung (Anzeige Tools > Verbindung). */
+    @Volatile var reconnects = 0
+        private set
+
+    /** Eine Anfrage ueber den Tunnel; jeder Fehler schliesst die Verbindung (naechster Aufruf verbindet neu). */
+    private fun tunnelOnce(payload: String): String = try {
+        conn().request(TOPIC, payload, 4000)
+    } catch (e: SocketTimeoutException) {
+        drop()
+        throw IOException("Hook mib2link antwortet nicht (nicht installiert?)")
+    } catch (e: IOException) {
+        drop()
+        throw e
+    } catch (e: RuntimeException) {
+        drop()
+        throw IOException(e.toString())
+    }
+
+    /** Rueckverbindungen des Dongles kamen zuletzt an (Zeichen, dass eine AA-Sitzung ueber den Dongle laeuft). */
+    fun bridgeRecent(ms: Long): Boolean = System.currentTimeMillis() - bridge.lastAccept() < ms
 
     private var files: RadioFiles? = null
 
@@ -375,13 +400,28 @@ class DongleLink private constructor(private val app: Context) {
     fun probe(): Boolean = try {
         val r = raw("?")
         hookInfo = r
+        // Ab 1.0.52: aa=0 heisst nur "Handy gerade still" (VW-Menue, kein Ton). Hat das Radio laenger nicht
+        // geantwortet, einmal aktiv fragen (INFO, 2,5 s); antwortet es, ist der Tunnel offen.
+        if (direct == null && track.needCheck()) {
+            try {
+                files().info(2500)
+                track.radioAnswered()
+                lastAa = true
+            } catch (e: IOException) {
+                lastAa = track.up()
+            }
+        }
+        val h = track.last
+        val up = r.contains(" direct") || lastAa
         status = when {
             r.contains(" direct") -> "WLAN direkt aktiv (${direct?.host ?: "?"})"
-            r.contains(" aa=1") -> "Tunnel aktiv"
-            r.startsWith("ok") -> "Dongle bereit, Android Auto laeuft nicht ueber den Dongle"
+            h?.aa == true -> "Tunnel aktiv"
+            up -> "Tunnel aktiv (Android Auto gerade still, Radio antwortet)"
+            r.startsWith("ok") && h?.ack == false -> "Dongle bereit, Radio hat den Klartextkanal noch nicht bestaetigt (AA-Sitzung neu oder RC ohne link=1?)"
+            r.startsWith("ok") -> "Dongle bereit, Radio antwortet nicht (Android Auto laeuft nicht ueber den Dongle?)"
             else -> "Dongle meldet: $r"
         }
-        r.contains(" aa=1")
+        up
     } catch (e: IOException) {
         status = e.message ?: "Fehler"
         false
@@ -395,8 +435,9 @@ class DongleLink private constructor(private val app: Context) {
         val r = raw(message)
         if (r.startsWith("ok")) {
             sent++
-            status = if (r.contains(" direct")) "WLAN direkt aktiv (${direct?.host ?: "?"})" else if (r.contains(" aa=1")) "Tunnel aktiv" else "Dongle bereit, Android Auto laeuft nicht ueber den Dongle"
-            r.contains(" aa=1")
+            val up = r.contains(" direct") || lastAa
+            status = if (r.contains(" direct")) "WLAN direkt aktiv (${direct?.host ?: "?"})" else if (up) "Tunnel aktiv" else "Dongle bereit, Radio antwortet nicht"
+            up
         } else {
             failed++; status = "Dongle lehnt ab: $r"; false
         }

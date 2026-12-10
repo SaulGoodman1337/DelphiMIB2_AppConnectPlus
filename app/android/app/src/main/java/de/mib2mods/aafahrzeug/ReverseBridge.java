@@ -33,6 +33,9 @@ public final class ReverseBridge {
     private static ReverseBridge httpInstance;
     private static ReverseBridge swuInstance;
 
+    /** Called (on the accept thread) for every new connection from the dongle; set by LinkManager (1.0.52). */
+    public static volatile Runnable onAccept;
+
     private final int port;
     private final ArrayDeque<Socket> queue = new ArrayDeque<>();
     private volatile String status = "noch nicht gestartet";
@@ -108,6 +111,8 @@ public final class ReverseBridge {
                         }
                         queue.notifyAll();
                     }
+                    Runnable cb = onAccept;
+                    if (cb != null) try { cb.run(); } catch (RuntimeException ignored) { }
                 }
             } catch (IOException e) {
                 if (stop) return;

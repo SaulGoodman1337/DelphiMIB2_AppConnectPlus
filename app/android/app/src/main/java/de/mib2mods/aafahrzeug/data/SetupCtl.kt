@@ -54,7 +54,10 @@ object SetupCtl {
     /** Gerade bedienbar (VW: ausgegraut, z. B. Zündung aus). */
     fun enabled(key: String) = DataHub.get("cs.$key.a")?.text != "0"
     fun raw(key: String) = DataHub.get("cs.$key")?.text
-    fun available() = DataHub.get("cs.ok") != null
+    /** Werte kommen gerade frisch vom Radio (setup.txt in den letzten 10 s gelesen). */
+    fun available() = DataHub.fresh("cs.ok") != null
+    /** Es gibt einen Stand (frisch oder aus dem Cache der letzten Verbindung, ab 1.0.52). */
+    fun known() = DataHub.get("cs.ok") != null
     fun canSet() = DataHub.get("cs.set")?.text != "0"
 
     /**
@@ -76,6 +79,7 @@ object SetupCtl {
                     val r = LinkManager.command(todo)
                     _result.value = r
                     check.sent(k.substringBefore('#'), r)
+                    LinkManager.syncAfterWrite(de.mib2mods.aafahrzeug.link.RadioPaths.SETUP)
                     AppLog.log("Fahrzeug: $todo -> $r")
                     if (!r.startsWith("OK")) {
                         shown.remove(k.substringBefore('#')); _rev.value++

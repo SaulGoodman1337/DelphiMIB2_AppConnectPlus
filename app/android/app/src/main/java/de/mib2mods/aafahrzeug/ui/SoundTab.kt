@@ -86,11 +86,19 @@ fun SoundTab() {
     }
     val err: (String) -> Unit = { Toast.makeText(ctx, it, Toast.LENGTH_LONG).show() }
     val ok: (Boolean) -> Unit = { if (!it) Toast.makeText(ctx, "Ändern im Radio gesperrt (GEM: AA Sound)", Toast.LENGTH_LONG).show() }
-    val ready = st.tunnel && SoundCtl.available()
+    // ab 1.0.52: Stand aus dem Cache (DataHub), bedienbar sobald der Tunnel steht; Hintergrund-Abgleich in LinkManager
+    val known = SoundCtl.known()
+    val ready = st.tunnel && known
+    var showAll by remember { mutableStateOf(de.mib2mods.aafahrzeug.core.Prefs.showUnavailable) }
+    // im Auto vorhanden = das Radio meldet den Wert (ohne bekannten Stand alles zeigen); Schalter unten zeigt alles
+    fun has(k: String) = showAll || SoundCtl.present(k)
+    val allKeys = (SoundModel.TONES + SoundModel.VOLUMES + listOf(SoundModel.BALANCE, SoundModel.FADER)).map { it.key } +
+        listOf("char", "focus", "aux", "touch", "navcall")
+    val hidden = if (!known) 0 else allKeys.count { !SoundCtl.present(it) }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { SoundHero(st.tunnel, ready, st.status, result) }
-        item {
+        item { SoundHero(st.tunnel, ready, SoundCtl.available(), st.status, result, LinkManager.fileProblem(de.mib2mods.aafahrzeug.link.RadioPaths.SOUND)) }
+        if (has("char") || SoundModel.TONES.any { has(it.key) }) item {
             val mode = SoundCtl.value("charmode")
             val cur = SoundCtl.value("char")
             val tones = SoundModel.TONES.map { SoundCtl.value(it.key) ?: 0 }
@@ -98,55 +106,68 @@ fun SoundTab() {
             Section("Dynaudio Klangcharakter", Icons.Rounded.GraphicEq,
                 subtitle = if (mode == 0) "Individuell" else cur?.let { SoundModel.CHARACTERS.getOrNull(it) + " · " + SoundModel.CHARACTER_TEXT[it] } ?: "--") {
                 EqCurve(curve, Modifier.fillMaxWidth().height(110.dp).padding(vertical = 6.dp))
-                Chips(SoundModel.CHARACTERS + "Individuell", if (mode == 0) 4 else cur, ready) { i ->
-                    if (i < 4) ok(SoundCtl.setCharacter(i, err))
-                    else ok(SoundCtl.send("charmode", 0, show = 0, onError = err))
+                if (has("char")) {
+                    Chips(SoundModel.CHARACTERS + "Individuell", if (mode == 0) 4 else cur, ready) { i ->
+                        if (i < 4) ok(SoundCtl.setCharacter(i, err))
+                        else ok(SoundCtl.send("charmode", 0, show = 0, onError = err))
+                    }
+                    WriteStatus(SoundCtl.status("char") ?: SoundCtl.status("charmode"))
                 }
-                WriteStatus(SoundCtl.status("char") ?: SoundCtl.status("charmode"))
-                for (s in SoundModel.TONES) SoundSlider(s, ready, ok, err)
+                for (s in SoundModel.TONES) if (has(s.key)) SoundSlider(s, ready, ok, err)
                 TextButton(onClick = { var all = true; for (s in SoundModel.TONES) all = SoundCtl.setTone(s.key, 0, err) && all; ok(all) }, enabled = ready) {
                     Text("Alle auf 0")
                 }
             }
         }
-        item {
+        if (has("focus") || has("bal") || has("fad")) item {
             val mode = SoundCtl.value("focusmode")
             val cur = SoundCtl.value("focus")
             Section("Dynaudio Klangfokus", Icons.Rounded.MyLocation,
                 subtitle = if (mode == 0) "Individuell: Balance ${SoundModel.signed(SoundCtl.value("bal"))}, Fader ${SoundModel.signed(SoundCtl.value("fad"))}"
                     else cur?.let { SoundModel.FOCUS.getOrNull(it) } ?: "--") {
-                Chips(SoundModel.FOCUS + "Individuell", if (mode == 0) 4 else cur, ready) { i ->
-                    if (i < 4) ok(SoundCtl.setFocus(i, err))
-                    else ok(SoundCtl.send("focusmode", 0, show = 0, onError = err))
+                if (has("focus")) {
+                    Chips(SoundModel.FOCUS + "Individuell", if (mode == 0) 4 else cur, ready) { i ->
+                        if (i < 4) ok(SoundCtl.setFocus(i, err))
+                        else ok(SoundCtl.send("focusmode", 0, show = 0, onError = err))
+                    }
+                    WriteStatus(SoundCtl.status("focus") ?: SoundCtl.status("focusmode"))
                 }
-                WriteStatus(SoundCtl.status("focus") ?: SoundCtl.status("focusmode"))
-                val p = if (mode == 0) (SoundCtl.value("bal") ?: 0) to (SoundCtl.value("fad") ?: 0) else SoundModel.focusPoint(cur ?: 2)
-                FocusPad(p.first, p.second, ready, Modifier.fillMaxWidth().padding(vertical = 8.dp)) { b, f -> ok(SoundCtl.setBalFad(b, f, err)) }
-                Hint("Punkt ziehen oder tippen: links/rechts = Balance, oben/unten = Fader (vorn/hinten).")
-                SoundSlider(SoundModel.BALANCE, ready, ok, err)
-                SoundSlider(SoundModel.FADER, ready, ok, err)
+                if (has("bal") && has("fad")) {
+                    val p = if (mode == 0) (SoundCtl.value("bal") ?: 0) to (SoundCtl.value("fad") ?: 0) else SoundModel.focusPoint(cur ?: 2)
+                    FocusPad(p.first, p.second, ready, Modifier.fillMaxWidth().padding(vertical = 8.dp)) { b, f -> ok(SoundCtl.setBalFad(b, f, err)) }
+                    Hint("Punkt ziehen oder tippen: links/rechts = Balance, oben/unten = Fader (vorn/hinten).")
+                }
+                if (has("bal")) SoundSlider(SoundModel.BALANCE, ready, ok, err)
+                if (has("fad")) SoundSlider(SoundModel.FADER, ready, ok, err)
             }
         }
         item {
             Section("Lautstärke", Icons.Rounded.VolumeUp, subtitle = "Ansagen, Einschaltlautstärke, GALA, AUX") {
-                for (s in SoundModel.VOLUMES) SoundSlider(s, ready, ok, err)
-                Text("AUX-Lautstärke", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
-                Chips(SoundModel.AUX, SoundCtl.value("aux"), ready) { i -> ok(SoundCtl.send("aux", i, show = i, onError = err)) }
-                WriteStatus(SoundCtl.status("aux"))
+                for (s in SoundModel.VOLUMES) if (has(s.key)) SoundSlider(s, ready, ok, err)
+                if (has("aux")) {
+                    Text("AUX-Lautstärke", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
+                    Chips(SoundModel.AUX, SoundCtl.value("aux"), ready) { i -> ok(SoundCtl.send("aux", i, show = i, onError = err)) }
+                    WriteStatus(SoundCtl.status("aux"))
+                }
             }
         }
         item {
             Section("Weitere", Icons.Rounded.Tune) {
-                SwitchRow("Touchscreen-Ton", SoundCtl.value("touch") == 1, ready) { on ->
-                    ok(SoundCtl.send("touch", if (on) 1 else 0, show = if (on) 1 else 0, onError = err))
+                if (has("touch")) {
+                    SwitchRow("Touchscreen-Ton", SoundCtl.value("touch") == 1, ready) { on ->
+                        ok(SoundCtl.send("touch", if (on) 1 else 0, show = if (on) 1 else 0, onError = err))
+                    }
+                    WriteStatus(SoundCtl.status("touch"))
                 }
-                WriteStatus(SoundCtl.status("touch"))
-                SwitchRow("Keine Navi-Ansagen bei Telefonaten", SoundCtl.value("navcall") == 0, ready) { on ->
-                    ok(SoundCtl.send("navcall", show = if (on) 0 else 1, onError = err))
+                if (has("navcall")) {
+                    SwitchRow("Keine Navi-Ansagen bei Telefonaten", SoundCtl.value("navcall") == 0, ready) { on ->
+                        ok(SoundCtl.send("navcall", show = if (on) 0 else 1, onError = err))
+                    }
+                    WriteStatus(SoundCtl.status("navcall"))
                 }
-                WriteStatus(SoundCtl.status("navcall"))
             }
         }
+        item { ShowUnavailableRow(showAll, hidden, known) { showAll = it; de.mib2mods.aafahrzeug.core.Prefs.showUnavailable = it } }
         item {
             Text("Werte und Befehle laufen über die HMI-Erweiterung (aasound) im Radio, dieselben Events wie das VW-Menü. " +
                 "Das VW-Menü zeigt Änderungen sofort mit an.", style = MaterialTheme.typography.labelSmall,
@@ -156,7 +177,7 @@ fun SoundTab() {
 }
 
 @Composable
-private fun SoundHero(tunnel: Boolean, ready: Boolean, status: String, result: String) {
+private fun SoundHero(tunnel: Boolean, ready: Boolean, fresh: Boolean, status: String, result: String, problem: String?) {
     Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Violet.copy(alpha = 0.22f), Cyan.copy(alpha = 0.18f)))).padding(20.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -165,10 +186,13 @@ private fun SoundHero(tunnel: Boolean, ready: Boolean, status: String, result: S
                     Spacer(Modifier.width(10.dp))
                     Text("Sound", fontSize = 26.sp, fontWeight = FontWeight.Bold)
                 }
+                val age = ageText(DataHub.ts("snd.ok"))
                 Text(when {
+                    !tunnel && SoundCtl.known() -> "Kein Radio verbunden, Stand von $age. Ändern geht über die Verbindung zum Radio (Android Auto + Tunnel oder WLAN direkt). $status"
                     !tunnel -> "Kein Radio verbunden. Der Sound geht über die Verbindung zum Radio (Android Auto + Tunnel oder WLAN direkt). $status"
-                    !ready -> "Warte auf Werte vom Radio … (HMI-Erweiterung mit aasound nötig)"
+                    !ready -> "Warte auf Werte vom Radio … " + (problem ?: "(HMI-Erweiterung mit aasound nötig)")
                     !SoundCtl.canSet() -> "Nur anzeigen: Ändern ist im Radio gesperrt (GEM: AA Sound)."
+                    !fresh -> "Stand von $age, wird im Hintergrund abgeglichen." + (problem?.let { " $it" } ?: "")
                     else -> "Verbunden. Änderungen gehen sofort ans Radio, wie im VW-Menü."
                 }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (result.startsWith("ERR")) Hint(result, Warn)

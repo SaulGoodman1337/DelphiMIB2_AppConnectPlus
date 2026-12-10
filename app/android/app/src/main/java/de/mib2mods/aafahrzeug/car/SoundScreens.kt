@@ -53,7 +53,7 @@ abstract class SoundBase(c: CarContext) : LiveScreen(c, 1000) {
     /** Hinweiszeile, wenn (noch) keine Werte vom Radio da sind; null = alles gut. */
     fun hint(): Row? = when {
         !LinkManager.state.value.tunnel -> Row.Builder().setTitle("Keine Verbindung zum Radio").addText(LinkManager.state.value.status).build()
-        !SoundCtl.available() -> Row.Builder().setTitle("Warte auf Werte vom Radio")
+        !SoundCtl.known() -> Row.Builder().setTitle("Warte auf Werte vom Radio")
             .addText(if (SoundCtl.lastResult.startsWith("ERR")) SoundCtl.lastResult else "HMI-Erweiterung mit aasound nötig (SD-Paket)").build()
         else -> null
     }
@@ -107,18 +107,20 @@ class SoundScreen(c: CarContext) : SoundBase(c) {
         val fo = SoundCtl.value("focus")
         val rows = ArrayList<Row>()
         val chName = if (SoundCtl.value("charmode") == 0) "Individuell" else ch?.let { SoundModel.CHARACTERS.getOrNull(it) } ?: "--"
-        rows += nav("Klangcharakter", "$chName  ·  Dynaudio", SoundArt.eq(curve(), size = 160), large = true) { SoundCharacterScreen(carContext) }
+        val show = de.mib2mods.aafahrzeug.core.Prefs.showUnavailable
+        fun has(k: String) = show || SoundCtl.present(k)
+        if (has("char") || has("bass")) rows += nav("Klangcharakter", "$chName  ·  Dynaudio", SoundArt.eq(curve(), size = 160), large = true) { SoundCharacterScreen(carContext) }
         val (b, f) = point()
-        rows += nav("Klangfokus", (if (fm == 0) "Individuell" else fo?.let { SoundModel.FOCUS.getOrNull(it) } ?: "--") + "  ·  Dynaudio",
+        if (has("focus") || has("bal")) rows += nav("Klangfokus", (if (fm == 0) "Individuell" else fo?.let { SoundModel.FOCUS.getOrNull(it) } ?: "--") + "  ·  Dynaudio",
             SoundArt.focus(b, f, size = 160), large = true) { SoundFocusScreen(carContext) }
         rows += nav("Lautstärke", "Navi ${SoundCtl.value("nav") ?: "--"}  ·  Verkehr ${SoundCtl.value("ta") ?: "--"}  ·  GALA ${SoundCtl.value("gala") ?: "--"}",
             icon(R.drawable.ic_sound)) { SoundVolumeScreen(carContext) }
         val touch = SoundCtl.value("touch")
-        rows += Row.Builder().setTitle("Touchscreen-Ton").setImage(icon(R.drawable.ic_snd_touch)).setToggle(Toggle.Builder { on ->
+        if (has("touch")) rows += Row.Builder().setTitle("Touchscreen-Ton").setImage(icon(R.drawable.ic_snd_touch)).setToggle(Toggle.Builder { on ->
             done(SoundCtl.send("touch", if (on) 1 else 0, show = if (on) 1 else 0, onError = err))
         }.setChecked(touch == 1).build()).build()
         val call = SoundCtl.value("navcall")
-        rows += Row.Builder().setTitle("Keine Navi-Ansagen bei Telefonaten").setImage(icon(R.drawable.ic_snd_call)).setToggle(Toggle.Builder { on ->
+        if (has("navcall")) rows += Row.Builder().setTitle("Keine Navi-Ansagen bei Telefonaten").setImage(icon(R.drawable.ic_snd_call)).setToggle(Toggle.Builder { on ->
             // Radio schaltet um; Anzeige: 0 = keine Ansagen waehrend Telefonat
             done(SoundCtl.send("navcall", show = if (on) 0 else 1, onError = err))
         }.setChecked(call == 0).build()).build()
@@ -129,9 +131,10 @@ class SoundScreen(c: CarContext) : SoundBase(c) {
 class SoundVolumeScreen(c: CarContext) : SoundBase(c) {
     override fun onGetTemplate(): Template {
         val rows = ArrayList<Row>()
-        for (s in SoundModel.VOLUMES) rows += sliderRow(s)
+        val show = de.mib2mods.aafahrzeug.core.Prefs.showUnavailable
+        for (s in SoundModel.VOLUMES) if (show || SoundCtl.present(s.key)) rows += sliderRow(s)
         val aux = SoundCtl.value("aux")
-        rows += nav("AUX-Lautstärke", aux?.let { SoundModel.AUX.getOrNull(it) } ?: "--") { SoundChoiceScreen(carContext, "AUX-Lautstärke", "aux", SoundModel.AUX) }
+        if (show || SoundCtl.present("aux")) rows += nav("AUX-Lautstärke", aux?.let { SoundModel.AUX.getOrNull(it) } ?: "--") { SoundChoiceScreen(carContext, "AUX-Lautstärke", "aux", SoundModel.AUX) }
         return list("Lautstärke", rows)
     }
 }

@@ -197,6 +197,17 @@ public final class RadioFiles {
         return call(OP_INFO).text();
     }
 
+    /** INFO with its own timeout (DongleLink: active tunnel check while Android Auto is quiet, 1.0.52). */
+    public synchronized String info(int timeout) throws IOException {
+        int old = timeoutMs;
+        timeoutMs = timeout;
+        try {
+            return call(OP_INFO).text();
+        } finally {
+            timeoutMs = old;
+        }
+    }
+
     private static IOException err(String what, String p, int st) {
         if (st == -2) return new FileNotFoundException(what + " " + p + ": nicht vorhanden oder nicht moeglich");
         return new IOException(what + " " + p + ": Status " + st);

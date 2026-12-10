@@ -7,6 +7,48 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 
 ## 1.0.52 (2026-12-10, gesammelt, noch nicht gebaut)
 
+**Verbindung zum Radio stabil, ohne Refresh-Knopf (ungetestet)**
+- Ursache für „Dongle bereit, Android Auto läuft nicht über den Dongle“ bei laufendem AA (10.12.): Der Dongle meldet
+  `aa=1` nur, wenn das Handy in den letzten 3 s einen verschlüsselten Frame geschickt hat (plain_link `LIVE_MS`).
+  Zeigt das Radio das VW-Menü und läuft kein Ton, schickt das Handy nur Pings → `aa=0`, obwohl der Seitenkanal zum
+  Radio offen bleibt. Die App hat das als „kein Tunnel“ gewertet. Jetzt gilt der Tunnel als offen, solange das Radio
+  in derselben Sitzung antwortet (Zähler `brx`/`hu` steigen); ist es länger als 8 s still, fragt die App aktiv nach
+  (INFO, 2,5 s, höchstens alle 10 s). Status dann „Tunnel aktiv (Android Auto gerade still, Radio antwortet)“.
+- Statusfrage alle 2 s ohne Tunnel (vorher 5 s), alle 5 s mit Tunnel. Die WLAN-Direktsuche (Netzscan bis 10 s) läuft
+  in einer eigenen Schleife und hält die Statusfrage nicht mehr auf.
+- Tote Verbindung (eingefrorene App, Android hat ihre Sockets beendet): Statusfrage und Lesen werden sofort einmal
+  mit einer frischen Dongle-Verbindung wiederholt. Schreiben nie doppelt (Offsets), dafür repariert die nächste
+  Statusfrage die Verbindung.
+- Sofort neu prüfen bei: App im Vordergrund, WLAN-Wechsel, neuer Rückverbindung vom Dongle, Bluetooth zum Radio.
+  Android Auto gilt auch als verbunden, wenn sich der Dongle in den letzten 90 s per Rückverbindung gemeldet hat
+  (falls CarConnection nichts meldet).
+- Ein Fehler in einem Durchlauf beendet die Verbindungsschleife nicht mehr (vorher half dann nur der Knopf).
+- Befehle ans Radio haben ein eigenes Schloss; ein laufender Befehl (bis 6 s) blockiert die Erkennung nicht mehr.
+- debug.log: „Verbindung: … aktiv (nach x s Unterbrechung)“, „Verbindung: weg (…)“, „Tunnel: alte Verbindung tot …“.
+
+**Werte-Cache und Abgleich im Hintergrund (ungetestet)**
+- Sound, Fahrzeug und Radio zeigen sofort den letzten bekannten Stand, auch nach App-Neustart und ohne Verbindung
+  (files/radio_cache.txt). Statuszeile „Stand von vor x min, wird im Hintergrund abgeglichen“.
+- Beim Verbinden und danach jede Minute fragt die App im Hintergrund `snd get`, `car get`, `rad get` und liest
+  sound.txt, setup.txt, radio.txt und die Live-Werte. Nach jedem Schreiben einer Einstellung wird die Datei nach
+  1,5 s und 4,5 s nachgelesen, auch aus Android Auto heraus. Die Rückmeldung (✓ übernommen / ✗) bleibt.
+- Fehlt eine Datei, sagt die Seite warum, z. B. „setup.txt fehlt: aasetup läuft im Radio nicht (HMI-Jar ohne aasetup,
+  Schalter HMI_OFF_aasetup oder on=0)“ statt nur „Warte auf Werte“.
+
+**Im Auto nicht vorhandene Optionen ausgeblendet (ungetestet)**
+- Auto > Fahrzeug, Auto > Sound und die AA-Seiten zeigen nur, was das Radio als vorhanden meldet (Fahrzeug:
+  `cs.<punkt>.a`, Sound: Wert vorhanden). Leere Gruppen entfallen. Schalter unten „Im Auto nicht vorhandene Optionen
+  zeigen“ blendet sie wieder ein (gesperrt). Ohne bekannten Stand wird alles gezeigt. Ersetzt die Vorgabe vom 10.12.
+  00:03 „nicht vorhandene Punkte sichtbar, aber gesperrt“.
+
+**Tempolimit läuft immer automatisch (ungetestet)**
+- Befund: Der Dienst startete nur mit der geöffneten AA-App „AppConnect+“ oder mit „VZE automatisch“; sonst blieb er
+  trotz Schalter an aus („-- (aus)“). Jetzt startet er, sobald Android Auto verbunden ist, auch nach App-Neustart,
+  wird alle 5 s geprüft und endet mit der Android-Auto-Verbindung (nicht mehr mit der AA-App-Sitzung).
+- „Jetzt starten“ entfällt. Fehlt Akku-Optimierung aus oder Standort „Immer erlauben“ (sonst verbietet Android den
+  Start im Hintergrund), zeigt die Karte zwei Knöpfe dafür.
+- „Weg keiner“ trotz offenem Tunnel bei stillem AA ist mit dem Verbindungs-Fix ebenfalls behoben.
+
 **Fahrzeug-Einstellungen in AA moderner, mit Symbolen (ungetestet)**
 - Startseite ist jetzt ein Kachelraster mit farbigen Symbolen: Licht, Spiegel & Wischer, Öffnen & Schließen,
   Einparken & Assistenz, Kombi-Anzeige, Radio, Service & Reifen (je Kachel ein aktueller Wert). Passen nicht alle

@@ -22,7 +22,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.FileNotFoundException
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 /** Zustand der Verbindung zum Radio, fuer UI und Android-Auto-Seiten. */
@@ -42,6 +47,10 @@ data class LinkState(
     val way: String = "Tunnel",
     /** Stand der WLAN-Direktverbindung (Text fuer Werkzeuge). */
     val direct: String = "",
+    /** Letzter vollstaendiger Werte-Abgleich (Sound/Fahrzeug/Radio, 0 = noch keiner). */
+    val lastSync: Long = 0,
+    /** Android Auto nur ueber die Rueckverbindung des Dongles erkannt (CarConnection meldete nichts). */
+    val aaByBridge: Boolean = false,
 )
 
 /**
@@ -57,6 +66,21 @@ data class LinkState(
  *     alle 2 s die Wertedateien im RAM des Radios lesen.
  * Waehrend ein Paket auf die Karte geht, ruhen Statusfrage und Werte, damit
  * der Flash die ganze Tunnel-Bandbreite bekommt.
+ *
+ * Ab 1.0.52 (Daniel 10.12.: "Verbindungserkennung nicht zuverlaessig, man muss Refresh druecken"):
+ *   - Statusfrage alle 5 s bei laufendem Tunnel, alle 2 s ohne Tunnel; die WLAN-Direktsuche (Netzscan bis
+ *     10 s) laeuft in einer eigenen Schleife und haelt die Statusfrage nicht mehr auf.
+ *   - Eine tote Verbindung (eingefrorene App, Android beendet ihre Sockets) wird bei der Statusfrage sofort
+ *     durch eine frische ersetzt (DongleLink.raw, RetryPolicy).
+ *   - [wake]: App in den Vordergrund, neues WLAN, neue Rueckverbindung des Dongles oder Bluetooth zum Radio
+ *     -> sofort pruefen; startet die Schleife neu, falls sie nicht laeuft. Ein Fehler in einem Durchlauf
+ *     beendet die Schleife nicht mehr.
+ *   - Android Auto gilt auch als verbunden, wenn der Dongle sich in den letzten 90 s per Rueckverbindung
+ *     gemeldet hat (CarConnection meldet bei eingefrorener App gelegentlich nichts).
+ *   - Werte-Abgleich [syncAll]: beim Verbinden und danach alle [SYNC_MS] im Hintergrund "snd get", "car get",
+ *     "rad get" und alle Wertedateien lesen (Sound/Fahrzeug/Radio bleiben im DataHub-Cache); nach jedem
+ *     Schreiben einer Einstellung [syncAfterWrite].
+ *   - Tempolimit: [LimitAuto] startet LimitService, solange Android Auto verbunden ist.
  */
 object LinkManager {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -76,6 +100,14 @@ object LinkManager {
 
     @Volatile private var aaType = CarConnection.CONNECTION_TYPE_NOT_CONNECTED
 
+    /** Hintergrund-Abgleich aller Einstellungsdateien bei laufendem Tunnel. */
+    const val SYNC_MS = 60_000L
+    /** Rueckverbindung des Dongles, die als "Android Auto laeuft" zaehlt. */
+    private const val BRIDGE_AA_MS = 90_000L
+    private val kick = Channel<Unit>(Channel.CONFLATED)
+    @Volatile private var lastTick = 0L
+    private var directLoop: Job? = null
+
     fun init(c: Context) {
         app = c.applicationContext
         Handler(Looper.getMainLooper()).post {
@@ -88,25 +120,67 @@ object LinkManager {
                 })
                 evaluate()
             }
+            // Neues WLAN (Dongle, Hotspot) -> sofort pruefen statt bis zu 5 s zu warten
+            try {
+                val cm = app.getSystemService(android.net.ConnectivityManager::class.java)
+                cm?.registerNetworkCallback(android.net.NetworkRequest.Builder()
+                    .addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI).build(),
+                    object : android.net.ConnectivityManager.NetworkCallback() {
+                        override fun onAvailable(network: android.net.Network) = wake("WLAN verfuegbar")
+                        override fun onLost(network: android.net.Network) = wake("WLAN weg")
+                    })
+            } catch (e: Exception) { AppLog.log("Verbindung: WLAN-Beobachter nicht moeglich: ${e.message}") }
+            // App in den Vordergrund -> sofort pruefen (tote Sockets nach dem Einfrieren ersetzen)
+            androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
+                override fun onStart(owner: androidx.lifecycle.LifecycleOwner) = wake("App im Vordergrund")
+            })
         }
+        // Jede neue Rueckverbindung des Dongles (9998/9999) zeigt: AA-Sitzung ueber den Dongle laeuft
+        de.mib2mods.aafahrzeug.ReverseBridge.onAccept = Runnable { if (!_state.value.tunnel) wake("Rueckverbindung vom Dongle") }
     }
 
-    val aaConnected: Boolean get() = aaType == CarConnection.CONNECTION_TYPE_PROJECTION || force
+    /** Dongle hat sich per Rueckverbindung gemeldet, CarConnection aber nicht. */
+    private fun aaByBridge(): Boolean = aaType != CarConnection.CONNECTION_TYPE_PROJECTION && ::app.isInitialized &&
+        (DongleLink.get(app).bridgeRecent(BRIDGE_AA_MS) || DongleLink.get(app).tunnel())
+
+    val aaConnected: Boolean get() = aaType == CarConnection.CONNECTION_TYPE_PROJECTION || force || aaByBridge()
+
+    /**
+     * Sofort pruefen (ab 1.0.52): startet die Verbindungsschleife, falls sie nicht laeuft, und
+     * weckt sie aus der Wartepause. Aufrufer: App im Vordergrund, WLAN-Wechsel, Rueckverbindung
+     * des Dongles, Bluetooth zum Radio, Knopf "Verbindung pruefen".
+     */
+    fun wake(reason: String) {
+        if (!::app.isInitialized) return
+        val since = System.currentTimeMillis() - lastTick
+        if (loop?.isActive == true && lastTick > 0 && since > 20_000) AppLog.log("Verbindung: Schleife seit ${since / 1000} s ohne Durchlauf (Wecken: $reason)")
+        evaluate()
+        kick.trySend(Unit)
+    }
 
     @Synchronized
     private fun evaluate() {
+        if (!::app.isInitialized) return
         val on = aaConnected
-        _state.update { it.copy(aa = aaType == CarConnection.CONNECTION_TYPE_PROJECTION) }
+        val byBridge = on && aaByBridge() && !force
+        _state.update { it.copy(aa = aaType == CarConnection.CONNECTION_TYPE_PROJECTION || byBridge, aaByBridge = byBridge) }
         beaconLock(on)
         if (on && loop?.isActive != true) {
+            if (byBridge) AppLog.log("Verbindung: Android Auto ueber die Rueckverbindung des Dongles erkannt (CarConnection meldet nichts)")
             loop = scope.launch { run() }
-        } else if (!on) {
+        }
+        if (on && directLoop?.isActive != true) directLoop = scope.launch { runDirect() }
+        if (on) LimitAuto.aaOn(app)
+        if (!on && (loop != null || directLoop != null)) {
             loop?.cancel(); loop = null
+            directLoop?.cancel(); directLoop = null
             infoRead = false
             openSeen = false
+            wasTunnel = false
             UpdateCheck.resetSd()
-            if (::app.isInitialized) DongleLink.get(app).dropDirect("Android Auto getrennt")
+            DongleLink.get(app).dropDirect("Android Auto getrennt")
             WlanAuto.stop("Android Auto getrennt")
+            LimitAuto.aaOff(app)
             _state.update { it.copy(tunnel = false, searching = false, status = "Warte auf Android Auto") }
         }
     }
@@ -141,9 +215,11 @@ object LinkManager {
         if (users.decrementAndGet() < 0) users.set(0)
     }
 
-    /** Sofort neu pruefen (Knopf "Verbindung pruefen"). */
+    /** Sofort neu pruefen (Knopf "Verbindung pruefen"): Radio-Info neu lesen, Werte neu abgleichen. */
     fun refresh() {
         infoRead = false
+        lastSyncAt = 0
+        wake("Knopf")
         scope.launch { probeOnce() }
     }
 
@@ -186,29 +262,80 @@ object LinkManager {
         }
     }
 
+    /**
+     * Hauptschleife (1 s Takt, [wake] verkuerzt die Pause): Statusfrage, Werte, open.txt, MFA, Tempolimit.
+     * Kein Fehler eines Durchlaufs beendet sie (vor 1.0.52 starb sie an einer unerwarteten Ausnahme und
+     * erst "Verbindung pruefen" oder ein neues Android Auto brachte die Verbindung zurueck).
+     */
     private suspend fun run() {
         var tick = 0
+        var lastProbe = 0L
+        var kicked = true
         while (currentCoroutineContext().isActive && aaConnected) {
-            if (!FlashState.busy) {
-                // WLAN direkt zuerst (ab 1.0.41 auch ohne Tunnel, also ohne MITM am Dongle):
-                // Beacon/letzte Adresse kosten nichts, der Netzscan begrenzt sich selbst auf 1x/60 s.
-                // Ist der Direktweg offen, laeuft die Statusfrage "?" direkt zum Radio.
-                if (tick % 5 == 0) {
-                    // ab 1.0.42: App-Hotspot starten und Zugangsdaten durch den Tunnel ans Radio (WlanAuto)
-                    try { WlanAuto.tick(app, DongleLink.get(app)) } catch (e: Exception) { AppLog.log("WLAN auto: ${e.javaClass.simpleName} ${e.message}") }
-                    if (!DongleLink.get(app).isDirect()) tryDirect()
-                    probeOnce()
+            lastTick = System.currentTimeMillis()
+            try {
+                if (!FlashState.busy) {
+                    val every = if (_state.value.tunnel) 5000 else 2000
+                    if (kicked || lastTick - lastProbe >= every) { probeOnce(); lastProbe = System.currentTimeMillis() }
+                    val tun = _state.value.tunnel
+                    onTunnel(tun)
+                    if (tun) {
+                        if (users.get() > 0 && tick % 2 == 0) pollValues()
+                        if (System.currentTimeMillis() - lastSyncAt >= SYNC_MS) syncAll("Intervall")
+                        checkOpen()
+                    }
+                    // Wunsch 1 + 2: Benachrichtigungen und Playlist in die MFA (aanotif), Titelwahl zurueck
+                    if (tun && !mfaTunnel) de.mib2mods.aafahrzeug.notif.MfaBridge.reset()
+                    mfaTunnel = tun
+                    if (tun) try { de.mib2mods.aafahrzeug.notif.MfaBridge.tick(app, DongleLink.get(app).files()) } catch (e: Exception) { AppLog.log("MFA: ${e.javaClass.simpleName} ${e.message}") }
+                    if (tick % 5 == 0) LimitAuto.ensure(app, tun)
                 }
-                if (users.get() > 0 && _state.value.tunnel && tick % 2 == 0) pollValues()
-                if (_state.value.tunnel) checkOpen()
-                // Wunsch 1 + 2: Benachrichtigungen und Playlist in die MFA (aanotif), Titelwahl zurueck
-                val tun = _state.value.tunnel
-                if (tun && !mfaTunnel) de.mib2mods.aafahrzeug.notif.MfaBridge.reset()
-                mfaTunnel = tun
-                if (tun) try { de.mib2mods.aafahrzeug.notif.MfaBridge.tick(app, DongleLink.get(app).files()) } catch (e: Exception) { AppLog.log("MFA: ${e.javaClass.simpleName} ${e.message}") }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                AppLog.log("Verbindung: Fehler im Durchlauf (Schleife laeuft weiter): ${e.javaClass.simpleName} ${e.message}")
             }
             tick++
-            delay(1000)
+            kicked = withTimeoutOrNull(1000) { kick.receive() } != null
+        }
+        // Android Auto weg (auch: Rueckverbindung des Dongles seit 90 s still): Zustand zuruecksetzen
+        if (currentCoroutineContext().isActive) scope.launch { evaluate() }
+    }
+
+    /**
+     * WLAN direkt in eigener Schleife (alle 5 s): App-Hotspot/Zugangsdaten (WlanAuto) und Suche nach aaappd.
+     * Der Netzscan dauert bis 10 s (Befund 10.12.: 9677 ms) und hielt vor 1.0.52 die Statusfrage auf.
+     */
+    private suspend fun runDirect() {
+        while (currentCoroutineContext().isActive && aaConnected) {
+            try {
+                if (!FlashState.busy) {
+                    try { WlanAuto.tick(app, DongleLink.get(app)) } catch (e: Exception) { AppLog.log("WLAN auto: ${e.javaClass.simpleName} ${e.message}") }
+                    if (!DongleLink.get(app).isDirect()) tryDirect()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                AppLog.log("WLAN direkt: Fehler (Schleife laeuft weiter): ${e.javaClass.simpleName} ${e.message}")
+            }
+            delay(5000)
+        }
+    }
+
+    @Volatile private var wasTunnel = false
+    @Volatile private var lostAt = 0L
+
+    /** Wechsel Tunnel an/aus: protokollieren, beim Verbinden alle Werte abgleichen. */
+    private fun onTunnel(tun: Boolean) {
+        if (tun == wasTunnel) return
+        wasTunnel = tun
+        val now = System.currentTimeMillis()
+        if (tun) {
+            AppLog.log("Verbindung: ${_state.value.way} aktiv" + (if (lostAt > 0) " (nach ${(now - lostAt) / 1000} s Unterbrechung)" else ""))
+            syncAll("Verbindung")
+        } else {
+            lostAt = now
+            AppLog.log("Verbindung: weg (${_state.value.status}), neuer Versuch alle 2 s")
         }
     }
 
@@ -241,32 +368,131 @@ object LinkManager {
         onOpen?.invoke(page)
     }
 
+    /** Wertedateien fuer offene Seiten (alle 2 s, solange jemand [acquire] hat). */
     private fun pollValues() {
-        val f = DongleLink.get(app).files()
-        val m = HashMap<String, String>()
         val files = ArrayList(listOf(RadioPaths.VALUES, RadioPaths.AA_CAR, RadioPaths.AA_BATTERY))
         if (de.mib2mods.aafahrzeug.data.SoundModel.active) files += RadioPaths.SOUND
         if (de.mib2mods.aafahrzeug.data.SetupModel.active) files += RadioPaths.SETUP
         if (de.mib2mods.aafahrzeug.data.RadioModel.active) files += RadioPaths.RADIO
+        readFiles(files)
+    }
+
+    /** Stand je Einstellungsdatei: "ok" oder Grund, warum sie fehlt (Anzeige in den Seiten). */
+    private val fileState = ConcurrentHashMap<String, String>()
+    /** Antwort des Radios auf den letzten "… get" je Komponente ("snd", "car", "rad"). */
+    private val compAnswer = ConcurrentHashMap<String, String>()
+
+    /** Warum Sound/Fahrzeug/Radio keine frischen Werte haben (null = Datei kommt an). */
+    fun fileProblem(path: String): String? = fileState[path]?.takeIf { it != "ok" }
+
+    private fun prefixOf(path: String): String? = when (path) {
+        RadioPaths.SOUND -> "snd."
+        RadioPaths.SETUP -> "cs."
+        RadioPaths.RADIO -> "rad."
+        else -> null
+    }
+
+    private fun readFiles(files: List<String>) {
+        val f = DongleLink.get(app).files()
+        val m = HashMap<String, String>()
         for (p in files) {
             try {
-                m.putAll(RadioValues.parse(p, f.readText(p)))
+                val parsed = RadioValues.parse(p, f.readText(p))
+                val pre = prefixOf(p)
+                // Einstellungsdatei komplett gelesen: Cache dieses Praefixes ersetzen (auch entfallene Punkte)
+                if (pre != null) {
+                    if (parsed.isNotEmpty()) de.mib2mods.aafahrzeug.data.DataHub.replacePrefix(pre, parsed)
+                    fileState[p] = "ok"
+                } else m.putAll(parsed)
             } catch (_: FileNotFoundException) {
+                prefixOf(p)?.let { fileState[p] = missingText(p) }
             } catch (e: Exception) {
                 _state.update { it.copy(status = "Werte: ${e.message}") }
-                return
+                break
             }
         }
         DataHub.putRadio(m)
         _state.update { it.copy(lastValues = System.currentTimeMillis()) }
     }
 
+    /** Erklaerung fuer eine fehlende Einstellungsdatei aus der Antwort auf "… get". */
+    private fun missingText(path: String): String {
+        val (comp, name) = when (path) {
+            RadioPaths.SOUND -> "snd" to "aasound"
+            RadioPaths.SETUP -> "car" to "aasetup"
+            else -> "rad" to "aaradio v4"
+        }
+        val a = compAnswer[comp]
+        return when {
+            a == null -> "${path.substringAfterLast('/')} fehlt noch (Abgleich läuft)"
+            a.startsWith("ERR") -> a.removePrefix("ERR").trim()
+            else -> "${path.substringAfterLast('/')} fehlt: $name läuft im Radio nicht (HMI-Jar ohne $name, Schalter HMI_OFF_$name oder on=0 in der cfg)"
+        }
+    }
+
+    @Volatile private var lastSyncAt = 0L
+    private val syncing = AtomicBoolean(false)
+
+    /**
+     * Werte-Abgleich im Hintergrund (ab 1.0.52): "snd get", "car get", "rad get" wecken aasound/aasetup/aaradio
+     * (sie schreiben ihre Datei nur 30 s nach einer Anfrage), danach alle Wertedateien lesen. Laeuft beim
+     * Verbinden, alle [SYNC_MS] und auf Knopfdruck, nie doppelt. Eine Komponente, die laut Radio im HMI-Jar
+     * fehlt, wird erst beim naechsten Verbinden wieder gefragt.
+     */
+    fun syncAll(reason: String) {
+        if (!::app.isInitialized || !syncing.compareAndSet(false, true)) return
+        lastSyncAt = System.currentTimeMillis()
+        scope.launch {
+            try {
+                val read = ArrayList(listOf(RadioPaths.VALUES, RadioPaths.AA_CAR, RadioPaths.AA_BATTERY))
+                for ((comp, path) in listOf("snd" to RadioPaths.SOUND, "car" to RadioPaths.SETUP, "rad" to RadioPaths.RADIO)) {
+                    val prev = compAnswer[comp]
+                    if (reason == "Intervall" && prev != null && prev.contains("fehlt im HMI-Jar")) continue
+                    val r = command("$comp get")
+                    compAnswer[comp] = r
+                    if (r != prev && (reason != "Intervall" || r.startsWith("ERR"))) AppLog.log("Werte-Abgleich ($reason): $comp get -> $r")
+                    if (r.startsWith("OK")) read += path
+                }
+                delay(1300)   // Komponenten schreiben ihre Datei im 1-s-Takt
+                readFiles(read)
+                lastSyncAt = System.currentTimeMillis()
+                _state.update { it.copy(lastSync = lastSyncAt) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                AppLog.log("Werte-Abgleich ($reason): ${e.javaClass.simpleName} ${e.message}")
+            } finally {
+                syncing.set(false)
+            }
+        }
+    }
+
+    /**
+     * Nach dem Schreiben einer Einstellung die betroffene Datei nach 1,5 s und 4,5 s nachlesen, auch wenn
+     * keine Seite offen ist (z. B. aus Android Auto); die Rueckmeldung (WriteCheck) vergleicht damit.
+     */
+    fun syncAfterWrite(path: String) {
+        if (!::app.isInitialized) return
+        scope.launch {
+            delay(1500)
+            if (_state.value.tunnel) readFiles(listOf(path))
+            delay(3000)
+            if (_state.value.tunnel) readFiles(listOf(path))
+        }
+    }
+
     /**
      * Befehl an die HMI-Komponente aaapp (cmd.txt -> res.txt, z. B. "rdk_set").
      * Blockiert bis 6 s. Rueckgabe "OK ..." oder "ERR ...".
      */
-    @Synchronized // eine Befehlsdatei fuer alle (Sound, Fahrzeug, Reifen): nie zwei Befehle gleichzeitig
-    fun command(cmd: String): String {
+    // eine Befehlsdatei fuer alle (Sound, Fahrzeug, Reifen, Abgleich): nie zwei Befehle gleichzeitig.
+    // Eigenes Schloss (ab 1.0.52): vorher sperrte ein laufender Befehl (bis 6 s) auch evaluate()/wake(),
+    // die vom Main-Thread kommen.
+    private val cmdLock = Any()
+
+    fun command(cmd: String): String = synchronized(cmdLock) { commandLocked(cmd) }
+
+    private fun commandLocked(cmd: String): String {
         val f = DongleLink.get(app).files()
         val id = (System.currentTimeMillis() % 100000).toString()
         return try {

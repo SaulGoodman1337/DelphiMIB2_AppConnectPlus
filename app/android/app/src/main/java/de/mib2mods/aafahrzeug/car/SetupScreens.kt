@@ -80,7 +80,7 @@ abstract class SetupBase(c: CarContext) : LiveScreen(c, 1000) {
 
     fun hint(): Row? = when {
         !LinkManager.state.value.tunnel -> Row.Builder().setTitle("Keine Verbindung zum Radio").addText(LinkManager.state.value.status).build()
-        !SetupCtl.available() -> Row.Builder().setTitle("Warte auf Werte vom Radio")
+        !SetupCtl.known() -> Row.Builder().setTitle("Warte auf Werte vom Radio")
             .addText(if (SetupCtl.lastResult.startsWith("ERR")) SetupCtl.lastResult else "HMI-Erweiterung mit aasetup nötig (SD-Paket)").build()
         else -> null
     }
@@ -158,7 +158,8 @@ class SetupScreen(c: CarContext, private val from: Int = 0) : SetupBase(c) {
 
         fun items(t: Tile): List<Item> {
             val all = SetupModel.GROUPS.filter { it.id in t.groups }.flatMap { it.items }
-            return if (!SetupCtl.available()) all else all.filter { SetupCtl.exists(it.key) }
+            // ab 1.0.52: Stand aus dem Cache; nicht vorhandene Punkte nur mit Schalter "Im Auto nicht vorhandene Optionen zeigen"
+            return SetupModel.visible(all, SetupCtl.known(), de.mib2mods.aafahrzeug.core.Prefs.showUnavailable) { SetupCtl.exists(it) }
         }
     }
 
@@ -191,7 +192,7 @@ class SetupScreen(c: CarContext, private val from: Int = 0) : SetupBase(c) {
             .setOnClickListener { screenManager.push(SetupScreen(carContext, from + shown.size)) }.build())
         val title = when {
             !LinkManager.state.value.tunnel -> "Fahrzeug-Einstellungen · offline"
-            !SetupCtl.available() -> "Fahrzeug-Einstellungen · warte auf Radio"
+            !SetupCtl.known() -> "Fahrzeug-Einstellungen · warte auf Radio"
             else -> "Fahrzeug-Einstellungen"
         }
         return GridTemplate.Builder().setTitle(title).setHeaderAction(if (screenManager.stackSize <= 1) Action.APP_ICON else Action.BACK).setSingleList(l.build()).build()
@@ -218,7 +219,7 @@ class SetupServiceScreen(c: CarContext) : SetupBase(c) {
 class SetupRadioScreen(c: CarContext) : SetupBase(c) {
     override fun onGetTemplate(): Template {
         val rows = SetupModel.GROUPS.filter { it.id in SetupModel.RADIO_GROUPS }.map { g ->
-            val have = g.items.filter { SetupCtl.exists(it.key) }.ifEmpty { g.items }
+            val have = SetupModel.visible(g.items, SetupCtl.known(), de.mib2mods.aafahrzeug.core.Prefs.showUnavailable) { SetupCtl.exists(it) }.ifEmpty { g.items }
             Row.Builder().setTitle(g.title).addText(have.filter { it.kind != Kind.ACTION && it.kind != Kind.STEP }.take(2)
                 .joinToString("  ·  ") { "${it.label.substringBefore(" (")} ${SetupModel.text(it, SetupCtl.value(it.key))}" }.ifEmpty { "${have.size} Punkte" })
                 .setImage(SetupIcons.tile(g.id)).setBrowsable(true).setOnClickListener { screenManager.push(SetupGroupScreen(carContext, g.title, have, g.id)) }.build()

@@ -136,6 +136,14 @@ object SetupModel {
         )),
     )
 
+    /**
+     * Sichtbare Punkte einer Gruppe (ab 1.0.52): Kennt die App einen Stand vom Radio ([known]), fallen Punkte
+     * weg, die das Radio nicht meldet (im Auto nicht verbaut/codiert), ausser [showAll]. Ohne Stand (noch nie
+     * verbunden) bleibt alles sichtbar (gesperrt), damit die Seite nicht leer ist.
+     */
+    fun visible(items: List<Item>, known: Boolean, showAll: Boolean, exists: (String) -> Boolean): List<Item> =
+        if (!known || showAll) items else items.filter { exists(it.key) }
+
     /** Gruppen des Radio-SETUP-Menues (Ziel der SETUP-Taste). */
     val RADIO_GROUPS = setOf("disp", "time", "unit")
 
