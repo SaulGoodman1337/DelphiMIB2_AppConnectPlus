@@ -136,7 +136,15 @@ public final class RadioFiles {
             String a = t.request(p);
             lastStatus = a;
             if (a.startsWith("ok")) {
-                if (!a.contains(" aa=1")) throw new IOException("Android Auto laeuft nicht ueber den Dongle (aa=0)");
+                // aa=1 = the phone sent an encrypted service frame in the last 3 s. On the VW menu without
+                // audio the phone only pings and aa drops to 0 although the side channel stays open (the
+                // dongle injects queued requests itself while the session is ready). Dongle-4 (aa-proxy-rs
+                // patch 0010) reports that as rd=1; when the field is there it decides alone (same rule as
+                // HookStatus). Older dongles / WASM hook: aa=1 as before. Found 10.12.2026 (Daniel: "AA=0").
+                boolean live = a.contains(" rd=") ? a.contains(" rd=1") : a.contains(" aa=1");
+                if (!live) throw new IOException(a.contains(" rd=")
+                    ? "Android Auto laeuft nicht ueber den Dongle (rd=0: keine bereite AA-Sitzung am Dongle)"
+                    : "Android Auto laeuft nicht ueber den Dongle (aa=0)");
                 return Math.max(0, field(a, "bq"));
             }
             if (a.startsWith("err queue-full") && tries < 200) {

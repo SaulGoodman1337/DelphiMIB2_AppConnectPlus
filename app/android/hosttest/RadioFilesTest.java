@@ -35,7 +35,8 @@ public final class RadioFilesTest {
         final ArrayDeque<byte[]> bin = new ArrayDeque<>();
         final ArrayDeque<byte[]> out = new ArrayDeque<>();
         int maxFrame = 8200, dropEvery = 0, frames, perRequest = 3;
-        boolean aa = true, aareboot = false, plainNoAck = false;   // plainNoAck: dongle plain_link, radio older than RC59
+        boolean aa = true, aareboot = false, plainNoAck = false;
+        String rd = null;   // Dongle-4 plain_link field rd= (null = field absent, older dongle / WASM hook)   // plainNoAck: dongle plain_link, radio older than RC59
         String corruptOnce;   // path whose first CLOSE silently loses the last byte (verify must catch it)
         String wpath, lastWritten = "";
         ByteArrayOutputStream wbuf;
@@ -43,7 +44,7 @@ public final class RadioFilesTest {
         int requests, writes;
 
         String status(String head) {
-            return head + " aa=" + (aa ? 1 : 0) + " q=0 rx=0 tx=0 old=0 md=1 hu=1 bq=" + bin.size() + " btx=0 ob=" + out.size() + " brx=0 blost=0" + (plainNoAck ? " pl=1 pr=0 ss=1" : "");
+            return head + " aa=" + (aa ? 1 : 0) + " q=0 rx=0 tx=0 old=0 md=1 hu=1 bq=" + bin.size() + " btx=0 ob=" + out.size() + " brx=0 blost=0" + (plainNoAck ? " pl=1 pr=0 ss=1" : "") + (rd != null ? " rd=" + rd : "");
         }
 
         @Override
@@ -280,6 +281,15 @@ public final class RadioFilesTest {
         s.aa = false;
         try { f.info(); check(false, "aa=0"); } catch (IOException e) { check(e.getMessage().contains("aa=0"), "aa=0 -> clear message"); }
         s.aa = true;
+
+        // Dongle-4 rd= field: aa=0 on a quiet session (VW menu, no audio) but rd=1 -> requests go through
+        s.aa = false; s.rd = "1";
+        check(f.info().startsWith("RC43-AA6M"), "aa=0 rd=1 (quiet AA session, Dongle-4) -> request works");
+        s.rd = "0";
+        try { f.info(); check(false, "rd=0"); } catch (IOException e) { check(e.getMessage().contains("rd=0"), "rd=0 -> clear message: " + e.getMessage()); }
+        s.aa = true;
+        try { f.info(); check(false, "aa=1 rd=0"); } catch (IOException e) { check(e.getMessage().contains("rd=0"), "rd present decides alone (aa=1 rd=0)"); }
+        s.rd = null;
 
         // dongle without MITM (plain_link), radio older than RC59: clear message instead of a bare timeout
         s.plainNoAck = true;

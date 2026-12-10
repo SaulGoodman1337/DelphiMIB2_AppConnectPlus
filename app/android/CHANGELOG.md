@@ -5,7 +5,17 @@ Quelle für die Release-Texte: `app-apk.yml` setzt beim Bau auf main alle Abschn
 Changelog an (Update-Dialog und Pakete > App-Update > „Changelog aller Versionen“).
 Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf Deutsch.
 
-## 1.0.52 (2026-12-10, gesammelt, noch nicht gebaut)
+## 1.0.53 (2026-12-10, gesammelt, noch nicht gebaut)
+
+**Kein „Android Auto läuft nicht über den Dongle (aa=0)“ mehr bei ruhiger AA-Sitzung (Dongle-4, ungetestet)**
+- Befund Daniel 10.12. abends (Dongle-4 + 1.0.52): Jede Radio-Anfrage über den Dongle-Tunnel (Dateien, Werte, Befehle)
+  brach mit „aa=0“ ab, sobald das Handy gerade still war (VW-Menü, kein Ton). `aa=1` heißt nur „das Handy hat in den
+  letzten 3 s einen verschlüsselten Dienst-Frame geschickt“; der Seitenkanal ist in der Zeit aber offen. 1.0.52 hatte
+  das nur in der Statusanzeige berücksichtigt, die eigentliche Anfrage (`RadioFiles.push`) prüfte weiter `aa=1`.
+- Jetzt entscheidet wie in der Statusanzeige das Feld `rd=` von Dongle-4 (aa-proxy-rs Patch 0010: Sitzung läuft und
+  ist bereit). Ältere Dongles und der WASM-Hook ohne `rd=` verhalten sich wie bisher. Hosttest RadioFilesTest.
+
+## 1.0.52 (2026-12-10, gebaut als app-v1.0.52)
 
 **CAR-, SETUP- und SOUND-Taste öffnen die AA-Seite ohne vorheriges Öffnen der App (braucht HMI-Jar mit aakeys v4.5 + aaapp v9, ungetestet)**
 - Bisher kam ohne vorherigen Handstart der App in dieser AA-Verbindung nur eine Benachrichtigung: Die App kann ihren
