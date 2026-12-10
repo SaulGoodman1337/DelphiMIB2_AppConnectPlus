@@ -1,5 +1,5 @@
 name: ci-runner-probe
-# Einmalige Bestandsaufnahme der self-hosted Runner (Labels, OS, Kerne, RAM, Platte, Werkzeuge).
+# Bestandsaufnahme der self-hosted Runner (Labels, OS, Kerne, RAM, Platte, Werkzeuge). Lauf 2.
 on:
   push:
     branches: ['ci/runner-probe']
@@ -34,3 +34,7 @@ jobs:
           ls -la "$(dirname "$GITHUB_WORKSPACE")/.." 2>/dev/null | head -20
           ls / ; ls /opt /srv /data /cache 2>/dev/null | head -30
           ulimit -a | head -5
+          mount | grep -vE "proc|sys|cgroup|devpts|mqueue|tmpfs" | head -20
+          lsblk 2>/dev/null | head -20
+          env | grep -iE "^(ACTIONS_RUNNER|RUNNER_|CI_|CCACHE|CARGO|BR2)" | sed "s/=.*TOKEN.*/=***/" 
+          ls -la /usr/local/lib/gh-jit 2>/dev/null
