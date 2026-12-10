@@ -85,7 +85,7 @@ object SetupIcons {
         "mfa.speed", "mfa.digital" -> Icons.Rounded.Speed
         "mfa.warn" -> Icons.Rounded.Warning
         "mfa.oil", "mfa.cool" -> Icons.Rounded.Thermostat
-        "mfa.tow" -> Icons.Rounded.Rv
+        "mfa.tow" -> Icons.Rounded.LocalShipping
         "mfa.sign" -> Icons.Rounded.Traffic
         "bc.reset1", "bc.reset2", "reset.factory" -> Icons.Rounded.RestartAlt
         "reset.oil" -> Icons.Rounded.OilBarrel
