@@ -8,6 +8,15 @@ Daniels Wort (release-kanal.yml). Einspielen: Laptop/Handy im Dongle-WLAN, http:
 Die Konfiguration (config.toml in /data) bleibt erhalten.
 
 ---------------------------------------------------------------------------
+2026-12-10 21:45  Dongle-6 (gesammelt, nicht gebaut) – ohne MITM und ohne Legacy-USB
+  - aa-proxy-rs ohne TLS-MITM-Code (kein rustls, kein OpenSSL, kein wasmtime) und ohne MTP-Vorstufe
+    ("legacy"), Patch 0031 mit den Cargo-Features mitm/legacy-usb (Daniel 10.12.: "komplett rausbauen").
+    Passthrough und plain_link (App-Tunnel) unveraendert.
+  - Einstellungsseite und App bieten mitm/legacy nicht mehr an. In der config.toml bleiben
+    legacy = false und mitm = false stehen, damit ein Rueckfall auf ein aelteres Image (A/B) die
+    funktionierenden Werte liest.
+  (buildroot cb98f26)
+
 2026-12-10 21:15  Dongle-5 (Kanal dev) – Daniels Einstellungen als Standard
   - Image-Standard und Update setzen Daniels aa-proxy-Werte statt der upstream-Defaults:
     legacy = false, usb_gadget_require_accessory_start = true (mit legacy = true meldet das Radio

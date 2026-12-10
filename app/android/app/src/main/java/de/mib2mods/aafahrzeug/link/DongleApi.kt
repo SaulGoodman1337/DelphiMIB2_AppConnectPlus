@@ -18,7 +18,7 @@ object DongleApi {
     val EDITABLE = listOf(
         "wifi_channel_width", "usb_gadget_write_transfer_bytes", "usb_gadget_write_pipelined",
         "phone_keepawake_ms", "phone_tcp_quickack", "latency_stats", "stats_interval",
-        "plain_link", "mitm", "quick_reconnect", "legacy", "debug",
+        "plain_link", "quick_reconnect", "debug",
     )
 
     /** Latency profile "Maximal" and "Kompatibel" (all keys apply after a dongle reboot). */
