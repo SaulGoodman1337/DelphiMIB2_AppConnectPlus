@@ -1,0 +1,36 @@
+name: ci-runner-probe
+# Einmalige Bestandsaufnahme der self-hosted Runner (Labels, OS, Kerne, RAM, Platte, Werkzeuge).
+on:
+  push:
+    branches: ['ci/runner-probe']
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4]
+    runs-on: self-hosted
+    timeout-minutes: 10
+    steps:
+      - name: Systeminfo
+        shell: bash
+        run: |
+          set +e
+          echo "RUNNER_NAME=$RUNNER_NAME RUNNER_OS=$RUNNER_OS RUNNER_ARCH=$RUNNER_ARCH"
+          echo "RUNNER_TEMP=$RUNNER_TEMP RUNNER_TOOL_CACHE=$RUNNER_TOOL_CACHE WORKSPACE=$GITHUB_WORKSPACE"
+          echo "HOME=$HOME USER=$(id)"
+          hostname; uname -a
+          cat /etc/os-release 2>/dev/null | head -4
+          echo "nproc=$(nproc)"; lscpu 2>/dev/null | grep -E 'Model name|^CPU\(s\)|Thread|Socket|MHz' 
+          free -h; df -h "$GITHUB_WORKSPACE" / /tmp 2>/dev/null
+          echo "container: $( [ -f /.dockerenv ] && echo docker; grep -qa container= /proc/1/environ 2>/dev/null && echo lxc/podman; cat /proc/1/cgroup 2>/dev/null | head -2)"
+          systemd-detect-virt 2>/dev/null
+          for t in git gcc g++ make cmake ninja python3 java javac cargo rustc ccache docker podman zstd rsync cpio bc unzip wget curl gh sudo; do printf '%-8s ' $t; command -v $t >/dev/null && ($t --version 2>&1 | head -1) || echo '-'; done
+          sudo -n true 2>/dev/null && echo "sudo: passwordless" || echo "sudo: nein"
+          dpkg --print-foreign-architectures 2>/dev/null
+          ls -la "$(dirname "$GITHUB_WORKSPACE")/.." 2>/dev/null | head -20
+          ls / ; ls /opt /srv /data /cache 2>/dev/null | head -30
+          ulimit -a | head -5
