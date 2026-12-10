@@ -20,7 +20,8 @@ public final class UpdateLogic {
     private static final Pattern DATE = Pattern.compile("(\\d{8})$");
     private static final Pattern PAKET = Pattern.compile("(?im)^\\s*Paket:\\s*(.+?)\\s*$");
     private static final Pattern AA_VAR = Pattern.compile("(?im)^\\s*AA-Variante:\\s*(\\S+)");
-    /** Paketnummer: neues Schema sd-<n>-<datum> bzw. dongle-<n>-<datum> (ab 09.12.), altes sd-<name>-rc<n>-<datum>. */
+    /** Paketnummer: neues Schema sd-<n>-<datum> bzw. dongle-<n>-<datum> (ab 09.12.), altes sd-<name>-rc<n>-<datum>.
+     *  dongle-ml-* (Test-Kernel) passt absichtlich nicht. */
     private static final Pattern NUM_NEW = Pattern.compile("^(?:sd|dongle)-(\\d+)-\\d{8}$");
     private static final Pattern NUM_OLD = Pattern.compile("^sd-.*-rc(\\d+)-\\d{8}$");
 
@@ -235,6 +236,38 @@ public final class UpdateLogic {
         Matcher m = DONGLE_IMAGE.matcher(versionBody);
         if (!m.find()) return null;
         String t = m.group(1).trim().split("\\s+")[0];
+        if (isDongleMl(t)) return t;
         return t.startsWith("dongle-") && tagNumber(t) >= 0 ? t : null;
+    }
+
+    /**
+     * Test-Kernel-Variante des Dongles (Mainline-Linux statt BSP 4.19, build-dongle-mainline.yml, 10.12.2026):
+     * Release dongle-ml-<n>-<datum>[-rt], Pruefbau dongle-ml-pruefbau-<lauf>[-rt]. Nie ein normales Dongle-Update.
+     */
+    private static final Pattern DONGLE_ML = Pattern.compile("^dongle-ml-(\\d+)-\\d{8}(-rt)?$");
+    private static final Pattern DONGLE_ML_ANY = Pattern.compile("^dongle-ml-(?:\\d+-\\d{8}|pruefbau-\\d+)(?:-rt)?$");
+
+    public static boolean isDongleMl(String tag) {
+        return tag != null && DONGLE_ML_ANY.matcher(tag).matches();
+    }
+
+    /** Nummer eines dongle-ml-Releases (dongle-ml-3-20261211-rt -> 3), sonst -1 (auch Pruefbau). */
+    public static int dongleMlNumber(String tag) {
+        if (tag == null) return -1;
+        Matcher m = DONGLE_ML.matcher(tag);
+        if (!m.matches()) return -1;
+        try { return Integer.parseInt(m.group(1)); } catch (NumberFormatException e) { return -1; }
+    }
+
+    /** Anzeigename eines Dongle-Tags: "Dongle-4", "Test-Kernel ML-1", "Test-Kernel ML-2 (RT)", sonst der Tag. */
+    public static String dongleLabel(String tag) {
+        if (tag == null || tag.isEmpty()) return "";
+        if (isDongleMl(tag)) {
+            int n = dongleMlNumber(tag);
+            String rt = tag.endsWith("-rt") ? " (RT)" : "";
+            return n >= 0 ? "Test-Kernel ML-" + n + rt : "Test-Kernel Prüfbau" + rt;
+        }
+        int n = tagNumber(tag);
+        return n >= 0 && tag.startsWith("dongle-") ? "Dongle-" + n : tag;
     }
 }

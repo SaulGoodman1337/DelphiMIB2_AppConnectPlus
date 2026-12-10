@@ -20,6 +20,15 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 - Jede Sitzung der drei AA-Dienste zählt jetzt (vorher nur AppConnect+, ein Start von „Fahrzeug-Einstellungen“
   oder „Cockpit“ half den Tasten nicht).
 
+**Dongle: Test-Kernel (Mainline-Linux 7.3.8) einspielbar (ungetestet)**
+- Pakete zeigt unter der Dongle-Firmware eine eigene Liste „Test-Kernel (Mainline 7.3.8)“ mit den Releases
+  `dongle-ml-<n>-<datum>` (Workflow build-dongle-mainline). Das ist dieselbe Dongle-Firmware, nur mit Mainline-Linux
+  statt des Rockchip-Kernels 4.19. Einspielen wie eine normale Dongle-Firmware, mit SHA-256-Prüfung.
+- Der Test-Kernel wird nie als Update angeboten und taucht nicht in der normalen Dongle-Liste auf. Läuft er, sagt
+  die Dongle-Sektion das und nennt die normale Firmware, mit der man zurückkommt.
+- Fällt der Probestart durch (Kernel-Absturz, Hänger, kein WLAN-Hotspot, kein USB zum Radio, kein Bluetooth,
+  aa-proxy-rs startet nicht), startet der Dongle nach 3 Fehlversuchen von selbst wieder die alte Partition.
+
 **Dongle: beide Partitionen und Rückfall sichtbar (ab Dongle-4, ungetestet)**
 - Pakete > Dongle-Firmware > „Version und Partitionen abfragen“ zeigt jetzt auch, von welcher Partition der Dongle
   läuft, welcher Stand auf der anderen liegt, ob gerade ein Probestart nach einem Update läuft (Startversuch x von 3)

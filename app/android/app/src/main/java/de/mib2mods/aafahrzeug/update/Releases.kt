@@ -19,6 +19,8 @@ import org.json.JSONArray
  *  - Der Release-Text ist zugleich der Changelog, den die App anzeigt.
  *  - Tag "dongle-<n>-<datum>" + .swu = Dongle-Firmware (AAWireless CS317, aa-proxy-rs), Kopfzeilen
  *    Kanal/Paket/SWU-SHA-256 (build-dongle.yml, ab 09.12.2026); stabil ist ein eigener Bau wie bei SD.
+ *  - Tag "dongle-ml-<n>-<datum>[-rt]" + .swu = Test-Kernel des Dongles (Mainline-Linux statt BSP 4.19,
+ *    build-dongle-mainline.yml, 10.12.2026): eigene Liste "Test-Kernel", immer Vorabversion, nie ein Update-Angebot.
  *  - fw-* und archive-* (Firmware, Dumps) ignoriert die App.
  * Die GitHub-API erlaubt ohne Anmeldung 60 Abrufe pro Stunde und IP; die App
  * fragt nur auf Knopfdruck bzw. einmal beim Oeffnen der Paket-Seite.
@@ -47,7 +49,10 @@ data class Release(
             .joinToString("\n").trim()
     val isSd get() = tag.startsWith("sd-")
     val isApp get() = tag.startsWith("app-v")
-    val isDongle get() = tag.startsWith("dongle-")
+    /** Normale Dongle-Firmware (BSP-Kernel). dongle-ml-* ist der Test-Kernel und zaehlt NICHT dazu. */
+    val isDongle get() = tag.startsWith("dongle-") && !isDongleMl
+    /** Test-Kernel (Mainline-Linux 7.3.8, build-dongle-mainline.yml): eigene Liste, nie als Update angeboten. */
+    val isDongleMl get() = UpdateLogic.isDongleMl(tag)
     /** SHA-256 aus der Kopfzeile ZIP-/APK-/SWU-SHA-256 (klein geschrieben) oder null. */
     val sha256: String?
         get() = Regex("(?m)^\\s*(?:ZIP|APK|SWU)-SHA-256:\\s*([0-9a-fA-F]{64})").find(body)?.groupValues?.get(1)?.lowercase()
@@ -85,12 +90,13 @@ object Releases {
                 a.isSd && b.isSd -> UpdateLogic.compareSdNewestFirst(a.tag, b.tag)
                 a.isApp && b.isApp -> compare(b.version, a.version)
                 a.isDongle && b.isDongle -> UpdateLogic.compareSdNewestFirst(a.tag, b.tag)
+                a.isDongleMl && b.isDongleMl -> UpdateLogic.dongleMlNumber(b.tag) - UpdateLogic.dongleMlNumber(a.tag)
                 else -> rank(a) - rank(b)
             }
         }
     }
 
-    private fun rank(r: Release) = when { r.isSd -> 0; r.isDongle -> 1; else -> 2 }
+    private fun rank(r: Release) = when { r.isSd -> 0; r.isDongle -> 1; r.isDongleMl -> 2; else -> 3 }
 
     /** Vergleicht "1.2.3" mit "1.10.0" numerisch; >0 wenn a neuer ist. */
     fun compare(a: String, b: String): Int {
