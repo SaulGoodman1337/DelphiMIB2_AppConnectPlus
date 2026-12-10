@@ -319,7 +319,7 @@ allowed() {
     rxprio=[1-3][0-9]|rxprio=40) return 0 ;;
     gps=[01]) return 0 ;;                         # GPS-Logger (ab RC28)
     bt=[01]) return 0 ;;                          # BT-/Kanal-Logger (ab RC29)
-    touch=[012]|ui=[01]|guid48=[01]|bye=[01]|radio=[01234]|cmedia=[01]|huui=[012]|trace=[01]|vr_media=[01]|nav_back=[012]|compass=[01]|call_avail=[01]|sdu=[01]|ui_upd=[01]|car=[01]|link=[01]|logbuf=[01]|cpu=[012]|jitter=[01]|tlat=[01]|plat=[01]|vkeep=[0-9]|vkeep=[1-9][0-9]|vkeep=[1-9][0-9][0-9]|vkeep=[12][0-9][0-9][0-9]|vkeep=3[0-5][0-9][0-9]|vkeep=3600|vim=[0123]|dr=[012]|sysaudio=[01]|guidduck=[01]|gps_rate=[0-9]|gps_rate=10|gps_lead=0|gps_lead=[1-9][0-9][0-9]|gps_lead=1[0-9][0-9][0-9]|gps_lead=2000|fuel=[0-9]|fuel=1[0-2]|ping_to=0|ping_to=[1-9][0-9][0-9][0-9]|ping_to=[12][0-9][0-9][0-9][0-9]|ping_to=30000|ui_theme=[012]|ui_hide=[0-7]|myou=[023]) return 0 ;;   # AA 6.x (ab RC31)
+    touch=[012]|ui=[01]|guid48=[01]|bye=[01]|radio=[01234]|huui=[012]|trace=[01]|vr_media=[01]|nav_back=[012]|compass=[01]|call_avail=[01]|sdu=[01]|ui_upd=[01]|car=[01]|link=[01]|logbuf=[01]|cpu=[012]|jitter=[01]|tlat=[01]|plat=[01]|vkeep=[0-9]|vkeep=[1-9][0-9]|vkeep=[1-9][0-9][0-9]|vkeep=[12][0-9][0-9][0-9]|vkeep=3[0-5][0-9][0-9]|vkeep=3600|vim=[0123]|dr=[012]|sysaudio=[01]|guidduck=[01]|gps_rate=[0-9]|gps_rate=10|gps_lead=0|gps_lead=[1-9][0-9][0-9]|gps_lead=1[0-9][0-9][0-9]|gps_lead=2000|fuel=[0-9]|fuel=1[0-2]|ping_to=0|ping_to=[1-9][0-9][0-9][0-9]|ping_to=[12][0-9][0-9][0-9][0-9]|ping_to=30000|ui_theme=[012]|ui_hide=[0-7]|myou=[023]) return 0 ;;   # AA 6.x (ab RC31)
     touch_to=[3-9][0-9][0-9]|touch_to=[1-9][0-9][0-9][0-9]|touch_to=10000) return 0 ;;
     ui_[ltrb]=[0-9]|ui_[ltrb]=[1-9][0-9]|ui_[ltrb]=1[0-9][0-9]|ui_[ltrb]=2[0-3][0-9]|ui_[ltrb]=240) return 0 ;;
     profile=[01]|phonetrace=[01]|media=[01]|navtrace=[012]) return 0 ;;
@@ -531,12 +531,11 @@ do_log() {
     aa6)   F=$M/log/$(logname aa6 aa6.log) ;;
     aalink) F=$M/log/$(logname link aalink.log) ;;
     radio) F=$M/log/radio.log ;;
-    cmedia) F=$M/log/cmedia.log ;;
     btpers) F=$M/log/btpers.log ;;
     btaudio) F=$M/log/btaudio.log ;;
     mcp)   F=$M/log/mcp.log ;;
     mcplog) F=$M/log/mcplog.log ;;
-    *) echo "FEHLER: log crash|boot|menu|car|keys|cp|cpstart|app|hmi|backup|gps|bt|aa6|aalink|radio|cmedia|btpers|btaudio|mcp|mcplog"; return 1 ;;
+    *) echo "FEHLER: log crash|boot|menu|car|keys|cp|cpstart|app|hmi|backup|gps|bt|aa6|aalink|radio|btpers|btaudio|mcp|mcplog"; return 1 ;;
     esac
     [ -f "$F" ] || { echo "$F gibt es (noch) nicht."; return 0; }
     echo "== $F ($(fsize $F) Bytes), letzte 60 Zeilen:"
@@ -1177,7 +1176,7 @@ chint() {
     case "$1=$2" in
     touch=0) echo " aus" ;; touch=1) echo " abbrechen (CANCEL)" ;; touch=2) echo " loslassen statt Abbruch" ;;
     touch_to=4000) echo " an (nach 4 s ohne Ereignis)" ;;
-    ui=0|guid48=0|bye=0|myou=0|radio=0|cmedia=0) echo " aus" ;; radio=1) echo " nur mitschreiben" ;; huui=0|trace=0|vr_media=0|ping_to=0|fuel=0|gps_lead=0|gps_rate=0|phone_gps=0|nav_back=0|compass=0|call_avail=0|sdu=0|ui_upd=0|car=0|link=0|logbuf=0|cpu=0|jitter=0|plat=0|pace=0|vim=0|guidduck=0) echo " aus" ;; guidduck=1) echo " an: Musik bei Ansage leiser statt Pause (ab RC56)" ;; vkeep=0) echo " aus: Video wird bei jeder Rueckkehr neu aufgebaut (OEM)" ;; vkeep=60) echo " 1 min" ;; vkeep=300) echo " 5 min (Standard)" ;; vkeep=900) echo " 15 min" ;; par=10000) echo " quadratisch (wie Radio)" ;; par=11800) echo " Tastatur breit, mit dpi 130 (empfohlen)" ;; par=10900) echo " halber Weg" ;; par=8500) echo " Gegenrichtung (nur Test)" ;; vim=1) echo " Fahrstatus, Gang P, Handbremse" ;; vim=2) echo " + Tempo und Gyro 0 (Standard)" ;; vim=3) echo " + GPS-Tempo/Kurs 0 (wie aa-proxy)" ;; pace=*) echo " ${1#pace=} ms spaeter, gleichmaessiger" ;; jitter=1) echo " an" ;; tlat=1) echo " an (tlat.log)" ;; dr=0) echo " aus (wie RC62)" ;; sysaudio=0) echo " aus: Handy mischt selbst (wie RC62)" ;; sysaudio=1) echo " an: eigener Kanal, ins AA-Audio gemischt" ;; dr=1) echo " an: Lenkwinkel + Tempo ans Handy" ;; dr=2) echo " an, Lenkwinkel gespiegelt" ;; tlat=0) echo " aus" ;; compass=1|call_avail=1|sdu=1|ui_upd=1|car=1|link=1|logbuf=1) echo " an" ;; cpu=1) echo " AA Kern 2, HMI Kern 1" ;; cpu=2) echo " AA Kern 1, HMI Kern 2" ;; nav_back=1) echo " nur bei aktiver Zielfuehrung" ;; nav_back=2) echo " immer" ;; gps_rate=1) echo " wie das Radio liefert" ;; gps_rate=*) echo " Meldungen pro Sekunde" ;; gps_lead=*) echo " ms voraus" ;; phone_gps=1) echo " Handy-GPS statt Auto-GPS" ;; phone_gps=2) echo " Handy-GPS, auch ohne Gyro vom Auto" ;; vr_media=1) echo " an" ;; ping_to=*) echo " ms" ;; fuel=1) echo " Benzin" ;; fuel=3) echo " Diesel" ;; fuel=7) echo " Autogas" ;; fuel=8) echo " Erdgas" ;; trace=1) echo " an (alle Kanaele, aatrace.log)" ;; huui=1) echo " nur mitschreiben" ;; huui=2) echo " mitschreiben und bestaetigen" ;; radio=2) echo " antworten, Senderliste (ab RC34)" ;; radio=3) echo " v2, Pfeile springen Sender (ab RC51)" ;; radio=4) echo " v2, Pfeile stimmen Frequenz durch (ab RC53)" ;; ui=1|guid48=1|bye=1) echo " an" ;; cmedia=1) echo " an (anmelden und loggen)" ;;
+    ui=0|guid48=0|bye=0|myou=0|radio=0) echo " aus" ;; radio=1) echo " nur mitschreiben" ;; huui=0|trace=0|vr_media=0|ping_to=0|fuel=0|gps_lead=0|gps_rate=0|phone_gps=0|nav_back=0|compass=0|call_avail=0|sdu=0|ui_upd=0|car=0|link=0|logbuf=0|cpu=0|jitter=0|plat=0|pace=0|vim=0|guidduck=0) echo " aus" ;; guidduck=1) echo " an: Musik bei Ansage leiser statt Pause (ab RC56)" ;; vkeep=0) echo " aus: Video wird bei jeder Rueckkehr neu aufgebaut (OEM)" ;; vkeep=60) echo " 1 min" ;; vkeep=300) echo " 5 min (Standard)" ;; vkeep=900) echo " 15 min" ;; par=10000) echo " quadratisch (wie Radio)" ;; par=11800) echo " Tastatur breit, mit dpi 130 (empfohlen)" ;; par=10900) echo " halber Weg" ;; par=8500) echo " Gegenrichtung (nur Test)" ;; vim=1) echo " Fahrstatus, Gang P, Handbremse" ;; vim=2) echo " + Tempo und Gyro 0 (Standard)" ;; vim=3) echo " + GPS-Tempo/Kurs 0 (wie aa-proxy)" ;; pace=*) echo " ${1#pace=} ms spaeter, gleichmaessiger" ;; jitter=1) echo " an" ;; tlat=1) echo " an (tlat.log)" ;; dr=0) echo " aus (wie RC62)" ;; sysaudio=0) echo " aus: Handy mischt selbst (wie RC62)" ;; sysaudio=1) echo " an: eigener Kanal, ins AA-Audio gemischt" ;; dr=1) echo " an: Lenkwinkel + Tempo ans Handy" ;; dr=2) echo " an, Lenkwinkel gespiegelt" ;; tlat=0) echo " aus" ;; compass=1|call_avail=1|sdu=1|ui_upd=1|car=1|link=1|logbuf=1) echo " an" ;; cpu=1) echo " AA Kern 2, HMI Kern 1" ;; cpu=2) echo " AA Kern 1, HMI Kern 2" ;; nav_back=1) echo " nur bei aktiver Zielfuehrung" ;; nav_back=2) echo " immer" ;; gps_rate=1) echo " wie das Radio liefert" ;; gps_rate=*) echo " Meldungen pro Sekunde" ;; gps_lead=*) echo " ms voraus" ;; phone_gps=1) echo " Handy-GPS statt Auto-GPS" ;; phone_gps=2) echo " Handy-GPS, auch ohne Gyro vom Auto" ;; vr_media=1) echo " an" ;; ping_to=*) echo " ms" ;; fuel=1) echo " Benzin" ;; fuel=3) echo " Diesel" ;; fuel=7) echo " Autogas" ;; fuel=8) echo " Erdgas" ;; trace=1) echo " an (alle Kanaele, aatrace.log)" ;; huui=1) echo " nur mitschreiben" ;; huui=2) echo " mitschreiben und bestaetigen" ;; radio=2) echo " antworten, Senderliste (ab RC34)" ;; radio=3) echo " v2, Pfeile springen Sender (ab RC51)" ;; radio=4) echo " v2, Pfeile stimmen Frequenz durch (ab RC53)" ;; ui=1|guid48=1|bye=1) echo " an" ;;
     ui_theme=0) echo " automatisch" ;; ui_theme=1) echo " hell" ;; ui_theme=2) echo " dunkel" ;;
     ui_t=0) echo " kein Rand" ;; ui_t=*) echo " Pixel Rand oben" ;;
     ui_hide=0) echo " alles zeigen" ;; ui_hide=1) echo " Uhr aus" ;; ui_hide=3) echo " Uhr + Akku aus" ;; ui_hide=7) echo " Uhr + Akku + Empfang aus" ;;
@@ -1313,7 +1312,6 @@ do_gen() {
             choices guid48 "Navi-Ansagen 48 kHz guid48" "aus" 0 1
             choices bye "Akkustand + sauber trennen bye" "aus" 0 1
             [ "$(vnum $(card_variant))" -ge 32 ] 2>/dev/null && choices radio "Radio-Dienst radio (3/4 = v2 UKW+MW+Favoriten, radio.log)" "aus" 0 1 2 3 4
-            [ "$(vnum $(card_variant))" -ge 33 ] 2>/dev/null && choices cmedia "Medien vom Auto anmelden und loggen cmedia (RC33, cmedia.log)" "aus" 0 1
             [ "$(vnum $(card_variant))" -ge 35 ] 2>/dev/null && choices huui "Design-Anfrage vom Handy huui (RC35, aa6.log)" "aus" 0 1 2
             [ "$(vnum $(card_variant))" -ge 36 ] 2>/dev/null && choices trace "Protokoll-Mitschnitt trace (RC36, aatrace.log)" "aus" 0 1
             if [ "$(vnum $(card_variant))" -ge 37 ] 2>/dev/null; then
@@ -1660,7 +1658,6 @@ do_gen() {
         [ -f $M/log/$(gps_logname) ] && item "$(gps_logname) (GPS-Position, ab RC28)" "log gps"
         [ -f $M/log/bt.log ] && item "bt.log (Bluetooth-Pairing und Kanaele, ab RC29)" "log bt"
         [ -f $M/log/radio.log ] && item "radio.log (AA-Radio-Dienst, ab RC32)" "log radio"
-        [ -f $M/log/cmedia.log ] && item "cmedia.log (Medien vom Auto, ab RC33)" "log cmedia"
         [ -f $M/log/btpers.log ] && item "btpers.log (Bluetooth-Kopplung sichern)" "log btpers"
         item "menu.log (Aenderungen im Menue)" "log menu"
         scr "AA weitere Logs (Module)" "AA Logs"
