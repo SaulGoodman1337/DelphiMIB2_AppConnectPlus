@@ -8,6 +8,12 @@ Daniels Wort (release-kanal.yml). Einspielen: Laptop/Handy im Dongle-WLAN, http:
 Die Konfiguration (config.toml in /data) bleibt erhalten.
 
 ---------------------------------------------------------------------------
+2026-12-10 09:20  Dongle-4 (Kanal dev, gesammelt, nicht gebaut)
+  - plain_link-Statuszeile: neues Feld rd=1, solange eine AA-Sitzung laeuft und bereit ist (erster
+    verschluesselter Handy-Frame gesehen), unabhaengig vom 3-s-Fenster von aa=; die App braucht dafuer keine
+    aktive INFO-Pruefung mehr. pr (Radio hat plain_link bestaetigt) wird bei Sitzungsende auf 0 gesetzt
+    (Patch 0010).
+
 2026-12-10 09:00  Dongle-3 (Kanal dev, gesammelt): Fix fuer Dongle-2
   - "Handy wach halten" (phone_keepawake_ms) und TCP-Quickack (phone_tcp_quickack) wirkten in Dongle-2
     NICHT: aa-proxy-rs las die beiden Werte aus der Config, gab sie beim Start aber nicht an die Module
