@@ -254,7 +254,7 @@ object LinkManager {
             RadioPaths.layoutV2 = try { f.exists(RadioPaths.PROBE_V2) } catch (e: Exception) { true }
             infoRead = true
             _state.update { it.copy(radio = info, card = ver) }
-            AppLog.log("Radio: $info, Karte: $ver, Layout ${if (RadioPaths.layoutV2) 2 else 1}")
+            AppLog.log("Radio: Link-Protokoll $info, Karte: $ver, Layout ${if (RadioPaths.layoutV2) 2 else 1}")
             // SD-Update-Pruefung: eigener Scope, blockiert diese Schleife nicht (auch offline nicht)
             UpdateCheck.checkSd(app, verTxt ?: "")
         } catch (e: Exception) {
@@ -289,6 +289,7 @@ object LinkManager {
                     mfaTunnel = tun
                     if (tun) try { de.mib2mods.aafahrzeug.notif.MfaBridge.tick(app, DongleLink.get(app).files()) } catch (e: Exception) { AppLog.log("MFA: ${e.javaClass.simpleName} ${e.message}") }
                     if (tick % 5 == 0) LimitAuto.ensure(app, tun)
+                    if (tun && tick % 10 == 0) try { PhoneBattery.tick(app, DongleLink.get(app)) } catch (e: Exception) { AppLog.log("Handy-Akku: ${e.javaClass.simpleName} ${e.message}") }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -332,6 +333,7 @@ object LinkManager {
         val now = System.currentTimeMillis()
         if (tun) {
             AppLog.log("Verbindung: ${_state.value.way} aktiv" + (if (lostAt > 0) " (nach ${(now - lostAt) / 1000} s Unterbrechung)" else ""))
+            PhoneBattery.reset()
             syncAll("Verbindung")
         } else {
             lostAt = now
@@ -358,10 +360,20 @@ object LinkManager {
     private fun checkOpen() {
         val f = DongleLink.get(app).files()
         val txt = try { f.readText(RadioPaths.OPEN) } catch (_: FileNotFoundException) { openSeen = true; return } catch (e: Exception) { return }
-        val removed = try { f.remove(RadioPaths.OPEN) } catch (e: Exception) { false }
         val first = !openSeen
+        // Ab 1.0.52 (Logs 10.12.: Taste 8 s nach AA-Start ging verloren): die erste Anfrage nach dem Verbinden
+        // nicht mehr blind verwerfen, sondern mit der Radio-Uhr vergleichen (aaapp v8 schreibt "ms=" in values.txt).
+        // Ohne "ms" (altes HMI-Jar) bleibt es beim Verwerfen.
+        var fresh = false
+        if (first) {
+            val radioMs = try { RadioValues.parse(RadioPaths.VALUES, f.readText(RadioPaths.VALUES))["ms"]?.toLongOrNull() } catch (_: Exception) { null }
+            val reqMs = txt.trim().substringBefore(' ').toLongOrNull()
+            fresh = radioMs != null && reqMs != null && de.mib2mods.aafahrzeug.data.SoundModel.openFresh(reqMs, radioMs)
+            if (radioMs != null && reqMs != null && !fresh) AppLog.log("Radio: alte Tasten-Anfrage verworfen (${(radioMs - reqMs) / 1000} s alt)")
+        }
+        val removed = try { f.remove(RadioPaths.OPEN) } catch (e: Exception) { false }
         openSeen = true
-        if (first || (!removed && txt == openLast)) { openLast = txt; return }
+        if ((first && !fresh) || (!first && !removed && txt == openLast)) { openLast = txt; return }
         openLast = txt
         val page = de.mib2mods.aafahrzeug.data.SoundModel.parseOpen(txt) ?: return
         AppLog.log("Radio: Taste fordert App-Seite '$page' an")
@@ -370,7 +382,8 @@ object LinkManager {
 
     /** Wertedateien fuer offene Seiten (alle 2 s, solange jemand [acquire] hat). */
     private fun pollValues() {
-        val files = ArrayList(listOf(RadioPaths.VALUES, RadioPaths.AA_CAR, RadioPaths.AA_BATTERY))
+        // aa_battery nicht mehr lesen: Stock-AA schickt keinen Akku, die App schreibt ihn selbst (PhoneBattery)
+        val files = ArrayList(listOf(RadioPaths.VALUES, RadioPaths.AA_CAR))
         if (de.mib2mods.aafahrzeug.data.SoundModel.active) files += RadioPaths.SOUND
         if (de.mib2mods.aafahrzeug.data.SetupModel.active) files += RadioPaths.SETUP
         if (de.mib2mods.aafahrzeug.data.RadioModel.active) files += RadioPaths.RADIO
@@ -444,7 +457,7 @@ object LinkManager {
         lastSyncAt = System.currentTimeMillis()
         scope.launch {
             try {
-                val read = ArrayList(listOf(RadioPaths.VALUES, RadioPaths.AA_CAR, RadioPaths.AA_BATTERY))
+                val read = ArrayList(listOf(RadioPaths.VALUES, RadioPaths.AA_CAR))
                 for ((comp, path) in listOf("snd" to RadioPaths.SOUND, "car" to RadioPaths.SETUP, "rad" to RadioPaths.RADIO)) {
                     val prev = compAnswer[comp]
                     if (reason == "Intervall" && prev != null && prev.contains("fehlt im HMI-Jar")) continue

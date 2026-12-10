@@ -68,6 +68,12 @@ object SoundModel {
      * Anfrage der HMI-Komponente aakeys (SOUND-Taste, v4.2) aus ram/aaapp/open.txt: "<ms> <seite>".
      * Rueckgabe Seitenname ("sound") oder null bei leer/ungueltig.
      */
+    /**
+     * Tasten-Anfrage (open.txt "<ms> <seite>") jung genug, um sie beim Verbinden noch auszufuehren:
+     * hoechstens 15 s alt laut Radio-Uhr ([radioMs] aus values.txt "ms=", aaapp v8), 5 s Toleranz nach vorn.
+     */
+    fun openFresh(reqMs: Long, radioMs: Long): Boolean = radioMs - reqMs in -5_000..15_000
+
     fun parseOpen(text: String?): String? {
         val p = text?.trim()?.split(Regex("\\s+")) ?: return null
         if (p.size < 2 || p[0].toLongOrNull() == null) return null
