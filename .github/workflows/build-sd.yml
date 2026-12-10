@@ -150,16 +150,6 @@ jobs:
           mkdir -p "$out/mods/bin/mcp"
           python3 features/mcpfast/patch_mcp.py build-deps/oem/mcp.bin "$out/mods/bin/mcp/mcp.bin"
           test -f "$out/mods/bin/mcp/mcp.sh"
-      - name: GStreamer-Probe gstprobe (GLib + GStreamer 1.16 statisch, features/gstreamer-qnx)
-        run: |
-          set -eu
-          out=$(cat "$RUNNER_TEMP/karte.path")
-          sudo apt-get install -y -qq bison flex gettext pkg-config >/dev/null
-          bash features/gstreamer-qnx/build.sh "$RUNNER_TEMP/gstwork" "$RUNNER_TEMP/gstout"
-          mkdir -p "$out/mods/bin/gst"
-          cp "$RUNNER_TEMP/gstout/gstprobe" "$out/mods/bin/gst/gstprobe"
-          test -f "$out/mods/bin/gst/gst.sh"
-          :
       - name: Funkgeraet-Programme bauen (QNX gcc 4.4.2, -marm)
         env:
           SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
@@ -198,7 +188,7 @@ jobs:
           out=$(cat "$RUNNER_TEMP/karte.path")
           if [ "$KANAL" = stabil ]; then
             # Stabil: keine ausfuehrlichen Logger. Schalter weg, reine Log-Schluessel in aa.cfg auf 0.
-            for sw in DIAG WATCH DUMPER GST_PROBE MCP_LOG; do rm -f "$out/mods/config/schalter/$sw"; done
+            for sw in DIAG WATCH DUMPER MCP_LOG; do rm -f "$out/mods/config/schalter/$sw"; done
             for k in profile navtrace phonetrace bt trace jitter tlat plat cmedia; do
               sed -i "s/^$k=.*/$k=0/" "$out/mods/config/aa.cfg"
             done
@@ -207,8 +197,8 @@ jobs:
               [ -f "$out/mods/config/$f.cfg" ] && sed -i "s/^log=.*/log=0/" "$out/mods/config/$f.cfg"
             done
             [ -f "$out/mods/config/cp.cfg" ] && sed -i "s/^profile=.*/profile=0/" "$out/mods/config/cp.cfg"
-            # Testdinge: GStreamer-Probe, Diagnose-Logger, Chip-ID-Messung gehoeren nur in Dev
-            rm -rf "$out/mods/bin/gst" "$out/mods/bin/diaglog" "$out/mods/bin/chipid"
+            # Testdinge: Diagnose-Logger, Chip-ID-Messung gehoeren nur in Dev
+            rm -rf "$out/mods/bin/diaglog" "$out/mods/bin/chipid"
             echo "Kanal stabil: Logger-Schalter entfernt, aa.cfg-Logschluessel auf 0"
             grep -E '^(profile|navtrace|phonetrace|bt|trace|jitter|tlat|plat|cmedia)=' "$out/mods/config/aa.cfg"
             grep -H '^log=' "$out"/mods/config/aa*.cfg || true

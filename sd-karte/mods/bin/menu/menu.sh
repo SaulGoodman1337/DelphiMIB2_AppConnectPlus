@@ -24,7 +24,6 @@
 #   menu.sh nav dest 0|1           Entfernung/Restzeit zum Ziel im Kombi (AA 1.7)
 #   menu.sh nav force_rg 0|1       Kombi-Zielfuehrung "aktiv" melden ohne Navi-Kartendaten (sonst Kompass)
 #   menu.sh wlanign on|off|status  WLAN ohne Zuendung (mods/bin/wlanign, Schalter WLAN_NO_IGNITION)
-#   menu.sh switch GST_PROBE on|off GStreamer-Probe (mods/bin/gst), Messung beim naechsten Start
 #   menu.sh btwb status|dts         Bluetooth-Telefonie: Breitband ab Werk, Monitor (btaudio v2), dts = Telefon-Trace sichern
 #   menu.sh car show 0|1|2         Fahrzeugwerte in der MFA (mods/config/aacar.cfg): aus|immer|abwechselnd
 #   menu.sh car test 0|1|2         MFA-Testbild: aus|Lineal|Zeichentest
@@ -479,10 +478,6 @@ do_switch() {
     WLAN_AUTO)
         sw_set WLAN_AUTO $W
         say "WLAN automatisch mit dem App-Hotspot verbinden (WLAN_AUTO): $W. Wirkt nach spaetestens 10 s (HMI-Komponente aawlan, mods/log/wlanap.log)." ;;
-    GST_PROBE)
-        [ -f $XBIN/gst/gst.sh ] || { say "FEHLER: mods/bin/gst fehlt auf der Karte"; return 1; }
-        sw_set GST_PROBE $W
-        say "GStreamer-Probe (GST_PROBE): $W. Wirkt ab dem naechsten Radiostart (Messung 240 s nach dem Start, mods/log/gst.log)." ;;
     MCP_FAST)
         [ -f $XBIN/mcp/mcp.sh ] || { say "FEHLER: mods/bin/mcp fehlt auf der Karte"; return 1; }
         sw_set MCP_FAST $W
@@ -1408,7 +1403,6 @@ do_gen() {
         [ -x /extbin/apps/usr/bin/dumper ] && tog DUMPER "Core-Dumps (DUMPER)"
         tog WATCH "AA-Waechter (watch.log, alle 30 s)"
         [ -f $XBIN/diaglog/diag.sh ] && tog DIAG "Diagnose-Logger (mods/log, sloginfo/Prozesse, ab naechstem Start)"
-        [ -f $XBIN/gst/gst.sh ] && tog GST_PROBE "GStreamer-Probe beim Start (gstprobe info + Latenz, gst.log)"
         [ -f $XBIN/chipid/chipid ] && item "Chip-ID jetzt auslesen (nur lesend, chipid.log)" "readhw chipid"
 
         if [ -f $XBIN/mcp/mcp.sh ]; then

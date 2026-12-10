@@ -296,7 +296,6 @@ object SdModel {
             sw("WATCH", "AA-Wächter", "Alle 30 s neue AA-Fehler, PID-Wechsel, Cores, Speicher (watch.log).", dev = true),
             sw("DUMPER", "Core-Dumps", "Abgestürzte Programme nach mods/log.", dev = true),
             sw("MCP_LOG", "Decoder-Log", "MCPUtility -log -get (mcplog.log).", dev = true),
-            sw("GST_PROBE", "GStreamer-Probe", "240 s nach dem Start einmal messen (gst.log).", dev = true),
             aa("profile", "Profil (profile.log)", "Jede Sekunde Bilder, Zeiten, H.264-Strom.", onOff(), "0", dev = true),
             aa("navtrace", "Navi-Trace (nav.log)", "Achtung: aanav (Pfeile im Kombi) braucht navtrace=1.", Kind.Choice(opts("0" to "aus", "1" to "an", "2" to "ohne Start")), "0", dev = true),
             aa("phonetrace", "Telefon-Trace (phone.log)", "Nur Status, Dauer, Längen; keine Nummern.", onOff(), "0", dev = true),
