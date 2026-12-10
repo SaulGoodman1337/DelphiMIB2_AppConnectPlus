@@ -407,9 +407,10 @@ public final class Component implements Runnable {
     /** "car <key> [value]" from the app; returns "OK ..." / "ERR ...". */
     public static String command(String args) {
         touch();
-        if (args.equals("get")) return "OK";
+        /* "get" erst nach der Pruefung (10.12.): sonst meldet die App "OK", obwohl nie eine Wertedatei entsteht */
         if (!running) return "ERR aasetup aus (Schalter HMI_OFF_aasetup.Component)";
         if (!on) return "ERR aasetup on=0 in aasetup.cfg";
+        if (args.equals("get")) return "OK";
         if (!set) return "ERR Aendern gesperrt (set=0 in aasetup.cfg)";
         String[] a = split(args);
         int i = index(a.length > 0 ? a[0] : "");

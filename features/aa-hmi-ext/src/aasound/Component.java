@@ -187,9 +187,10 @@ public final class Component implements Runnable {
      */
     public static String command(String args) {
         touch();
-        if (args.equals("get")) return "OK";
+        /* "get" erst nach der Pruefung (10.12.): sonst meldet die App "OK", obwohl nie eine Wertedatei entsteht */
         if (!running) return "ERR aasound aus (Schalter HMI_OFF_aasound.Component)";
         if (!on) return "ERR aasound on=0 in aasound.cfg";
+        if (args.equals("get")) return "OK";
         if (!set) return "ERR Aendern gesperrt (set=0 in aasound.cfg)";
         int[] ev = plan(args);
         if (ev == null) return c("ERR unbekannt: ", args, "");
