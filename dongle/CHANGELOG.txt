@@ -9,6 +9,25 @@ Die Konfiguration (config.toml in /data) bleibt erhalten.
 
 ---------------------------------------------------------------------------
 2026-12-10 09:20  Dongle-4 (Kanal dev, gesammelt, nicht gebaut)
+  - Dongle-Modus als Standard (Daniel 10.12.): der Dongle meldet sich als Android-Auto-Dongle
+    "AndroidAuto-Dongle-<Seriennummer>", kuendigt den AA-Wireless-Dienst zusaetzlich per BLE an, braucht
+    kein Fake-Headset (HSP) mehr und stoesst das bekannte Handy mit 100 ms Pause zwischen den Versuchen an,
+    bis das Handy die AA-Verbindung selbst oeffnet (Patch 0015; behebt den Upstream-Fehler, der den Namen
+    des Handys statt des eigenen pruefte). Kommt nach 10 s keine Verbindung, nimmt der Dongle fuer diese
+    Sitzung den bisherigen HSP-Weg (dongle_mode_fallback_secs). bluetoothd mit FastConnectable (Page-Scan
+    160 ms statt 1,28 s), damit der Verbindungsaufbau des Handys schnell ankommt. S44 Tune v5 schaltet
+    dongle_mode einmalig ein und entfernt einen eigenen Bluetooth-Namen ohne "AndroidAuto-"-Praefix.
+    WICHTIG: Das Pixel einmal neu koppeln (alten Eintrag "aa-proxy-..." loeschen, "AndroidAuto-Dongle-..."
+    koppeln). Zurueck: dongle_mode = false in der Einstellungsseite oder der App.
+  - Abgespeckt (Patches 0012-0014, Feature-Schalter, fuer Upstream vorgemerkt): ohne Medien (Taps,
+    Albumcover, Display-Injection, Vorschau), Overlay (H.264-Encoder, Fonts, V4L2), Companion-BT (RFCOMM
+    23/24), BT-Anrufaudio/HFP-Guard und ohne die eingebaute Upstream-Weboberflaeche (450 KB). Die HTTP-API
+    der App (/config, /config-entry, /version, /sysinfo, /latency-stats, /bootdiag, /download, /restart,
+    /reboot, /ws) bleibt vollstaendig.
+  - Eigene schlanke Einstellungsseite unter http://10.0.0.1/ (Zustand, wichtige Einstellungen, alle
+    Einstellungen mit Filter, AA neu verbinden, Neustart, Log) und eigene schlanke Update-Seite unter
+    http://10.0.0.1:8080/ (Upload mit Fortschritt). swupdate, POST /upload (App-Flash) und der A/B-Rueckfall
+    sind unveraendert.
   - Schneller Boot (10.12.): hostapd-start v3 prueft alle 100 ms statt jede Sekunde, bricht einen
     Versuch sofort ab, wenn hostapd beendet ist (vorher immer 8 s Wartezeit pro abgelehnter Breite), und
     merkt sich die zuletzt funktionierende Kanalbreite (Datei in /data nur bei Aenderung); Bluetooth-/
