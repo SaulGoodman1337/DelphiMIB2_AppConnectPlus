@@ -201,7 +201,7 @@ fun PackagesTab() {
             val flashed = Prefs.dongleFlashed
             val newest = dongles.firstOrNull()
             Section("Dongle-Firmware", Icons.Rounded.SystemUpdate,
-                subtitle = if (flashed.isNotEmpty()) "Installiert bzw. zuletzt eingespielt: ${UpdateLogic.tagNumber(flashed).let { if (it >= 0) "Dongle-$it" else flashed }}" else "Noch nicht über die App eingespielt") {
+                subtitle = if (flashed.isNotEmpty()) "Installiert bzw. zuletzt eingespielt: ${UpdateLogic.dongleLabel(flashed)}" else "Noch nicht über die App eingespielt") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Kanal", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     ChannelChips(dongleChan) { dongleChan = it; Prefs.dongleChannel = it }
@@ -210,6 +210,7 @@ fun PackagesTab() {
                     releases == null -> {}
                     newest == null -> Hint("Kein Dongle-Release im Kanal ${if (dongleChan == UpdateLogic.DEV) "Dev" else "Stabil"} (Tag dongle-…).")
                     newest.tag == flashed -> Hint("Aktuell: ${newest.name} ist eingespielt.")
+                    UpdateLogic.isDongleMl(flashed) -> Text("Auf dem Dongle läuft der Test-Kernel. Zurück auf den normalen Kernel: ${newest.name} einspielen.", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                     else -> Text("Neu: ${newest.name}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                 }
                 OutlinedButton(onClick = {
@@ -238,6 +239,24 @@ fun PackagesTab() {
             ReleaseCard(r, enabled = !fp.running, button = "Auf den Dongle") {
                 confirm = "„${r.name}“ (${mb(r.size)}) laden und auf den Dongle spielen? Der Dongle startet danach neu, Android Auto ist kurz weg." to {
                     FlashService.dongleFromRelease(ctx, r.downloadUrl, r.name, r.tag, r.sha256, r.assetName)
+                }
+            }
+        }
+        // Test-Kernel (Mainline-Linux 7.3.8 statt BSP 4.19) aus den Releases dongle-ml-*, ab 1.0.52.
+        // Eigene Liste, kanalunabhaengig (immer Test), nie als Update angeboten.
+        val mlKernels = releases.orEmpty().filter { it.isDongleMl }
+        if (mlKernels.isNotEmpty()) {
+            item {
+                Section("Test-Kernel (Mainline 7.3.8)", Icons.Rounded.SystemUpdate,
+                    subtitle = if (UpdateLogic.isDongleMl(Prefs.dongleFlashed)) "Eingespielt: ${UpdateLogic.dongleLabel(Prefs.dongleFlashed)}" else "Nur zum Testen, nicht für den Alltag") {
+                    Hint("TEST: Dongle-Firmware mit Mainline-Linux 7.3.8 statt des Rockchip-Kernels 4.19, sonst gleicher Stand. Einspielen wie jede Dongle-Firmware (SHA-256 wird geprüft). Der erste Start ist ein Probestart: Kommen WLAN-Hotspot, USB zum Radio, Bluetooth und aa-proxy-rs nicht innerhalb von 90 s hoch oder stürzt bzw. hängt der Kernel, startet der Dongle neu und nach 3 Fehlversuchen automatisch wieder die alte Partition. Rot leuchtende LED = Probestart abgebrochen, grün + blau blinkend = Test-Kernel läuft. Zurück: oben eine normale Dongle-Firmware einspielen.")
+                }
+            }
+            items(mlKernels.take(5), key = { "dongle-ml-" + it.tag }) { r ->
+                ReleaseCard(r, enabled = !fp.running, button = "Test-Kernel aufspielen") {
+                    confirm = "TEST-KERNEL „${r.name}“ (${mb(r.size)}) laden und auf den Dongle spielen? Der Dongle startet neu und probiert den neuen Kernel. Klappt der Start 3-mal nicht, kehrt er von selbst zum bisherigen Stand zurück; Android Auto ist dabei einige Minuten weg." to {
+                        FlashService.dongleFromRelease(ctx, r.downloadUrl, r.name, r.tag, r.sha256, r.assetName)
+                    }
                 }
             }
         }

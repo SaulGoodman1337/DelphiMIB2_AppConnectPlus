@@ -43,6 +43,17 @@ public class UpdateLogicTest {
         check("dongle-2-20261209".equals(UpdateLogic.dongleImageTag("{\"version\":\"0.9.1\",\"image\":\"dongle-2-20261209 dev 1a2b3c4\"}"))
             && UpdateLogic.dongleImageTag("{\"version\":\"0.9.1\",\"image\":null}") == null
             && UpdateLogic.dongleImageTag("0.9.1") == null && UpdateLogic.dongleImageTag("{\"image\":\"x y\"}") == null, "dongleImageTag");
+        // Test-Kernel dongle-ml-* (10.12.2026): eigene Erkennung, keine normale Dongle-Nummer
+        check(UpdateLogic.isDongleMl("dongle-ml-1-20261210") && UpdateLogic.isDongleMl("dongle-ml-2-20261211-rt")
+            && UpdateLogic.isDongleMl("dongle-ml-pruefbau-7") && UpdateLogic.isDongleMl("dongle-ml-pruefbau-8-rt")
+            && !UpdateLogic.isDongleMl("dongle-4-20261210") && !UpdateLogic.isDongleMl("dongle-ml-x"), "isDongleMl");
+        check(UpdateLogic.tagNumber("dongle-ml-1-20261210") == -1 && UpdateLogic.dongleMlNumber("dongle-ml-3-20261211-rt") == 3
+            && UpdateLogic.dongleMlNumber("dongle-ml-pruefbau-7") == -1, "dongle-ml Nummern");
+        check("dongle-ml-1-20261210".equals(UpdateLogic.dongleImageTag("{\"image\":\"dongle-ml-1-20261210 dev 5c7450e\"}"))
+            && "dongle-ml-pruefbau-7-rt".equals(UpdateLogic.dongleImageTag("{\"image\":\"dongle-ml-pruefbau-7-rt dev 5c7450e\"}")), "dongleImageTag ml");
+        check(eq(UpdateLogic.dongleLabel("dongle-4-20261210"), "Dongle-4") && eq(UpdateLogic.dongleLabel("dongle-ml-1-20261210"), "Test-Kernel ML-1")
+            && eq(UpdateLogic.dongleLabel("dongle-ml-2-20261211-rt"), "Test-Kernel ML-2 (RT)")
+            && eq(UpdateLogic.dongleLabel("dongle-ml-pruefbau-7"), "Test-Kernel Pr\u00fcfbau"), "dongleLabel");
         List<String> sd2 = Arrays.asList("sd-65-20261207", "sd-64-20261207", "sd-gesamttest-rc63-20261206");
         check(eq(UpdateLogic.newerSd(sd2, "sd-gesamttest-rc63-20261206", ""), "sd-65-20261207"), "alter rc-Tag -> neues SD-Paket");
         check(eq(UpdateLogic.newerSd(Arrays.asList("sd-65-20261207"), "sd-64-20261207", ""), "sd-65-20261207"), "gleicher Tag, hoehere Paketnummer");
