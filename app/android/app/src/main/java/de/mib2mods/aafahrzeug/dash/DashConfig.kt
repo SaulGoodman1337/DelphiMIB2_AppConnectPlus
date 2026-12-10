@@ -55,6 +55,31 @@ object DashConfig {
         _compact.value = k
     }
 
+    /**
+     * Diagnose-Seite (ab 1.0.52): zusaetzliche letzte Seite im AA-Dashboard mit
+     * Link-, Tunnel-, Dongle-, SD- und App-Zustand als Text mit Icons. Standard an
+     * (neue Funktionen im Dev-Kanal an), in der Handy-App unter Cockpit schaltbar.
+     */
+    private val _debug = MutableStateFlow(Prefs.sp.getBoolean("dash_debug", true))
+    val debugPage: StateFlow<Boolean> = _debug
+
+    fun setDebugPage(on: Boolean) {
+        Prefs.sp.edit().putBoolean("dash_debug", on).apply()
+        _debug.value = on
+    }
+
+    /** Zusatzwerte in der Kopfzeile jeder Instrumentenseite (Kompaktauswahl ohne die Werte der Seite). */
+    private val _header = MutableStateFlow(Prefs.sp.getBoolean("dash_header_vals", true))
+    val headerValues: StateFlow<Boolean> = _header
+
+    fun setHeaderValues(on: Boolean) {
+        Prefs.sp.edit().putBoolean("dash_header_vals", on).apply()
+        _header.value = on
+    }
+
+    /** Anzahl der Seiten im Auto inklusive Diagnose-Seite. */
+    fun pageCount(): Int = pages.value.size + if (debugPage.value) 1 else 0
+
     private fun load(): List<DashPage> = try {
         val t = Prefs.dashConfig
         if (t.isBlank()) DEFAULT else parse(t).ifEmpty { DEFAULT }
