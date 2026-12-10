@@ -7,6 +7,12 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 
 ## 1.0.52 (2026-12-10, gesammelt, noch nicht gebaut)
 
+**SETUP-Taste öffnet die Radio-Einstellungen in Android Auto (ungetestet)**
+- Kurzer Druck auf SETUP am Radio (mit verbundenem AA, SD-Paket mit aakeys v4.4) holt AA nach vorne und öffnet die
+  AA-App „Fahrzeug-Einstellungen“ direkt auf der neuen Seite „Radio-Einstellungen“ (Anzeige, Uhrzeit und Datum,
+  Einheiten). Lang gedrückt bleiben die VW-Systemeinstellungen. Ohne laufende App-Sitzung erscheint eine
+  AA-Benachrichtigung „Radio-Einstellungen öffnen“.
+
 **Dongle-Seite: „Lesen“ bricht nicht mehr mit „Software caused connection abort“ ab**
 - Eine Anfrage an den Dongle nimmt bei einem Verbindungsfehler bis zu dreimal die nächste Brückenverbindung.
   Ursache: eine Verbindung, die im Hintergrund in der Warteschlange lag, kann beim Benutzen schon tot sein

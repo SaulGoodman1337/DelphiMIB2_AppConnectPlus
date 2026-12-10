@@ -39,11 +39,20 @@ class SetupCarService : CarAppService() {
     override fun createHostValidator(): HostValidator = HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
 
     override fun onCreateSession(): Session = object : Session() {
-        override fun onCreateScreen(intent: Intent): Screen = SetupScreen(carContext)
+        /** SETUP-Taste (aakeys "radiosetup" -> open.txt "setupradio"): Startseite unten, Radio-Einstellungen oben. */
+        override fun onCreateScreen(intent: Intent): Screen {
+            if (intent.getStringExtra(CarOpen.EXTRA) != "setupradio") return SetupScreen(carContext)
+            carContext.getCarService(androidx.car.app.ScreenManager::class.java).push(SetupScreen(carContext))
+            return SetupRadioScreen(carContext)
+        }
 
-        /** CAR-Taste am Radio (aakeys "setup" -> open.txt -> CarOpen): App laeuft schon -> Startseite zeigen. */
+        /** CAR-/SETUP-Taste, App laeuft schon: Startseite bzw. Radio-Einstellungen zeigen. */
         override fun onNewIntent(intent: Intent) {
-            carContext.getCarService(androidx.car.app.ScreenManager::class.java).popToRoot()
+            val sm = carContext.getCarService(androidx.car.app.ScreenManager::class.java)
+            if (intent.getStringExtra(CarOpen.EXTRA) == "setupradio") {
+                if (sm.top is SetupRadioScreen) return
+                sm.popToRoot(); sm.push(SetupRadioScreen(carContext))
+            } else sm.popToRoot()
         }
     }
 }
@@ -147,6 +156,22 @@ class SetupScreen(c: CarContext) : SetupBase(c) {
     }
 
     private fun short(s: String) = s.substringBefore(" (").let { if (it.length > 18) it.take(17) + "…" else it }
+}
+
+/**
+ * Radio-Einstellungen (wie das VW-Menue der SETUP-Taste, soweit nachgebaut): Anzeige, Uhrzeit und Datum, Einheiten.
+ * Ziel der SETUP-Taste am Radio (Daniel 10.12. 08:54: "Setup-Menue in AA neben der App").
+ */
+class SetupRadioScreen(c: CarContext) : SetupBase(c) {
+    override fun onGetTemplate(): Template {
+        val rows = SetupModel.GROUPS.filter { it.id in SetupModel.RADIO_GROUPS }.map { g ->
+            val have = g.items.filter { SetupCtl.exists(it.key) }.ifEmpty { g.items }
+            Row.Builder().setTitle(g.title).addText(have.filter { it.kind != Kind.ACTION && it.kind != Kind.STEP }.take(2)
+                .joinToString("  ·  ") { "${it.label.substringBefore(" (")} ${SetupModel.text(it, SetupCtl.value(it.key))}" }.ifEmpty { "${have.size} Punkte" })
+                .setBrowsable(true).setOnClickListener { screenManager.push(SetupGroupScreen(carContext, g.title, have)) }.build()
+        }
+        return list("Radio-Einstellungen", rows)
+    }
 }
 
 /** Eine Gruppe (z. B. Licht). */

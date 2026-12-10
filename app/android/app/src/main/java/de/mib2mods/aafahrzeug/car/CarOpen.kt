@@ -47,7 +47,7 @@ object CarOpen {
 
     /** "setup" (CAR-Taste) startet die eigene AA-App "Fahrzeug-Einstellungen", alles andere AppConnect+. */
     fun intent(c: Context, page: String): Intent =
-        Intent().setComponent(ComponentName(c, if (page == "setup") SetupCarService::class.java else FahrzeugService::class.java)).putExtra(EXTRA, page)
+        Intent().setComponent(ComponentName(c, if (page == "setup" || page == "setupradio") SetupCarService::class.java else FahrzeugService::class.java)).putExtra(EXTRA, page)
 
     fun open(page: String) {
         Handler(Looper.getMainLooper()).post {
@@ -68,12 +68,12 @@ object CarOpen {
 
     private fun notifyOpen(page: String) {
         if (!::app.isInitialized) return
-        val title = when (page) { "sound" -> "Sound öffnen"; "setup" -> "Fahrzeug-Einstellungen öffnen"; else -> "AppConnect+ öffnen" }
+        val title = when (page) { "sound" -> "Sound öffnen"; "setup" -> "Fahrzeug-Einstellungen öffnen"; "setupradio" -> "Radio-Einstellungen öffnen"; else -> "AppConnect+ öffnen" }
         val pi: PendingIntent = CarPendingIntent.getCarApp(app, page.hashCode(), intent(app, page), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val ext = CarAppExtender.Builder()
             .setContentTitle(title)
-            .setContentText(if (page == "setup") "CAR-Taste am Radio" else "SOUND-Taste am Radio")
-            .setSmallIcon(if (page == "setup") R.drawable.ic_setup else R.drawable.ic_sound)
+            .setContentText(when (page) { "setup" -> "CAR-Taste am Radio"; "setupradio" -> "SETUP-Taste am Radio"; else -> "SOUND-Taste am Radio" })
+            .setSmallIcon(if (page.startsWith("setup")) R.drawable.ic_setup else R.drawable.ic_sound)
             .setContentIntent(pi)
             .setImportance(NotificationManager.IMPORTANCE_HIGH)
             .build()
@@ -99,6 +99,7 @@ object CarOpen {
     fun screenFor(c: CarContext, intent: Intent?): Screen? = when (intent?.getStringExtra(EXTRA)) {
         "sound" -> SoundScreen(c)
         "setup" -> SetupScreen(c)
+        "setupradio" -> SetupRadioScreen(c)
         else -> null
     }
 

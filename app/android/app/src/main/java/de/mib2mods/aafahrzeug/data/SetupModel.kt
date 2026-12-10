@@ -136,6 +136,9 @@ object SetupModel {
         )),
     )
 
+    /** Gruppen des Radio-SETUP-Menues (Ziel der SETUP-Taste). */
+    val RADIO_GROUPS = setOf("disp", "time", "unit")
+
     fun item(key: String): Item? = GROUPS.firstNotNullOfOrNull { g -> g.items.firstOrNull { it.key == key } }
 
     /** Befehlstext fuer aaapp. */

@@ -113,6 +113,11 @@ public final class HostTest {
         check(su.n == 1 && su.act[0][0] == Config.A_SETUP && su.find(13, 6) == 0, "setup action parsed, CAR 13:6");
         int ca = sh.find(13, 6);
         check(ca >= 0 && sh.act[ca][0] == Config.A_SETUP, "shipped cfg: CAR 13:6 = setup");
+        // radiosetup (v4.4): SETUP key 13:7 (KEY_SET) -> AA front + open.txt "setupradio"
+        Config rs = Config.parse("remap=1\nkey_method=7\nx:7 = radiosetup\n");
+        check(rs.n == 1 && rs.act[0][0] == Config.A_RSETUP && rs.find(13, 7) == 0, "radiosetup action parsed, SETUP 13:7");
+        int se = sh.find(13, 7);
+        check(se >= 0 && sh.act[se][0] == Config.A_RSETUP, "shipped cfg: SETUP 13:7 = radiosetup");
         // bad args never throw
         check(Component.KEYS.before("t", 0, 7, new Object[] { "a", null, null, null, null }), "garbage passes");
         System.out.println("aakeys host test: " + (checks - fails) + "/" + checks + " ok");
