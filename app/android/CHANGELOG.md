@@ -7,6 +7,13 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 
 ## 1.0.52 (2026-12-10, gesammelt, noch nicht gebaut)
 
+**Fahrzeug-Einstellungen in AA moderner, mit Symbolen (ungetestet)**
+- Startseite ist jetzt ein Kachelraster mit farbigen Symbolen: Licht, Spiegel & Wischer, Öffnen & Schließen,
+  Einparken & Assistenz, Kombi-Anzeige, Radio, Service & Reifen (je Kachel ein aktueller Wert). Passen nicht alle
+  Kacheln auf eine Seite, führt „Weitere“ weiter.
+- Jede Einstellung hat ein eigenes Symbol (Material Symbols), Gruppenzeilen eine farbige Kachel.
+- Neue Seite „Service & Reifen“: Inspektion, Ölwechsel, Ölwechsel-Reset, Werkseinstellungen, Reifen (SET).
+
 **SETUP-Taste öffnet die Radio-Einstellungen in Android Auto (ungetestet)**
 - Kurzer Druck auf SETUP am Radio (mit verbundenem AA, SD-Paket mit aakeys v4.4) holt AA nach vorne und öffnet die
   AA-App „Fahrzeug-Einstellungen“ direkt auf der neuen Seite „Radio-Einstellungen“ (Anzeige, Uhrzeit und Datum,
