@@ -20,6 +20,14 @@ Neue Version = neuer Abschnitt `## <version> (<datum>)` oben, ausführlich, auf 
 - Jede Sitzung der drei AA-Dienste zählt jetzt (vorher nur AppConnect+, ein Start von „Fahrzeug-Einstellungen“
   oder „Cockpit“ half den Tasten nicht).
 
+**Dongle: beide Partitionen und Rückfall sichtbar (ab Dongle-4, ungetestet)**
+- Pakete > Dongle-Firmware > „Version und Partitionen abfragen“ zeigt jetzt auch, von welcher Partition der Dongle
+  läuft, welcher Stand auf der anderen liegt, ob gerade ein Probestart nach einem Update läuft (Startversuch x von 3)
+  und ob der Dongle auf die alte Partition zurückgefallen ist. Die Daten kommen von swupdate (`/ab.json` über die
+  Brücke 9997 oder direkt 10.0.0.1:8080), funktionieren also auch, wenn aa-proxy-rs auf dem neuen Stand hängt.
+- Die Meldung nach dem Dongle-Update zeigt nur noch „Ok, … bytes.“ statt der verrutschten Kopfzeilen, die swupdate
+  2025.05 in den Antworttext schreibt (gegen das echte swupdate geprüft, `hosttest/swupdate-real.sh`).
+
 **Dongle-Bootbericht automatisch abholen (ab Dongle-4, Dev-Image, ungetestet)**
 - Das Dongle-Dev-Image schreibt pro Boot einen Bericht nur in seinen RAM: Phasenzeiten ab Kernelstart (jedes
   init-Skript, WLAN-AP, Bluetooth, Handy-RFCOMM/WLAN/TCP, USB/AOA zum Radio, Start der Weiterleitung) plus dmesg,

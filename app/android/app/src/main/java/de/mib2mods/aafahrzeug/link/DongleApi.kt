@@ -67,6 +67,20 @@ object DongleApi {
     fun version(): String = call("GET", "/version").body
 
     /**
+     * A/B status of the dongle (Dongle-4+): /usr/sbin/ab-boot writes /run/ab.json, swupdate serves
+     * it on :8080 as /ab.json. Asked over bridge 9997 (AA session), else directly at 10.0.0.1:8080
+     * (phone in the dongle Wi-Fi without AA). Independent of aa-proxy-rs, so it also answers when
+     * the proxy on a new slot is broken. null on images before Dongle-4 (404).
+     */
+    fun abStatus(): String? = synchronized(swuLock) {
+        val s = ReverseBridge.swupdate().take(3000)
+            ?: java.net.Socket().apply { connect(java.net.InetSocketAddress("10.0.0.1", 8080), 2000) }
+        val r = DongleHttp.exchange(s, "GET", "/ab.json", null, 5000)
+        if (r.ok() && r.body.trimStart().startsWith("{")) r.body else null
+    }
+    private val swuLock = Any()
+
+    /**
      * Boot report of the dongle's current boot (dev images: /usr/sbin/bootdiag writes it to RAM,
      * aa-proxy-rs patch 0020 serves it). null while it is not written yet, on a stable image or an
      * older dongle without the endpoint.

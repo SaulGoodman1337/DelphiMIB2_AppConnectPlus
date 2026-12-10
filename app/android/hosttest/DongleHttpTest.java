@@ -99,6 +99,27 @@ public class DongleHttpTest {
         catch (java.io.IOException e) { shortFile = e.getMessage().contains("kuerzer"); }
         check(shortFile, "upload short file rejected");
         sb2.shutdown();
+
+        // swupdate 2025.05 broken /upload reply (bytes captured from the real swupdate, 10.12.2026)
+        DongleHttp.Response sw = parse("HTTP/1.1 200 OK\r\n%sContent-Length: 43          \r\n\r\nContent-Type: text/plain\r\nConnection: close\r\nOk, d3.swu - 6 bytes.\r\n");
+        check(sw.ok(), "swupdate reply status 200");
+        check("Ok, d3.swu - 6 bytes.".equals(DongleHttp.uploadText(sw.body)), "swupdate reply cleaned: " + DongleHttp.uploadText(sw.body));
+        check("Ok, plain".equals(DongleHttp.uploadText("Ok, plain\n")), "plain reply kept");
+
+        // A/B status (ab.json written by /usr/sbin/ab-boot on the dongle)
+        String ab = "{\"slot\":\"2\",\"bootpart\":\"2\",\"other\":\"1\",\"version\":\"dongle-4-20261211 dev def5678\","
+            + "\"other_version\":\"dongle-3-20261210 dev abc1234\",\"upgrade_available\":\"0\",\"bootcount\":\"0\",\"bootlimit\":\"3\","
+            + "\"state\":\"ok\",\"detail\":\"neuer Stand laeuft, bestaetigt\",\"last\":\"x \\\"q\\\"\",\"uptime\":\"21\"}";
+        check("dongle-4-20261211 dev def5678".equals(DongleHttp.abField(ab, "version")), "ab field version");
+        check("x \"q\"".equals(DongleHttp.abField(ab, "last")), "ab field with escaped quotes: " + DongleHttp.abField(ab, "last"));
+        check("".equals(DongleHttp.abField(ab, "nix")), "ab missing field");
+        String sum = DongleHttp.abSummary(ab);
+        check(sum.contains("Aktive Partition: 2 (dongle-4-20261211") && sum.contains("Andere Partition: 1 (dongle-3") && sum.contains("bestätigt"), "ab summary ok: " + sum);
+        String trial = ab.replace("\"state\":\"ok\"", "\"state\":\"trial\"").replace("\"upgrade_available\":\"0\"", "\"upgrade_available\":\"1\"").replace("\"bootcount\":\"0\"", "\"bootcount\":\"2\"");
+        check(DongleHttp.abSummary(trial).contains("Startversuch 2 von 3"), "ab summary trial: " + DongleHttp.abSummary(trial));
+        String fb = ab.replace("\"state\":\"ok\"", "\"state\":\"fallback\"").replace("neuer Stand laeuft, bestaetigt", "Slot 2 startete nicht, zurueck auf Slot 1");
+        check(DongleHttp.abSummary(fb).contains("Rückfall: Slot 2 startete nicht"), "ab summary fallback");
+
         System.out.println(fails == 0 ? "DongleHttp host test OK" : "DongleHttp host test FAILED " + fails);
         System.exit(fails == 0 ? 0 : 1);
     }

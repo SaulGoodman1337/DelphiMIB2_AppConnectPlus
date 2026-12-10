@@ -221,12 +221,17 @@ fun PackagesTab() {
                                 val img = UpdateLogic.dongleImageTag(v)
                                 if (img != null) { Prefs.dongleFlashed = img; "Installiert laut Dongle: ${img} (${v.trim().take(100)})" }
                                 else "Dongle meldet: ${v.trim().take(120)} (ohne Paketkennung, Image älter als Dongle-2)"
-                            }.getOrElse { "Version: ${it.message}" }
+                            }.getOrElse { "Version: ${it.message}" } + "\n\n" +
+                            // A/B-Partitionen (ab Dongle-4, über swupdate :8080, auch wenn aa-proxy-rs hängt)
+                            runCatching {
+                                de.mib2mods.aafahrzeug.link.DongleApi.abStatus()?.let { de.mib2mods.aafahrzeug.DongleHttp.abSummary(it) }
+                                    ?: "A/B-Status: erst ab Dongle-4 verfügbar."
+                            }.getOrElse { "A/B-Status: ${it.message}" }
                         }
                     }
-                }) { Text("Version vom Dongle abfragen") }
+                }) { Text("Version und Partitionen abfragen") }
                 dongleInfo?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                Hint("Einspielen: Android Auto über den Dongle laufen lassen (dann geht der Upload über die Brücke Port 9997) oder das Handy ohne AA ins Dongle-WLAN bringen (direkt 10.0.0.1:8080). Die App prüft die SHA-256 des Releases, swupdate beschreibt die inaktive Partition und der Dongle startet neu, die Einstellungen bleiben. Schlägt der Start fehl, bootet der Dongle die alte Partition.")
+                Hint("Einspielen: Android Auto über den Dongle laufen lassen (dann geht der Upload über die Brücke Port 9997) oder das Handy ohne AA ins Dongle-WLAN bringen (direkt 10.0.0.1:8080). Die App prüft die SHA-256 des Releases, swupdate beschreibt die inaktive Partition und der Dongle startet neu, die Einstellungen bleiben. Ab Dongle-4 prüft der Dongle beim ersten Start, ob aa-proxy-rs läuft; klappt das 3-mal nicht (auch bei Kernel-Absturz oder Hänger), startet er wieder die alte Partition.")
             }
         }
         items(dongles.take(10), key = { "dongle-" + it.tag }) { r ->
