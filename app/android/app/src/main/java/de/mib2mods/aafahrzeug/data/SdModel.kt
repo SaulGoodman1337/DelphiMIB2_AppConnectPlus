@@ -148,6 +148,7 @@ object SdModel {
             aa("sdu", "Sensor-Dienst nachmelden (Test)", "Nach dem Verbindungsaufbau per ServiceDiscoveryUpdate. Bei Verbindungsabbrüchen ausschalten.", onOff(), "0"),
             aa("huui", "Design-Anfrage des Handys", "Videokanal 0x8011, die das VW-Programm nicht kennt: 1 mitschreiben, 2 zusätzlich leer bestätigen (aa6.log 'H').",
                 Kind.Choice(opts("0" to "aus", "1" to "loggen", "2" to "bestätigen")), "0"),
+            aa("cmedia", "Dienst 'Medien vom Auto'", "Meldet car_local_media beim Handy an und schreibt mit, was kommt (cmedia.log). Antwortet nicht, reine Beobachtung. Nur Dev, der Stabil-Bau schaltet ihn aus.", onOff(), "0", dev = true),
         )),
         Group("gps", "GPS und Karte", "aa.cfg: Position, Koppelnavigation", "gps", listOf(
             aa("gps", "Auto-Position (gps)", "Grundlage für gps_rate, gps_lead, compass, car und dr. Schreibt zusätzlich gps.log.", onOff(), "0"),

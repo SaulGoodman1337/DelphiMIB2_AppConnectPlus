@@ -199,7 +199,7 @@ jobs:
           if [ "$KANAL" = stabil ]; then
             # Stabil: keine ausfuehrlichen Logger. Schalter weg, reine Log-Schluessel in aa.cfg auf 0.
             for sw in DIAG WATCH DUMPER GST_PROBE MCP_LOG; do rm -f "$out/mods/config/schalter/$sw"; done
-            for k in profile navtrace phonetrace bt trace jitter tlat plat; do
+            for k in profile navtrace phonetrace bt trace jitter tlat plat cmedia; do
               sed -i "s/^$k=.*/$k=0/" "$out/mods/config/aa.cfg"
             done
             # HMI-Komponenten und CarPlay: reine Logger aus (Funktion bleibt, nur kein ausfuehrliches Log)
@@ -210,7 +210,7 @@ jobs:
             # Testdinge: GStreamer-Probe, Diagnose-Logger, Chip-ID-Messung gehoeren nur in Dev
             rm -rf "$out/mods/bin/gst" "$out/mods/bin/diaglog" "$out/mods/bin/chipid"
             echo "Kanal stabil: Logger-Schalter entfernt, aa.cfg-Logschluessel auf 0"
-            grep -E '^(profile|navtrace|phonetrace|bt|trace|jitter|tlat|plat)=' "$out/mods/config/aa.cfg"
+            grep -E '^(profile|navtrace|phonetrace|bt|trace|jitter|tlat|plat|cmedia)=' "$out/mods/config/aa.cfg"
             grep -H '^log=' "$out"/mods/config/aa*.cfg || true
           else
             echo "Kanal dev: alle Logger an"

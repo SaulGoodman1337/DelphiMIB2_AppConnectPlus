@@ -22,9 +22,8 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   - rvcdyn.cfg ohne Stufe-1-Schluessel, boot.sh/btaudio.sh ohne BT_WIDEBAND-Reste, GEM ohne afocus/phone_gps/pace/par.
   - aacar/aakeys/aanav.cfg kommen nur noch aus der HMI-Erweiterung (waren doppelt im Kartenordner).
   - Stabil-Bau: auch log=0 in den HMI-cfgs (aaapp, aacar, aakeys, aatouch, aasound, aanotif, aasetup) und cp.cfg profile=0.
-  - cmedia (Dienst "Medien vom Auto", meldete sich nur an und schrieb cmedia.log, antwortete nie) entfernt
-    (Daniel 10.12.): Zeile aus aa.cfg, GEM-Eintraege weg; ohne Zeile meldet RC64 den Dienst nicht an.
-    sdu=1 und huui=2 bleiben (Daniel 10.12.).
+  - Entscheidungen Daniel 10.12.: sdu=1, huui=2 und cmedia=1 bleiben; cmedia (reiner Beobachter) nur im Dev-Paket,
+    der Stabil-Bau setzt cmedia=0.
 
 ---------------------------------------------------------------------------
 2026-12-09 23:30  SD-75 (Kanal dev): AA RC64-AA7I, Mess-Paket fuer die Latenz der ganzen Kette (plat=)

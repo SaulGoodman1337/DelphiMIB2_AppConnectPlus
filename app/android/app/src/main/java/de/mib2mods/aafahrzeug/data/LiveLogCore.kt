@@ -137,7 +137,7 @@ class LiveLogCore(private val src: Source, private val maxLines: Int = 4000) {
             "bt.log" to ("BT/Kanäle" to "AA"), "aatrace.log" to ("Protokoll" to "AA"), "jitter.log" to ("Jitter" to "AA"),
             "tlat.log" to ("Touch-Rundlauf" to "AA"), "plat.log" to ("Ping" to "AA"), "vim.log" to ("Video in Fahrt" to "AA"),
             "carsens.log" to ("Fahrzeugsensoren" to "AA"), "sysaudio.log" to ("Systemton" to "AA"), "radio.log" to ("AA-Radio" to "AA"),
-            "aalink.log" to ("App-Link" to "AA"), "logio.log" to ("Log-Puffer" to "AA"),
+            "cmedia.log" to ("Medien vom Auto" to "AA"), "aalink.log" to ("App-Link" to "AA"), "logio.log" to ("Log-Puffer" to "AA"),
             "crash.log" to ("Absturz/Start" to "AA"),
             "hmi-ext.log" to ("HMI-Erweiterung" to "HMI"), "aacar.log" to ("Fahrzeugwerte" to "HMI"), "aakeys.log" to ("Tasten" to "HMI"),
             "aatouch.log" to ("Touch" to "HMI"), "wlanap.log" to ("WLAN-Aushandlung" to "HMI"), "rvcdyn-native.log" to ("Rückfahrlinien" to "HMI"),
