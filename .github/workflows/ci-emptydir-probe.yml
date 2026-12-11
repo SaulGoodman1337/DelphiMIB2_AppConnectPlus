@@ -27,5 +27,4 @@ jobs:
           set +e
           ../../.github/scripts/br-build.sh aaw1-cs317
           echo "rc=$?"
-          echo "===== watch.log"; cat watch.log 2>/dev/null
           true

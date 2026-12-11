@@ -29,10 +29,11 @@ fi
 rm -f images/update_image.swu
 # Diagnose (BR_WATCH=1): Zahl der leeren Verzeichnisse in target/ beobachten und mit dem laufenden Bauschritt loggen
 if [ "${BR_WATCH:-}" = 1 ]; then
+  echo "WATCH-Start: $(pwd)"
   ( last=-1; while sleep 2; do
       n=$(find target -type d -empty 2>/dev/null | wc -l)
       if [ "$n" != "$last" ]; then
-        echo "WATCH $(date +%T) leere_Verz=$n proc=$([ -d target/proc ] && echo ja || echo nein) tmp=$([ -d target/tmp ] && echo ja || echo nein) schritt=$(grep '>>>' build.log 2>/dev/null | tail -1 | cut -c1-80)" >> /app/watch.log
+        echo "WATCH $(date +%T) leere_Verz=$n proc=$([ -d target/proc ] && echo ja || echo nein) tmp=$([ -d target/tmp ] && echo ja || echo nein) schritt=$(grep '>>>' build.log 2>/dev/null | tail -1 | cut -c1-80)"
         last=$n
       fi
     done ) &
