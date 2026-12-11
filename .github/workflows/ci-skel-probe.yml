@@ -21,7 +21,7 @@ jobs:
           sudo grep -rIl -e "-empty" -e "prune-empty" /etc /usr/local /opt /root /home 2>/dev/null | grep -v "/usr/share\|/usr/lib/python\|_work/" | head -20
           echo "--- ps"; ps -eo pid,ppid,etime,cmd --sort=start_time | grep -v "ps -eo" | cut -c1-160 | head -40
           echo "--- /usr/local/lib/gh-jit"; ls -la /usr/local/lib/gh-jit /usr/local/bin 2>&1 | head -30
-      - name: Testverzeichnis anlegen, warten, pruefen (1 h 10 min nicht noetig: 12 min)
+      - name: Testverzeichnis anlegen und 10 min beobachten
         run: |
           set +e
           T=/cache/probe-emptydir; rm -rf $T; mkdir -p $T/leer1/leer2 $T/voll
