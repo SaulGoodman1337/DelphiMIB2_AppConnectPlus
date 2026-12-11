@@ -9,6 +9,17 @@ Stand 05.12.2026, 23:39 – aktuelle Pakete
   mib2-sd-image-rc22-crashlog.zip   Diagnose für eine Testfahrt (RC27, copy=4, Dumper)
 
 ---------------------------------------------------------------------------
+2026-12-11  logpack-Fix: tar brach mit "log/...: Cannot stat: Filename too long" ab (gesammelt, noch nicht gebaut)
+  - Befund Daniel 11.12. 07:49/08:21 (SD-77): /ffs/sbin/tar rc=2, weil readdir in mods/log einen Eintrag "..."
+    liefert, den stat nicht aufloest. Dazu "file changed as we read it" bei jitter.log/gps.log (harmlos, rc 1).
+    Die App fiel deshalb auf Einzeldateien zurueck (Logs kamen trotzdem, nur langsam und ungepackt).
+  - logpack.sh baut die Dateiliste jetzt selbst (ksh-Muster log/*, log/*/*, log/*/*/*: keine versteckten
+    Namen, nur [A-Za-z0-9._-]) und gibt sie tar per -T; --ignore-failed-read, wenn das tar es kann.
+  - tar rc 2 (eine Datei fehlte, Rest vollstaendig) gilt als Erfolg mit Warnung (warnung= im Zustand, App
+    schreibt sie in export-fehler.txt); nur rc >= 3, gzip-Fehler oder leere Liste sind Fehler.
+  - Versteckte/unbrauchbare Namen in mods/log stehen in logpack.log ("nicht gepackt: ..."), zur Klaerung des "..."-Eintrags.
+  - boot.sh startet den logpack-Waechter selbst auf Prio 2 (on -p 2), damit auch Liste/ls/awk unter AA und HMI laufen.
+
 2026-12-10 13:00  SD-77 (Kanal dev): Sammelbau 10.12. (alles ungetestet am Radio)
   - Enthalten (Einzelheiten in den Abschnitten darunter): Autostart der Car-App (aakeys v4.5, aaapp v9) und SETUP-Taste
     (aakeys v4.4, Radio-Einstellungen), aaapp v8, Log-Export gepackt (logpack) und Log-Begrenzung, aawlan v2 (fester

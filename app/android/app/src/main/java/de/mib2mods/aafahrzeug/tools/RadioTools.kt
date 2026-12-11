@@ -115,6 +115,7 @@ object RadioTools {
         val total = datei.getOrNull(1)?.toLongOrNull() ?: 0L
         val roh = st["roh"]?.toLongOrNull() ?: 0L
         AppLog.log("Log-Export: Radio hat gepackt: $total Byte (roh $roh) in ${st["sek"]} s")
+        st["warnung"]?.takeIf { it.isNotBlank() }?.let { why.append("logpack-Warnung (Archiv trotzdem vollständig bis auf diese Einträge): ").append(it).append('\n') }
         val tmp = File(c.cacheDir, "radio-logs.tar.gz")
         try {
             tmp.outputStream().buffered().use { o ->

@@ -294,7 +294,9 @@ fi
 # Die App legt ram/aaapp/logpack.req ab; logpack.sh packt mods/log mit tar | gzip nach
 # mods/export/mib2-logs.tar.gz und meldet ram/aaapp/logpack.state. Ohne Waechter holt die App einzeln.
 if [ -f $XBIN/logpack/logpack.sh ]; then
-    ( ksh $XBIN/logpack/logpack.sh watch </dev/null >/dev/null 2>&1 & )
+    # Ganzer Waechter auf Prio 2 (on -p 2): auch Dateiliste, ls und awk laufen dann unter AA (10..22) und HMI (6..8)
+    if on -p 2 true 2>/dev/null; then LP="on -p 2"; elif nice -n 19 true 2>/dev/null; then LP="nice -n 19"; else LP=""; fi
+    ( $LP ksh $XBIN/logpack/logpack.sh watch </dev/null >/dev/null 2>&1 & )
     log "LOGPACK: Auftrags-Waechter fuer den Log-Export gestartet (ram/aaapp/logpack.req -> logpack.state)"
 fi
 

@@ -101,31 +101,59 @@ pack() {  # pack <id> <cores 0|1> <privat 0|1>
     # gzip -6 statt -1: bei Prio 2 stoert die CPU-Zeit nicht, der Engpass ist der Tunnel zum Handy, und -6
     # macht Text-Logs ~25 % kleiner als -1.
     # btdts/ und pers-*: 10.12. zusammen 55 % des Exports (8,7 + 3,2 MB), private BT-Daten -> nur auf Wunsch.
+    # Dateiliste selbst bauen statt tar das Verzeichnis durchlaufen zu lassen (Befund 11.12., SD-77):
+    # /ffs/sbin/tar brach mit "log/...: Cannot stat: Filename too long" und rc=2 ab. readdir von fs-dos
+    # liefert in mods/log offenbar einen Eintrag "..." (vermutlich ein FAT-Eintrag, den QNX nicht als
+    # Namen darstellen kann; welcher, ist offen), den stat mit ENAMETOOLONG ablehnt. Die
+    # ksh-Muster log/* ueberspringen Namen mit fuehrendem Punkt, und alles ausser [A-Za-z0-9._-] wird
+    # ausgelassen. tar bekommt die Liste per -T; ausgelassene Namen stehen als warnung= im Zustand.
+    rm -f $AAR/logpack.list
+    n=0; skip=""
+    ( cd $M && for f in log/* log/*/* log/*/*/*; do
+        [ -f "$f" ] || continue
+        b=${f##*/}
+        case "$f" in *[!A-Za-z0-9._/-]*) echo "skip $f" >&2; continue ;; esac
+        if [ "$cores" != 1 ]; then case "$b" in core|*.core) continue ;; esac; fi
+        if [ "$priv" != 1 ]; then case "$f" in log/btdts/*|log/pers-*|log/*/pers-*) continue ;; esac; fi
+        echo "$f"
+      done ) > $AAR/logpack.list 2> $AAR/logpack.skip
+    n=$(awk 'END { print NR }' < $AAR/logpack.list)
+    # Versteckte Eintraege (fuehrender Punkt) fuer die Diagnose festhalten, ohne sie zu packen
+    dots=$(ls -a $M/log 2>/dev/null | awk '/^\./ && $0 != "." && $0 != ".." { printf "%s%s", (c++ ? "," : ""), $0 }')
+    skip=$(awk '{ sub(/^skip /, ""); printf "%s%s", (NR > 1 ? "," : ""), $0 }' < $AAR/logpack.skip 2>/dev/null)
+    [ -n "$dots" ] && skip="${skip:+$skip,}$dots"
+    [ -n "$skip" ] && log "nicht gepackt (Name unbrauchbar oder versteckt): $skip"
+    # --ignore-failed-read (GNU tar): eine unlesbare Datei ist nur Warnung, nicht Abbruch. Wird geprueft,
+    # weil die Version auf dem Radio unbekannt ist.
+    IGN=""
+    $TAR --ignore-failed-read -cf - $D/logpack.sh >/dev/null 2>&1 && IGN=--ignore-failed-read
     set -f
-    EX=""
-    [ "$cores" = 1 ] || EX="--exclude=core --exclude=*.core"
-    [ "$priv" = 1 ] || EX="$EX --exclude=btdts --exclude=pers-*"
+    EX="$IGN -T $AAR/logpack.list"
     if [ $WHERE = ramdisk ]; then
         # Harte Grenze zusaetzlich zur Schaetzung: gzip darf hoechstens (frei - 8 MB) schreiben
         # (ulimit -f in 512-Byte-Bloecken); wird sie gerissen, bricht gzip ab und es geht auf die Karte.
         lim=$(( (free - 8192) * 2 ))
-        ( cd $M && $PRIO $TAR -cf - $EX log 2>$AAR/logpack.err; echo $? > $AAR/logpack.rc ) | ( ulimit -f $lim 2>/dev/null; $PRIO $GZ -6 -c > $DST.part )
+        ( cd $M && $PRIO $TAR -cf - $EX 2>$AAR/logpack.err; echo $? > $AAR/logpack.rc ) | ( ulimit -f $lim 2>/dev/null; $PRIO $GZ -6 -c > $DST.part )
         if [ $? != 0 ]; then
             log "RAM-Disk-Grenze gerissen oder gzip-Fehler, packe neu auf die Karte"
             rm -f $DST.part; DST=$OUT; DREL=$REL; WHERE=karte; mkdir -p $OUTD 2>/dev/null
         fi
     fi
     if [ $WHERE = karte ]; then
-        ( cd $M && $PRIO $TAR -cf - $EX log 2>$AAR/logpack.err; echo $? > $AAR/logpack.rc ) | $PRIO $GZ -6 -c > $DST.part
+        ( cd $M && $PRIO $TAR -cf - $EX 2>$AAR/logpack.err; echo $? > $AAR/logpack.rc ) | $PRIO $GZ -6 -c > $DST.part
     fi
     gzrc=$?
     set +f
     trc=$(awk 'NR==1' < $AAR/logpack.rc 2>/dev/null)
     sek=$((SECONDS - t0))
-    # GNU tar: rc 1 = "Datei hat sich beim Lesen geaendert" (laufende Logs), Archiv ist trotzdem gueltig
+    # GNU tar: rc 1 = "Datei hat sich beim Lesen geaendert" (laufende Logs: jitter.log, gps.log), das
+    # Archiv ist trotzdem gueltig (tar packt die Laenge vom Zeitpunkt des stat). rc 2 = mindestens eine
+    # Datei fehlte ("Error exit delayed"): tar laeuft dennoch bis zum Ende weiter und das Archiv ist
+    # vollstaendig bis auf diese Datei. Deshalb gilt rc 2 als Erfolg mit Warnung, wenn gzip ok war und
+    # das Archiv Daten enthaelt; nur rc >= 3 oder gzip-Fehler sind ein Fehler.
     # Kein "gzip -t" hier: ob das alte gzip der Firmware -t kann, ist ungeprueft. Die App prueft
     # CRC32 und Laenge aus dem gzip-Trailer ohnehin beim Entpacken (GZIPInputStream).
-    if [ $gzrc != 0 ] || [ -z "$trc" ] || [ "$trc" -gt 1 ] 2>/dev/null || [ "$(fsize $DST.part)" -lt 20 ] 2>/dev/null; then
+    if [ $gzrc != 0 ] || [ -z "$trc" ] || [ "$trc" -gt 2 ] 2>/dev/null || [ "$n" = 0 ] || [ "$(fsize $DST.part)" -lt 20 ] 2>/dev/null; then
         err=$(awk 'NR<=3 { printf "%s%s", (NR > 1 ? " | " : ""), $0 }' < $AAR/logpack.err 2>/dev/null)
         rm -f $DST.part
         state "lauf=nein" "id=$id" "status=fehler" "tarrc=$trc" "sek=$sek" "fehler=tar rc=$trc gzip rc=$gzrc $err"
@@ -136,8 +164,11 @@ pack() {  # pack <id> <cores 0|1> <privat 0|1>
     z=$(fsize $DST)
     # Unkomprimierte Groesse aus dem gzip-Trailer (gzip -l, Zeile 2, Spalte 2)
     roh=$($GZ -l $DST 2>/dev/null | awk 'NR==2 { print $2 }')
-    state "lauf=nein" "id=$id" "status=ok" "datei=$DREL $z" "ort=$WHERE" "roh=${roh:-0}" "sek=$sek" "tarrc=$trc"
-    log "ok id=$id cores=$cores privat=$priv ort=$WHERE prio=${PRIO:-erbt} $z Byte (roh ${roh:-?}) in $sek s, tar rc=$trc"
+    warn=""
+    [ "$trc" != 0 ] && warn=$(awk '/Cannot|changed|Error/ { printf "%s%s", (c++ ? " | " : ""), $0 }' < $AAR/logpack.err 2>/dev/null)
+    [ -n "$skip" ] && warn="${warn:+$warn | }nicht gepackt: $skip"
+    state "lauf=nein" "id=$id" "status=ok" "datei=$DREL $z" "ort=$WHERE" "roh=${roh:-0}" "sek=$sek" "tarrc=$trc" "dateien=$n" "warnung=$warn"
+    log "ok id=$id cores=$cores privat=$priv ort=$WHERE prio=${PRIO:-erbt} $n Dateien $z Byte (roh ${roh:-?}) in $sek s, tar rc=$trc${warn:+ WARNUNG: $warn}"
     return 0
 }
 
