@@ -24,7 +24,13 @@ Die Konfiguration (config.toml in /data) bleibt erhalten.
     band = "5", channel = 36, wifi_version = 5 in den Standardwerten; Tune-Skript laeuft jetzt als
     S38 vor der Konfig-Erzeugung, Stufe v7 setzt das Band, wenn es fehlt oder auf 2,4 GHz steht;
     Boot-Diagnose zeigt "/data und WLAN-Band" (aus dem Thread "Bild- und Tonaussetzer 11.12.").
-  (buildroot 15d5875)
+  - 2,4 GHz komplett aus (Daniel 11.12.: Laggs kamen von der Bluetooth/WLAN-Koexistenz auf 2,4 GHz,
+    nach "bluetoothctl power off" sofort weg): Das Band ist keine Einstellung mehr. aa-proxy-rs erzwingt
+    Band 5, einen 5-GHz-Kanal (36 bis 165, sonst 36) und einen WLAN-Modus mit 5 GHz, egal was in der
+    config.toml steht; Einstellungsseite und Schema bieten das Band nicht mehr an (Patch 0033, Cargo-Feature
+    five-ghz-only). Kommt der Hotspot auf 5 GHz nicht hoch, wiederholt hostapd-start die Folge 80/40/20 MHz
+    bis zu 10 Mal im Abstand von 3 s, statt auf 2,4 GHz zu wechseln.
+  (buildroot 71de24e)
 
 2026-12-10 22:55  Dongle-5 (Kanal dev) – zusaetzlich ohne MITM und ohne Legacy-USB
   - aa-proxy-rs ohne TLS-MITM-Code (kein rustls, kein OpenSSL, kein wasmtime) und ohne MTP-Vorstufe
