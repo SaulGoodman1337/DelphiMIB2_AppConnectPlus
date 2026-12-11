@@ -1,5 +1,5 @@
 name: ci-skel-probe
-# Pruefung: wer loescht im self-hosted-Bau leere Verzeichnisse unter /cache?
+# Pruefung: wer entfernt im self-hosted-Bau leere Verzeichnisse aus target/?
 on:
   push:
     branches: ['ci/skel-probe']
@@ -9,27 +9,29 @@ permissions:
 jobs:
   probe:
     runs-on: ${{ fromJSON(vars.CI_RUNNER_DONGLE || '["self-hosted"]') }}
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
-      - name: tmpfiles-Konfiguration
+      - uses: actions/checkout@v4
+      - name: Submodule
+        run: git submodule update --init --recursive dongle/buildroot
+      - name: Skeleton-Pakete mit Buildroot installieren (ZFS-output wie im echten Bau)
+        working-directory: dongle/buildroot
         run: |
           set +e
-          echo "runner=$RUNNER_NAME"; date; uptime
-          echo "--- cat-config Treffer fuer cache/Wurzel"
-          systemd-tmpfiles --cat-config 2>&1 | grep -n -i -E "cache|^[a-zA-Z]+[!+]* +/ |/data|/home|_work|empty" | head -30
-          echo "--- tmpfiles.d Dateien"; ls -la /etc/tmpfiles.d /usr/lib/tmpfiles.d 2>&1 | head -60
-          echo "--- Eigene Dateien"; sudo grep -rn "cache" /etc/tmpfiles.d 2>/dev/null | head
-          echo "--- tmpfiles-clean Service"; systemctl cat systemd-tmpfiles-clean.service 2>&1 | head -20
-          echo "--- mount /cache"; findmnt /cache
-      - name: Leere Verzeichnisse anlegen und auf tmpfiles-clean warten
-        run: |
-          set +e
-          T=/cache/probe-emptydir; rm -rf $T; mkdir -p $T/leer1/leer2 $T/voll/leer3; touch $T/voll/datei
-          mkdir -p /tmp/probe-leer/a; mkdir -p /var/tmp/probe-leer/a
-          date; systemctl list-timers systemd-tmpfiles-clean.timer --no-pager | head -3
-          # Lauf selbst ausloesen (entspricht dem Timer, 15 min nach Boot)
-          sudo systemctl start systemd-tmpfiles-clean.service; echo "start rc=$?"; date
-          sleep 5
-          ls -R $T; ls -R /tmp/probe-leer /var/tmp/probe-leer 2>&1 | head
-          journalctl -u systemd-tmpfiles-clean --no-pager 2>&1 | tail -5
-          rm -rf $T /tmp/probe-leer /var/tmp/probe-leer
+          echo "runner=$RUNNER_NAME"
+          CONTAINER_ENGINE=docker ./docker-dev.sh build >/dev/null 2>&1 || { echo "container build failed"; exit 1; }
+          O=/cache/probe-skel-out; sudo rm -rf $O; mkdir -p $O
+          docker run --rm -v "$(pwd):/app" -v "$O:/app/buildroot/output/aaw1-cs317-mainline" aaproxybr bash -c '
+            set -e
+            cd /app; sudo chmod a+w external/configs
+            external/scripts/defconfig_merger.sh aaw1-cs317-mainline
+            for p in $(ls /app/br-patches/*.patch | sort); do sudo patch -s -p1 -d /app/buildroot < "$p"; done
+            OUT=/app/buildroot/output/aaw1-cs317-mainline
+            make BR2_EXTERNAL=/app/external -C /app/buildroot O=$OUT defconfig BR2_DEFCONFIG=/app/external/configs/gen_aaw1-cs317-mainline_defconfig >/dev/null
+            cd $OUT
+            make skeleton-init-common skeleton-init-sysv 2>&1 | tail -15
+            echo "=== target nach skeleton-Install"; ls -A target; ls -A target/dev
+            echo "=== find leere Verzeichnisse"; find target -type d -empty | head -20
+            echo "=== busybox + rest der Basispakete (ohne Toolchain geht nicht) - nur Skeleton-Test beendet"
+          '
+          sudo rm -rf $O
