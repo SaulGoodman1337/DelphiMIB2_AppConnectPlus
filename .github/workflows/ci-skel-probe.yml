@@ -9,25 +9,27 @@ permissions:
 jobs:
   probe:
     runs-on: ${{ fromJSON(vars.CI_RUNNER_DONGLE || '["self-hosted"]') }}
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
-      - name: Suche nach Aufraeumjobs
+      - name: tmpfiles-Konfiguration
         run: |
           set +e
-          echo "runner=$RUNNER_NAME"; date
-          echo "--- timers"; systemctl list-timers --all 2>&1 | head -20
-          echo "--- cron"; ls -la /etc/cron.d /etc/cron.hourly /etc/cron.daily 2>&1 | head -30; crontab -l 2>&1 | head; sudo crontab -l 2>&1 | head
-          echo "--- grep empty in system scripts"
-          sudo grep -rIl -e "-empty" -e "prune-empty" /etc /usr/local /opt /root /home 2>/dev/null | grep -v "/usr/share\|/usr/lib/python\|_work/" | head -20
-          echo "--- ps"; ps -eo pid,ppid,etime,cmd --sort=start_time | grep -v "ps -eo" | cut -c1-160 | head -40
-          echo "--- /usr/local/lib/gh-jit"; ls -la /usr/local/lib/gh-jit /usr/local/bin 2>&1 | head -30
-      - name: Testverzeichnis anlegen und 10 min beobachten
+          echo "runner=$RUNNER_NAME"; date; uptime
+          echo "--- cat-config Treffer fuer cache/Wurzel"
+          systemd-tmpfiles --cat-config 2>&1 | grep -n -i -E "cache|^[a-zA-Z]+[!+]* +/ |/data|/home|_work|empty" | head -30
+          echo "--- tmpfiles.d Dateien"; ls -la /etc/tmpfiles.d /usr/lib/tmpfiles.d 2>&1 | head -60
+          echo "--- Eigene Dateien"; sudo grep -rn "cache" /etc/tmpfiles.d 2>/dev/null | head
+          echo "--- tmpfiles-clean Service"; systemctl cat systemd-tmpfiles-clean.service 2>&1 | head -20
+          echo "--- mount /cache"; findmnt /cache
+      - name: Leere Verzeichnisse anlegen und auf tmpfiles-clean warten
         run: |
           set +e
-          T=/cache/probe-emptydir; rm -rf $T; mkdir -p $T/leer1/leer2 $T/voll
-          touch $T/voll/datei $T/voll/.empty
-          mkdir -p $T/voll/leer3
-          date; ls -R $T
-          for i in $(seq 1 20); do sleep 30; [ -d $T/leer1/leer2 ] || { echo "WEG nach $((i*30)) s: $(date)"; break; }; done
-          date; ls -R $T
-          rm -rf $T
+          T=/cache/probe-emptydir; rm -rf $T; mkdir -p $T/leer1/leer2 $T/voll/leer3; touch $T/voll/datei
+          mkdir -p /tmp/probe-leer/a; mkdir -p /var/tmp/probe-leer/a
+          date; systemctl list-timers systemd-tmpfiles-clean.timer --no-pager | head -3
+          # Lauf selbst ausloesen (entspricht dem Timer, 15 min nach Boot)
+          sudo systemctl start systemd-tmpfiles-clean.service; echo "start rc=$?"; date
+          sleep 5
+          ls -R $T; ls -R /tmp/probe-leer /var/tmp/probe-leer 2>&1 | head
+          journalctl -u systemd-tmpfiles-clean --no-pager 2>&1 | tail -5
+          rm -rf $T /tmp/probe-leer /var/tmp/probe-leer
