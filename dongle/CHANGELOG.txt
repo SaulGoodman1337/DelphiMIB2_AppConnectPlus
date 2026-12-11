@@ -19,7 +19,12 @@ Die Konfiguration (config.toml in /data) bleibt erhalten.
     Einstellungen und Kopplung weg (Overlay lag im RAM/Root), AP auf 2,4 GHz Kanal 6. Neu:
     userdata-fsfix vor dem Mount (e2fsck -fy, tune2fs -O ^orphan_file), e2fsprogs im Image,
     rootfs/userdata ohne orphan_file angelegt (aus dem Test-Kernel-Thread).
-  (buildroot b7ec058)
+  - WLAN fest auf 5 GHz Kanal 36: aa-proxy-rs erkannte das Band per "iw list", bevor die WLAN-Firmware
+    lief, und sah nur 2,4 GHz (Fahrt 11.12.: Kanal 6, Bildverspaetung p99 876 ms statt 34 ms).
+    band = "5", channel = 36, wifi_version = 5 in den Standardwerten; Tune-Skript laeuft jetzt als
+    S38 vor der Konfig-Erzeugung, Stufe v7 setzt das Band, wenn es fehlt oder auf 2,4 GHz steht;
+    Boot-Diagnose zeigt "/data und WLAN-Band" (aus dem Thread "Bild- und Tonaussetzer 11.12.").
+  (buildroot 15d5875)
 
 2026-12-10 22:55  Dongle-5 (Kanal dev) – zusaetzlich ohne MITM und ohne Legacy-USB
   - aa-proxy-rs ohne TLS-MITM-Code (kein rustls, kein OpenSSL, kein wasmtime) und ohne MTP-Vorstufe
