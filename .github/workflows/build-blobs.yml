@@ -11,8 +11,8 @@ env:
   LC_ALL: C.UTF-8
 jobs:
   blobs:
-    # Eigene Runner (Vorlage klein: 4 Kerne, 6 GiB, 4 GiB Swap). Rueckfall auf GitHub: Repo-Variable CI_RUNNER_KLEIN = "ubuntu-latest"
-    runs-on: ${{ fromJSON(vars.CI_RUNNER_KLEIN || '["self-hosted","klein"]') }}
+    # Eigene Runner (Label klein); Variable CI_RUNNER_KLEIN setzt der Runner-Dienst, leer/ausgefallen = GitHub-Runner
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_KLEIN || '"ubuntu-latest"') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,8 +54,8 @@ jobs:
   # Pruefbau ohne Release (08.12.): ganze AA-Kette OEM -> RC19 -> RC57..RC60 mit sha256-Pruefung, Emulatortests
   # RC60 (tlat) + RC59-Regression, HMI-Erweiterung (Jar) mit Host-Test aatouch. Artefakte nur zum Ansehen.
   pruefbau:
-    # Eigene Runner (Vorlage klein: 4 Kerne, 6 GiB, 4 GiB Swap). Rueckfall auf GitHub: Repo-Variable CI_RUNNER_KLEIN = "ubuntu-latest"
-    runs-on: ${{ fromJSON(vars.CI_RUNNER_KLEIN || '["self-hosted","klein"]') }}
+    # Eigene Runner (Label klein); Variable CI_RUNNER_KLEIN setzt der Runner-Dienst, leer/ausgefallen = GitHub-Runner
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_KLEIN || '"ubuntu-latest"') }}
     steps:
       - uses: actions/checkout@v4
         with:

@@ -39,8 +39,8 @@ permissions:
   contents: write
 jobs:
   build:
-    # Eigene Runner (Daniel, JIT-LXC mit /cache). Rueckfall auf GitHub: Repo-Variable CI_RUNNER_DONGLE = "ubuntu-latest"
-    runs-on: ${{ fromJSON(vars.CI_RUNNER_DONGLE || '["self-hosted"]') }}
+    # Eigene Runner (Label gross); Variable CI_RUNNER_DONGLE setzt der Runner-Dienst, leer/ausgefallen = GitHub-Runner
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_DONGLE || '"ubuntu-latest"') }}
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
@@ -48,7 +48,7 @@ jobs:
           lfs: false
           fetch-depth: 0
           submodules: false
-      - name: Werkzeuge auf eigenem Runner
+          # gh ist in der Vorlage; Nachinstallation nur als Notnagel
         if: runner.environment != 'github-hosted'
         run: |
           # JIT-LXC (Debian 13) hat kein gh; fuer Nummernvergabe und Release noetig
