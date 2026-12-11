@@ -6,7 +6,8 @@ permissions:
   contents: read
 jobs:
   probe:
-    runs-on: ubuntu-latest
+    # Eigene Runner (Vorlage klein: 4 Kerne, 6 GiB, 4 GiB Swap). Rueckfall auf GitHub: Repo-Variable CI_RUNNER_KLEIN = "ubuntu-latest"
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_KLEIN || '["self-hosted","klein"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -14,9 +15,7 @@ jobs:
       - name: QNX-Toolchain vorbereiten (ARM, gcc 4.4.2)
         run: |
           set -eu
-          sudo dpkg --add-architecture i386
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libc6:i386 libstdc++6:i386 >/dev/null
+          bash .github/scripts/ensure-pkgs.sh --i386 libc6:i386 libstdc++6:i386
           tar xzf build-deps/qnx-toolchain.tgz -C "$RUNNER_TEMP"
           # Im Tarball fehlen die Ausfuehrungsrechte an bin/ und cc1 (Erfahrung 05.12.): nachsetzen.
           find "$RUNNER_TEMP/sdk" -path '*/bin/*' -type f -exec chmod +x {} +
