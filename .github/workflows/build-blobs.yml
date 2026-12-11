@@ -68,7 +68,9 @@ jobs:
           ln -sf "$(command -v llvm-objcopy-18)" "$b/llvm-objcopy"
           ln -sf "$(command -v llvm-nm-18)" "$b/llvm-nm"
           echo "$b" >> "$GITHUB_PATH"
-          pip install -q unicorn==2.1.4
+          # Debian 13 (eigener Runner) sperrt pip im System (PEP 668): nach RUNNER_TEMP installieren
+          pip install -q --break-system-packages --target "$RUNNER_TEMP/pylib" unicorn==2.1.4
+          echo "PYTHONPATH=$RUNNER_TEMP/pylib" >> "$GITHUB_ENV"
       - name: AA-Kette bauen (RC57..RC60, bitgleich geprueft)
         run: |
           set -eu
