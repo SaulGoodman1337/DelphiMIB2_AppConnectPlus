@@ -3,46 +3,35 @@ name: ci-skel-probe
 on:
   push:
     branches: ['ci/skel-probe']
-  workflow_dispatch:
-    inputs:
-      runner:
-        description: 'self = Daniels Runner, gh = GitHub-hosted'
-        default: 'self'
+  workflow_dispatch: {}
 permissions:
   contents: read
 jobs:
   probe:
-    runs-on: ${{ github.event.inputs.runner == 'gh' && fromJSON('["ubuntu-latest"]') || fromJSON(vars.CI_RUNNER_DONGLE || '["self-hosted"]') }}
-    timeout-minutes: 40
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_DONGLE || '["self-hosted"]') }}
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - name: Submodule
-        run: git submodule update --init --recursive dongle/buildroot
-      - name: Skeleton im Checkout
-        working-directory: dongle/buildroot/buildroot
+      - name: persistentes output pruefen
         run: |
-          echo "runner=$RUNNER_NAME"; git --version; rsync --version | head -1 || echo "kein rsync auf dem Host"
-          for d in system/skeleton package/skeleton-init-sysv/skeleton; do
-            echo "== $d"; find $d -maxdepth 2 | sort | head -60
+          echo "runner=$RUNNER_NAME"; ls -la /cache/buildroot/output/ 2>&1 | head
+          for O in /cache/buildroot/output/*/; do
+            case "$O" in *.lock) continue;; esac
+            echo "=== $O"; ls -A "$O"
+            echo "--- target"; ls -A "$O/target" 2>&1 | head -30
+            echo "--- target/dev"; ls -A "$O/target/dev" 2>&1
+            echo "--- ext2/target"; ls -A "$O/build/buildroot-fs/ext2/target" 2>&1 | head -30
+            echo "--- staging skeleton"; ls -A "$O/staging" 2>&1 | head -30
+            echo "--- stamps skeleton"; ls -la "$O"/build/skeleton-init-common* "$O"/build/skeleton-init-sysv* 2>&1 | head -20
+            echo "--- find proc/sys/pts"; find "$O/target" -maxdepth 2 \( -name proc -o -name sys -o -name pts -o -name shm -o -name mnt \) 2>&1 | head
+            echo "--- Dateisystem"; findmnt -T "$O" 2>&1 | head -3; stat -f -c 'fstype=%T' "$O"
           done
-          git status --short | head
-          git config --get core.sparseCheckout || true
-          git ls-files system/skeleton package/skeleton-init-sysv/skeleton | grep -c empty || true
-      - name: rsync auf dem Host
-        working-directory: dongle/buildroot/buildroot
+      - name: Test mke2fs -d auf ZFS-Quelle
         run: |
-          rm -rf /tmp/sk && mkdir /tmp/sk
-          rsync -a --ignore-times --exclude .git --chmod=u=rwX,go=rX --exclude .empty --exclude '*~' system/skeleton/ /tmp/sk/
-          rsync -a --ignore-times --exclude .git --chmod=u=rwX,go=rX --exclude .empty --exclude '*~' package/skeleton-init-sysv/skeleton/ /tmp/sk/
-          ls -A /tmp/sk; ls -A /tmp/sk/dev
-      - name: Container bauen und rsync darin
-        working-directory: dongle/buildroot
-        run: |
-          CONTAINER_ENGINE=docker ./docker-dev.sh build >/dev/null 2>&1 || { echo "container build failed"; exit 1; }
-          docker run --rm -v "$(pwd):/app" aaproxybr bash -c '
-            rsync --version | head -1; id
-            rm -rf /tmp/sk2; mkdir /tmp/sk2; cd /app/buildroot
-            rsync -a --ignore-times --exclude .git --chmod=u=rwX,go=rX --exclude .empty --exclude "*~" system/skeleton/ /tmp/sk2/
-            rsync -a --ignore-times --exclude .git --chmod=u=rwX,go=rX --exclude .empty --exclude "*~" package/skeleton-init-sysv/skeleton/ /tmp/sk2/
-            ls -A /tmp/sk2; ls -A /tmp/sk2/dev
-            echo "--- Quelle im Container"; ls -A system/skeleton system/skeleton/proc'
+          set -x
+          T=/cache/probe-mk2fs-$$; rm -rf $T; mkdir -p $T/src/a $T/src/b/c $T/src/f; echo x > $T/src/f/file
+          touch $T/src/a/.empty
+          rsync -a --exclude .empty $T/src/ $T/dst/
+          ls -A $T/dst
+          which mke2fs mkfs.ext4 2>&1 | head -2
+          docker run --rm -v "$T:/t" aaproxybr bash -c 'cd /t; ls -A dst; truncate -s 8M x.img; /usr/sbin/mkfs.ext4 -q -d dst x.img 2>&1 || mkfs.ext4 -q -d dst x.img; debugfs -R "ls /" x.img' 2>&1 | tail -8
+          rm -rf $T
