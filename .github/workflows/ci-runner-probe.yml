@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         n: [1, 2, 3, 4]
-    runs-on: self-hosted
+    runs-on: [self-hosted, klein]
     timeout-minutes: 10
     steps:
       - name: Systeminfo
@@ -28,7 +28,7 @@ jobs:
           free -h; df -h "$GITHUB_WORKSPACE" / /tmp 2>/dev/null
           echo "container: $( [ -f /.dockerenv ] && echo docker; grep -qa container= /proc/1/environ 2>/dev/null && echo lxc/podman; cat /proc/1/cgroup 2>/dev/null | head -2)"
           systemd-detect-virt 2>/dev/null
-          for t in git gcc g++ make cmake ninja python3 java javac cargo rustc ccache docker podman zstd rsync cpio bc unzip wget curl gh sudo; do printf '%-8s ' $t; command -v $t >/dev/null && ($t --version 2>&1 | head -1) || echo '-'; done
+          for t in java javac gradle sdkmanager clang-18 ld.lld-18 bison flex gcc g++ make cmake ninja python3 java javac cargo rustc ccache docker podman zstd rsync cpio bc unzip wget curl gh sudo; do printf '%-8s ' $t; command -v $t >/dev/null && ($t --version 2>&1 | head -1) || echo '-'; done
           sudo -n true 2>/dev/null && echo "sudo: passwordless" || echo "sudo: nein"
           dpkg --print-foreign-architectures 2>/dev/null
           ls -la "$(dirname "$GITHUB_WORKSPACE")/.." 2>/dev/null | head -20
@@ -40,3 +40,8 @@ jobs:
           ls -la /usr/local/lib/gh-jit 2>/dev/null
           swapon --show 2>/dev/null; cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.swap.max /sys/fs/cgroup/cpu.max 2>/dev/null
           findmnt /cache; df -h /cache; touch /cache/.probe-$RUNNER_NAME && echo "cache schreibbar"; ls -la /cache | head; du -sh /cache/* 2>/dev/null | head
+          echo "ANDROID_HOME=${ANDROID_HOME:-} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-} JAVA_HOME=${JAVA_HOME:-} GRADLE_USER_HOME=${GRADLE_USER_HOME:-}"
+          ls /opt /usr/lib/jvm /cache /cache/images 2>&1 | head -30
+          dpkg -l libc6:i386 libstdc++6:i386 clang-18 2>/dev/null | tail -3
+          docker images 2>/dev/null | head
+          echo "label-probe: $RUNNER_NAME"
