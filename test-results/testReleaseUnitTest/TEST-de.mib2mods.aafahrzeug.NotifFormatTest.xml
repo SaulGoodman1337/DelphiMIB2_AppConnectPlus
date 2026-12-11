@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.mib2mods.aafahrzeug.NotifFormatTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-11T09:05:34" hostname="ghjit-sg1337-960" time="0.031">
+  <properties/>
+  <testcase name="allowed" classname="de.mib2mods.aafahrzeug.NotifFormatTest" time="0.001"/>
+  <testcase name="wanted" classname="de.mib2mods.aafahrzeug.NotifFormatTest" time="0.001"/>
+  <testcase name="listAndFile" classname="de.mib2mods.aafahrzeug.NotifFormatTest" time="0.002"/>
+  <testcase name="clean" classname="de.mib2mods.aafahrzeug.NotifFormatTest" time="0.001"/>
+  <testcase name="queue" classname="de.mib2mods.aafahrzeug.NotifFormatTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

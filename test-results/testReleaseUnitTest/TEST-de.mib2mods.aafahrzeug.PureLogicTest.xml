@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.mib2mods.aafahrzeug.PureLogicTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-11T09:05:34" hostname="ghjit-sg1337-960" time="0.104">
+  <properties/>
+  <testcase name="navCardSlots" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.006"/>
+  <testcase name="formula" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.011"/>
+  <testcase name="writeCheck" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.008"/>
+  <testcase name="radioValues" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.006"/>
+  <testcase name="bapSign" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.015"/>
+  <testcase name="aaFlagsDefaultList" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.01"/>
+  <testcase name="udsParse" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.005"/>
+  <testcase name="gatewayRouting" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.002"/>
+  <testcase name="radio" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.017"/>
+  <testcase name="setup" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.002"/>
+  <testcase name="sound" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.001"/>
+  <testcase name="elmMulti" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.002"/>
+  <testcase name="aaFlagsParse" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.001"/>
+  <testcase name="cfgFile" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.005"/>
+  <testcase name="elmErrors" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.001"/>
+  <testcase name="elmSingle" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.002"/>
+  <testcase name="obdCommandRoundTrip" classname="de.mib2mods.aafahrzeug.PureLogicTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

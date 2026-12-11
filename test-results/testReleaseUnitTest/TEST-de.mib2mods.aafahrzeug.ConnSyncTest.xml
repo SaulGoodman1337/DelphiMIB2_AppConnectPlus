@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.mib2mods.aafahrzeug.ConnSyncTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-11T09:05:34" hostname="ghjit-sg1337-960" time="0.061">
+  <properties/>
+  <testcase name="setupVisible" classname="de.mib2mods.aafahrzeug.ConnSyncTest" time="0.025"/>
+  <testcase name="dongleReadyField" classname="de.mib2mods.aafahrzeug.ConnSyncTest" time="0.021"/>
+  <testcase name="retryPolicy" classname="de.mib2mods.aafahrzeug.ConnSyncTest" time="0.001"/>
+  <testcase name="newSessionNeedsFreshAnswer" classname="de.mib2mods.aafahrzeug.ConnSyncTest" time="0.001"/>
+  <testcase name="cacheFile" classname="de.mib2mods.aafahrzeug.ConnSyncTest" time="0.008"/>
+  <testcase name="quietSessionStaysUp" classname="de.mib2mods.aafahrzeug.ConnSyncTest" time="0.0"/>
+  <testcase name="hookStatusParse" classname="de.mib2mods.aafahrzeug.ConnSyncTest" time="0.001"/>
+  <testcase name="openFresh" classname="de.mib2mods.aafahrzeug.ConnSyncTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

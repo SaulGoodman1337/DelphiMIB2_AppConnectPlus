@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.mib2mods.aafahrzeug.SdSettingsTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-11T09:05:34" hostname="ghjit-sg1337-960" time="0.032">
+  <properties/>
+  <testcase name="modelConsistent" classname="de.mib2mods.aafahrzeug.SdSettingsTest" time="0.009"/>
+  <testcase name="cfgGet" classname="de.mib2mods.aafahrzeug.SdSettingsTest" time="0.0"/>
+  <testcase name="cfgSet" classname="de.mib2mods.aafahrzeug.SdSettingsTest" time="0.004"/>
+  <testcase name="liveLogModules" classname="de.mib2mods.aafahrzeug.SdSettingsTest" time="0.002"/>
+  <testcase name="liveLogTail" classname="de.mib2mods.aafahrzeug.SdSettingsTest" time="0.01"/>
+  <testcase name="modelLabels" classname="de.mib2mods.aafahrzeug.SdSettingsTest" time="0.0"/>
+  <testcase name="liveLogRotateAndHmi" classname="de.mib2mods.aafahrzeug.SdSettingsTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
