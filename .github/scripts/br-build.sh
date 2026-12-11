@@ -87,6 +87,7 @@ docker run --rm \
   -e BR2_DL_DIR=/dl \
   -e BR2_CCACHE_DIR=/ccache \
   -e BR_JOBS="$JOBS" \
+  -e BR_WATCH="${BR_WATCH:-}" \
   -e CARGO_BUILD_JOBS="$JOBS" \
   aaproxybr /ci/br-container.sh
 rc=$?
