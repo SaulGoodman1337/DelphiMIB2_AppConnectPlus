@@ -1,0 +1,45 @@
+name: ci-emptydir-probe
+# Diagnose: verschwinden leere Verzeichnisse im persistenten /cache? Wird nach dem Test geloescht.
+on:
+  push:
+    branches: ['ci/emptydir-probe']
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: 'schreiben oder pruefen'
+        required: true
+        default: 'schreiben'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: [self-hosted, klein]
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false }
+      - name: Persistente Output-Verzeichnisse untersuchen
+        shell: bash
+        run: |
+          set +e
+          ls -la /cache/buildroot/output/ 2>&1
+          for o in /cache/buildroot/output/*/; do
+            echo "=== $o"; t="$o/target"
+            for d in proc sys mnt dev dev/pts run tmp root media opt var/run var/tmp var/log var/lock; do
+              if [ -e "$t/$d" ]; then printf 'OK     %s\n' "$d"; else printf 'FEHLT  %s\n' "$d"; fi
+            done
+            echo "leere Verzeichnisse in target: $(find $t -type d -empty 2>/dev/null | wc -l)"
+            find "$t" -maxdepth 2 -type d -empty 2>/dev/null | head -20
+            for p in "$o"/per-package/skeleton-init-common/target "$o"/per-package/skeleton-custom/target; do [ -d "$p" ] && { echo "$p: leere Verz. $(find $p -type d -empty | wc -l)"; ls "$p"; }; done
+          done
+      - name: Leere Verzeichnisse anlegen (Phase schreiben)
+        shell: bash
+        run: |
+          set +e
+          T=/cache/emptydir-test
+          if [ -d "$T" ]; then
+            echo "VORHANDEN aus frueherem Lauf:"; find "$T" | sort; 
+          else
+            echo "noch nicht vorhanden, lege an"
+            mkdir -p "$T/a" "$T/b/c" "$T/b/d" "$T/proc" "$T/dev/pts" && touch "$T/b/file"
+            find "$T" | sort
+          fi
