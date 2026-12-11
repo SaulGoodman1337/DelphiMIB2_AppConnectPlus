@@ -1,5 +1,5 @@
 name: ci-emptydir-probe
-# Diagnose: warum fehlen leere Verzeichnisse in target/ bei persistentem Output? Wird nach dem Test geloescht.
+# Diagnose (temporaer): Zustand des persistenten target/ untersuchen.
 on:
   push:
     branches: ['ci/emptydir-probe']
@@ -9,24 +9,18 @@ jobs:
   probe:
     runs-on: [self-hosted, klein]
     steps:
-      - uses: actions/checkout@v4
-        with: { lfs: false }
-      - name: Submodul
-        run: git submodule update --init --recursive dongle/buildroot
-      - name: rsync-Test (wie SYSTEM_RSYNC)
-        working-directory: dongle/buildroot/buildroot
+      - name: Persistentes output untersuchen
         shell: bash
         run: |
           set +e
-          echo "Quelle: leere Verz.: $(find system/skeleton -type d -empty | wc -l), .empty: $(find system/skeleton -name .empty | wc -l)"
-          ls -A system/skeleton/proc system/skeleton/tmp 2>&1
-          rm -rf /tmp/tA /tmp/tB /tmp/tC; mkdir -p /tmp/tA /tmp/tB /tmp/tC
-          RS="rsync -a --ignore-times --exclude .svn --exclude .git --exclude .hg --exclude .bzr --exclude CVS --chmod=u=rwX,go=rX --exclude .empty --exclude *~"
-          $RS system/skeleton/ /tmp/tA/; echo "A frisch: leere Verz. in Ziel = $(find /tmp/tA -type d -empty | wc -l)"
-          find . -path ./output -prune -o -exec touch -h -d '2000-01-01 00:00:00' {} + 2>/dev/null
-          $RS system/skeleton/ /tmp/tB/; echo "B nach mtime-Reset: $(find /tmp/tB -type d -empty | wc -l)"
-          $RS system/skeleton/ /tmp/tA/; echo "A erneut (inkrementell): $(find /tmp/tA -type d -empty | wc -l)"
-          echo "Verwendete rsync-Version: $(rsync --version | head -1)"
-          echo "--- Docker-Image rsync:"
-          docker run --rm aaproxybr rsync --version 2>&1 | head -1
+          for o in /cache/buildroot/output/aaw1-cs317-dev /cache/buildroot/output/aaw1-cs317-mainline-rt-nein; do
+            echo "=========== $o"
+            ls -la --time=birth $o/target | head -30
+            echo "--- stamps skeleton"; ls -la --time=birth $o/build/skeleton-init-common*/ 2>&1 | head; ls $o/build | grep -i skel
+            echo "--- files-list proc/tmp/run"; grep -E '^skeleton[^,]*,\./(proc|tmp|run|sys|mnt|root|media|opt)' $o/build/packages-file-list.txt | head
+            echo "--- local.mk"; cat $o/local.mk 2>&1
+            echo "--- images"; ls -la $o/images | head
+            echo "--- ctime von target/etc"; stat -c '%n birth=%w mtime=%y' $o/target/etc $o/target/bin $o/target 
+            echo "--- aelteste/neueste Dateien in target"; find $o/target -maxdepth 1 | head -30
+          done
           true
