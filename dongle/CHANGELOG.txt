@@ -8,6 +8,14 @@ Daniels Wort (release-kanal.yml). Einspielen: Laptop/Handy im Dongle-WLAN, http:
 Die Konfiguration (config.toml in /data) bleibt erhalten.
 
 ---------------------------------------------------------------------------
+2026-12-11 08:10  Dongle-6 (gesammelt, nicht gebaut)
+  - Koppeln: Das Pixel zeigte beim ersten Versuch "Gib den Kopplungscode ein" mit nur "Abbrechen".
+    Ursache: Der Kopplungs-Agent aus Dongle-5 meldete sich bei BlueZ als "KeyboardDisplay" (bluer
+    leitet das aus den gesetzten Funktionen ab), damit durfte Android die Passkey-Eingabe am Dongle
+    waehlen, die der Dongle nicht kann. Jetzt "DisplayYesNo": Das Handy zeigt den Code mit
+    "Koppeln", der Dongle bestaetigt selbst (Patch 0032).
+  (buildroot 964eadb)
+
 2026-12-10 22:55  Dongle-5 (Kanal dev) – zusaetzlich ohne MITM und ohne Legacy-USB
   - aa-proxy-rs ohne TLS-MITM-Code (kein rustls, kein OpenSSL, kein wasmtime) und ohne MTP-Vorstufe
     ("legacy"), Patch 0031 mit den Cargo-Features mitm/legacy-usb (Daniel 10.12.: "komplett rausbauen").
