@@ -1,5 +1,5 @@
 name: ci-skel-probe
-# Pruefung: warum fehlen im self-hosted-Bau proc/sys/mnt/opt/media/dev/pts/dev/shm im Rootfs?
+# Pruefung: wer loescht im self-hosted-Bau leere Verzeichnisse unter /cache?
 on:
   push:
     branches: ['ci/skel-probe']
@@ -9,33 +9,25 @@ permissions:
 jobs:
   probe:
     runs-on: ${{ fromJSON(vars.CI_RUNNER_DONGLE || '["self-hosted"]') }}
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - name: Submodule
-        run: git submodule update --init --recursive dongle/buildroot
-      - name: files-list und Stamps
+      - name: Suche nach Aufraeumjobs
         run: |
-          O=/cache/buildroot/output/aaw1-cs317-mainline-rt-nein
-          echo "runner=$RUNNER_NAME"
-          echo "--- skeleton-init-common/.files-list.txt"; cat $O/build/skeleton-init-common/.files-list.txt
-          echo "--- skeleton-init-sysv/.files-list.txt"; cat $O/build/skeleton-init-sysv/.files-list.txt
-          echo "--- ls -la target"; ls -la $O/target
-      - name: rsync auf ZFS im Container
-        working-directory: dongle/buildroot
+          set +e
+          echo "runner=$RUNNER_NAME"; date
+          echo "--- timers"; systemctl list-timers --all 2>&1 | head -20
+          echo "--- cron"; ls -la /etc/cron.d /etc/cron.hourly /etc/cron.daily 2>&1 | head -30; crontab -l 2>&1 | head; sudo crontab -l 2>&1 | head
+          echo "--- grep empty in system scripts"
+          sudo grep -rIl -e "-empty" -e "prune-empty" /etc /usr/local /opt /root /home 2>/dev/null | grep -v "/usr/share\|/usr/lib/python\|_work/" | head -20
+          echo "--- ps"; ps -eo pid,ppid,etime,cmd --sort=start_time | grep -v "ps -eo" | cut -c1-160 | head -40
+          echo "--- /usr/local/lib/gh-jit"; ls -la /usr/local/lib/gh-jit /usr/local/bin 2>&1 | head -30
+      - name: Testverzeichnis anlegen, warten, pruefen (1 h 10 min nicht noetig: 12 min)
         run: |
-          CONTAINER_ENGINE=docker ./docker-dev.sh build >/dev/null 2>&1 || { echo "container build failed"; exit 1; }
-          Z=/cache/probe-skel-$$; rm -rf $Z; mkdir -p $Z
-          docker run --rm -v "$(pwd):/app" -v "$Z:/z" aaproxybr bash -c '
-            cd /app/buildroot
-            rsync -a --ignore-times --exclude .git --chmod=u=rwX,go=rX --exclude .empty --exclude "*~" system/skeleton/ /z/
-            echo "--- nach system/skeleton:"; ls -A /z
-            rsync -a --ignore-times --exclude .git --chmod=u=rwX,go=rX --exclude .empty --exclude "*~" package/skeleton-init-sysv/skeleton/ /z/
-            echo "--- nach sysv:"; ls -A /z; ls -A /z/dev
-            echo "--- make -n Zeile fuer Installation"; grep -n "SYSTEM_RSYNC" -A4 system/system.mk | head -8'
-          rm -rf $Z
-      - name: Bau-Variablen im persistenten output
-        run: |
-          O=/cache/buildroot/output/aaw1-cs317-mainline-rt-nein
-          grep -n "RSYNC_VCS\|SYSTEM_RSYNC" $O/Makefile 2>/dev/null | head -3
-          ls $O/local.mk 2>&1; cat $O/local.mk 2>&1 | head
+          set +e
+          T=/cache/probe-emptydir; rm -rf $T; mkdir -p $T/leer1/leer2 $T/voll
+          touch $T/voll/datei $T/voll/.empty
+          mkdir -p $T/voll/leer3
+          date; ls -R $T
+          for i in $(seq 1 20); do sleep 30; [ -d $T/leer1/leer2 ] || { echo "WEG nach $((i*30)) s: $(date)"; break; }; done
+          date; ls -R $T
+          rm -rf $T
