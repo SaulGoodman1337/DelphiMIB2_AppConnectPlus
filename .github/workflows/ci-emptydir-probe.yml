@@ -13,31 +13,20 @@ jobs:
         with: { lfs: false }
       - name: Submodul
         run: git submodule update --init --recursive dongle/buildroot
-      - name: Skeleton-Test
-        working-directory: dongle/buildroot
+      - name: rsync-Test (wie SYSTEM_RSYNC)
+        working-directory: dongle/buildroot/buildroot
         shell: bash
         run: |
           set +e
-          ../../.github/scripts/br-image.sh >/dev/null 2>&1
-          cnt() { echo "  $1: leere Verz. in target = $(find $2/target -type d -empty 2>/dev/null | wc -l), proc=$([ -d $2/target/proc ] && echo ja || echo NEIN) tmp=$([ -d $2/target/tmp ] && echo ja || echo NEIN)"; }
-          run() { # $1 = Name, $2 = Kommando im Container
-            docker run --rm -v "$(pwd):/app" -v "/cache/skel-$1:/app/buildroot/output/aaw1-cs317" -e BOARD=aaw1-cs317 aaproxybr bash -c "
-              set -e; cd /app; EXT=/app/external; BRD=/app/buildroot; OUT=\$BRD/output/aaw1-cs317
-              sudo chmod a+w \$EXT/configs; \$EXT/scripts/defconfig_merger.sh aaw1-cs317
-              if [ ! -f \$BRD/.stamp_patched ]; then for p in \$(ls /app/br-patches/*.patch|sort); do sudo patch -s -p1 -d \$BRD < \$p; done; sudo touch \$BRD/.stamp_patched; fi
-              make BR2_EXTERNAL=\$EXT -C \$BRD O=\$OUT defconfig BR2_DEFCONFIG=\$EXT/configs/gen_aaw1-cs317_defconfig >/dev/null
-              cd \$OUT; $2" 2>&1 | tail -5
-          }
-          sudo rm -rf /cache/skel-A /cache/skel-B; mkdir -p /cache/skel-A /cache/skel-B
-          echo "== A: frisch, ohne mtime-Reset"
-          run A "make skeleton-init-common skeleton-custom host-skeleton 2>&1 | tail -3 ; ls"
-          cnt A /cache/skel-A
-          echo "== B: gleiches, aber alle Dateien vorher auf mtime 2000-01-01 (wie br-build.sh)"
-          find . -path ./buildroot/output -prune -o -exec touch -h -d '2000-01-01 00:00:00' {} + 2>/dev/null
-          run B "make skeleton-init-common skeleton-custom host-skeleton 2>&1 | tail -3"
-          cnt B /cache/skel-B
-          echo "== A2: A nochmal bauen (inkrementell, Stamps vorhanden)"
-          run A "make skeleton-init-common 2>&1 | tail -2"
-          cnt A2 /cache/skel-A
-          echo "Skeleton-Quelle: $(find buildroot/system/skeleton -type d -empty | wc -l) leere Verz., $(find buildroot/system/skeleton -name .empty | wc -l) .empty-Dateien"
+          echo "Quelle: leere Verz.: $(find system/skeleton -type d -empty | wc -l), .empty: $(find system/skeleton -name .empty | wc -l)"
+          ls -A system/skeleton/proc system/skeleton/tmp 2>&1
+          rm -rf /tmp/tA /tmp/tB /tmp/tC; mkdir -p /tmp/tA /tmp/tB /tmp/tC
+          RS="rsync -a --ignore-times --exclude .svn --exclude .git --exclude .hg --exclude .bzr --exclude CVS --chmod=u=rwX,go=rX --exclude .empty --exclude *~"
+          $RS system/skeleton/ /tmp/tA/; echo "A frisch: leere Verz. in Ziel = $(find /tmp/tA -type d -empty | wc -l)"
+          find . -path ./output -prune -o -exec touch -h -d '2000-01-01 00:00:00' {} + 2>/dev/null
+          $RS system/skeleton/ /tmp/tB/; echo "B nach mtime-Reset: $(find /tmp/tB -type d -empty | wc -l)"
+          $RS system/skeleton/ /tmp/tA/; echo "A erneut (inkrementell): $(find /tmp/tA -type d -empty | wc -l)"
+          echo "Verwendete rsync-Version: $(rsync --version | head -1)"
+          echo "--- Docker-Image rsync:"
+          docker run --rm aaproxybr rsync --version 2>&1 | head -1
           true
