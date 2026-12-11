@@ -1,5 +1,5 @@
 name: ci-emptydir-probe
-# Diagnose (temporaer): Zustand des persistenten target/ untersuchen.
+# Diagnose (temporaer): wann verschwinden leere Verzeichnisse im target/ beim Bau mit persistentem output?
 on:
   push:
     branches: ['ci/emptydir-probe']
@@ -8,19 +8,24 @@ permissions:
 jobs:
   probe:
     runs-on: [self-hosted, klein]
+    timeout-minutes: 150
     steps:
-      - name: Persistentes output untersuchen
-        shell: bash
+      - uses: actions/checkout@v4
+        with: { lfs: false, fetch-depth: 0 }
+      - name: Submodul
+        run: git submodule update --init --recursive dongle/buildroot
+      - name: Image
+        working-directory: dongle/buildroot
+        run: ../../.github/scripts/br-image.sh
+      - name: Bau mit Beobachtung
+        working-directory: dongle/buildroot
+        env:
+          BR_OUT_TAG: watch
+          BR_INKREMENT: nein
+          BR_WATCH: '1'
         run: |
           set +e
-          for o in /cache/buildroot/output/aaw1-cs317-dev /cache/buildroot/output/aaw1-cs317-mainline-rt-nein; do
-            echo "=========== $o"
-            ls -la --time=birth $o/target | head -30
-            echo "--- stamps skeleton"; ls -la --time=birth $o/build/skeleton-init-common*/ 2>&1 | head; ls $o/build | grep -i skel
-            echo "--- files-list proc/tmp/run"; grep -E '^skeleton[^,]*,\./(proc|tmp|run|sys|mnt|root|media|opt)' $o/build/packages-file-list.txt | head
-            echo "--- local.mk"; cat $o/local.mk 2>&1
-            echo "--- images"; ls -la $o/images | head
-            echo "--- ctime von target/etc"; stat -c '%n birth=%w mtime=%y' $o/target/etc $o/target/bin $o/target 
-            echo "--- aelteste/neueste Dateien in target"; find $o/target -maxdepth 1 | head -30
-          done
+          ../../.github/scripts/br-build.sh aaw1-cs317
+          echo "rc=$?"
+          echo "===== watch.log"; cat watch.log 2>/dev/null
           true

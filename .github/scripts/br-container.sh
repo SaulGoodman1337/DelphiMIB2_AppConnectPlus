@@ -27,6 +27,16 @@ if [ -n "${DIRCLEAN:-}" ]; then
   done
 fi
 rm -f images/update_image.swu
+# Diagnose (BR_WATCH=1): Zahl der leeren Verzeichnisse in target/ beobachten und mit dem laufenden Bauschritt loggen
+if [ "${BR_WATCH:-}" = 1 ]; then
+  ( last=-1; while sleep 2; do
+      n=$(find target -type d -empty 2>/dev/null | wc -l)
+      if [ "$n" != "$last" ]; then
+        echo "WATCH $(date +%T) leere_Verz=$n proc=$([ -d target/proc ] && echo ja || echo nein) tmp=$([ -d target/tmp ] && echo ja || echo nein) schritt=$(grep '>>>' build.log 2>/dev/null | tail -1 | cut -c1-80)" >> /app/watch.log
+        last=$n
+      fi
+    done ) &
+fi
 set -o pipefail
 # Ein zweiter Versuch mit -j1 faengt Install-Races einzelner Pakete ab (gesehen 10.12.: dbus
 # install-data-hook "mkdir target/var/run: File exists"); make setzt beim fehlgeschlagenen Paket fort.
