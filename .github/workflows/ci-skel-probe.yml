@@ -9,29 +9,33 @@ permissions:
 jobs:
   probe:
     runs-on: ${{ fromJSON(vars.CI_RUNNER_DONGLE || '["self-hosted"]') }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
-      - name: persistentes output pruefen
+      - uses: actions/checkout@v4
+      - name: Submodule
+        run: git submodule update --init --recursive dongle/buildroot
+      - name: files-list und Stamps
         run: |
-          echo "runner=$RUNNER_NAME"; ls -la /cache/buildroot/output/ 2>&1 | head
-          for O in /cache/buildroot/output/*/; do
-            case "$O" in *.lock) continue;; esac
-            echo "=== $O"; ls -A "$O"
-            echo "--- target"; ls -A "$O/target" 2>&1 | head -30
-            echo "--- target/dev"; ls -A "$O/target/dev" 2>&1
-            echo "--- ext2/target"; ls -A "$O/build/buildroot-fs/ext2/target" 2>&1 | head -30
-            echo "--- staging skeleton"; ls -A "$O/staging" 2>&1 | head -30
-            echo "--- stamps skeleton"; ls -la "$O"/build/skeleton-init-common* "$O"/build/skeleton-init-sysv* 2>&1 | head -20
-            echo "--- find proc/sys/pts"; find "$O/target" -maxdepth 2 \( -name proc -o -name sys -o -name pts -o -name shm -o -name mnt \) 2>&1 | head
-            echo "--- Dateisystem"; findmnt -T "$O" 2>&1 | head -3; stat -f -c 'fstype=%T' "$O"
-          done
-      - name: Test mke2fs -d auf ZFS-Quelle
+          O=/cache/buildroot/output/aaw1-cs317-mainline-rt-nein
+          echo "runner=$RUNNER_NAME"
+          echo "--- skeleton-init-common/.files-list.txt"; cat $O/build/skeleton-init-common/.files-list.txt
+          echo "--- skeleton-init-sysv/.files-list.txt"; cat $O/build/skeleton-init-sysv/.files-list.txt
+          echo "--- ls -la target"; ls -la $O/target
+      - name: rsync auf ZFS im Container
+        working-directory: dongle/buildroot
         run: |
-          set -x
-          T=/cache/probe-mk2fs-$$; rm -rf $T; mkdir -p $T/src/a $T/src/b/c $T/src/f; echo x > $T/src/f/file
-          touch $T/src/a/.empty
-          rsync -a --exclude .empty $T/src/ $T/dst/
-          ls -A $T/dst
-          which mke2fs mkfs.ext4 2>&1 | head -2
-          docker run --rm -v "$T:/t" aaproxybr bash -c 'cd /t; ls -A dst; truncate -s 8M x.img; /usr/sbin/mkfs.ext4 -q -d dst x.img 2>&1 || mkfs.ext4 -q -d dst x.img; debugfs -R "ls /" x.img' 2>&1 | tail -8
-          rm -rf $T
+          CONTAINER_ENGINE=docker ./docker-dev.sh build >/dev/null 2>&1 || { echo "container build failed"; exit 1; }
+          Z=/cache/probe-skel-$$; rm -rf $Z; mkdir -p $Z
+          docker run --rm -v "$(pwd):/app" -v "$Z:/z" aaproxybr bash -c '
+            cd /app/buildroot
+            rsync -a --ignore-times --exclude .git --chmod=u=rwX,go=rX --exclude .empty --exclude "*~" system/skeleton/ /z/
+            echo "--- nach system/skeleton:"; ls -A /z
+            rsync -a --ignore-times --exclude .git --chmod=u=rwX,go=rX --exclude .empty --exclude "*~" package/skeleton-init-sysv/skeleton/ /z/
+            echo "--- nach sysv:"; ls -A /z; ls -A /z/dev
+            echo "--- make -n Zeile fuer Installation"; grep -n "SYSTEM_RSYNC" -A4 system/system.mk | head -8'
+          rm -rf $Z
+      - name: Bau-Variablen im persistenten output
+        run: |
+          O=/cache/buildroot/output/aaw1-cs317-mainline-rt-nein
+          grep -n "RSYNC_VCS\|SYSTEM_RSYNC" $O/Makefile 2>/dev/null | head -3
+          ls $O/local.mk 2>&1; cat $O/local.mk 2>&1 | head
