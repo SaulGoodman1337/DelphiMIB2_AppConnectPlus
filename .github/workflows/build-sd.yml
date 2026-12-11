@@ -28,11 +28,21 @@ on:
         type: choice
         options: ['dev', 'stabil', 'test']
         default: 'dev'
+      release:
+        description: 'ja = Release anlegen (Standard), nein = Pruefbau (ZIP nur als Artefakt, z. B. Runner-Vergleich)'
+        required: false
+        type: choice
+        options: ['ja', 'nein']
+        default: 'ja'
 permissions:
   contents: write
+# Eigener Runner hat keine Locale gesetzt (javac faellt auf US-ASCII); GitHub-Runner nutzen C.UTF-8
+env:
+  LC_ALL: C.UTF-8
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Eigene Runner (Vorlage klein: 4 Kerne, 6 GiB, 4 GiB Swap). Rueckfall auf GitHub: Repo-Variable CI_RUNNER_KLEIN = "ubuntu-latest"
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_KLEIN || '["self-hosted","klein"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -93,9 +103,7 @@ jobs:
       - name: QNX-Toolchain vorbereiten (ARM, gcc 4.4.2)
         run: |
           set -eu
-          sudo dpkg --add-architecture i386
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libc6:i386 libstdc++6:i386 >/dev/null
+          bash .github/scripts/ensure-pkgs.sh --i386 libc6:i386 libstdc++6:i386
           tar xzf build-deps/qnx-toolchain.tgz -C "$RUNNER_TEMP"
           # Im Tarball fehlen die Ausfuehrungsrechte an bin/ und cc1 (Erfahrung 05.12.): nachsetzen.
           find "$RUNNER_TEMP/sdk" -path '*/bin/*' -type f -exec chmod +x {} +
@@ -125,7 +133,7 @@ jobs:
         run: |
           set -eu
           # Fest auf LLVM 18: der Standard-clang des Runners (21) erzeugt andere Bytes (siehe build-blobs.yml).
-          sudo apt-get install -y -qq clang-18 lld-18 llvm-18 >/dev/null
+          bash .github/scripts/ensure-pkgs.sh clang-18 lld-18 llvm-18
           b="$RUNNER_TEMP/llvm18"; mkdir -p "$b"
           ln -sf "$(command -v clang-18)" "$b/clang"
           ln -sf "$(command -v ld.lld-18)" "$b/ld.lld"
@@ -252,7 +260,14 @@ jobs:
           } > "$RUNNER_TEMP/BODY.md"
           cat "$RUNNER_TEMP/BODY.md"
           echo "$zipname" > "$RUNNER_TEMP/zip.path"
+      - name: Pruefbau-Artefakt
+        if: github.event.inputs.release == 'nein'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sd-pruefbau-${{ github.run_number }}
+          path: ${{ runner.temp }}/mib2-*.zip
       - name: Release anlegen
+        if: github.event.inputs.release != 'nein'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

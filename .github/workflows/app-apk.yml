@@ -24,16 +24,27 @@ concurrency:
   cancel-in-progress: true
 jobs:
   apk:
-    runs-on: ubuntu-latest
+    # Eigene Runner (Vorlage klein: 4 Kerne, 6 GiB, 4 GiB Swap). Rueckfall auf GitHub: Repo-Variable CI_RUNNER_KLEIN = "ubuntu-latest"
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_KLEIN || '["self-hosted","klein"]') }}
     steps:
       - uses: actions/checkout@v4
+      # GitHub-Runner: JDK/Gradle per Action. Eigener Runner: JDK 17, Android-SDK, Gradle 8.9 (/opt) und
+      # GRADLE_USER_HOME=/cache/gradle stehen in der Vorlage, nichts wird heruntergeladen.
       - uses: actions/setup-java@v4
+        if: runner.environment == 'github-hosted'
         with:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+        if: runner.environment == 'github-hosted'
         with:
           gradle-version: '8.9'
+      - name: Gradle 8.9 der Vorlage
+        if: runner.environment != 'github-hosted'
+        run: |
+          echo /opt/gradle-8.9/bin >> "$GITHUB_PATH"
+          /opt/gradle-8.9/bin/gradle --version | sed -n 1,6p
+          echo "JAVA_HOME=$JAVA_HOME ANDROID_HOME=$ANDROID_HOME GRADLE_USER_HOME=$GRADLE_USER_HOME"
       - name: Build + Tests
         id: build
         continue-on-error: true

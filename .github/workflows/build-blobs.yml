@@ -7,9 +7,12 @@ on:
   workflow_dispatch: {}
 permissions:
   contents: read
+env:
+  LC_ALL: C.UTF-8
 jobs:
   blobs:
-    runs-on: ubuntu-latest
+    # Eigene Runner (Vorlage klein: 4 Kerne, 6 GiB, 4 GiB Swap). Rueckfall auf GitHub: Repo-Variable CI_RUNNER_KLEIN = "ubuntu-latest"
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_KLEIN || '["self-hosted","klein"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,9 +20,8 @@ jobs:
       - name: Werkzeuge
         run: |
           set -eu
-          sudo apt-get update -qq
           # Fest auf LLVM 18: der Standard-clang des Runners (21) erzeugt andere Bytes (Lauf 47586118129).
-          sudo apt-get install -y -qq clang-18 lld-18 llvm-18 >/dev/null
+          bash .github/scripts/ensure-pkgs.sh clang-18 lld-18 llvm-18
           b="$RUNNER_TEMP/llvm18"; mkdir -p "$b"
           ln -sf "$(command -v clang-18)" "$b/clang"
           ln -sf "$(command -v ld.lld-18)" "$b/ld.lld"
@@ -52,7 +54,8 @@ jobs:
   # Pruefbau ohne Release (08.12.): ganze AA-Kette OEM -> RC19 -> RC57..RC60 mit sha256-Pruefung, Emulatortests
   # RC60 (tlat) + RC59-Regression, HMI-Erweiterung (Jar) mit Host-Test aatouch. Artefakte nur zum Ansehen.
   pruefbau:
-    runs-on: ubuntu-latest
+    # Eigene Runner (Vorlage klein: 4 Kerne, 6 GiB, 4 GiB Swap). Rueckfall auf GitHub: Repo-Variable CI_RUNNER_KLEIN = "ubuntu-latest"
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_KLEIN || '["self-hosted","klein"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,15 +63,16 @@ jobs:
       - name: Werkzeuge (LLVM 18, unicorn)
         run: |
           set -eu
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq clang-18 lld-18 llvm-18 >/dev/null
+          bash .github/scripts/ensure-pkgs.sh clang-18 lld-18 llvm-18
           b="$RUNNER_TEMP/llvm18"; mkdir -p "$b"
           ln -sf "$(command -v clang-18)" "$b/clang"
           ln -sf "$(command -v ld.lld-18)" "$b/ld.lld"
           ln -sf "$(command -v llvm-objcopy-18)" "$b/llvm-objcopy"
           ln -sf "$(command -v llvm-nm-18)" "$b/llvm-nm"
           echo "$b" >> "$GITHUB_PATH"
-          pip install -q unicorn==2.1.4
+          # Debian 13 (eigener Runner) sperrt pip im System (PEP 668): nach RUNNER_TEMP installieren
+          pip install -q --break-system-packages --target "$RUNNER_TEMP/pylib" unicorn==2.1.4
+          echo "PYTHONPATH=$RUNNER_TEMP/pylib" >> "$GITHUB_ENV"
       - name: AA-Kette bauen (RC57..RC60, bitgleich geprueft)
         run: |
           set -eu

@@ -12,7 +12,7 @@ cls=$(mktemp -d); trap 'rm -rf "$cls"' EXIT
 bootcp="$apps/J9/lib/jclFoundation11/classes.zip"
 if [ -f "$bootcp" ]; then boot="-source 8 -target 8 -bootclasspath $bootcp"; else boot="--release 8"; fi
 # shellcheck disable=SC2086
-javac $boot -nowarn -Xlint:-options \
+javac -encoding UTF-8 $boot -nowarn -Xlint:-options \
   -cp "$jars/MIBHMI.jar:$jars/delphi.jar" -d "$cls" \
   $(find "$here/src" -name '*.java')
 python3 "$here/tools/downgrade.py" $(find "$cls" -name '*.class') >/dev/null

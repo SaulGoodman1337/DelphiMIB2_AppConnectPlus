@@ -123,7 +123,7 @@ jobs:
           df -h /
       - name: Buildroot-Container bauen
         working-directory: dongle/buildroot
-        run: CONTAINER_ENGINE=docker ./docker-dev.sh build
+        run: ../../.github/scripts/br-image.sh
       - name: Image aaw1-cs317 bauen
         working-directory: dongle/buildroot
         run: |

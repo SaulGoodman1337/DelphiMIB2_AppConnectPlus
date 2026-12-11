@@ -8,9 +8,13 @@ on:
   workflow_dispatch: {}
 permissions:
   contents: read
+# distutils (fuer gdbus-codegen von GLib 2.56) kommt ab Python 3.12 aus python3-setuptools
+env:
+  LC_ALL: C.UTF-8
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Eigene Runner (Vorlage klein: 4 Kerne, 6 GiB, 4 GiB Swap). Rueckfall auf GitHub: Repo-Variable CI_RUNNER_KLEIN = "ubuntu-latest"
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_KLEIN || '["self-hosted","klein"]') }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -19,9 +23,7 @@ jobs:
       - name: Host-Werkzeuge und QNX-Toolchain (ARM, gcc 4.4.2)
         run: |
           set -eu
-          sudo dpkg --add-architecture i386
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libc6:i386 libstdc++6:i386 bison flex gettext pkg-config python3 >/dev/null
+          bash .github/scripts/ensure-pkgs.sh --i386 libc6:i386 libstdc++6:i386 bison flex gettext pkg-config python3 python3-setuptools
           tar xzf build-deps/qnx-toolchain.tgz -C "$RUNNER_TEMP"
           find "$RUNNER_TEMP/sdk" -path '*/bin/*' -type f -exec chmod +x {} +
           find "$RUNNER_TEMP/sdk" -name cc1 -exec chmod +x {} +

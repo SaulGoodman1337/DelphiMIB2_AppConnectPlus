@@ -40,6 +40,8 @@ mk() {
 	if ! make -k -j"$JOBS" "$@" >/dev/null 2>"$err"; then
 		echo "----- make $* fehlgeschlagen, alle Fehler: -----"
 		grep -E 'error:|Error [0-9]|undefined reference|No rule' "$err" | sort -u | head -n 150
+		# Python-Fehler der Host-Skripte (z. B. gdbus-codegen) mit Kontext zeigen
+		grep -B3 -A12 -E 'Traceback|ModuleNotFoundError|SyntaxError' "$err" | head -n 60 || true
 		exit 1
 	fi
 }
