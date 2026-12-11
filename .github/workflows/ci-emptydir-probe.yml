@@ -1,14 +1,8 @@
 name: ci-emptydir-probe
-# Diagnose: verschwinden leere Verzeichnisse im persistenten /cache? Wird nach dem Test geloescht.
+# Diagnose: warum fehlen leere Verzeichnisse in target/ bei persistentem Output? Wird nach dem Test geloescht.
 on:
   push:
     branches: ['ci/emptydir-probe']
-  workflow_dispatch:
-    inputs:
-      phase:
-        description: 'schreiben oder pruefen'
-        required: true
-        default: 'schreiben'
 permissions:
   contents: read
 jobs:
@@ -17,30 +11,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { lfs: false }
-      - name: Persistente Output-Verzeichnisse untersuchen
+      - name: Submodul
+        run: git submodule update --init --recursive dongle/buildroot
+      - name: Skeleton-Test
+        working-directory: dongle/buildroot
         shell: bash
         run: |
           set +e
-          ls -la /cache/buildroot/output/ 2>&1
-          for o in /cache/buildroot/output/*/; do
-            echo "=== $o"; t="$o/target"
-            for d in proc sys mnt dev dev/pts run tmp root media opt var/run var/tmp var/log var/lock; do
-              if [ -e "$t/$d" ]; then printf 'OK     %s\n' "$d"; else printf 'FEHLT  %s\n' "$d"; fi
-            done
-            echo "leere Verzeichnisse in target: $(find $t -type d -empty 2>/dev/null | wc -l)"
-            find "$t" -maxdepth 2 -type d -empty 2>/dev/null | head -20
-            ls "$o"; ls "$o"/per-package 2>/dev/null | head -3
-            for p in "$o"/per-package/skeleton-init-common/target "$o"/per-package/skeleton-custom/target; do [ -d "$p" ] && { echo "$p: leere Verz. $(find $p -type d -empty | wc -l)"; ls "$p"; }; done
-          done; true
-      - name: Leere Verzeichnisse anlegen (Phase schreiben)
-        shell: bash
-        run: |
-          set +e
-          T=/cache/emptydir-test
-          if [ -d "$T" ]; then
-            echo "VORHANDEN aus frueherem Lauf:"; find "$T" | sort; 
-          else
-            echo "noch nicht vorhanden, lege an"
-            mkdir -p "$T/a" "$T/b/c" "$T/b/d" "$T/proc" "$T/dev/pts" && touch "$T/b/file"
-            find "$T" | sort
-          fi
+          ../../.github/scripts/br-image.sh >/dev/null 2>&1
+          cnt() { echo "  $1: leere Verz. in target = $(find $2/target -type d -empty 2>/dev/null | wc -l), proc=$([ -d $2/target/proc ] && echo ja || echo NEIN) tmp=$([ -d $2/target/tmp ] && echo ja || echo NEIN)"; }
+          run() { # $1 = Name, $2 = Kommando im Container
+            docker run --rm -v "$(pwd):/app" -v "/cache/skel-$1:/app/buildroot/output/aaw1-cs317" -e BOARD=aaw1-cs317 aaproxybr bash -c "
+              set -e; cd /app; EXT=/app/external; BRD=/app/buildroot; OUT=\$BRD/output/aaw1-cs317
+              sudo chmod a+w \$EXT/configs; \$EXT/scripts/defconfig_merger.sh aaw1-cs317
+              if [ ! -f \$BRD/.stamp_patched ]; then for p in \$(ls /app/br-patches/*.patch|sort); do sudo patch -s -p1 -d \$BRD < \$p; done; sudo touch \$BRD/.stamp_patched; fi
+              make BR2_EXTERNAL=\$EXT -C \$BRD O=\$OUT defconfig BR2_DEFCONFIG=\$EXT/configs/gen_aaw1-cs317_defconfig >/dev/null
+              cd \$OUT; $2" 2>&1 | tail -5
+          }
+          sudo rm -rf /cache/skel-A /cache/skel-B; mkdir -p /cache/skel-A /cache/skel-B
+          echo "== A: frisch, ohne mtime-Reset"
+          run A "make skeleton-init-common skeleton-custom host-skeleton 2>&1 | tail -3 ; ls"
+          cnt A /cache/skel-A
+          echo "== B: gleiches, aber alle Dateien vorher auf mtime 2000-01-01 (wie br-build.sh)"
+          find . -path ./buildroot/output -prune -o -exec touch -h -d '2000-01-01 00:00:00' {} + 2>/dev/null
+          run B "make skeleton-init-common skeleton-custom host-skeleton 2>&1 | tail -3"
+          cnt B /cache/skel-B
+          echo "== A2: A nochmal bauen (inkrementell, Stamps vorhanden)"
+          run A "make skeleton-init-common 2>&1 | tail -2"
+          cnt A2 /cache/skel-A
+          echo "Skeleton-Quelle: $(find buildroot/system/skeleton -type d -empty | wc -l) leere Verz., $(find buildroot/system/skeleton -name .empty | wc -l) .empty-Dateien"
+          true
