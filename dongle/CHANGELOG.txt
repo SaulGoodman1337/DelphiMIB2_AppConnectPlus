@@ -14,7 +14,12 @@ Die Konfiguration (config.toml in /data) bleibt erhalten.
     leitet das aus den gesetzten Funktionen ab), damit durfte Android die Passkey-Eingabe am Dongle
     waehlen, die der Dongle nicht kann. Jetzt "DisplayYesNo": Das Handy zeigt den Code mit
     "Koppeln", der Dongle bestaetigt selbst (Patch 0032).
-  (buildroot 964eadb)
+  - /data wird wieder eingehaengt: Der Test-Kernel 7.3.8 (ML-1) hat auf der userdata-Partition das
+    ext4-Merkmal ORPHAN_PRESENT stehen lassen, 4.19 verweigert dann den Mount. Folge auf Dongle-5:
+    Einstellungen und Kopplung weg (Overlay lag im RAM/Root), AP auf 2,4 GHz Kanal 6. Neu:
+    userdata-fsfix vor dem Mount (e2fsck -fy, tune2fs -O ^orphan_file), e2fsprogs im Image,
+    rootfs/userdata ohne orphan_file angelegt (aus dem Test-Kernel-Thread).
+  (buildroot b7ec058)
 
 2026-12-10 22:55  Dongle-5 (Kanal dev) – zusaetzlich ohne MITM und ohne Legacy-USB
   - aa-proxy-rs ohne TLS-MITM-Code (kein rustls, kein OpenSSL, kein wasmtime) und ohne MTP-Vorstufe
