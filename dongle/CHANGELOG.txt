@@ -30,7 +30,10 @@ Die Konfiguration (config.toml in /data) bleibt erhalten.
     config.toml steht; Einstellungsseite und Schema bieten das Band nicht mehr an (Patch 0033, Cargo-Feature
     five-ghz-only). Kommt der Hotspot auf 5 GHz nicht hoch, wiederholt hostapd-start die Folge 80/40/20 MHz
     bis zu 10 Mal im Abstand von 3 s, statt auf 2,4 GHz zu wechseln.
-  (buildroot 71de24e)
+  - Image-Bau: Mountpunkte (proc, sys, mnt, opt, media, dev/pts, dev/shm) liegen jetzt fest im Board-Overlay,
+    dazu eine Pruefung vor dem Packen. Der dauerhafte Cache der eigenen Runner verlor leere Verzeichnisse,
+    ein Rootfs ohne /proc bootet nicht. userdata-fsfix haengt /proc und /sys bei Bedarf selbst ein.
+  (buildroot df4b915)
 
 2026-12-10 22:55  Dongle-5 (Kanal dev) – zusaetzlich ohne MITM und ohne Legacy-USB
   - aa-proxy-rs ohne TLS-MITM-Code (kein rustls, kein OpenSSL, kein wasmtime) und ohne MTP-Vorstufe
