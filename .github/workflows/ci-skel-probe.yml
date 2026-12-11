@@ -1,0 +1,48 @@
+name: ci-skel-probe
+# Pruefung: warum fehlen im self-hosted-Bau proc/sys/mnt/opt/media/dev/pts/dev/shm im Rootfs?
+on:
+  push:
+    branches: ['ci/skel-probe']
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: 'self = Daniels Runner, gh = GitHub-hosted'
+        default: 'self'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ${{ github.event.inputs.runner == 'gh' && fromJSON('["ubuntu-latest"]') || fromJSON(vars.CI_RUNNER_DONGLE || '["self-hosted"]') }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Submodule
+        run: git submodule update --init --recursive dongle/buildroot
+      - name: Skeleton im Checkout
+        working-directory: dongle/buildroot/buildroot
+        run: |
+          echo "runner=$RUNNER_NAME"; git --version; rsync --version | head -1 || echo "kein rsync auf dem Host"
+          for d in system/skeleton package/skeleton-init-sysv/skeleton; do
+            echo "== $d"; find $d -maxdepth 2 | sort | head -60
+          done
+          git status --short | head
+          git config --get core.sparseCheckout || true
+          git ls-files system/skeleton package/skeleton-init-sysv/skeleton | grep -c empty || true
+      - name: rsync auf dem Host
+        working-directory: dongle/buildroot/buildroot
+        run: |
+          rm -rf /tmp/sk && mkdir /tmp/sk
+          rsync -a --ignore-times --exclude .git --chmod=u=rwX,go=rX --exclude .empty --exclude '*~' system/skeleton/ /tmp/sk/
+          rsync -a --ignore-times --exclude .git --chmod=u=rwX,go=rX --exclude .empty --exclude '*~' package/skeleton-init-sysv/skeleton/ /tmp/sk/
+          ls -A /tmp/sk; ls -A /tmp/sk/dev
+      - name: Container bauen und rsync darin
+        working-directory: dongle/buildroot
+        run: |
+          CONTAINER_ENGINE=docker ./docker-dev.sh build >/dev/null 2>&1 || { echo "container build failed"; exit 1; }
+          docker run --rm -v "$(pwd):/app" aaproxybr bash -c '
+            rsync --version | head -1; id
+            rm -rf /tmp/sk2; mkdir /tmp/sk2; cd /app/buildroot
+            rsync -a --ignore-times --exclude .git --chmod=u=rwX,go=rX --exclude .empty --exclude "*~" system/skeleton/ /tmp/sk2/
+            rsync -a --ignore-times --exclude .git --chmod=u=rwX,go=rX --exclude .empty --exclude "*~" package/skeleton-init-sysv/skeleton/ /tmp/sk2/
+            ls -A /tmp/sk2; ls -A /tmp/sk2/dev
+            echo "--- Quelle im Container"; ls -A system/skeleton system/skeleton/proc'
